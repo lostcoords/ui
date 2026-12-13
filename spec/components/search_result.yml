@@ -15,12 +15,21 @@ elements:
 arguments:
 - name: title
   doc: The result's main line
+  type: Child
+  required: true
 - name: url
   doc: Where it goes
+  type: string
+  required: true
+- name: block
+  doc: Content in place of the title and the detail
 options:
 - name: detail
   doc: A line of detail under the title
+  type: Child
 - name: icon
   doc: A Heroicon in a badge before it
+  type: IconName
 - name: keywords
   doc: Words the browser filter matches without showing them
+  type: string

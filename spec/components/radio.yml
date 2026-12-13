@@ -12,26 +12,33 @@ elements:
 arguments:
 - name: label
   doc: As on lc_checkbox
+  type: Child
+  required: true
 - name: block
   doc: As on lc_checkbox
 options:
 - name: name
   doc: The input's name
+  type: string
   required: true
 - name: value
   doc: The input's value
+  type: string | number
   required: true
 - name: checked
   doc: Starts checked
   flag: true
 - name: hint
   doc: A line under the label that describes the control
+  type: Child
 - name: error
   doc: As hint:, and marks the control invalid
+  type: Child
 - name: input_attributes
   doc: 'Attributes for the <input> beyond its id, aria: and its own (disabled:, required:,
     form:), which reach it as keywords, such as its data:; class: and the rest place
     the label'
+  type: Attributes
   default: {}
 - name: variant
   doc: As on lc_checkbox

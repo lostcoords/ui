@@ -14,7 +14,7 @@ lc_toc(label: "On this page", orientation: :vertical, headings: nil, levels: 2..
 
 TypeScript:
 
-`LcToc`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToc`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToc({
@@ -38,7 +38,7 @@ LcToc({
 
 Parts:
 
-- `toc.link(label, url = nil, indent: false, **attributes, &block)`: `indent:` (only `link`) Nests the entry under the one above it
+- `toc.link(content, url = nil, indent: false, **attributes, &block)`: `indent:` (only `link`) Nests the entry under the one above it
 
 ## Keyboard and ARIA
 
@@ -69,19 +69,12 @@ TypeScript:
 
 ```tsx
 <LcToc label="In this guide" class="w-full max-w-56">
-  {(toc) => (
-    <>
-      {toc.link({ label: "Overview", url: "#overview" })}
-      {toc.link({ label: "Usage", url: "#usage" })}
-      {toc.link({ label: "Sizes", url: "#sizes", indent: true })}
-      {toc.link(
-        { label: "#api", class: "flex flex-col" },
-        <>
-          <span>API reference</span>
-          <span class="text-caption">Every option</span>
-        </>,
-      )}
-    </>
-  )}
+  <LcToc.Link url="#overview">Overview</LcToc.Link>
+  <LcToc.Link url="#usage">Usage</LcToc.Link>
+  <LcToc.Link url="#sizes" indent>Sizes</LcToc.Link>
+  <LcToc.Link url="#api" class="flex flex-col">
+    <span>API reference</span>
+    <span class="text-caption">Every option</span>
+  </LcToc.Link>
 </LcToc>
 ```

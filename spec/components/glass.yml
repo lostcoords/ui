@@ -25,6 +25,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: Its content
 options:
 - name: variant
   doc: 'Its look: bar a pill with a hairline, panel and menu rounded, disc a round
@@ -37,6 +40,7 @@ options:
   - picker
 - name: as
   doc: The element
+  type: string
   default: div
 removed:
 - name: shape

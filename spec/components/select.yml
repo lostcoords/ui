@@ -18,15 +18,22 @@ elements:
 arguments:
 - name: choices
   doc: The options, as for options_for_select; or a block renders the <option>s
+  type: readonly unknown[] | Record<string, unknown>
+- name: block
+  doc: The <option>s, in place of choices
 options:
 - name: name
   doc: The form field's name
+  type: string
 - name: value
   doc: The chosen value, among choices
+  type: string | number
 - name: prompt
   doc: A first option with no value, such as "Choose a plan"
+  type: string
 - name: include_blank
   doc: true adds an empty first option; a string names it
+  type: boolean | string
   default: false
 - name: size
   doc: The control's height
@@ -39,6 +46,7 @@ options:
   doc: 'Attributes for the <select> beyond its id, aria: and its own (multiple:, disabled:,
     required:), which reach it as keywords, such as its data: or the rows of a list
     (size:); class: and the rest place the span'
+  type: Attributes
   default: {}
 removed:
 - name: selected

@@ -16,10 +16,13 @@ elements:
 options:
 - name: previous
   doc: The page before, as [title, url]; nil for none
+  type: readonly [Child, string] | null
 - name: next
   doc: The page after, as [title, url]; nil for none
+  type: readonly [Child, string] | null
 - name: label
   doc: Names the navigation
+  type: Child
   default:
     t: lostcoords.ui.pager.label
 - name: variant

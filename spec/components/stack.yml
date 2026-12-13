@@ -17,6 +17,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: Its content
 options:
 - name: gap
   doc: The space between its children
@@ -32,4 +35,5 @@ options:
   default: content
 - name: as
   doc: The element, such as :section, :ul or :form, for layout that carries meaning
+  type: string
   default: div

@@ -10,9 +10,13 @@ elements:
 arguments:
 - name: label
   doc: Its text; or pass a block
+  type: Child
+- name: block
+  doc: Its content, instead of a label
 options:
 - name: value
   doc: 'In a named or button group: its value; the label by default'
+  type: string | number
 - name: selected
   doc: 'In a button group: starts selected; by default it is selected when its value
     is the group''s'
@@ -29,6 +33,7 @@ options:
   default:
 - name: href
   doc: 'In a nav group: where it links'
+  type: string
 - name: current
   doc: 'In a nav group: as on lc_toggle'
   values:
@@ -38,9 +43,11 @@ options:
   default:
 - name: icon
   doc: As on lc_toggle
+  type: IconName
 - name: icon_only
   doc: As on lc_toggle
   flag: true
 - name: input_attributes
   doc: 'In a named group: attributes for the radio'
+  type: Attributes
   default: {}

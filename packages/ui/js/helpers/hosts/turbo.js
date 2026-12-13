@@ -61,6 +61,11 @@ on("turbo:before-morph-attribute", (event) => {
 
 host.use({
   visit: (url, options) => Turbo.visit(url, options),
+  morph(element, counterpart) {
+    if (!Turbo.morphElements)
+      throw new Error("morphing an element needs Turbo 8.0.18 or newer, for Turbo.morphElements")
+    Turbo.morphElements(element, counterpart)
+  },
   requestEvent: "turbo:before-fetch-request",
   // Turbo takes the address for the page it has rendered, so a refresh morphs it.
   address(url) {

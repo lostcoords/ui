@@ -23,7 +23,7 @@ module DocsInstallation
   ERB
   FIRST_COMPONENT = '<%= lc_button "Create project", icon: "plus" %>'.freeze
   # The TypeScript path: tsf components, rendered on a server, with htmx in the browser.
-  TS_INSTALL = "bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org".freeze
+  TS_INSTALL = "bun add @lostcoords/ui htmx.org".freeze
   TS_STYLESHEET = <<~CSS.strip.freeze
     @import "tailwindcss";
     @import "@lostcoords/ui/css";
@@ -36,7 +36,7 @@ module DocsInstallation
   TS_BUILD = "bun build app/client.ts --splitting --outdir public/assets".freeze
   TS_LAYOUT = <<~TSX.strip.freeze
     // app/layout.tsx
-    import { LcToastRegion } from "@lostcoords/ui-tsf"
+    import { LcToastRegion } from "@lostcoords/ui/jsx"
 
     <body hx-boost="true">
       {children}

@@ -11,8 +11,6 @@ class BuildNpmTest < ActiveSupport::TestCase
 
   DIST = Pathname(Dir.mktmpdir("build-npm")).tap { |dir| BuildNpm.run([ "--output", dir.to_s ]) }
   Minitest.after_run { FileUtils.rm_rf(DIST) }
-  TSF_DIST = Pathname(Dir.mktmpdir("build-npm-tsf")).tap { |dir| BuildNpm.run_tsf([ "--tsf-output", dir.to_s ]) }
-  Minitest.after_run { FileUtils.rm_rf(TSF_DIST) }
 
   def dist = DIST
 
@@ -85,7 +83,8 @@ class BuildNpmTest < ActiveSupport::TestCase
   test "each export names a file the build holds, and npm pack lists them" do
     package = JSON.parse((dist / "package.json").read)
     targets = package.fetch("exports").flat_map do |name, target|
-      pattern = target.sub("*", "**")
+      target = target.values_at("types", "default").join("\n") if target.is_a?(Hash)
+      pattern = target.split("\n").first.sub("*", "**")
       files = Dir[dist / pattern].select { File.file?(it) }.map { Pathname(it).relative_path_from(dist).to_s }
       assert_not_empty files, "#{name} => #{target} matches nothing"
       files
@@ -103,23 +102,28 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_includes (dist / "check/work_budget.mjs").read, '"../js/"'
   end
 
-  test "the TypeScript core ships its sources, with each import resolving and no test" do
+  test "the TypeScript core ships compiled, with each import resolving and no test" do
     package = JSON.parse((dist / "package.json").read)
-    assert_equal "./html/index.ts", package.dig("exports", "./html")
-    assert_equal "./html/*", package.dig("exports", "./html/*")
-    assert_includes package.fetch("files"), "html"
-    assert_empty Dir[dist / "html/**/*.test.ts"]
-    %w[index.ts jsx.ts spec.ts generated/specs.ts generated/locales.ts components/button.tsx].each { assert (dist / "html" / it).file?, it }
+    # Node cannot strip types inside node_modules: the entries are compiled, with declarations, and the sources stay for Bun.
+    assert_equal({ "types" => "./jsx/index.d.ts", "default" => "./jsx/index.js" }, package.dig("exports", "./jsx"))
+    assert_equal "./jsx/jsx-runtime.js", package.dig("exports", "./jsx-runtime", "default")
+    assert_equal "./jsx/*", package.dig("exports", "./jsx/*")
+    assert_includes package.fetch("files"), "jsx"
+    assert_empty Dir[dist / "jsx/**/*.test.ts*"] + Dir[dist / "jsx/**/*.fixture.tsx"]
+    assert_equal "./locales/index.js", package.dig("exports", "./locales", "default")
+    assert (dist / "jsx/index.d.ts").file? && (dist / "jsx/index.js.map").file?
+    assert_includes package.fetch("files"), "locales"
+    assert (dist / "locales/index.js").file?
+    %w[index.js jsx.js spec.js generated/specs.js components/button.js].each { assert (dist / "jsx" / it).file?, it }
+    assert_empty Dir[dist / "jsx/**/*.{ts,tsx}"].reject { it.end_with?(".d.ts") }, "sources beside declarations would be read in their place"
 
-    missing = Dir[dist / "html/**/*.{ts,tsx}"].flat_map do |path|
+    missing = Dir[dist / "jsx/**/*.{js,d.ts}"].flat_map do |path|
       specifiers(path).filter_map do |specifier|
         target = File.expand_path(specifier, File.dirname(path))
         "#{path}: #{specifier}" if specifier.start_with?(".") && !File.file?(target)
       end
     end
     assert_empty missing
-    # Each component file carries the classic JSX pragma, so the importer's tsconfig does not change the transform.
-    assert_empty Dir[dist / "html/**/*.tsx"].reject { File.read(it).start_with?("/** @jsx h */") }
   end
 
   test "the TSX ViewCheck ships its sources and the lc-check bin, each import resolving, with oxc-parser a peer" do
@@ -161,37 +165,42 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty specifiers(dist / "js/index.js").grep(/htmx/)
   end
 
-  test "@lostcoords/ui-tsf ships its sources, peers on this version of the kit, and each import resolves" do
-    package = JSON.parse((TSF_DIST / "package.json").read)
-    assert_equal "@lostcoords/ui-tsf", package["name"]
-    refute package.key?("private")
-    assert_equal "./index.ts", package.dig("exports", ".")
-    assert_equal BuildNpm.npm_version(Lostcoords::Ui::VERSION), package.dig("peerDependencies", "@lostcoords/ui")
-    assert package.dig("peerDependencies", "tsf")
-    assert_empty package.fetch("files").reject { (TSF_DIST / it).exist? }
-    assert_empty Dir[TSF_DIST / "**/*.test.*"]
-    assert_empty Dir[TSF_DIST / "{tsconfig.json,generate.ts}"]
+  # Node refuses to strip types inside node_modules, so the package ships compiled ESM: no loader, no Bun.
+  test "the built @lostcoords/ui/jsx imports and renders under plain node, and tsc reads its declarations" do
+    Dir.mktmpdir("jsx-consumer") do |app|
+      scope = Pathname(app) / "node_modules/@lostcoords"
+      FileUtils.mkdir_p(scope)
+      File.symlink(dist.to_s, (scope / "ui").to_s)
 
-    components = (TSF_DIST / "generated/components.ts").read
-    assert_includes components, "export const LcButton = wrap(core."
-    assert_includes components, "export const LcButtonLinkTo = "
+      File.write("#{app}/render.mjs", <<~JS)
+        import { LcButton, LcAlert, SAFE } from "@lostcoords/ui/jsx"
+        import { ja } from "@lostcoords/ui/locales"
+        console.log(JSON.stringify([LcButton({ children: "Go" }).toString(), LcAlert({ children: "Hi" }).toString().includes("Hi"), typeof SAFE, typeof ja]))
+      JS
+      out, error, status = Open3.capture3("node", "render.mjs", chdir: app)
+      assert status.success?, error
+      html, alert, marker, pack = JSON.parse(out)
+      assert_includes html, ">Go</button>"
+      assert alert
+      assert_equal "symbol", marker
+      assert_equal "object", pack
 
-    others = Dir[TSF_DIST / "**/*.{ts,tsx}"].flat_map do |path|
-      specifiers(path).filter_map do |specifier|
-        next specifier unless specifier.start_with?(".")
-        "#{path}: #{specifier}" unless File.file?(File.expand_path(specifier, File.dirname(path)))
-      end
+      File.write("#{app}/use.ts", <<~TS)
+        import { LcButton } from "@lostcoords/ui/jsx"
+        export const html: string = LcButton({ children: "x" }).toString()
+        // @ts-expect-error the declarations know variant is not "huge"
+        export const bad = LcButton({ variant: "huge" })
+      TS
+      File.write("#{app}/tsconfig.json", JSON.generate(compilerOptions: { module: "ESNext", moduleResolution: "bundler", strict: true, noEmit: true, skipLibCheck: false, types: [], lib: [ "ESNext", "DOM" ] }, include: [ "use.ts" ]))
+      out, status = Open3.capture2e(ROOT.join("node_modules/.bin/tsc").to_s, "-p", app)
+      assert status.success?, out
     end
-    assert_empty others.uniq - %w[@lostcoords/ui/html @lostcoords/ui/html/generated/locales.ts tsf/jsx-runtime]
-    _, error, status = Open3.capture3("npm", "pack", "--dry-run", "--json", chdir: TSF_DIST.to_s)
-    assert status.success?, error
   end
 
   test "the gem ships neither the built package nor its package.json" do
     spec = Gem::Specification.load(ROOT.join("lostcoords-ui.gemspec").to_s)
     shipped = spec.files
     assert_empty shipped.grep(%r{\Apackages/ui/(dist|package\.json|README)})
-    assert_empty shipped.grep(%r{\Apackages/ui-tsf/})
     refute_empty shipped.grep(%r{\Apackages/ui/js/})
   end
 end

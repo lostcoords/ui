@@ -1,19 +1,19 @@
 require "json"
 
 module Lostcoords::Ui
-  # The TypeScript core's generated modules (packages/ui/html/generated), written by `bin/spec`
+  # The TypeScript core's generated modules (packages/ui/jsx/generated), written by `bin/spec`
   # and held current by a test. They read spec/components/*.yml, config/locales/*.yml and Html's tables, so
   # the validators the core runs are the ones Component#parse is:
   #
   #   specs.ts       each component's helpers and parts: the element their keywords land on, their options
   #                  (values, default, required, flag) and the removed and deprecated ones
   #   types.ts       one props type per helper, from the same data
-  #   signatures.ts  each helper's positional arguments, from its Ruby signature
-  #   html.ts        the attribute tables of Html and the vocabulary "did you mean" reads
-  #   attributes.ts  the same tables as types: each element's attribute names and Rails' via: options, so a
-  #                  props type admits exactly the attributes of the element it lands on
-  #   icons.ts       IconName, the union of the vendored Heroicons
-  #   locales.ts     the kit's translations under lostcoords.ui, per locale
+  #   html.ts        the attribute tables of Html as `as const` arrays, the vocabulary "did you mean" reads and the
+  #                  types derived from them: each element's attribute names and Rails' via: options, so a props type
+  #                  admits exactly the attributes of the element it lands on
+  #   tables.ts      the lists both languages share (spec/attributes.yml, spec/cases/normalize.yml)
+  #
+  # packages/ui/locales/index.ts is the kit's translations under lostcoords.ui, a pack per locale.
   #
   # packages/ui/check/generated/kit.ts is the data lc-check (the TSX ViewCheck) judges by: the contract's
   # names, the classes the helpers render, each component's classes, slots and look families, the theme's
@@ -21,7 +21,7 @@ module Lostcoords::Ui
   module Typescript
     extend self
 
-    DIRECTORY = File.expand_path("../../../packages/ui/html/generated", __dir__)
+    DIRECTORY = File.expand_path("../../../packages/ui/jsx/generated", __dir__)
     CHECK_DIRECTORY = File.expand_path("../../../packages/ui/check/generated", __dir__)
     HEADER = "// Written by bin/spec from spec/ and config/locales: do not edit.\n"
 
@@ -30,19 +30,13 @@ module Lostcoords::Ui
       {
         "specs.ts" => specs_module(specs),
         "types.ts" => types_module(specs),
-        "signatures.ts" => signatures_module(specs),
         "html.ts" => html_module,
-        "tables.ts" => tables_module,
-        "attributes.ts" => attributes_module,
-        "icons.ts" => icons_module,
-        "locales.ts" => locales_module
-      }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module)
+        "tables.ts" => tables_module
+      }.transform_keys { File.join(DIRECTORY, it) }.merge(File.join(CHECK_DIRECTORY, "kit.ts") => kit_module, LOCALES_FILE => locales_module)
     end
 
-    COMPONENTS = File.expand_path("../../../packages/ui/html/components", __dir__)
-
-    # Whether the core has the component: its module lands only when its cases pass in `bun test packages/ui`.
-    def ported?(component) = File.file?(File.join(COMPONENTS, "#{component.to_s.demodulize.underscore}.tsx"))
+    COMPONENTS = File.expand_path("../../../packages/ui/jsx/components", __dir__)
+    LOCALES_FILE = File.expand_path("../../../packages/ui/locales/index.ts", __dir__)
 
     # The JSX component a helper is, and the prop an option is: lc_button_link_to is LcButtonLinkTo and
     # icon_position is iconPosition. The docs' TSX tab and the component generator both call these, so
@@ -51,16 +45,29 @@ module Lostcoords::Ui
     def prop_name(option) = option.to_s.gsub(/_(\w)/) { $1.upcase }
 
     # The helpers the TypeScript core has a component for.
-    def component_helpers = Component.all.select { ported?(it.name) }.flat_map { it.helpers.map(&:to_s) }
+    def component_helpers = Component.all.select { it.renderers.include?("typescript") }.flat_map { it.helpers.map(&:to_s) }
 
-    # The renderers that write a helper's markup, as api.json lists them.
-    def renderers(helper)
-      owner = Component.for(helper)
-      [ "rails", *("typescript" if owner && ported?(owner.name)) ]
-    end
+    # The renderers that write a helper's markup, as api.json lists them: what its spec file declares.
+    def renderers(helper) = Component.for(helper)&.renderers || %w[rails]
 
     def write = files.each { |path, content| FileUtils.mkdir_p(File.dirname(path)); File.write(path, content) }
     def current? = files.all? { |path, content| File.file?(path) && File.read(path) == content }
+
+    # A prop as an error or a hint writes it: iconPosition, iconPosition="end", block={true}.
+    def prop(name, value = nil)
+      return prop_name(name) if value.nil?
+
+      value.is_a?(String) || value.is_a?(Symbol) ? "#{prop_name(name)}=#{JSON.generate(value.to_s)}" : "#{prop_name(name)}={#{value.to_json}}"
+    end
+
+    # A hint written for Ruby (`use variant: :card`, `lc_button`) as TSX writes it (`use variant="card"`, `LcButton`).
+    def tsx_text(text)
+      text.gsub(/\blc_\w+/) { component_name(it) }
+        .gsub(/\b([a-z]\w*): :(\w+)/) { prop($1, $2) }
+        .gsub(/\b([a-z]\w*): (true|false)\b/) { prop($1, $2 == "true") }
+        .gsub(/\b([a-z]\w*):(?=\s|\z|[,;)])/) { prop_name($1) }
+        .gsub(/\b[a-z]+(?:_[a-z0-9]+)+\b/) { prop_name(it) }
+    end
 
     # Each taker of a component: its helpers, and every part named in an only:.
     def takers(data)
@@ -75,25 +82,41 @@ module Lostcoords::Ui
       # One entry to a line, so a change to one component is a one-line diff.
       def lines(body) = "{\n#{body.map { |key, value| "  #{JSON.generate(key)}: #{JSON.generate(value)}," }.join("\n")}\n}"
 
+      def helpers_of(data) = Array(data["helpers"] || "lc_#{data['component']}")
+
+      # A part is named as TSX writes it, Close; a helper, LcButton.
+      def taker_name(taker, helpers) = component_name(taker)
+
       def specs_module(specs)
         body = specs.map do |name, data|
-          helpers = Array(data["helpers"] || "lc_#{name}")
+          helpers = helpers_of(data)
           takers = takers(data).to_h do |taker|
             elements = Array(data["elements"]).select { takes?(it, taker, helpers) }
-            element = elements.any? ? { tags: elements.flat_map { it["tags"] }.uniq, option: elements.filter_map { it["option"] }.first, via: elements.flat_map { Array(it["via"]) }.uniq } : nil
+            element = elements.any? ? { tags: elements.flat_map { it["tags"] }.uniq, option: elements.filter_map { it["option"] }.first&.then { prop_name(it) }, via: elements.flat_map { Array(it["via"]) }.uniq.map { it.start_with?("lc_") ? component_name(it) : it } } : nil
             options = Array(data["options"]).select { takes?(it, taker, helpers) }.map { option_data(it) }
-            [ taker, { element:, options: } ]
+            yields = Array(data["arguments"]).any? { takes?(it, taker, helpers) && it["type"].to_s.include?("=>") }
+            parts = Array(data["arguments"]).filter_map { it["parts"] if takes?(it, taker, helpers) }.first&.then { component_name(it) }
+            replaced = Array(data["arguments"]).select { takes?(it, taker, helpers) && it["replaces"] }.map { it["replaces"] == "content" ? "children" : prop_name(it["replaces"]) }
+            [ taker_name(taker, helpers), { element:, options:, arguments: argument_names(data, taker, helpers), yields:, partsOf: parts, withBlock: replaced.any? ? argument_names(data, taker, helpers) - replaced : nil }.reject { |key, value| (key == :yields && !value) || (key == :withBlock && value.nil?) || (key == :partsOf && value.nil?) } ]
           end
-          retired = ->(key) { Array(data[key]).map { { name: it["name"], value: it["value"], instead: it["instead"], version: it["version"] }.compact } }
-          [ name, { helpers:, takers:, removed: retired.("removed"), deprecated: retired.("deprecated") } ]
+          retired = ->(key) { Array(data[key]).map { { name: prop_name(it["name"]), value: it["value"], instead: tsx_text(it["instead"]), version: it["version"] }.compact } }
+          [ name, { helpers: helpers.map { component_name(it) }, takers:, removed: retired.("removed"), deprecated: retired.("deprecated") } ]
         end.to_h
         "#{HEADER}import type { ComponentSpec } from \"../spec.ts\"\n\nexport const specs: Record<string, ComponentSpec> = #{lines(body)}\n"
       end
 
+      # The positional arguments a taker takes, as the props they are: the content is children, and a block is no argument.
+      def argument_names(data, taker, helpers)
+        Array(data["arguments"]).select { takes?(it, taker, helpers) && it["name"] != "block" && it["name"] != "attributes" }.map { argument_prop(it) }
+      end
+
+      # The prop an argument is: the content (an argument named content, or one with as: children) is children.
+      def argument_prop(argument) = argument["name"] == "content" || argument["as"] == "children" ? "children" : prop_name(argument["name"])
+
       def option_data(option)
         values = option["values"]
         flag = option["flag"] || false
-        data = { name: option["name"] }
+        data = { name: prop_name(option["name"]) }
         data[:flag] = true if flag
         data[:required] = true if option["required"]
         data[:allowNil] = true if option["allow_nil"]
@@ -118,38 +141,23 @@ module Lostcoords::Ui
         end
       end
 
-      # An option or argument no values: list types, by its name.
-      NAMED_TYPES = {
-        "icon" => "IconName",
-        "available_at" => "Date",
-        "url" => "string", "href" => "string", "name" => "string", "id" => "string", "src" => "string",
-        "as" => "string", "color" => "string", "waiting_label" => "string", "placeholder" => "string",
-        "transition_name" => "string", "storage_key" => "string", "initials" => "string",
-        "label" => "Child", "hint" => "Child", "error" => "Child", "title" => "Child", "subtitle" => "Child",
-        "key" => "string", "value" => "unknown", "tooltip" => "Child", "leading" => "Child", "trailing" => "Child", "detail" => "Child",
-        "legend" => "Child", "empty" => "Child", "text" => "Child", "message" => "Child"
-      }.freeze
-
-      def named_type(name)
-        NAMED_TYPES.fetch(name) { name.end_with?("_label") ? "Child" : name.end_with?("_param", "_name") ? "string" : "unknown" }
-      end
-
-      # Arguments the Ruby helper takes with a default only so a block can stand in for them: a link needs its url.
-      REQUIRED_ARGUMENTS = %w[url].freeze
-
       def types_module(specs)
-        out = +"#{HEADER}import type { Attributes, Child, ElementAttributes } from \"../spec.ts\"\nimport type { IconName } from \"./icons.ts\"\n"
-        view = Cases.view
+        sources = Dir[File.join(COMPONENTS, "*.tsx")].sort
+        exported = sources.flat_map { |path| File.read(path).scan(/^(?:export )?(?:class|type|interface) (\w+)|^export type \{ ([\w, ]+) \}/).flatten.compact.flat_map { it.split(", ") }.map { [ it, File.basename(path) ] } }.to_h
+        body = +""
+        builders = []
         specs.each do |name, data|
-          helpers = Array(data["helpers"] || "lc_#{name}")
+          helpers = helpers_of(data)
           takers(data).each do |taker|
             fields = Array(data["options"]).select { takes?(it, taker, helpers) }.map { field(it) }
-            fields.unshift(*(helpers.include?(taker) ? positional_fields(view, taker, data) : part_fields(data, taker)))
+            fields.unshift(*argument_fields(data, taker, helpers, builders))
+            fields << "  /** What this render's request knows: the page's path and query, the emoji catalog's names */\n  host?: Host\n" if helpers.include?(taker) && Array(data["host"]).include?(taker)
             element = Array(data["elements"]).select { takes?(it, taker, helpers) }
-            out << "\n/** The options and attributes of #{taker}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
+            body << "\n/** The props of #{taker_name(taker, helpers)}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
           end
         end
-        out
+        imports = builders.uniq.sort.map { |type| "import type { #{type} } from \"../components/#{exported.fetch(type) { raise "No component exports #{type}; the builder types of spec/components/*.yml are exported from packages/ui/jsx/components" }}\"" }
+        "#{HEADER}import type { IconName } from \"../components/icon.tsx\"\nimport type { Host } from \"../host.ts\"\nimport type { Attributes, Child, ElementAttributes } from \"../spec.ts\"\n#{imports.join("\n").then { it.empty? ? '' : "#{it}\n" }}#{body}"
       end
 
       # The attributes a taker's element takes beside its options, as ElementAttributes<tags, Rails via: helpers,
@@ -174,9 +182,9 @@ module Lostcoords::Ui
         via.grep(/\Alc_/).each do |helper|
           next if seen.include?(helper)
 
-          owner = specs.values.find { Array(it["helpers"] || "lc_#{it['component']}").include?(helper) } or next
-          helpers = Array(owner["helpers"] || "lc_#{owner['component']}")
-          extra.concat(Array(owner["options"]).select { takes?(it, helper, helpers) }.map { it["name"] })
+          owner = specs.values.find { helpers_of(it).include?(helper) } or next
+          helpers = helpers_of(owner)
+          extra.concat(Array(owner["options"]).select { takes?(it, helper, helpers) }.map { prop_name(it["name"]) })
           inner = attribute_sources(Array(owner["elements"]).select { takes?(it, helper, helpers) }, specs, Array(owner["options"]), seen + [ helper ])
           tags |= inner[0]
           via |= inner[1]
@@ -191,45 +199,29 @@ module Lostcoords::Ui
         values ? values.grep(String) : [ :any ]
       end
 
+      # LcButtonProps for a helper; for a part, the helper's name and the part's: LcDialogCloseProps.
       def type_name(taker, helpers)
-        pascal = ->(name) { name.delete_prefix("lc_").split("_").map(&:capitalize).join }
-        helpers.include?(taker) ? "#{pascal.(taker)}Props" : "#{pascal.(helpers.first)}#{pascal.(taker)}PartProps"
+        helpers.include?(taker) ? "#{component_name(taker)}Props" : "#{component_name(helpers.first)}#{component_name(taker)}Props"
       end
 
-      # What a helper takes before its options, but for the content, which is the function's second argument.
-      def positional_fields(view, helper, data)
-        docs = Array(data["arguments"]).to_h { [ it["name"], it["doc"] ] }
-        view.method(helper).parameters.select { |kind, name| %i[req opt].include?(kind) && name != :content }.map do |kind, name|
-          doc = docs[name.to_s].to_s.gsub("*/", "* /").gsub(/\s+/, " ")
-          optional = kind == :opt && REQUIRED_ARGUMENTS.exclude?(name.to_s)
-          type = NAMED_TYPES.fetch(name.to_s, "Child")
-          "  /** #{doc.presence || name} */\n  #{name}#{'?' if optional}: #{type}\n"
-        end
-      end
-
-      # The positional arguments of a part, named as props: tabs.panel("One") is panel({ label: "One" }). The spec
-      # names them (arguments with only:), the Ruby builder says which are optional: the part's method, or for a
-      # menu's, the DockMenu's.
-      def part_fields(data, part)
-        method = builder_method(data["component"], part)
-        parameters = method ? method.parameters.to_h { |kind, name| [ name.to_s, kind ] } : {}
-        Array(data["arguments"]).select { Array(it["only"]).include?(part) && %w[attributes block].exclude?(it["name"]) }.map do |argument|
-          name = argument["name"]
+      # What a taker is given beside its options: its positional arguments as props, and the content as children.
+      def argument_fields(data, taker, helpers, builders)
+        # The block is the children too: when an argument is already the children, the block adds no field of its own.
+        arguments = Array(data["arguments"]).select { takes?(it, taker, helpers) && it["name"] != "attributes" }
+        arguments = arguments.reject { it["name"] == "block" } if arguments.any? { it["name"] != "block" && argument_prop(it) == "children" }
+        arguments.map do |argument|
+          type = argument["type"] || "Child"
+          builders.concat(type.scan(/\b\w*Builder\b/))
+          content = argument["name"] == "block" || argument_prop(argument) == "children"
           doc = argument["doc"].to_s.gsub("*/", "* /").gsub(/\s+/, " ")
-          "  /** #{doc} */\n  #{name}#{'?' if parameters[name] == :opt}: #{NAMED_TYPES.fetch(name, 'Child')}\n"
-        end
-      end
-
-      # The Ruby builder method of a part, in lib/lostcoords/ui/parts.rb; a menu_action is DockMenu's action.
-      def builder_method(component, part)
-        klass = Parts.const_get(component.camelize, false) if Parts.const_defined?(component.camelize, false)
-        klass, part = Parts::DockMenu, "action" if part == "menu_action"
-        klass.instance_method(part) if klass && klass.method_defined?(part)
+          optional = !argument["required"]
+          "  /** #{doc.presence || argument['name']} */\n  #{content ? 'children' : prop_name(argument['name'])}#{'?' if optional}: #{type}\n"
+        end.uniq
       end
 
       def field(option)
         doc = option["doc"].to_s.gsub("*/", "* /").gsub(/\s+/, " ")
-        "  /** #{doc} */\n  #{option['name']}#{'?' unless option['required']}: #{ts_type(option)}\n"
+        "  /** #{doc} */\n  #{prop_name(option['name'])}#{'?' unless option['required']}: #{ts_type(option)}\n"
       end
 
       def ts_type(option)
@@ -241,11 +233,7 @@ module Lostcoords::Ui
           types << "null" if option["allow_nil"] || (option.key?("default") && option["default"].nil?)
           return types.join(" | ")
         end
-        default = option["default"]
-        return "Attributes" if default == {} || option["name"].end_with?("_attributes")
-        return "number" if default.is_a?(Numeric)
-
-        named_type(option["name"])
+        option.fetch("type") { raise "spec/components/*.yml: #{option['name']} has no values:, flag: or type:" }
       end
 
       def value_type(value)
@@ -261,38 +249,26 @@ module Lostcoords::Ui
         end
       end
 
-      # The positional arguments of each helper, from its Ruby signature, in order.
-      def signatures_module(specs)
-        view = Cases.view
-        body = specs.keys.sort.flat_map { |name| Component.named(name).helpers }.to_h do |helper|
-          [ helper.to_s, view.method(helper).parameters.select { |kind, _| %i[req opt].include?(kind) }.map { |_, name| name.to_s } ]
-        end
-        "#{HEADER}/** The positional arguments of each helper, in Ruby's order: the first of lc_button_link_to is its content, the second its url. */\nexport const signatures: Record<string, readonly string[]> = #{lines(body)}\n"
-      end
-
-      def icons_module
-        names = Icons.catalog.values.flat_map(&:keys).uniq.sort
-        "#{HEADER}/** A vendored Heroicon, in every set (outline, solid, mini and micro). */\nexport type IconName =\n#{names.map { "  | #{JSON.generate(it)}" }.join("\n")}\n"
-      end
-
-      # Each element's attribute names as types, the same tables as html.ts: a props type draws on them.
-      def attributes_module
+      # The Html tables, once, as `as const` arrays: the checks read them as sets and the props types as unions, so
+      # an element's attributes and Rails' via: options are written once. The names are TSX's.
+      def html_module
         elements = Component::Html::ELEMENTS.transform_values { it.to_a.sort }
-        union = ->(names) { names.empty? ? "never" : names.map { JSON.generate(it) }.join(" | ") }
-        global = Component::Html::GLOBAL + Component::Html::EVENTS + %w[data aria]
+        via = Component::Html::VIA.transform_values { |names| names.to_a.sort.map { prop_name(it) } }
+        global = (Component::Html::GLOBAL + Component::Html::EVENTS + %w[data aria]).sort
         <<~TS
           #{HEADER}/** The attributes any element takes. */
-          export type GlobalAttribute = #{union.(global.sort)}
-
+          export const globalAttributes = #{JSON.generate(global)} as const
           /** The attributes of each element, beside the global ones. */
-          export type ElementAttribute = {
-          #{elements.sort.map { |tag, names| "  #{JSON.generate(tag)}: #{union.(names)}" }.join("\n")}
-          }
-
+          export const elementAttributes = #{JSON.generate(elements)} as const
           /** The options of the Rails helpers a component passes through to, such as button_to's. */
-          export type ViaOption = {
-          #{Component::Html::VIA.sort.map { |name, names| "  #{JSON.generate(name)}: #{union.(names.to_a.sort)}" }.join("\n")}
-          }
+          export const viaOptions = #{JSON.generate(via)} as const
+          export const ariaNames = #{JSON.generate(Component::Html::ARIA.to_a.sort)} as const
+          /** Groups of words for one thing, so a wrong one can name the kit's. */
+          export const vocabulary = #{JSON.generate(Component::Html::VOCABULARY.map { |group| group.map { prop_name(it) } })} as const
+
+          export type GlobalAttribute = (typeof globalAttributes)[number]
+          export type ElementAttribute = { [Tag in keyof typeof elementAttributes]: (typeof elementAttributes)[Tag][number] }
+          export type ViaOption = { [Name in keyof typeof viaOptions]: (typeof viaOptions)[Name][number] }
         TS
       end
 
@@ -309,21 +285,6 @@ module Lostcoords::Ui
           export const additiveAttributes: ReadonlySet<string> = new Set(#{JSON.generate(attributes.fetch("additive"))})
           /** Rails' boolean attributes: true writes name="name", false writes nothing. */
           export const booleanAttributes: ReadonlySet<string> = new Set(#{JSON.generate(ActionView::Helpers::TagHelper::BOOLEAN_ATTRIBUTES.map(&:to_s).sort)})
-        TS
-      end
-
-      def html_module
-        elements = Component::Html::ELEMENTS.transform_values { it.to_a.sort }
-        <<~TS
-          #{HEADER}export const globalAttributes = new Set(#{JSON.generate((Component::Html::GLOBAL + Component::Html::EVENTS + %w[data aria]).sort)})
-          export const elementAttributes: Record<string, ReadonlySet<string>> = Object.fromEntries(
-            Object.entries(#{JSON.generate(elements)}).map(([tag, names]) => [tag, new Set(names)]),
-          )
-          export const viaOptions: Record<string, ReadonlySet<string>> = Object.fromEntries(
-            Object.entries(#{JSON.generate(Component::Html::VIA.transform_values { it.to_a.sort })}).map(([name, names]) => [name, new Set(names)]),
-          )
-          export const ariaNames = new Set(#{JSON.generate(Component::Html::ARIA.to_a.sort)})
-          export const vocabulary: readonly (readonly string[])[] = #{JSON.generate(Component::Html::VOCABULARY.map { |group| group.map(&:to_s) })}
         TS
       end
 
@@ -348,13 +309,22 @@ module Lostcoords::Ui
         "#{HEADER}export const kit = #{JSON.pretty_generate(data)} as const\n"
       end
 
+      # The kit's translations, a pack per locale as a named export (import { ja } from "@lostcoords/ui/locales"),
+      # and locales, the packs by code. config/locales is the source.
       def locales_module
         locales = Dir[File.expand_path("../../../config/locales/*.yml", __dir__)].sort.to_h do |path|
           data = YAML.safe_load_file(path)
           locale = data.keys.first
           [ locale, data.dig(locale, "lostcoords", "ui") ]
         end
-        "#{HEADER}export type Messages = { [key: string]: string | Messages }\n\nexport const locales: Record<string, Messages> = #{JSON.pretty_generate(locales)}\n"
+        packs = locales.map { |locale, messages| "/** The kit's text in #{locale}. */\nexport const #{locale.tr('-', '_')}: Messages = #{JSON.pretty_generate(messages)}\n" }
+        <<~TS
+          #{HEADER}export type Messages = { [key: string]: string | Messages }
+
+          #{packs.join("\n")}
+          /** Every pack, by locale code. */
+          export const locales: Record<string, Messages> = { #{locales.keys.map { it.tr('-', '_') == it ? it : "#{JSON.generate(it)}: #{it.tr('-', '_')}" }.join(', ')} }
+        TS
       end
   end
 end

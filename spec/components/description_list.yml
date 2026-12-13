@@ -11,12 +11,24 @@ slots:
 elements:
 - tags:
   - dl
+- tags:
+  - div
+  only:
+  - item
 arguments:
 - name: term
   doc: The term
+  type: Child
+  required: true
   only:
   - item
-- name: detail
-  doc: Its detail; or pass a block
+- name: content
+  doc: Its detail
+  type: Child
   only:
   - item
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_description_list

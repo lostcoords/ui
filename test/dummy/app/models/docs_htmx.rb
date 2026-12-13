@@ -19,14 +19,14 @@ module DocsHtmx
     )
   JS
   TOAST_HEADER = <<~TSX.strip.freeze
-    import { toastEvent } from "@lostcoords/ui-tsf"
+    import { toastEvent } from "@lostcoords/ui/jsx"
 
     // In a handler: htmx fires lc:toast on the page when the response arrives.
     ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
   TSX
   TOAST_HEADER_RAW = %(HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000}}).freeze
   TOAST_OOB = <<~TSX.strip.freeze
-    import { LcToast, toastOob } from "@lostcoords/ui-tsf"
+    import { LcToast, toastOob } from "@lostcoords/ui/jsx"
 
     // Beside the response's main fragment: htmx moves the toast into the layout's region.
     <>
@@ -35,7 +35,7 @@ module DocsHtmx
     </>
   TSX
   TOAST_EVENT = <<~TS.strip.freeze
-    import { toastEvent } from "@lostcoords/ui-tsf"
+    import { toastEvent } from "@lostcoords/ui/jsx"
 
     toastEvent({ message: "Saved", tone: "success", timeout: 4000 })
     // { message: "Saved", tone: "success", timeout: 4000 }

@@ -30,6 +30,8 @@ elements:
 arguments:
 - name: attributes
   doc: 'form_with''s own options, such as model: and url:'
+- name: block
+  doc: The form's fields
 options:
 - name: variant
   doc: card makes the form the card, so it needs no wrapper element
@@ -57,6 +59,7 @@ options:
   default:
 - name: html
   doc: The form's attributes, as form_with takes them
+  type: Attributes
   default: {}
 - name: validate
   doc: Validates on the server as a person leaves a field they changed (true) or as
@@ -92,6 +95,7 @@ options:
 - name: optimistic
   doc: Attributes to set as it submits and put back if it fails, { selector => { attribute
     => value } }; :scope is the form, nil removes. A second submit waits
+  type: Attributes
 events:
 - name: lc-validate:start
   doc: A live validation is about to be sent; cancel it to skip the request

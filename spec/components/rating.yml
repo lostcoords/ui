@@ -22,11 +22,14 @@ options:
 - name: value
   doc: With name:, the whole number of stars checked to start with; without it, the
     rating shown, such as 4.5
+  type: number
 - name: name
   doc: 'The radios'' name, which makes it an input; without one it only shows value:'
+  type: string
 - name: label
   doc: 'Names the stars: the legend of an input, which needs one; a shown rating reads
     "4.5 out of 5" unless it is given'
+  type: Child
 - name: max
   doc: How many stars
   values:

@@ -14,7 +14,7 @@ lc_toggle_group(label:, name: nil, selection: :kit, value: nil, as: :div, varian
 
 TypeScript:
 
-`LcToggleGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToggleGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggleGroup({
@@ -52,6 +52,26 @@ Rails:
 lc_toggle_group_item(label = nil, value: nil, selected: nil, checked: nil, href: nil, current: nil, icon: nil, icon_only: false, input_attributes: {}, **attributes, &block)
 ```
 
+TypeScript:
+
+`LcToggleGroupItem`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcToggleGroupItem({
+  label,
+  value = undefined,
+  selected = undefined,
+  checked = undefined,
+  href = undefined,
+  current = undefined,
+  icon = undefined,
+  iconOnly = false,
+  inputAttributes = {},
+  ...attributes,
+  children,
+})
+```
+
 - `checked:` (true, false) In a named group: starts checked; by default it is checked when its value is the group's
 - `current:` (true, false, :page) In a nav group: as on lc_toggle
 - `href:` In a nav group: where it links
@@ -80,4 +100,14 @@ Rails:
   <%= lc_toggle_group_item "Month", value: "month", selected: true %>
   <%= lc_toggle_group_item "Year", value: "year" %>
 <% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcToggleGroup label="View" value="month">
+  <LcToggleGroupItem label="Week" value="week" />
+  <LcToggleGroupItem label="Month" value="month" selected />
+  <LcToggleGroupItem label="Year" value="year" />
+</LcToggleGroup>
 ```

@@ -14,7 +14,7 @@ lc_avatar(name = nil, initials: nil, src: nil, color: nil, size: :md, ring: fals
 
 TypeScript:
 
-`LcAvatar`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcAvatar`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatar({
@@ -49,7 +49,7 @@ lc_avatar_stack(size: :md, overlap: :md, label: nil, row_attributes: {}, **attri
 
 TypeScript:
 
-`LcAvatarStack`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcAvatarStack`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatarStack({
@@ -77,7 +77,7 @@ lc_avatar_badge(icon, label: nil, as: :span, size: nil, **attributes)
 
 TypeScript:
 
-`LcAvatarBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcAvatarBadge`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcAvatarBadge({ icon, label = undefined, as = "span", size = undefined, ...attributes })

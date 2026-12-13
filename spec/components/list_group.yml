@@ -9,6 +9,9 @@ slots:
 elements:
 - tags:
   - ul
+arguments:
+- name: block
+  doc: Its rows
 options:
 - name: variant
   doc: 'plain drops the rows'' panels: rows on the surface around them, a hairline

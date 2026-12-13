@@ -107,6 +107,11 @@ module Lostcoords::Ui
     # "required" for a component with a controller whose markup the cases hold every renderer to (markup-only ones always are).
     attr_accessor :cases
 
+    # The renderers that write its markup: rails and typescript, unless the file lists fewer (a Turbo-only frame has no TypeScript).
+    attr_writer :renderers
+
+    def renderers = @renderers || %w[rails typescript]
+
     def cases_required? = needs == "markup" || cases == "required"
     attr_reader :helpers, :options, :arguments, :removals, :deprecations, :keyboard, :elements, :events
 
@@ -116,7 +121,7 @@ module Lostcoords::Ui
     # Starts the declarations over, as extend does before it reads the component's file.
     def reset
       @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements, @events = Array.new(8) { [] }
-      @pattern = @options_for = @element_for = @needs = @cases = nil
+      @pattern = @options_for = @element_for = @needs = @cases = @renderers = nil
       component
     end
 

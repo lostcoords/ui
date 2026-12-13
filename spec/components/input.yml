@@ -41,9 +41,11 @@ elements:
 options:
 - name: name
   doc: The form field's name
+  type: string
 - name: value
   doc: 'Its value; a Date or Time is written the way type: :date, :time, :datetime-local,
     :month or :week reads it, and so are min: and max:'
+  type: string | number | Date
 - name: type
   doc: The input type, with its keyboard and autofill defaults; otp is a one-time
     code in even, spaced digits
@@ -84,10 +86,13 @@ options:
   default:
 - name: icon
   doc: A leading Heroicon
+  type: IconName
 - name: leading
   doc: Text or markup inside the field's start, such as a currency symbol
+  type: Child
 - name: trailing
   doc: Text or markup inside the field's end, such as a unit or a clear button
+  type: Child
 - name: format
   doc: 'Writes a date or time field''s value out under it in the page''s locale (I18n.locale)
     as it changes, as Intl.DateTimeFormat''s dateStyle: long is 2026年12月10日 in Japanese'
@@ -115,6 +120,7 @@ options:
     autocomplete:, required:), which reach it as keywords, such as its data:. class:
     and the rest land on the outer element: the input, or the span around it with
     icon:, leading:, trailing: or format:'
+  type: Attributes
   default: {}
 removed:
 - name: wrapper_attributes

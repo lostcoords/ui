@@ -56,6 +56,11 @@ module Lostcoords::Ui
     # An app imports these by name, from the path the engine's importmap pins.
     test "each JavaScript name the contract lists is what its module exports" do
       Contract.javascript.each do |path, names|
+        if path.start_with?("@lostcoords/ui/jsx")
+          source = Engine.root.join("packages/ui/jsx/index.ts").read
+          assert_equal [], names.reject { source.match?(/\b#{it}\b/) }, "names #{path} doesn't export"
+          next
+        end
         file = Engine.root.join("packages/ui/js", path == "lostcoords/ui" ? "index.js" : "#{path.delete_prefix("lostcoords/ui/")}.js")
         assert file.exist?, "#{path} is no module of the kit's"
         assert_equal [], names - Source.exports(File.read(file)), "names #{path} doesn't export"

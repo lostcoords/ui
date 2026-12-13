@@ -63,6 +63,16 @@ module Lostcoords::Ui
       assert_empty left, "add a case to spec/cases/<component>.yml that gives each"
     end
 
+    ERRORS = YAML.safe_load_file(File.expand_path("../spec/errors.yml", __dir__), aliases: false)
+
+    ERRORS.each do |row|
+      test "#{row['helper']} #{row['props'].inspect} says #{row['error']}" do
+        error = assert_raises(ArgumentError) { I18n.with_locale(:en) { view.public_send(row["helper"], *row["args"], **row["props"].symbolize_keys) } }
+
+        assert_equal row["error"], error.message
+      end
+    end
+
     Cases::NORMALIZE.fetch("pairs").each do |pair|
       test "the normalizer #{pair['name']}" do
         assert_equal pair.fetch("output"), Cases.normalize(pair.fetch("input"))

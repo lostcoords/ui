@@ -14,6 +14,9 @@ elements:
 arguments:
 - name: href
   doc: Where it goes; without one it is a button
+  type: string
+- name: block
+  doc: Its content
 options:
 - name: current
   doc: 'On a link, its aria-current: true marks the chosen one of its set, page the

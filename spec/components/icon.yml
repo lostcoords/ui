@@ -9,6 +9,8 @@ elements:
 arguments:
 - name: name
   doc: The Heroicon's name, such as "check"
+  type: string
+  required: true
 options:
 - name: variant
   doc: 'The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px'
@@ -19,3 +21,4 @@ options:
   - micro
 - name: label
   doc: Names it, so it is an image a screen reader announces; without one it is decoration
+  type: Child

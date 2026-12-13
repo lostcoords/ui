@@ -51,7 +51,7 @@ HX-Trigger: {"lc:toast": {"message": "Saved", "tone": "success", "timeout": 4000
 ```
 
 ```tsx
-import { toastEvent } from "@lostcoords/ui-tsf"
+import { toastEvent } from "@lostcoords/ui/jsx"
 
 // In a handler: htmx fires lc:toast on the page when the response arrives.
 ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
@@ -62,7 +62,7 @@ ctx.htmx.trigger("lc:toast", toastEvent({ message: "Saved", tone: "success" }))
 `toastOob` wraps a `<LcToast>` in an out-of-band swap into the layout's region, so a response can swap its main fragment and toast in one answer. The toast is the server's markup, so its text can carry what a message can't, such as an action button.
 
 ```tsx
-import { LcToast, toastOob } from "@lostcoords/ui-tsf"
+import { LcToast, toastOob } from "@lostcoords/ui/jsx"
 
 // Beside the response's main fragment: htmx moves the toast into the layout's region.
 <>
@@ -76,7 +76,7 @@ import { LcToast, toastOob } from "@lostcoords/ui-tsf"
 `toastEvent` builds the detail and throws on a blank message, an unknown tone or a negative timeout, so a typo fails in your handler and not silently in the browser.
 
 ```tsx
-import { toastEvent } from "@lostcoords/ui-tsf"
+import { toastEvent } from "@lostcoords/ui/jsx"
 
 toastEvent({ message: "Saved", tone: "success", timeout: 4000 })
 // { message: "Saved", tone: "success", timeout: 4000 }
@@ -135,7 +135,7 @@ The host doesn't retry. Retry, the idempotency key and save once are Turbo's on 
 </LcButton>
 ```
 
-The dialog is `lc_confirm_dialog`, rendered once in the layout. ui-tsf has no component for it yet, so a tsf layout renders the `lc-confirm` dialog the `dialog.confirm` case in `spec/cases` shows.
+The dialog is `lc_confirm_dialog`, rendered once in the layout. a TypeScript layout renders `<LcConfirmDialog />`.
 
 ## Upload progress
 

@@ -8,12 +8,15 @@ module Lostcoords::Ui
   #   component: badge                 # the module's name, underscored
   #   needs: markup                    # markup: HTML alone (a case in spec/cases is required); omitted: it has behaviour
   #   cases: required                  # a component with behaviour whose markup the cases also hold every renderer to
+  #   renderers: [rails]               # omitted: rails and typescript, and a test holds it to packages/ui/jsx/components
   #   helpers: [lc_badge]              # omitted: lc_<component>
   #   classes: [lc-badge]              # each surface kind (Component::KINDS) is a list of names
   #   elements: [{ tags: [span], only: lc_badge }]   # Component#element: tags, option, via, only
-  #   arguments: [{ name: content, doc: "…" }]
+  #   arguments:                       # the helper's positional arguments in Ruby's order (test/spec_test.rb holds them to
+  #                                    # its signature), then its block; type: is TypeScript's, required: true where Ruby's is
+  #     - { name: url, doc: "…", type: string, required: true, only: lc_button_link_to }
   #   options:
-  #     - { name: tone, doc: "…", values: [default, primary] }
+  #     - { name: tone, doc: "…", values: [default, primary] }   # type: for an option with no values: and no flag, TypeScript's
   #     - { name: busy, doc: "…", flag: true, only: lc_button }
   #   removed: [{ name: shape, value: rounded, instead: "use shape: :square", version: "0.24.0" }]
   #   deprecated: [...]                # the same, with the release that removes it
@@ -57,6 +60,7 @@ module Lostcoords::Ui
       component.component(helpers:, **surface)
       component.needs = data["needs"]
       component.cases = data["cases"]
+      component.renderers = data["renderers"]
       Array(data["elements"]).each do |element|
         component.element(*element.fetch("tags"), option: element["option"]&.to_sym, via: element["via"], only: symbols(element["only"]))
       end

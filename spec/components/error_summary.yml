@@ -10,8 +10,11 @@ elements:
 arguments:
 - name: errors
   doc: A list of [message, control_id], a model's errors, or plain messages
+  type: Child | readonly (Child | readonly [Child, string])[] | null
+  required: true
 options:
 - name: title
   doc: The alert's title
+  type: Child
   default:
     t: lostcoords.ui.error_summary.title

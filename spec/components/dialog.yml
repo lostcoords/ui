@@ -48,24 +48,45 @@ elements:
 arguments:
 - name: label
   doc: The button's text; "Cancel" by default
+  type: Child
   only:
   - close
 - name: attributes
   doc: lc_button's options; the variant is secondary unless given
   only:
   - close
+- name: block
+  doc: Renders your own trigger, or a function of the attributes that wire it to the
+    dialog
+  type: 'Child | ((attributes: Attributes) => Child)'
+  only:
+  - trigger
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_dialog
+- name: block
+  doc: The actions
+  type: Child
+  only:
+  - footer
 options:
 - name: id
   doc: The dialog's id
+  type: string
   required: true
 - name: title
   doc: The heading that names it
+  type: Child
   required: true
 - name: description
   doc: A line under the title that describes it
+  type: Child
 - name: label
   doc: 'Names the trigger; needed unless trigger: false or a trigger part renders
     your own'
+  type: Child
 - name: trigger
   doc: button (the label), icon (an icon button named by the label), rendered HTML
     for the icon button's content, or false for the dialog alone. Any element with
@@ -97,6 +118,7 @@ options:
 - name: icon
   doc: 'The trigger''s Heroicon: the icon trigger''s glyph, or beside the button trigger''s
     label'
+  type: IconName
 - name: variant
   doc: context is compact, over a light scrim, and opens beside the control that opened
     it, as a menu's follow-up does
@@ -137,11 +159,13 @@ options:
   default:
 - name: page_url
   doc: With open:, the address the page takes on a visit of its own, as on lc_sheet
+  type: string
 - name: keep_in_frame
   doc: With open:, closing leaves it where it arrived, as on lc_sheet
   flag: true
 - name: close_label
   doc: Names the ✕
+  type: Child
 - name: side
   doc: 'The edge of the control that opened a context or anchored dialog that it opens
     from, as on lc_popover: bottom opens it below, top above, and it flips where there
@@ -167,6 +191,7 @@ options:
   - center
 - name: trigger_attributes
   doc: Attributes for the default trigger
+  type: Attributes
   default: {}
 events:
 - name: lc-dialog:close

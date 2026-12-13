@@ -14,7 +14,7 @@ lc_rating(value: nil, name: nil, label: nil, max: 5, clearable: false, **attribu
 
 TypeScript:
 
-`LcRating`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcRating`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRating({

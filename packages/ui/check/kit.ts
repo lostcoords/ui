@@ -1,8 +1,7 @@
 // What the installed kit renders and takes, as the TSX check judges by it: ViewCheck::Kit's lookups over
 // generated/kit.ts (the contract, the components' classes and looks, the theme) and the core's specs.
 import { existsSync } from "node:fs"
-import { signatures } from "../html/generated/signatures.ts"
-import { specs } from "../html/generated/specs.ts"
+import { specs } from "../jsx/generated/specs.ts"
 import { kit as data } from "./generated/kit.ts"
 
 type Component = {
@@ -22,7 +21,7 @@ export const contract = Object.fromEntries(
 const rendered = list(data.rendered)
 /** The components the TypeScript core renders: a class or a tag of one that has no module here is left to the app. */
 const ported = (name: string) =>
-  existsSync(new URL(`../html/components/${name}.tsx`, import.meta.url))
+  existsSync(new URL(`../jsx/components/${name}.tsx`, import.meta.url))
 const components: Component[] = Object.entries(data.components)
   .filter(([name]) => ported(name))
   .map(([name, component]) => ({ name, ...component }))
@@ -68,15 +67,24 @@ const helperOf = (tag: string) => tag.replace(/(?<=.)([A-Z])/g, "_$1").toLowerCa
 /** The helper a JSX tag renders: <LcButtonLinkTo> is lc_button_link_to, or undefined for a tag the kit has none of. */
 export function helperForTag(tag: string): string | undefined {
   const helper = helperOf(tag)
-  return /^Lc[A-Z]/.test(tag) && helper in signatures && componentOf(helper) ? helper : undefined
+  return /^Lc[A-Z]/.test(tag) && componentOf(helper) ? helper : undefined
 }
 
 export const componentOf = (helper: string): Component | undefined =>
   components.find((component) => component.helpers.includes(helper))
-export const taker = (helper: string): Taker | undefined =>
-  Object.values(specs)
-    .map((spec) => spec.takers[helper])
+const snake = (name: string) => name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
+/** A helper's taker from the core's specs, which speak TSX (LcButton, iconPosition); the check speaks the helper's (lc_button, icon_position). */
+export const taker = (helper: string): Taker | undefined => {
+  const found = Object.values(specs)
+    .map((spec) => spec.takers[tagOf(helper)])
     .find(Boolean)
+  return (
+    found && {
+      ...found,
+      options: found.options.map((option) => ({ ...option, name: snake(option.name) })),
+    }
+  )
+}
 export const optionNames = (helper: string): string[] =>
   taker(helper)?.options.map((option) => option.name) ?? []
 
@@ -177,4 +185,4 @@ export function wrappedData(keys: readonly string[]): string[] {
 
 /** Whether a helper takes a label (an option or its positional argument), so what it holds is labelled by it. */
 export const takesLabel = (helper: string) =>
-  optionNames(helper).includes("label") || (signatures[helper] ?? []).includes("label")
+  optionNames(helper).includes("label") || (taker(helper)?.arguments ?? []).includes("label")

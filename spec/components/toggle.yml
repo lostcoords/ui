@@ -34,10 +34,16 @@ elements:
 arguments:
 - name: label
   doc: Its text; or pass a block
+  type: Child
 - name: url
   doc: Where its form submits, as for button_to; with a block it is the first argument
+  type: string
+  required: true
   only:
   - lc_toggle_to
+- name: block
+  doc: Its content, instead of a label
+  replaces: label
 options:
 - name: pressed
   doc: 'Starts on; aria: { pressed: } instead means the caller owns the state and
@@ -57,6 +63,7 @@ options:
   - lg
 - name: href
   doc: Makes it a link
+  type: string
   only:
   - lc_toggle
 - name: current
@@ -71,11 +78,13 @@ options:
   - lc_toggle
 - name: form_attributes
   doc: Attributes for button_to's form
+  type: Attributes
   default: {}
   only:
   - lc_toggle_to
 - name: icon
   doc: 'A leading icon: a Heroicon name, or your own markup such as an emoji'
+  type: IconName
 - name: icon_only
   doc: A square of just the icon; the label stays its accessible name
   flag: true
@@ -83,9 +92,11 @@ options:
   doc: 'Text that describes it, or true to echo the label, as on lc_icon_button; the
     lc-tooltip span around it is then its outer element, which class: and the other
     attributes land on'
+  type: Child
 - name: button_attributes
   doc: 'Attributes for the toggle''s own button (or link), such as its id:, aria:,
     data: or disabled:; they join the rest without tooltip:'
+  type: Attributes
   default: {}
 events:
 - name: lc-toggle:change

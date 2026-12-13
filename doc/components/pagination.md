@@ -14,7 +14,7 @@ lc_pagination(pagy = nil, page: nil, pages: nil, url: nil, slots: nil, label: "P
 
 TypeScript:
 
-`LcPagination`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcPagination`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPagination({

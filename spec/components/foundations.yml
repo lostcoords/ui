@@ -1,5 +1,7 @@
 # foundations: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: foundations
+renderers:
+- rails
 helpers:
 - lc_tw
 classes:

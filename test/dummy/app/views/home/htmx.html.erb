@@ -57,7 +57,7 @@
   <%= lc_section title: "Confirming", id: "confirm", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>hx-confirm</code> asks through the kit's dialog. The dialog takes its description, tone and phrase to type from the same <code>data-turbo-confirm-*</code> attributes as on Rails, and a button with a short label becomes the accept button. A destructive button gets a destructive dialog. An <code>hx-confirm</code> that starts with <code>js:</code> is htmx's own and the kit leaves it alone.<% end %>
     <%= render "showcase/source_code", source: DocsHtmx::CONFIRM, language: :tsx, id: "htmx-confirm", label: "A confirmed delete" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The dialog is <code>lc_confirm_dialog</code>, rendered once in the layout. ui-tsf has no component for it yet, so a tsf layout renders the <code>lc-confirm</code> dialog the <code>dialog.confirm</code> case in <code>spec/cases</code> shows.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The dialog is <code>lc_confirm_dialog</code>, rendered once in the layout. a TypeScript layout renders <code>&lt;LcConfirmDialog /&gt;</code>.<% end %>
   <% end %>
   <%= lc_section title: "Upload progress", id: "uploads", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A request that carries a file is sent by the kit's own sender, which fetch can't match: it reports progress. The form carries <code>data-lc-uploading</code> until the answer comes, a bar draws along its bottom edge, and a screen reader hears the start, each quarter and the end.<% end %>

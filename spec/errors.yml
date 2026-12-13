@@ -1,0 +1,98 @@
+# Each wrong call of a helper, and what each renderer says of it: Ruby's message and TypeScript's (TSX's words).
+# test/conformance_test.rb and packages/ui/jsx/errors.test.ts both read it.
+- helper: lc_badge
+  args:
+  - New
+  props:
+    tone: huge
+  error: 'Invalid tone: "huge" for lc_badge. Expected one of: :default, :primary,
+    :success, :warning, :destructive'
+  tsx: 'Invalid tone: "huge" for LcBadge. Expected one of: "default", "primary", "success",
+    "warning", "destructive"'
+- helper: lc_badge
+  args:
+  - New
+  props:
+    variant: primary
+  error: 'lc_badge has no variant: option; did you mean tone: :primary?'
+  tsx: LcBadge has no variant prop; did you mean tone="primary"?
+- helper: lc_button
+  args:
+  - Use
+  props:
+    icon_postion: end
+  error: 'lc_button has no icon_postion: option; did you mean icon_position: :end?'
+  tsx: LcButton has no iconPostion prop; did you mean iconPosition="end"?
+- helper: lc_button
+  args:
+  - Use
+  props:
+    icon_position: middle
+  error: 'Invalid icon_position: "middle" for lc_button. Expected one of: :start,
+    :end'
+  tsx: 'Invalid iconPosition: "middle" for LcButton. Expected one of: "start", "end"'
+- helper: lc_button
+  args:
+  - Use
+  props:
+    loading: true
+  error: 'loading: was removed in 0.24.0; use busy:'
+  tsx: 'LcButton: loading was removed in 0.24.0; use busy'
+- helper: lc_badge
+  args:
+  - New
+  props:
+    colour: x
+  error: 'lc_badge has no colour: option; did you mean tone:?'
+  tsx: LcBadge has no colour prop; did you mean tone?
+- helper: lc_badge
+  args:
+  - New
+  props:
+    foo: 1
+  error: 'lc_badge has no foo: option, and foo is no attribute of <span>; pass it
+    as data: or aria:'
+  tsx: LcBadge has no foo prop, and foo is no attribute of <span>; pass it as data-*
+    or aria-*
+- helper: lc_button
+  args:
+  - Use
+  props:
+    expanded: true
+  error: 'lc_button has no expanded: option; did you mean aria: { expanded: true }?'
+  tsx: LcButton has no expanded prop; did you mean aria-expanded={true}?
+- helper: lc_dialog
+  props:
+    title: x
+  error: 'missing keyword: :id'
+  tsx: LcDialog needs the id prop
+- helper: lc_button
+  args:
+  - x
+  props:
+    elevated: true
+    variant: glass
+  error: 'elevated: lifts a button off what is behind it; a glass one already floats'
+  tsx: elevated lifts a button off what is behind it; a glass one already floats
+- helper: lc_button
+  args:
+  - x
+  props:
+    form_attributes: {}
+  error: 'lc_button has no form_attributes: option; lc_button_to takes it'
+  tsx: LcButton has no formAttributes prop; LcButtonTo takes it
+- helper: lc_tabs
+  props:
+    id: t
+    label: T
+    list:
+      id: l
+  error: 'lc_tabs has no list: option; did you mean list_attributes:?'
+  tsx: LcTabs has no list prop; did you mean listAttributes?
+- helper: lc_button
+  args:
+  - x
+  props:
+    available_at: x
+  error: 'available_at: must be a Time'
+  tsx: 'LcButton: availableAt must be a Date'

@@ -15,9 +15,9 @@ section, from which the CHANGELOG's Upgrade checklist is built.
 
 One command per job. Run the narrowest check that proves a change:
 
-- `bin/test [paths]` runs the Ruby, bun and node tests by path (`test/foo_test.rb`, `packages/ui/html`,
-  `test/unit`), and with no path all of them. The ui-tsf tests need a tsf checkout beside this one
-  (`../tsf`) and are skipped, with a message, without it.
+- `bin/test [paths]` runs the Ruby, bun and node tests by path (`test/foo_test.rb`, `packages/ui/jsx`,
+  `test/unit`), and with no path all of them. The interop test also runs against tsf's own
+  `Html` when a tsf checkout is beside this one (`../tsf`), and without it still holds the marker.
 - `bin/lint [step]` runs RuboCop, Biome, Stylelint, the house rules (`test/house_rules.rb`) and tsc
   (`bin/lint types`). A house rule that allows a reason takes an `exception:` comment on the line or
   just above it, such as a `max-*` viewport query or a transition of a layout property. Write why,

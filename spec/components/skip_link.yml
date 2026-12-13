@@ -11,8 +11,10 @@ elements:
 arguments:
 - name: target
   doc: The id it skips to; "#main" by default
+  type: string
 options:
 - name: label
   doc: Its text
+  type: Child
   default:
     t: lostcoords.ui.skip_link.label

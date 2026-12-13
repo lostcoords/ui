@@ -35,12 +35,28 @@ elements:
 options:
 - name: id
   doc: The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by
+  type: string
   required: true
 - name: label
   doc: Names the dialog
+  type: Child
   required: true
 - name: size
   doc: Its width from sm up
   values:
   - md
   - lg
+arguments:
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_picker_panel
+- name: block
+  doc: Its content
+  type: Child
+  only:
+  - search
+  - tabs
+  - body
+  - footer

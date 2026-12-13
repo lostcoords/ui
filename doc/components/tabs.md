@@ -14,7 +14,7 @@ lc_tabs(id:, label:, value: nil, tab_param: nil, list_attributes: {}, **attribut
 
 TypeScript:
 
-`LcTabs`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcTabs`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTabs({
@@ -74,21 +74,14 @@ TypeScript:
 
 ```tsx
 <LcTabs id="my-tabs-tabs" label="Project" class="w-full">
-  {(tabs) => (
-    <>
-      {tabs.panel(
-        { label: "Overview" },
-        <LcText>Pages, members and recent changes.</LcText>,
-      )}
-      {tabs.panel(
-        { label: "Activity" },
-        <LcText tone="muted">Nothing new this week.</LcText>,
-      )}
-      {tabs.panel(
-        { label: "Settings" },
-        <LcSwitch label="Public project" name="project[public]" />,
-      )}
-    </>
-  )}
+  <LcTabs.Panel label="Overview">
+    <LcText>Pages, members and recent changes.</LcText>
+  </LcTabs.Panel>
+  <LcTabs.Panel label="Activity">
+    <LcText tone="muted">Nothing new this week.</LcText>
+  </LcTabs.Panel>
+  <LcTabs.Panel label="Settings">
+    <LcSwitch label="Public project" name="project[public]" />
+  </LcTabs.Panel>
 </LcTabs>
 ```

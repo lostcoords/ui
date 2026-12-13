@@ -1,5 +1,7 @@
 # module_preload: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: module_preload
+renderers:
+- rails
 helpers:
 - lc_module_preload_tags
 - lc_controller_preload_tags

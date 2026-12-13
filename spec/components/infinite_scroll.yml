@@ -1,5 +1,7 @@
 # infinite_scroll: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: infinite_scroll
+renderers:
+- rails
 classes:
 - lc-infinite-scroll
 slots:
@@ -16,12 +18,15 @@ arguments:
 - name: id
   doc: 'The list''s id, the same on every page: the next page is read from the element
     with it'
+  type: string
+  required: true
 - name: block
   doc: This page's items
 options:
 - name: next
   doc: 'The next page: its URL, nil on the last page, or a Pagy object (anything with
     page and next, and page_url if it has one)'
+  type: unknown
   required: true
 - name: as
   doc: The list element
@@ -31,10 +36,12 @@ options:
   - div
 - name: more_label
   doc: The link to the next page, shown while it loads and without JavaScript
+  type: Child
   default:
     t: lostcoords.ui.infinite_scroll.more
 - name: items_attributes
   doc: HTML attributes for the list element
+  type: Attributes
   default: {}
 - name: start
   doc: 'When the first page after this one loads: :auto as the link comes into view,
@@ -45,6 +52,7 @@ options:
 - name: page_param
   doc: 'The query parameter next: sets to the page number when it builds the URL from
     a Pagy object without page_url'
+  type: string
   default:
     string: page
 events:

@@ -27,29 +27,37 @@ elements:
 arguments:
 - name: label
   doc: 'Its text; "Copy" by default, "Share" with share:'
+  type: Child
 options:
 - name: value
   doc: The text it copies
+  type: string
 - name: source
   doc: 'The id of the element whose text it copies, instead of value:'
+  type: string
 - name: share
   doc: "{ title:, text:, url: } for the device's share sheet, where the browser has
     one; elsewhere it copies value:, which is url: or text: by default"
+  type: "{ title?: string; text?: string; url?: string }"
   allow_nil: true
 - name: copied_label
   doc: What it says once copied
+  type: Child
   default:
     t: lostcoords.ui.copy_button.copied
 - name: copied_status
   doc: 'What a screen reader hears once copied, such as "Link copied"; copied_label:
     by default. The button holds the width of its longest label, so a long status
     here keeps it narrow'
+  type: string
 - name: error_label
   doc: What it says when copying failed
+  type: Child
   default:
     t: lostcoords.ui.copy_button.retry
 - name: reset_after
   doc: Milliseconds before it reads as before
+  type: number
   default: 2000
 - name: icon_only
   doc: 'true for an icon button, ghost unless variant: says otherwise; the label stays
@@ -66,6 +74,7 @@ options:
 - name: icon
   doc: The Heroicon it rests on; document-duplicate to copy, arrow-up-on-square to
     share
+  type: IconName
 - name: block
   doc: Fills the width of its row
   flag: true
@@ -93,6 +102,7 @@ options:
 - name: button_attributes
   doc: 'Attributes for the <button> inside, such as disabled: or form:; class: and
     the rest land on the root around it and the fallback field'
+  type: Attributes
   default: {}
 events:
 - name: lc-copy:before-share

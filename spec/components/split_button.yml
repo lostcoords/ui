@@ -1,5 +1,7 @@
 # split_button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: split_button
+renderers:
+- rails
 classes:
 - lc-split-button
 - lc-split-button--block
@@ -14,11 +16,14 @@ elements:
 arguments:
 - name: label
   doc: The action's text, or rendered HTML
+  type: Child
+  required: true
 - name: items
   doc: The menu's lc_menu_option items
 options:
 - name: id
   doc: The panel's id
+  type: string
   required: true
 - name: align
   doc: How the panel lines up along its trigger's edge; start and end follow the writing
@@ -31,11 +36,14 @@ options:
   doc: 'Attributes for the panel, such as its width. class: and the rest land on the
     outer element: the host around the trigger and the panel, or the panel itself
     with trigger: false'
+  type: Attributes
   default: {}
 - name: href
   doc: Makes the action a link
+  type: string
 - name: menu_label
   doc: Names the toggle and its menu
+  type: Child
   default:
     t: lostcoords.ui.menu.label
 - name: variant
@@ -73,6 +81,7 @@ options:
   flag: true
 - name: icon
   doc: As on lc_button
+  type: IconName
 - name: icon_position
   doc: As on lc_button
   values:
@@ -80,9 +89,11 @@ options:
   - end
 - name: action_attributes
   doc: Attributes for the action
+  type: Attributes
   default: {}
 - name: toggle_attributes
   doc: Attributes for the toggle
+  type: Attributes
   default: {}
 removed:
 - name: menu_attributes

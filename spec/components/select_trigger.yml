@@ -20,12 +20,14 @@ elements:
 arguments:
 - name: value
   doc: The value it shows, which truncates
+  type: string | number
 - name: content
   doc: Its content in place of the value, such as a flag and a code
 options:
 - name: label
   doc: 'What the value is ("Currency"), so the name reads "Currency: EUR"; inside
     lc_field the field''s label names it instead'
+  type: Child
 - name: popup
   doc: 'What opens: menu for a short list that applies at once (aria-expanded), dialog
     for a long or searchable one'
@@ -58,6 +60,7 @@ options:
   flag: true
 - name: icon
   doc: A leading Heroicon
+  type: IconName
 - name: required
   doc: 'Set by a required lc_field''s **field, which gives it aria-required: a button
     takes no required attribute'

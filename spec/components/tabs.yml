@@ -21,17 +21,31 @@ elements:
 arguments:
 - name: label
   doc: The tab's text
+  type: Child
+  required: true
+  only:
+  - panel
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_tabs
+- name: block
+  doc: The panel's content
   only:
   - panel
 options:
 - name: id
   doc: The id each tab's and panel's id starts from
+  type: string
   required: true
 - name: label
   doc: Names the tab list
+  type: Child
   required: true
 - name: value
   doc: The value (or label) of the tab shown first; the first by default
+  type: string | number
   only:
   - lc_tabs
 - name: tab_param
@@ -39,13 +53,16 @@ options:
     as a tab is chosen (Back doesn''t walk through tabs), so a form in a panel that
     redirects back, or a reload, lands on the same tab; the tab shown first is the
     one the address names, unless value: says otherwise'
+  type: string
   only:
   - lc_tabs
 - name: list_attributes
   doc: Attributes for the tab list
+  type: Attributes
   default: {}
 - name: value
   doc: 'What lc_tabs'' value: and lc-tabs:change call it; its label by default'
+  type: string | number
   only:
   - panel
 events:

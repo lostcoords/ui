@@ -17,16 +17,22 @@ elements:
 arguments:
 - name: label
   doc: Its text, which the field shows once it is chosen
+  type: Child
+  required: true
 - name: value
   doc: What the form sends; the label by default
+  type: string | number
 options:
 - name: detail
   doc: A line under the label
+  type: Child
 - name: keywords
   doc: Words the browser filter matches without showing them
+  type: string
 - name: leading
   doc: Content before the label, such as an avatar, hidden from assistive technology
     so the label stays the name
+  type: Child
 - name: selected
   doc: Marks it chosen (aria-selected); lc_combobox marks the options its value names
     itself

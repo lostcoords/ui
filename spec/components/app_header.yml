@@ -39,6 +39,23 @@ arguments:
   doc: lc_nav_list's options; the label is "Main" unless given
   only:
   - nav
+- name: block
+  doc: Its links, or a block that gets the builder and adds them
+  type: Child
+  only:
+  - nav
+  parts: lc_nav_list
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_app_header
+- name: block
+  doc: Its content
+  type: Child
+  only:
+  - start
+  - actions
 options:
 - name: variant
   doc: 'The scrolled bar''s look: glass for a bar as wide as the page, bar for one
@@ -48,10 +65,12 @@ options:
   - bar
 - name: bar_attributes
   doc: Attributes for the bar, such as a max width
+  type: Attributes
   default: {}
 - name: transition_name
   doc: Names it for a view transition while one runs, so it stays put as the page
     changes; a named element is a backdrop root, so the name applies only then
+  type: string
 removed:
 - name: glass
   instead: 'use variant:'

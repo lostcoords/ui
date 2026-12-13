@@ -20,15 +20,20 @@ arguments:
 - name: pagy
   doc: A Pagy object, or anything with page and last (or pages); without a block or
     url:, its page_url(n) builds the links
+  type: unknown
 - name: block
   doc: Takes a page number and returns its URL
+  type: "(page: number) => string"
 options:
 - name: page
   doc: The current page, without a Pagy object
+  type: number
 - name: pages
   doc: How many pages there are, without a Pagy object
+  type: number
 - name: url
   doc: 'A URL with {page} where the number goes, such as projects_path(page: "{page}")'
+  type: string
 - name: slots
   doc: 'How many places the numbers and gaps take, as Pagy''s slots: (its own, else
     7); under 7 there is no first and last page and no gap'
@@ -37,5 +42,6 @@ options:
   default:
 - name: label
   doc: Names the navigation
+  type: Child
   default:
     t: lostcoords.ui.pagination.label

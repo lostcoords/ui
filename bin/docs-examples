@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# The docs' examples that have a TSX spelling, as JSON for packages/ui-tsf/docs_examples.test.tsx:
+# The docs' examples that have a TSX spelling, as JSON for packages/ui/jsx/docs_examples.test.tsx:
 # [{ id, tsx, html, divergent? }], where html is what the ERB writes, normalized as spec/cases are.
 ENGINE_ROOT = File.expand_path("..", __dir__)
 ENGINE_PATH = File.expand_path("../lib/lostcoords/ui/engine", __FILE__)

@@ -42,6 +42,7 @@ elements:
 options:
 - name: storage_key
   doc: The localStorage key that keeps the choice
+  type: string
   default:
     string: lostcoords_ui:theme
   only:
@@ -83,11 +84,13 @@ options:
 - name: nonce
   doc: true takes the request's Content Security Policy nonce; a string is the nonce;
     false renders none
+  type: boolean | string
   default: true
   only:
   - lc_theme_script
 - name: label
   doc: Names the group; toggle and switch are named Dark theme by default
+  type: Child
   only:
   - lc_theme_switcher
 - name: value
@@ -102,6 +105,7 @@ options:
 - name: name
   doc: Its radios' name, for a form of yours; numbered by default, so two switchers
     on a page stay two groups; the menu's id starts with it
+  type: string
   only:
   - lc_theme_switcher
 - name: persist_url
@@ -109,6 +113,7 @@ options:
     with the CSRF token when the page has one, for an app that keeps the theme in
     a cookie or its server prefs because its anonymous HTML is cached; a failure shows
     the request toast'
+  type: string
   only:
   - lc_theme_switcher
 - name: variant
@@ -130,6 +135,7 @@ options:
   - lc_theme_switcher
 - name: content
   doc: The colour the browser's bars take before the script reads the page's background
+  type: string
   default:
     string: "#ffffff"
   only:

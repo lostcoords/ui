@@ -17,6 +17,8 @@ arguments:
   doc: Its text; or pass a block
 - name: url
   doc: Where it goes; with a block it is the first argument
+  type: string
+  required: true
 options:
 - name: tone
   doc: 'Its colour: default is the text''s own, or muted or primary'

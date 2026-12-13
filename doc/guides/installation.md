@@ -115,10 +115,10 @@ You need [tsf](https://github.com/lostcoords/tsf) for the views, Tailwind CSS v4
 ## 1. Install the packages
 
 ```shell
-bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org
+bun add @lostcoords/ui htmx.org
 ```
 
-`@lostcoords/ui` is the stylesheet, the behaviour and the icons. `@lostcoords/ui-tsf` is the components. Both have one version, and it is the gem's.
+`@lostcoords/ui` is the stylesheet, the behaviour and the icons. `@lostcoords/ui/jsx` is the components. Both have one version, and it is the gem's.
 
 ## 2. Add the stylesheet
 
@@ -151,7 +151,7 @@ The [htmx guide](https://ui.lostcoords.com/htmx) covers what the host does for e
 
 ```tsx
 // app/layout.tsx
-import { LcToastRegion } from "@lostcoords/ui-tsf"
+import { LcToastRegion } from "@lostcoords/ui/jsx"
 
 <body hx-boost="true">
   {children}

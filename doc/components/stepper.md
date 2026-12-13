@@ -14,7 +14,7 @@ lc_stepper(label:, step: nil, value: nil, **attributes, &block)
 
 TypeScript:
 
-`LcStepper`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcStepper`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcStepper({ label, step = undefined, value = undefined, ...attributes, children })
@@ -36,7 +36,7 @@ lc_form_steps(id:, label:, step: nil, submit: nil, back_label: "Back", next_labe
 
 TypeScript:
 
-`LcFormSteps`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcFormSteps`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFormSteps({
@@ -76,4 +76,15 @@ Rails:
   <%= stepper.step "Payment" %>
   <%= stepper.step "Review" %>
 <% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcStepper label="Order progress" step={2} class="w-full max-w-lg">
+  <LcStepper.Step title="Cart" href="#my-stepper" />
+  <LcStepper.Step title="Shipping" href="#my-stepper" />
+  <LcStepper.Step title="Payment" />
+  <LcStepper.Step title="Review" />
+</LcStepper>
 ```

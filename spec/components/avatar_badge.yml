@@ -15,9 +15,12 @@ elements:
 arguments:
 - name: icon
   doc: A Heroicon name
+  type: IconName
+  required: true
 options:
 - name: label
   doc: Names it; a control needs one, and a mark without one is hidden
+  type: Child
 - name: as
   doc: 'span is a mark; button and label are 44px controls, and a label needs for:
     and shows the ring while the hidden input after it has focus'

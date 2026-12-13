@@ -1,5 +1,7 @@
 # modal_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: modal_frame
+renderers:
+- rails
 attributes:
 - data-lc-modal-frame
 elements:
@@ -8,6 +10,7 @@ elements:
 options:
 - name: id
   doc: The frame's id, which links name in data-turbo-frame
+  type: string
   default:
     string: modal
 aria:

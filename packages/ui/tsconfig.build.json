@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": false,
+    "resolveJsonModule": true,
+    "rootDir": ".",
+    "types": []
+  },
+  "include": ["jsx", "locales", "icons/icons.json"],
+  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/**/*.fixture.tsx"]
+}

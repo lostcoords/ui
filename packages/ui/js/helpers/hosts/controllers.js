@@ -31,6 +31,7 @@ export const CONTROLLERS = [
 export const MODULES = {
   "lostcoords/ui/helpers/tooltip": () => import("lostcoords/ui/helpers/tooltip"),
   "lostcoords/ui/helpers/collapsible": () => import("lostcoords/ui/helpers/collapsible"),
+  "lostcoords/ui/helpers/validate": () => import("lostcoords/ui/helpers/validate"),
   "lostcoords/ui/helpers/unsaved": () => import("lostcoords/ui/helpers/unsaved"),
   "lostcoords/ui/helpers/autofocus": () => import("lostcoords/ui/helpers/autofocus"),
   "lostcoords/ui/helpers/poll": () => import("lostcoords/ui/helpers/poll"),

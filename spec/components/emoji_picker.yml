@@ -30,24 +30,32 @@ controllers:
 elements:
 - tags:
   - div
+host:
+- lc_emoji_picker
 options:
 - name: name
   doc: The form field's name
+  type: string
   required: true
 - name: label
   doc: Names the group and the panel
+  type: Child
   required: true
 - name: value
   doc: The chosen emoji; with none, and no quick choices, the field is blank until
     one is picked
+  type: string
 - name: quick
   doc: A few choices shown as they are, native radios that work without JavaScript
+  type: readonly string[]
   default: []
 - name: recent
   doc: Emoji used lately
+  type: readonly string[]
   default: []
 - name: recent_scope
   doc: Remembers recent emoji in the browser under this name
+  type: string
 - name: auto_submit
   doc: Submits the form on a choice
   flag: true
@@ -58,11 +66,14 @@ options:
   - lg
 - name: catalog_url
   doc: Your own copy of the catalog; the engine serves one by default
+  type: string
 - name: trigger_attributes
   doc: Attributes for the button that opens the panel
+  type: Attributes
   default: {}
 - name: panel_attributes
   doc: Attributes for the panel
+  type: Attributes
   default: {}
 events:
 - name: lc-emoji-picker:change

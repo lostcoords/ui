@@ -2,7 +2,7 @@
 
 One component kit for Rails with Turbo and for TypeScript with htmx. On Rails, each `lc_*` helper
 renders a complete component: semantic HTML, the ARIA states a screen reader needs and the Stimulus
-wiring. In TypeScript, `@lostcoords/ui-tsf` writes the same components as JSX for
+wiring. In TypeScript, `@lostcoords/ui/jsx` writes the same components as JSX for
 [tsf](https://github.com/lostcoords/tsf), and the HTML is the same. One Tailwind v4 stylesheet
 styles both. The Rails engine plugs into Propshaft, importmap and `tailwindcss-rails`, and the
 TypeScript host is one browser script built with code splitting. The gem also ships the checks that
@@ -80,7 +80,7 @@ loading a page's modules in one round trip.
 ### TypeScript with htmx
 
 ```sh
-bun add @lostcoords/ui @lostcoords/ui-tsf htmx.org
+bun add @lostcoords/ui htmx.org
 ```
 
 ```css
@@ -98,7 +98,7 @@ import "@lostcoords/ui/hosts/htmx"
 Render the toast region once in the layout, then use the components:
 
 ```tsx
-import { LcButton, LcToastRegion } from "@lostcoords/ui-tsf"
+import { LcButton, LcToastRegion } from "@lostcoords/ui/jsx"
 
 <LcToastRegion id="lc-toasts" requests />
 <LcButton icon="plus" hx-post="/projects">Create project</LcButton>
@@ -290,6 +290,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/theme` | `setTheme(choice)`, `themeChoice()`, `resolveTheme(choice)` |
 | `lostcoords/ui/helpers/tooltip` | `delegateTooltips()` |
 | `lostcoords/ui/helpers/top_layer` | `showPopover(element)`, `hidePopover(element)` |
+| `@lostcoords/ui/jsx` | `SAFE` (`Symbol.for("lostcoords.html")`), `connectLocale`, `connectHost` |
 | `lostcoords/ui/helpers/viewport` | `isSheetViewport()`, `prefersReducedMotion()` |
 
 ### Writing a controller

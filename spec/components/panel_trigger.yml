@@ -10,6 +10,8 @@ arguments:
 - name: id
   doc: 'The id of the panel it opens, an lc_menu or lc_popover rendered with trigger:
     false'
+  type: string
+  required: true
 - name: attributes
   doc: 'Your element''s own attributes, merged with the wiring as a component merges
     them: class:, data: actions and aria-describedby add up'

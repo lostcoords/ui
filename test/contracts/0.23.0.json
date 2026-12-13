@@ -997,25 +997,12 @@
     "lc:modalchange"
   ],
   "javascript": {
-    "lostcoords/ui": [
-      "started"
-    ],
-    "lostcoords/ui/helpers/announce": [
-      "announce"
-    ],
-    "lostcoords/ui/helpers/catalog_picker": [
-      "CatalogPicker"
-    ],
-    "lostcoords/ui/helpers/collapsible": [
-      "delegateCollapsibles"
-    ],
-    "lostcoords/ui/helpers/confirm": [
-      "ask",
-      "confirm"
-    ],
-    "lostcoords/ui/helpers/copy": [
-      "delegateCopy"
-    ],
+    "lostcoords/ui": ["started"],
+    "lostcoords/ui/helpers/announce": ["announce"],
+    "lostcoords/ui/helpers/catalog_picker": ["CatalogPicker"],
+    "lostcoords/ui/helpers/collapsible": ["delegateCollapsibles"],
+    "lostcoords/ui/helpers/confirm": ["ask", "confirm"],
+    "lostcoords/ui/helpers/copy": ["delegateCopy"],
     "lostcoords/ui/helpers/dialog": [
       "anchorDialog",
       "closeDialog",
@@ -1023,12 +1010,8 @@
       "registerDialog",
       "showDialog"
     ],
-    "lostcoords/ui/helpers/disabled": [
-      "guardDisabled"
-    ],
-    "lostcoords/ui/helpers/dismiss_stack": [
-      "registerDismissable"
-    ],
+    "lostcoords/ui/helpers/disabled": ["guardDisabled"],
+    "lostcoords/ui/helpers/dismiss_stack": ["registerDismissable"],
     "lostcoords/ui/helpers/drag": [
       "nearest",
       "pace",
@@ -1037,63 +1020,22 @@
       "sheetDuration",
       "trackDrag"
     ],
-    "lostcoords/ui/helpers/floating_panel": [
-      "FloatingPanel"
-    ],
-    "lostcoords/ui/helpers/focus": [
-      "currentOpener",
-      "returnFocus",
-      "settleFocus"
-    ],
-    "lostcoords/ui/helpers/in_view": [
-      "delegateInView"
-    ],
-    "lostcoords/ui/helpers/modal_frame": [
-      "showAddress"
-    ],
-    "lostcoords/ui/helpers/morph": [
-      "keepThroughMorph"
-    ],
-    "lostcoords/ui/helpers/panels": [
-      "delegatePanels",
-      "panelFor"
-    ],
-    "lostcoords/ui/helpers/place": [
-      "place"
-    ],
-    "lostcoords/ui/helpers/requests": [
-      "delegateRequests",
-      "reportRequestFailure"
-    ],
-    "lostcoords/ui/helpers/root_language": [
-      "guardRootLanguage"
-    ],
-    "lostcoords/ui/helpers/snap_sheet": [
-      "isDrawnAsSheet",
-      "restingHeight"
-    ],
-    "lostcoords/ui/helpers/theme": [
-      "resolveTheme",
-      "setTheme",
-      "themeChoice"
-    ],
-    "lostcoords/ui/helpers/tooltip": [
-      "delegateTooltips"
-    ],
-    "lostcoords/ui/helpers/top_layer": [
-      "hidePopover",
-      "showPopover"
-    ],
-    "lostcoords/ui/helpers/viewport": [
-      "isSheetViewport",
-      "prefersReducedMotion"
-    ]
+    "lostcoords/ui/helpers/floating_panel": ["FloatingPanel"],
+    "lostcoords/ui/helpers/focus": ["currentOpener", "returnFocus", "settleFocus"],
+    "lostcoords/ui/helpers/in_view": ["delegateInView"],
+    "lostcoords/ui/helpers/modal_frame": ["showAddress"],
+    "lostcoords/ui/helpers/morph": ["keepThroughMorph"],
+    "lostcoords/ui/helpers/panels": ["delegatePanels", "panelFor"],
+    "lostcoords/ui/helpers/place": ["place"],
+    "lostcoords/ui/helpers/requests": ["delegateRequests", "reportRequestFailure"],
+    "lostcoords/ui/helpers/root_language": ["guardRootLanguage"],
+    "lostcoords/ui/helpers/snap_sheet": ["isDrawnAsSheet", "restingHeight"],
+    "lostcoords/ui/helpers/theme": ["resolveTheme", "setTheme", "themeChoice"],
+    "lostcoords/ui/helpers/tooltip": ["delegateTooltips"],
+    "lostcoords/ui/helpers/top_layer": ["hidePopover", "showPopover"],
+    "lostcoords/ui/helpers/viewport": ["isSheetViewport", "prefersReducedMotion"]
   },
-  "requests": [
-    "lc_infinite_scroll_page?",
-    "lc_touched_fields",
-    "lc_validating?"
-  ],
+  "requests": ["lc_infinite_scroll_page?", "lc_touched_fields", "lc_validating?"],
   "deprecations": [],
   "browsers": {
     "safari": 17.5,

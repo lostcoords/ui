@@ -45,8 +45,21 @@ elements:
 arguments:
 - name: label
   doc: Names the button, which closes the sheet
+  type: Child
+  required: true
   only:
   - close
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_sheet
+- name: block
+  doc: Its content
+  type: Child
+  only:
+  - header
+  - footer
 options:
 - name: detents
   doc: 'Where a phone sheet rests: fit is its content''s height, large fills the screen,
@@ -81,6 +94,7 @@ options:
   doc: 'With open:, the address the page takes as the sheet arrives on a visit of
     its own: the page behind it, so a reload or a save''s refresh shows that page.
     Loaded into a frame by a link, it leaves the address alone'
+  type: string
 - name: keep_in_frame
   doc: With open:, closing leaves it where it arrived, frame and all, for its trigger
     to open again

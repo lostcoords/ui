@@ -14,7 +14,7 @@ lc_description_list(**attributes, &block)
 
 TypeScript:
 
-`LcDescriptionList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcDescriptionList`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDescriptionList({ ...attributes, children })
@@ -22,7 +22,7 @@ LcDescriptionList({ ...attributes, children })
 
 Parts:
 
-- `list.item(term, detail = nil, **attributes, &block)`
+- `list.item(term, content = nil, **attributes, &block)`
 
 ## Examples
 
@@ -49,16 +49,11 @@ TypeScript:
 <LcCard class="w-full">
   <LcHeading level={3} size="subheading">Workspace</LcHeading>
   <LcDescriptionList>
-    {(list) => (
-      <>
-        {list.item({ term: "Owner", detail: "Ada Baker" })}
-        {list.item(
-          { term: "Plan" },
-          <LcBadge tone="primary">Team</LcBadge>,
-        )}
-        {list.item({ term: "Created", detail: "March 4, 2026" })}
-      </>
-    )}
+    <LcDescriptionList.Item term="Owner">Ada Baker</LcDescriptionList.Item>
+    <LcDescriptionList.Item term="Plan">
+      <LcBadge tone="primary">Team</LcBadge>
+    </LcDescriptionList.Item>
+    <LcDescriptionList.Item term="Created">March 4, 2026</LcDescriptionList.Item>
   </LcDescriptionList>
 </LcCard>
 ```

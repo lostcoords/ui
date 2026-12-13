@@ -300,6 +300,7 @@ It skips an element that is hidden, disabled, inert or behind a modal dialog, an
 
 | Module | Exports |
 | --- | --- |
+| `@lostcoords/ui/jsx` | SAFE: Symbol.for("lostcoords.html"), the marker of HTML a JSX runtime writes as it is; connectLocale(() => locale, overrides?) and connectHost(() => host): what a render reads, called at render time |
 | `lostcoords/ui` | started(): resolves once every behaviour the page asked for has started |
 | `lostcoords/ui/helpers/announce` | announce(text, politeness): says text to screen readers |
 | `lostcoords/ui/helpers/catalog_picker` | CatalogPicker: a controller to extend for a picker over a long catalog, in an lc_picker_panel |

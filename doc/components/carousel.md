@@ -14,7 +14,7 @@ lc_carousel(label:, start: 0, dots: true, previous_label: "Previous slide", next
 
 TypeScript:
 
-`LcCarousel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcCarousel`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCarousel({

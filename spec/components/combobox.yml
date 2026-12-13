@@ -43,29 +43,37 @@ elements:
 options:
 - name: id
   doc: The text field's id; its listbox, panel and results take it as their prefix
+  type: string
   required: true
 - name: name
   doc: 'The form field''s name, which the chosen option''s value is sent under; multiple:
     adds []'
+  type: string
 - name: label
   doc: Names the field and its options; inside lc_field, with the field's id, the
     field's label does
+  type: Child
 - name: choices
   doc: 'Options filtered in the browser: strings, [label, value], or [label, value,
     { detail:, keywords:, leading:, data: }], where data: and other attributes reach
     the option. Without JavaScript they are a native select'
+  type: readonly unknown[]
 - name: src
   doc: The URL the field loads its options from as the person types, with the text
     in param:, answered with lc_combobox_results
+  type: string
 - name: param
   doc: The text's query parameter
+  type: string
   default:
     string: q
 - name: value
   doc: 'The chosen value, or a list with multiple:. With src: the field can''t look
     up its label: pass [label, value], or a list of them'
+  type: string | number | readonly (string | number)[]
 - name: placeholder
   doc: The field's placeholder
+  type: string
 - name: free_text
   doc: Keeps text that matches no option, and sends it as the value
   flag: true
@@ -74,10 +82,12 @@ options:
   flag: true
 - name: empty
   doc: The note when nothing matches; %{query} stands for the text
+  type: Child
   default:
     t: lostcoords.ui.combobox.empty
 - name: icon
   doc: A leading Heroicon
+  type: IconName
 - name: size
   doc: The field's height
   values:
@@ -89,6 +99,7 @@ options:
   doc: 'Attributes for the text field beyond its aria: and its own (required:, disabled:,
     autofocus:), which reach it as keywords, such as its data:; class: and the rest
     place the root'
+  type: Attributes
   default: {}
 events:
 - name: lc-combobox:change
@@ -143,3 +154,8 @@ aria:
   doc: Each option, aria-selected while it is chosen
 - name: role=status
   doc: Reads out how many options match
+arguments:
+- name: block
+  doc: 'The lc_combobox_option rows, or none when choices: are given'
+  only:
+  - lc_combobox

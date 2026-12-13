@@ -14,7 +14,7 @@ lc_emoji_picker(name:, label:, value: nil, quick: [], recent: [], recent_scope: 
 
 TypeScript:
 
-`LcEmojiPicker`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcEmojiPicker`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcEmojiPicker({
@@ -57,7 +57,7 @@ lc_picker_panel(id:, label:, size: :md, **attributes, &block)
 
 TypeScript:
 
-`LcPickerPanel`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcPickerPanel`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPickerPanel({ id, label, size = "md", ...attributes, children })
@@ -90,4 +90,16 @@ Rails:
 ```erb
 <%# The docs are a static export, so they point the picker at an exported copy of the catalog. An app leaves catalog_url: out: the engine serves it. Its code and the catalog wait for the first press. %>
 <%= lc_emoji_picker name: "project[emoji]", value: "✨", quick: %w[🥝 🍣 🍜 ☕], label: "Choose an emoji", catalog_url: "/emoji-catalog.html" %>
+```
+
+TypeScript:
+
+```tsx
+<LcEmojiPicker
+  name="project[emoji]"
+  value="✨"
+  quick={["🥝", "🍣", "🍜", "☕"]}
+  label="Choose an emoji"
+  catalogUrl="/emoji-catalog.html"
+/>
 ```

@@ -281,12 +281,7 @@
     "lc-target",
     "lc-target-room"
   ],
-  "variants": [
-    "lc-disabled",
-    "lc-enabled",
-    "lc-pending",
-    "lc-selected"
-  ],
+  "variants": ["lc-disabled", "lc-enabled", "lc-pending", "lc-selected"],
   "slots": [
     "alert",
     "alert-actions",

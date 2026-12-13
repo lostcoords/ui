@@ -22,10 +22,12 @@ arguments:
 options:
 - name: as
   doc: The element
+  type: string
   default: ul
 - name: item
   doc: A CSS selector for the rows that close when a refresh drops them, where they
     are not the list's own children ("li:has(> h3), h3 + ul > li")
+  type: string
 aria:
 - name: inert
   doc: A row that is closing is inert, so focus and the pointer pass it by; one that

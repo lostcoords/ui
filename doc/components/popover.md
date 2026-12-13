@@ -14,7 +14,7 @@ lc_popover(label:, title: nil, id:, align: :end, panel_attributes: {}, side: :bo
 
 TypeScript:
 
-`LcPopover`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcPopover`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPopover({
@@ -64,7 +64,7 @@ lc_popover_trigger_attributes(id, **attributes)
 
 TypeScript:
 
-`LcPopoverTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcPopoverTriggerAttributes`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPopoverTriggerAttributes({ id, ...attributes })

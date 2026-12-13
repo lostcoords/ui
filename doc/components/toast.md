@@ -14,11 +14,11 @@ lc_toast(message = nil, tone: :default, timeout: nil, dismissible: nil, undo: ni
 
 TypeScript:
 
-`LcToast`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToast`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToast({
-  message,
+  children,
   tone = "default",
   timeout = undefined,
   dismissible = undefined,
@@ -27,7 +27,6 @@ LcToast({
   undoMethod = "post",
   undoParams = undefined,
   ...attributes,
-  children,
 })
 ```
 
@@ -51,7 +50,7 @@ lc_toast_region(placement: :bottom_end, mobile_placement: nil, variant: :glass, 
 
 TypeScript:
 
-`LcToastRegion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToastRegion`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToastRegion({
@@ -93,5 +92,5 @@ Rails:
 TypeScript:
 
 ```tsx
-<LcToast message="Project saved." tone="success" timeout={0} />
+<LcToast tone="success" timeout={0}>Project saved.</LcToast>
 ```

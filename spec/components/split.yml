@@ -9,6 +9,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: The main column, then the aside
 options:
 - name: aside
   doc: 'The aside''s width from lg: 16rem, 20rem or 24rem'
@@ -19,4 +22,5 @@ options:
   default: md
 - name: as
   doc: The element
+  type: string
   default: div

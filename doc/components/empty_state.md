@@ -14,7 +14,7 @@ lc_empty_state(title: nil, text: nil, icon: nil, media: nil, level: 2, padding: 
 
 TypeScript:
 
-`LcEmptyState`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcEmptyState`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcEmptyState({

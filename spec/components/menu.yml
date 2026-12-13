@@ -14,10 +14,12 @@ elements:
 options:
 - name: label
   doc: Names the menu, and is the button trigger's text
+  type: Child
   default:
     t: lostcoords.ui.menu.label
 - name: id
   doc: The panel's id
+  type: string
   required: true
 - name: align
   doc: How the panel lines up along its trigger's edge; start and end follow the writing
@@ -30,6 +32,7 @@ options:
   doc: 'Attributes for the panel, such as its width. class: and the rest land on the
     outer element: the host around the trigger and the panel, or the panel itself
     with trigger: false'
+  type: Attributes
   default: {}
 - name: side
   doc: The edge of its trigger it opens from; a panel that doesn't fit flips
@@ -67,10 +70,12 @@ options:
   default: md
 - name: icon
   doc: The icon trigger's Heroicon
+  type: IconName
   default:
     string: ellipsis-vertical
 - name: trigger_attributes
   doc: Attributes for the default trigger
+  type: Attributes
   default: {}
 events:
 - name: lc-menu:before-open
@@ -143,3 +148,9 @@ aria:
   doc: On an option with shortcut:, its key; mod is said as both Control and Meta
 - name: role=group
   doc: lc_menu_group, named by its label
+arguments:
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_menu

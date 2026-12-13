@@ -97,6 +97,8 @@ if (registered === false && !htmx.config.extensions?.includes("lc"))
   )
 
 host.use({
+  morph: (element, counterpart) =>
+    htmx.swap({ text: counterpart.outerHTML, target: element, swap: "outerMorph" }),
   visit: (url, { action } = {}) =>
     htmx
       .ajax("GET", url, {

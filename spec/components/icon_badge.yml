@@ -26,6 +26,7 @@ arguments:
 options:
 - name: icon
   doc: A Heroicon name; content or a block takes an emoji or a glyph of your own
+  type: IconName
 - name: size
   doc: A name, or any step of the spacing scale (7); it sets --lc-icon-badge-size
     and the glyph is a share of it

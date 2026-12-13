@@ -9,16 +9,23 @@ slots:
 elements:
 - tags:
   - fieldset
+arguments:
+- name: block
+  doc: The controls it names
 options:
 - name: legend
   doc: Names the group
+  type: Child
   required: true
 - name: id
   doc: With an id, aria-describedby points at the hint and error
+  type: string
 - name: hint
   doc: As on lc_field
+  type: Child
 - name: error
   doc: As on lc_field; marks the fieldset data-invalid
+  type: Child
 - name: size
   doc: As on lc_field
   values:
@@ -27,3 +34,4 @@ options:
 - name: skip_if
   doc: 'A CSS selector: inside lc_form_steps, while it matches in the form the fieldset
     is hidden and disabled, so its fields neither stop Next nor submit'
+  type: string

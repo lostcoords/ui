@@ -25,6 +25,7 @@ elements:
 options:
 - name: label
   doc: Names the bar, above it, and to a screen reader
+  type: Child
   required: true
 - name: value
   doc: How far it has got; nil is indeterminate, for work whose length is unknown
@@ -39,6 +40,7 @@ options:
 - name: value_text
   doc: What the value reads, beside the label and to a screen reader, such as "3 of
     10 lessons"; the percentage by default, false for none
+  type: Child
   allow_nil: true
 - name: tone
   doc: The fill's colour role
@@ -59,7 +61,9 @@ options:
   flag: true
 - name: label_attributes
   doc: Attributes of the label
+  type: Attributes
   default: {}
 - name: bar_attributes
   doc: Attributes of the <progress>
+  type: Attributes
   default: {}

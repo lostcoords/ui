@@ -14,7 +14,7 @@ lc_field(label:, id:, hint: nil, error: nil, required: false, optional: false, s
 
 TypeScript:
 
-`LcField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcField`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcField({
@@ -48,7 +48,7 @@ lc_fieldset(legend:, id: nil, hint: nil, error: nil, size: :md, skip_if: nil, **
 
 TypeScript:
 
-`LcFieldset`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcFieldset`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFieldset({
@@ -80,7 +80,7 @@ lc_error_summary(errors, title: "There is a problem", **attributes)
 
 TypeScript:
 
-`LcErrorSummary`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcErrorSummary`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcErrorSummary({ errors, title = "There is a problem", ...attributes })
@@ -98,7 +98,7 @@ lc_form_with(variant: :default, padding: :md, gap: nil, html: {}, validate: fals
 
 TypeScript:
 
-`LcFormWith`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcFormWith`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFormWith({
@@ -138,7 +138,7 @@ lc_file_drop(name: nil, title:, hint: nil, button: nil, icon: "arrow-up-tray", a
 
 TypeScript:
 
-`LcFileDrop`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcFileDrop`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcFileDrop({

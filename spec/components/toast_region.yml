@@ -40,6 +40,9 @@ controllers:
 elements:
 - tags:
   - div
+arguments:
+- name: block
+  doc: Toasts to show on load
 options:
 - name: placement
   doc: The edge toasts stack at

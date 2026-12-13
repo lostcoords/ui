@@ -14,7 +14,7 @@ lc_select(choices = nil, name: nil, value: nil, prompt: nil, include_blank: fals
 
 TypeScript:
 
-`LcSelect`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSelect`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSelect({

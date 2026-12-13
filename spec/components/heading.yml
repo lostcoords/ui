@@ -81,7 +81,9 @@ options:
   doc: true links it to itself (it needs id:); an id links it to an element around
     it, such as its <section>, which a plain element takes as data-lc-anchor-target
     to keep sticky chrome off its top edge when the link scrolls to it
+  type: boolean | string
   default: false
 - name: as
   doc: Sets text in a heading role without making it a heading, such as an amount
     in a row (:span)
+  type: string

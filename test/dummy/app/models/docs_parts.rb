@@ -15,7 +15,7 @@ module DocsParts
   Part = Data.define(:owner, :builder, :receiver, :name, :parameters) do
     def signature = KitBuilders.signature("#{receiver}.#{name}", parameters, component, taker)
     def inputs = KitBuilders.inputs(method, component, taker)
-    def tsx_signature = KitBuilders.tsx_signature("#{receiver}.#{name}", method, component, taker)
+    def tsx_signature = KitBuilders.tsx_signature("#{DocsTsx.pascal(owner)}.#{DocsTsx.pascal(name)}", method, component, taker)
     def tsx_inputs = KitBuilders.tsx_inputs(inputs, component, taker)
     def method = Lostcoords::Ui::Parts.const_get(builder).instance_method(name)
     def component = Lostcoords::Ui::Component.for(owner)

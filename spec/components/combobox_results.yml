@@ -13,3 +13,4 @@ options:
 - name: id
   doc: The combobox's id; by default the frame the request names in its Turbo-Frame
     header
+  type: string

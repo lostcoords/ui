@@ -1,5 +1,7 @@
 # docs_shell: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: docs_shell
+renderers:
+- rails
 classes:
 - lc-docs-shell
 slots:
@@ -22,20 +24,25 @@ elements:
 options:
 - name: navigation
   doc: The sidebar, usually lc_nav_list; below lg it fills a menu above the page
+  type: Child
   required: true
 - name: contents
   doc: The column beside the page from xl, usually lc_toc; it stacks whatever you
     pass, such as a toc above a list of related pages
+  type: Child
 - name: menu_label
   doc: Names the menu that holds the navigation below lg
+  type: Child
   default:
     t: lostcoords.ui.docs_shell.menu
 - name: sidebar_label
   doc: Names the sidebar
+  type: Child
   default:
     t: lostcoords.ui.docs_shell.sidebar
 - name: main_attributes
   doc: Attributes for the <main>, such as a max width for a reading page
+  type: Attributes
   default: {}
 aria:
 - name: "<aside>"

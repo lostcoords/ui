@@ -19,13 +19,18 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: Its items
 options:
 - name: label
   doc: Names the group
+  type: Child
   required: true
 - name: name
   doc: Makes its items native radios inside labels, which bring their own arrows,
     form value and reset
+  type: string
 - name: selection
   doc: 'kit has the group keep its own choice (arrows, a click, Space on the checked
     one); app leaves it to your controller: the items are buttons carrying aria-checked
@@ -35,6 +40,7 @@ options:
   - app
 - name: value
   doc: The selected item's value; a button group without one starts with nothing selected
+  type: string | number
 - name: as
   doc: ":nav makes its items links, the current one marked with aria-current"
   values:

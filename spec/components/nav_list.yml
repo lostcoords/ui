@@ -51,21 +51,42 @@ elements:
   only:
   - group
 arguments:
-- name: label
-  doc: The link's text; or pass the URL alone and a block
+- name: content
+  doc: The link's text; or the link's own content, in place of its icon, label and
+    count (HTML, not text)
+  type: Child
   only:
   - link
 - name: url
   doc: Where it goes
+  type: string
   only:
   - link
 - name: title
   doc: Names the group, above its links
+  type: Child
+  required: true
   only:
   - group
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_nav_list
+- name: block
+  doc: Its links, or a block that gets the builder and adds them
+  type: Child
+  only:
+  - group
+- name: block
+  doc: Its content, instead of a label
+  only:
+  - link
+  replaces: content
 options:
 - name: label
   doc: Names the navigation
+  type: Child
   required: true
 - name: orientation
   doc: vertical is a column of links; horizontal lays them in one row that scrolls
@@ -125,13 +146,16 @@ options:
   default:
 - name: transition_name
   doc: Names it for a view transition while one runs (see lc_app_header)
+  type: string
 - name: current_path
   doc: 'The path of the page the reader is on, which a link with current: auto compares
     its URL with; the request''s path by default'
+  type: string
   only:
   - lc_nav_list
 - name: icon
   doc: A Heroicon before the label
+  type: IconName
   only:
   - link
 - name: current
@@ -145,6 +169,7 @@ options:
   - link
 - name: count
   doc: A muted number after the label
+  type: string | number
   only:
   - link
 removed:

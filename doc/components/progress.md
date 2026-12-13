@@ -14,7 +14,7 @@ lc_progress(label:, value: nil, max: 100, value_text: nil, tone: :default, size:
 
 TypeScript:
 
-`LcProgress`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcProgress`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcProgress({
@@ -51,7 +51,7 @@ lc_meter(label:, value:, min: 0, max: 100, low: nil, high: nil, optimum: nil, va
 
 TypeScript:
 
-`LcMeter`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMeter`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMeter({

@@ -14,7 +14,7 @@ lc_theme_switcher(label: nil, value: nil, name: nil, persist_url: nil, variant: 
 
 TypeScript:
 
-`LcThemeSwitcher`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcThemeSwitcher`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeSwitcher({
@@ -45,7 +45,7 @@ lc_theme_script(storage_key: "lostcoords_ui:theme", choice: nil, default: :syste
 
 TypeScript:
 
-`LcThemeScript`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcThemeScript`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeScript({
@@ -78,7 +78,7 @@ lc_theme_color_meta_tag(content: "#ffffff", **attributes)
 
 TypeScript:
 
-`LcThemeColorMetaTag`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcThemeColorMetaTag`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcThemeColorMetaTag({ content = "#ffffff", ...attributes })

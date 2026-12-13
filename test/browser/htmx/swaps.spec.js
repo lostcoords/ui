@@ -221,4 +221,15 @@ test.describe("the signals", () => {
       incoming: false,
     })
   })
+
+  test("live validation morphs the changed field's group from the server's answer, under htmx", async ({
+    page,
+  }) => {
+    const input = page.locator("#live-name")
+    await input.fill("x")
+    await input.press("Tab")
+    await expect(page.locator("#live-name-error")).toHaveText("Name can't be blank")
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+    await expect(input).toHaveValue("x")
+  })
 })

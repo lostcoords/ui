@@ -60,21 +60,29 @@ controllers:
 elements:
 - tags:
   - div
+arguments:
+- name: block
+  doc: The groups and results, when they are rendered with the page instead of requested
 options:
 - name: label
   doc: Names the dialog and the field
+  type: Child
   required: true
 - name: src
   doc: The URL the field requests as the user types, with the query in param:, answered
     with lc_search_group and lc_search_result
+  type: string
 - name: param
   doc: The query's parameter
+  type: string
   default:
     string: q
 - name: placeholder
   doc: 'The field''s placeholder; label: by default'
+  type: string
 - name: trigger_label
   doc: The trigger's text, which names it
+  type: Child
   default:
     t: lostcoords.ui.search.trigger
 - name: variant
@@ -86,16 +94,19 @@ options:
   - plain
 - name: empty
   doc: The note for a query with no results; %{query} stands for the query
+  type: Child
   default:
     t: lostcoords.ui.search.empty
 - name: shortcut
   doc: 'The page-wide key that opens it: a letter or digit with a modifier, mod being
     ⌘ on Apple platforms and Ctrl elsewhere; nil drops it'
+  type: string
   allow_nil: true
   default:
     string: mod+k
 - name: id
   doc: The dialog's id, for a page with two searches
+  type: string
   default:
     string: lc-search
 - name: history

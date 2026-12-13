@@ -318,12 +318,7 @@
     "lc-target",
     "lc-target-room"
   ],
-  "variants": [
-    "lc-disabled",
-    "lc-enabled",
-    "lc-pending",
-    "lc-selected"
-  ],
+  "variants": ["lc-disabled", "lc-enabled", "lc-pending", "lc-selected"],
   "slots": [
     "alert",
     "alert-actions",
@@ -924,25 +919,12 @@
     "lc:modalchange"
   ],
   "javascript": {
-    "lostcoords/ui": [
-      "started"
-    ],
-    "lostcoords/ui/helpers/announce": [
-      "announce"
-    ],
-    "lostcoords/ui/helpers/catalog_picker": [
-      "CatalogPicker"
-    ],
-    "lostcoords/ui/helpers/collapsible": [
-      "delegateCollapsibles"
-    ],
-    "lostcoords/ui/helpers/confirm": [
-      "ask",
-      "confirm"
-    ],
-    "lostcoords/ui/helpers/copy": [
-      "delegateCopy"
-    ],
+    "lostcoords/ui": ["started"],
+    "lostcoords/ui/helpers/announce": ["announce"],
+    "lostcoords/ui/helpers/catalog_picker": ["CatalogPicker"],
+    "lostcoords/ui/helpers/collapsible": ["delegateCollapsibles"],
+    "lostcoords/ui/helpers/confirm": ["ask", "confirm"],
+    "lostcoords/ui/helpers/copy": ["delegateCopy"],
     "lostcoords/ui/helpers/dialog": [
       "anchorDialog",
       "closeDialog",
@@ -950,45 +932,17 @@
       "registerDialog",
       "showDialog"
     ],
-    "lostcoords/ui/helpers/disabled": [
-      "guardDisabled"
-    ],
-    "lostcoords/ui/helpers/dismiss_stack": [
-      "registerDismissable"
-    ],
-    "lostcoords/ui/helpers/drag": [
-      "sheetDuration"
-    ],
-    "lostcoords/ui/helpers/floating_panel": [
-      "FloatingPanel"
-    ],
-    "lostcoords/ui/helpers/focus": [
-      "currentOpener",
-      "returnFocus",
-      "settleFocus"
-    ],
-    "lostcoords/ui/helpers/morph": [
-      "keepThroughMorph"
-    ],
-    "lostcoords/ui/helpers/place": [
-      "place"
-    ],
-    "lostcoords/ui/helpers/theme": [
-      "resolveTheme",
-      "setTheme",
-      "themeChoice"
-    ],
-    "lostcoords/ui/helpers/tooltip": [
-      "delegateTooltips"
-    ],
-    "lostcoords/ui/helpers/top_layer": [
-      "hidePopover",
-      "showPopover"
-    ],
-    "lostcoords/ui/helpers/viewport": [
-      "isSheetViewport",
-      "prefersReducedMotion"
-    ]
+    "lostcoords/ui/helpers/disabled": ["guardDisabled"],
+    "lostcoords/ui/helpers/dismiss_stack": ["registerDismissable"],
+    "lostcoords/ui/helpers/drag": ["sheetDuration"],
+    "lostcoords/ui/helpers/floating_panel": ["FloatingPanel"],
+    "lostcoords/ui/helpers/focus": ["currentOpener", "returnFocus", "settleFocus"],
+    "lostcoords/ui/helpers/morph": ["keepThroughMorph"],
+    "lostcoords/ui/helpers/place": ["place"],
+    "lostcoords/ui/helpers/theme": ["resolveTheme", "setTheme", "themeChoice"],
+    "lostcoords/ui/helpers/tooltip": ["delegateTooltips"],
+    "lostcoords/ui/helpers/top_layer": ["hidePopover", "showPopover"],
+    "lostcoords/ui/helpers/viewport": ["isSheetViewport", "prefersReducedMotion"]
   },
   "deprecations": [],
   "browsers": {

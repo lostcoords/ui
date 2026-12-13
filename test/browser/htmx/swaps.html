@@ -29,3 +29,11 @@
 <!-- tabs -->
 </section>
 <button type="button" id="morph" hx-get="/fx/morph.html" hx-target="#morph-area" hx-swap="innerMorph">Morph</button>
+
+<form id="live" action="/fx/validate" method="post" data-lc-validate>
+  <div class="lc-field" data-slot="field">
+    <label for="live-name">Name</label>
+    <input id="live-name" name="name" aria-describedby="live-name-error">
+    <p id="live-name-error" data-slot="field-error" hidden></p>
+  </div>
+</form>

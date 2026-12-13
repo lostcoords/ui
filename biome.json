@@ -8,11 +8,11 @@
   "files": {
     "includes": [
       "packages/ui/js/**/*.js",
-      "packages/ui/html/**/*.{ts,tsx}",
-      "!packages/ui/html/generated",
+      "packages/ui/jsx/**/*.{ts,tsx}",
+      "!packages/ui/jsx/generated",
       "packages/ui/check/**/*.ts",
       "!packages/ui/check/generated",
-      "!packages/ui-tsf/generated",
+      "!packages/ui/locales",
       "test/dummy/app/javascript/**/*.js",
       "test/browser/**/*.js",
       "lib/**/*.mjs",
@@ -41,11 +41,11 @@
   },
   "overrides": [
     {
-      "includes": ["packages/ui/html/**/*.{ts,tsx}", "packages/ui/check/**/*.ts"],
+      "includes": ["packages/ui/jsx/**/*.{ts,tsx}", "packages/ui/check/**/*.ts"],
       "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
     },
     {
-      "includes": ["packages/ui/html/**/*.tsx"],
+      "includes": ["packages/ui/jsx/**/*.tsx"],
       "linter": {
         "rules": {
           "correctness": { "noUnusedImports": "off" },

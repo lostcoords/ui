@@ -19,8 +19,10 @@ arguments:
 options:
 - name: name
   doc: The form field's name
+  type: string
 - name: value
   doc: The text, instead of content or a block
+  type: string
 - name: autogrow
   doc: Grows with its text
   flag: true

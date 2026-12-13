@@ -14,7 +14,7 @@ lc_search(label:, src: nil, param: "q", placeholder: nil, trigger_label: "Search
 
 TypeScript:
 
-`LcSearch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSearch`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearch({
@@ -62,7 +62,7 @@ lc_search_group(title, **attributes, &block)
 
 TypeScript:
 
-`LcSearchGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSearchGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearchGroup({ title, ...attributes, children })
@@ -78,7 +78,7 @@ lc_search_result(title, url, detail: nil, icon: nil, keywords: nil, **attributes
 
 TypeScript:
 
-`LcSearchResult`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSearchResult`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSearchResult({

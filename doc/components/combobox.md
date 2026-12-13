@@ -14,7 +14,7 @@ lc_combobox(id:, name: nil, label: nil, choices: nil, src: nil, param: "q", valu
 
 TypeScript:
 
-`LcCombobox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcCombobox`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcCombobox({
@@ -61,6 +61,22 @@ Rails:
 lc_combobox_option(label, value = label, detail: nil, keywords: nil, leading: nil, selected: false, **attributes)
 ```
 
+TypeScript:
+
+`LcComboboxOption`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcComboboxOption({
+  label,
+  value,
+  detail = undefined,
+  keywords = undefined,
+  leading = undefined,
+  selected = false,
+  ...attributes,
+})
+```
+
 - `detail:` A line under the label
 - `keywords:` Words the browser filter matches without showing them
 - `leading:` Content before the label, such as an avatar, hidden from assistive technology so the label stays the name
@@ -72,6 +88,14 @@ Rails:
 
 ```ruby
 lc_combobox_results(id: nil, **attributes, &block)
+```
+
+TypeScript:
+
+`LcComboboxResults`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcComboboxResults({ id = undefined, ...attributes, children })
 ```
 
 - `id:` The combobox's id; by default the frame the request names in its Turbo-Frame header

@@ -54,24 +54,35 @@ elements:
   - form_with
   only:
   - actions
+host:
+- lc_table
 arguments:
 - name: block
-  doc: The table's rows; it yields a builder for sort links, row selection and the
-    actions bar
+  doc: The table's rows, with the parts for sort links, row selection and the actions
+    bar
+  type: Child
 - name: label
   doc: The column's heading
+  type: Child
+  required: true
   only:
   - sort
 - name: key
   doc: What the sort parameter says for this column
+  type: string
+  required: true
   only:
   - sort
 - name: value
   doc: What the row's checkbox submits, such as the record's id
+  type: string | number
+  required: true
   only:
   - select
 - name: url
   doc: 'Where the actions bar''s form submits; a button''s formaction: sends one elsewhere'
+  type: string
+  required: true
   only:
   - actions
 - name: block
@@ -86,6 +97,7 @@ options:
 - name: label
   doc: 'Names the scrolling region; or pass aria: { labelledby: } for a heading on
     the page'
+  type: Child
 - name: scroll
   doc: false renders the bare table, for one that always fits
   values:
@@ -109,23 +121,28 @@ options:
 - name: table_attributes
   doc: 'Attributes for the <table>; class: and the rest land on the outer element:
     the selection''s wrapper, else the region that scrolls, else the table'
+  type: Attributes
   default: {}
 - name: sort_param
   doc: The query parameter a sort link sets to its column's key
+  type: string
   default:
     string: sort
 - name: direction_param
   doc: The query parameter a sort link sets to asc or desc
+  type: string
   default:
     string: direction
 - name: page_param
   doc: The query parameter a sort link drops, so the new order starts on its first
     page; nil keeps it
+  type: string
   allow_nil: true
   default:
     string: page
 - name: select_name
   doc: The name each row's checkbox submits its value under
+  type: string
   default:
     string: ids[]
 - name: default
@@ -165,12 +182,14 @@ options:
 - name: matching_name
   doc: The hidden field the actions form sends, with the value true, while every matching
     row is selected
+  type: string
   default:
     string: all_matching
   only:
   - select_all
 - name: label
   doc: 'Names the row''s checkbox: "Select <label>"'
+  type: Child
   required: true
   only:
   - select

@@ -25,18 +25,31 @@ elements:
   only:
   - link
 arguments:
-- name: label
-  doc: The entry's text; or pass the anchor alone and a block, for content of your
-    own
+- name: content
+  doc: The entry's text, or content of your own
+  type: Child
+  required: true
   only:
   - link
 - name: url
   doc: An in-page anchor, such as "#usage"
+  type: string
   only:
   - link
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_toc
+- name: block
+  doc: Its content, instead of a label
+  only:
+  - link
+  replaces: content
 options:
 - name: label
   doc: Names the navigation
+  type: Child
   default:
     t: lostcoords.ui.toc.label
 - name: orientation
@@ -49,8 +62,10 @@ options:
 - name: headings
   doc: Rendered HTML, such as Markdown output, whose headings with an id it lists;
     or a block
+  type: Child
 - name: levels
   doc: 'The heading levels headings: lists, the deeper ones nested'
+  type: readonly [number, number]
   default:
     range:
     - 2
@@ -59,8 +74,10 @@ options:
   doc: 'A CSS selector for the element that scrolls the sections, when the page doesn''t:
     the nearest element around them that matches it and scrolls, so "#sheet-body,
     #panel" follows whichever scrolls at the reader''s width'
+  type: string
 - name: list_attributes
   doc: Attributes for the list, such as an id a Turbo stream appends links to
+  type: Attributes
   default: {}
 - name: indent
   doc: Nests the entry under the one above it

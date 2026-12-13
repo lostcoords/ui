@@ -78,5 +78,42 @@ module Lostcoords::Ui
         assert Component.all.any? { it.name.demodulize.underscore == name }, "spec/components/#{name}.yml has no component"
       end
     end
+
+    test "an option with no values or flag names its TypeScript type, and no other does" do
+      Spec.names.each do |name|
+        Array(Spec.read(name)["options"]).each do |option|
+          free = !option["flag"] && !option["values"]
+
+          assert_equal free, option.key?("type"), "spec/components/#{name}.yml #{option['name']}: type: is for an option with no values: and no flag"
+        end
+      end
+    end
+
+    test "arguments are the helper's positional arguments in Ruby's order (and a block argument, which Ruby may yield to)" do
+      view = Cases.view
+      Spec.names.each do |name|
+        component = Component.named(name)
+        data = Spec.read(name)
+        component.helpers.each do |helper|
+          parameters = view.method(helper).parameters
+          positional = parameters.select { |kind, _| %i[req opt rest].include?(kind) }.map { |_, parameter| parameter.to_s }
+          declared = component.arguments_for(helper).map { it.name.to_s } - %w[attributes block] - parameters.select { |kind, _| kind == :block }.map { |_, parameter| parameter.to_s }
+
+          assert_equal positional.first(declared.size), declared, "#{helper}'s arguments in spec/components/#{name}.yml are not its signature's #{positional.inspect}"
+          required = Array(data["arguments"]).select { Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s) }.select { it["required"] }.map { it["name"] }
+          missing = parameters.select { |kind, _| kind == :req }.map { |_, parameter| parameter.to_s } - required
+
+          assert_empty missing, "#{helper}'s required arguments are required: true in spec/components/#{name}.yml"
+        end
+      end
+    end
+
+    test "a component says typescript among its renderers when the core has its module" do
+      Spec.names.each do |name|
+        module_file = File.join(Typescript::COMPONENTS, "#{name}.tsx")
+
+        assert_equal File.file?(module_file), Component.named(name).renderers.include?("typescript"), "spec/components/#{name}.yml: renderers: must list typescript exactly when packages/ui/jsx/components/#{name}.tsx exists"
+      end
+    end
   end
 end

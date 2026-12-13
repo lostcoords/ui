@@ -34,6 +34,7 @@ elements:
 options:
 - name: label
   doc: Names the carousel, such as "Photos of Sagyo Cafe"
+  type: Child
   required: true
 - name: start
   doc: The slide it opens at, counting from 0
@@ -47,15 +48,18 @@ options:
   - false
 - name: previous_label
   doc: Names the previous button
+  type: Child
   default:
     t: lostcoords.ui.carousel.previous
 - name: next_label
   doc: Names the next button
+  type: Child
   default:
     t: lostcoords.ui.carousel.next
 - name: position_label
   doc: Names each slide by its place, and is what the status reads out; %{index} and
     %{count} stand for the slide and the number of slides
+  type: Child
   default:
     t: lostcoords.ui.carousel.position
     with:
@@ -66,6 +70,7 @@ options:
   flag: true
 - name: viewport_attributes
   doc: Attributes for the row that scrolls
+  type: Attributes
   default: {}
 events:
 - name: lc-carousel:change
@@ -96,3 +101,14 @@ aria:
 - name: role=status
   doc: Reads out the slide a button or an arrow key moved to, and the slide shown
     as the dialog around the carousel opens; a swipe isn't read out
+arguments:
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_carousel
+- name: block
+  doc: The slide's content
+  type: Child
+  only:
+  - slide

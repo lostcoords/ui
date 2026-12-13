@@ -31,6 +31,10 @@ elements:
 arguments:
 - name: label
   doc: Its text; or pass a block
+  type: Child
+- name: block
+  doc: Its content, in place of label
+  type: Child
 options:
 - name: checked
   doc: Whether it is chosen
@@ -43,10 +47,12 @@ options:
   - lc_menu_checkbox
 - name: value
   doc: Sent with lc-menu:choose
+  type: string | number
   only:
   - lc_menu_radio
 - name: href
   doc: 'Makes it a link, or with method: a form''s button'
+  type: string
   only:
   - lc_menu_option
   - lc_menu_radio
@@ -71,30 +77,37 @@ options:
   - lc_menu_option
 - name: icon
   doc: A leading Heroicon
+  type: IconName
 - name: leading
   doc: Other leading content, such as an avatar, hidden from assistive technology
     so the label stays the name
+  type: Child
 - name: hint
   doc: A second line
+  type: Child
 - name: shortcut
   doc: The key your page binds to the same action, shown at the item's end as lc_kbd
     shows it, such as "s" or "mod+shift+d", and said through aria-keyshortcuts; the
     kit doesn't press it
+  type: string
   only:
   - lc_menu_option
 - name: method
   doc: Submits with this HTTP method, as button_to does
+  type: string
   only:
   - lc_menu_option
   - lc_menu_radio
 - name: params
   doc: button_to's params
+  type: Attributes
   default: {}
   only:
   - lc_menu_option
   - lc_menu_radio
 - name: form_attributes
   doc: Attributes for button_to's form
+  type: Attributes
   default: {}
   only:
   - lc_menu_option

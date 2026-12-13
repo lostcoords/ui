@@ -20,6 +20,9 @@ variables:
 elements:
 - tags:
   - div
+arguments:
+- name: block
+  doc: Its content, as rendered Markdown writes it
 options:
 - name: size
   doc: 'Its text size: large for an answer or an introduction that reads bigger than

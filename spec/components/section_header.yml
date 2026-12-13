@@ -7,7 +7,11 @@ elements:
 - tags:
   - header
   option: as
+arguments:
+- name: block
+  doc: Its content, at either end
 options:
 - name: as
   doc: The element
+  type: string
   default: header

@@ -46,4 +46,5 @@ options:
   - on_primary
 - name: as
   doc: The element, such as :span inside a row
+  type: string
   default: p

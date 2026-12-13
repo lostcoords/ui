@@ -3,11 +3,11 @@
 #
 #   bin/test                          every suite: Ruby, bun and node
 #   bin/test test/build_gem_test.rb   Ruby (Rails' runner: files, file:line, -n name, any of its flags)
-#   bin/test packages/ui/html         bun (packages/ui, packages/ui/check, packages/ui-tsf)
+#   bin/test packages/ui/jsx         bun (packages/ui, which holds the jsx core and the check)
 #   bin/test test/unit                node --test (test/unit/*.test.js)
 #
-# packages/ui-tsf resolves tsf from ../tsf (beside the repository), a checkout beside this one. Without it (CI) those
-# tests are skipped here, with a message.
+# The interop test runs against tsf's own Html when a tsf checkout is beside this repository (../tsf), and without it
+# still holds the marker.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,21 +23,8 @@ done
 everything=false
 (( $# )) || everything=true
 if [[ "$everything" == true ]]; then
-  bun=(packages/ui/ packages/ui-tsf/)
+  bun=(packages/ui/)
   node=(test/unit)
-fi
-
-# bun reads a filter as a substring, so a directory keeps its slash: packages/ui/ is not packages/ui-tsf.
-if (( ${#bun[@]} )) && [[ ! -f ../tsf/src/jsx/runtime.ts ]]; then
-  kept=()
-  for path in "${bun[@]}"; do
-    if [[ "$path" == packages/ui-tsf/* ]]; then
-      echo "Skipping $path: tsf is not checked out beside this repository (../tsf)" >&2
-    else
-      kept+=("$path")
-    fi
-  done
-  bun=("${kept[@]+"${kept[@]}"}")
 fi
 
 # Every runner runs, so one suite's failure doesn't hide another's.

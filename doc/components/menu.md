@@ -14,7 +14,7 @@ lc_menu(label: "Actions", id:, align: :end, panel_attributes: {}, side: :bottom,
 
 TypeScript:
 
-`LcMenu`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenu`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenu({
@@ -56,7 +56,7 @@ lc_menu_option(label = nil, href: nil, tone: :default, current: false, icon: nil
 
 TypeScript:
 
-`LcMenuOption`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenuOption`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuOption({
@@ -97,7 +97,7 @@ lc_menu_radio(label = nil, checked:, value: nil, href: nil, tone: :default, icon
 
 TypeScript:
 
-`LcMenuRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenuRadio`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuRadio({
@@ -131,7 +131,7 @@ lc_menu_checkbox(label = nil, checked:, tone: :default, variant: :check, icon: n
 
 TypeScript:
 
-`LcMenuCheckbox`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenuCheckbox`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuCheckbox({
@@ -160,7 +160,7 @@ lc_menu_group(label, id:, **attributes, &block)
 
 TypeScript:
 
-`LcMenuGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenuGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuGroup({ label, id, ...attributes, children })
@@ -178,7 +178,7 @@ lc_menu_trigger_attributes(id, **attributes)
 
 TypeScript:
 
-`LcMenuTriggerAttributes`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcMenuTriggerAttributes`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcMenuTriggerAttributes({ id, ...attributes })

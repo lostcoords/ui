@@ -24,6 +24,7 @@ options:
 - name: label
   doc: Announced with role="status"; nil hides the spinner, for one beside text that
     says what is loading
+  type: Child
   allow_nil: true
   default:
     t: lostcoords.ui.spinner.label

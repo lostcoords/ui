@@ -132,7 +132,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 #### TypeScript
 
-- tsf (T3): `import { Button, ... } from "tsf/ui"` → `import { LcButton, ... } from "@lostcoords/ui-tsf"`.
+- tsf (T3): `import { Button, ... } from "tsf/ui"` → `import { LcButton, ... } from "@lostcoords/ui/jsx"`.
   Each helper is its Ruby name in PascalCase: `Alert` → `LcAlert`, `ButtonLink` →
   `LcButtonLinkTo` (its `href=` → `url=`), `IconButtonLink` → `LcIconButtonLinkTo`, `Toggle` →
   `LcSwitch`. Options are camelCase props (`iconPosition`, `inputAttributes`); `Button loading` →
@@ -149,6 +149,34 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   components, so `<LcMenuTriggerAttributes>` → `lcMenuTriggerAttributes({ ... })`. Run `bin/typecheck`
   or your own `tsc` over your views.
 
+- tsf (B22): `bun add -d oxc-parser`, then `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
+  the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
+- tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a
+  component doesn't have is an error with TypeScript's own "did you mean" (`iconPostion` →
+  `iconPosition`); `icon` is an `IconName` (a string variable → `as IconName`, or a literal); a
+  time is a `Date`; `url` of `LcButtonLinkTo` and `label` of `LcIconButton` are required.
+  `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` are plain functions to spread, not
+  components, so `<LcMenuTriggerAttributes>` → `lcMenuTriggerAttributes({ ... })`. Run `bin/typecheck`
+  or your own `tsc` over your views.
+
+- tsf (B27): `@lostcoords/ui-tsf` is gone: import everything from `@lostcoords/ui/jsx` (`import { LcButton, toastEvent } from "@lostcoords/ui/jsx"`),
+  and delete the `@lostcoords/ui-tsf` dependency. A tsf app writes these two lines once in its setup, where it set up the ui:
+  `connectLocale(() => request.locale)` (instead of `connectFrameworkText(frameworkText)`) and
+  `connectHost({ ... })` → `connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))`.
+  Both take a getter the kit calls at render time, on every use, so it may read tsf's per-request store. tsf's `Html` and the kit's
+  carry one marker, `Symbol.for("lostcoords.html")` (the string to write as it is), which tsf's runtime honours: nothing wraps a component.
+  A part is a static member of its component, written as a child, and the main content is the children:
+  `{(d) => d.close({ label: "Cancel" })}` → `<LcDialog.Close label="Cancel" />`,
+  `tabs.panel({ label: "One" }, "x")` → `<LcTabs.Panel label="One">x</LcTabs.Panel>`,
+  `table.select_all({ matching: 40 })` → `<LcTable.SelectAll matching={40} />`,
+  `lcAlert({ message: "…" }, (a) => a.actions(…))` → `<LcAlert>…<LcAlert.Actions>…</LcAlert.Actions></LcAlert>`
+  (a part is its name in PascalCase, its positional arguments props, and a part outside its component fails when rendered).
+  `uiMessages` and `tsfKey` are gone: the kit keeps its own text, and `import { ja } from "@lostcoords/ui/locales"` is a pack an
+  override spreads: `connectLocale(getLocale, { ja: { ...ja, dialog: { ...ja.dialog, cancel: "やめる" } } })`. The `lcButton(props, content)`
+  functions, `locale()`, `translator()`, `respell` and `KitError` are gone (use the components and `connectLocale`); the errors speak
+  TSX only. `@lostcoords/ui/html` is `@lostcoords/ui/jsx`, and `jsxImportSource: "@lostcoords/ui"` works through
+  `@lostcoords/ui/jsx-runtime`. `packages/ui-tsf/types.fixture.tsx` is `packages/ui/jsx/types.fixture.tsx`.
+
 #### Corrections to 0.25.0's checklist, for an app still on 0.24
 
 - Deleting `--lc-motion-quick` from your tokens → delete an alias of it too (sagyocafe
@@ -162,6 +190,20 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 
 - Rules and AGENTS per host (B36): the kit's rules have one source, `packages/ui/rules.json` (in the npm package), with each rule's Rails and TypeScript spelling, the check that holds it and its guide. The README's rules, `doc/agents/rails.md` and `doc/agents/typescript.md` (each under 8 KB) are rendered from it by `bin/spec`. `bunx lc-check --agents [path]` writes the TypeScript block into AGENTS.md, with the markers the Rails generator uses so a switch of host replaces it, and `--agents --check` fails while the block is stale or missing. `Lostcoords::Ui.npm_version` maps a gem version to npm's.
 - Docs (B35): one host choice (`<html data-host="rails|typescript">`, kept in localStorage, `?host=typescript` deep-links, the old `tsx` value carries over) is set by each example's Rails and TypeScript tabs and by a host picker on Installation. `showcase/_source_code` takes `rails:` and `typescript:` sources, `showcase/_host_section` marks a host-only section, and the navigation is in groups (Start, Foundations, Components, Patterns, Hosts, Checks and testing, Reference), with stub pages for Agents, Accessibility, Strings and languages, JavaScript and Rules. `doc/*.md` labels each host's code ("Rails:", "TypeScript:"), and `llms-full.txt` (now a redirect) is replaced by `llms-rails.txt` and `llms-typescript.txt`. Search indexes both hosts' code. `lc_choice_group` takes `columns:` (2 to 4), the choices side by side from sm up. The docs app runs the contract, views, stylesheet, components and motion checks on itself (`test/docs/kit_checks_test.rb`).
+- JSX is the only TypeScript API (B27): `@lostcoords/ui/jsx` (was `@lostcoords/ui/html`, with `./jsx-runtime` for `jsxImportSource`) exports the
+  components themselves, `LcButton({ children, ...props })` with camelCase props, and the kit's components call each other in JSX. Parts are
+  static members of their component (`<LcDialog.Close />`, `<LcTabs.Panel>`, `<LcTable.Sort>`), written as children; the main content is the
+  children too (`<LcAlert tone="destructive">Declined.<LcAlert.Actions>…</LcAlert.Actions></LcAlert>`), and no builder function is left but
+  `LcField`'s attributes. `@lostcoords/ui-tsf` is removed (a breaking change to a package nobody had published): the Html of the kit and of tsf
+  carry the registered marker `Symbol.for("lostcoords.html")`, a public contract (`SAFE`, in `bin/contract-check`), so each runtime writes the other's
+  output as it is, and the htmx event helpers (`toastEvent`, `opensDialog`, `closesDialog`, `toastOob`) live in the core. `connectLocale` and
+  `connectHost` take getters, called at render time. The YAML carries what the generator guessed: `type:` per free option, `type:` and
+  `required:` per argument (a test holds `arguments` to `method(helper).parameters`), `as: children`, `parts:`, and `renderers:` for a component
+  with no TypeScript module. `spec/errors.yml` holds each error's Ruby and TSX wording for both suites. The kit's text is
+  `connectLocale(() => locale, overrides?)` with the packs at `@lostcoords/ui/locales`; one conformance runner; the Html tables are one module of
+  `as const` arrays; `IconName` is read from the icon JSON. `combobox_option`, `combobox_results`, `confirm_dialog` and `toggle_group_item` have
+  TypeScript modules.
+
 - Docs (B19, LCUI-73): the site says what the kit is, one component kit for Rails with Turbo and for TypeScript with htmx. The home page, README, installation guide (a path per host), page titles and descriptions, `llms.txt`, the gemspec and both package descriptions are rewritten for it.
 - Docs: each component page shows its examples in an ERB tab and a TSX tab, read from the ERB example (`DocsTsx`), with the props table and signature spelled for the tab (`iconPosition` and `"end"`, or `icon_position:` and `:end`). The reader's pick is kept in `localStorage`, set before the first paint, and every code block on every page follows it. An example TSX can't spell yet says why (`DocsTsx::DIVERGENT`). `packages/ui-tsf/docs_examples.test.tsx` renders every TSX through `@lostcoords/ui-tsf` and holds it to the HTML the ERB writes.
 - Docs: `api.json` gains `adapters`, `hosts` and `features` (each feature's module, selector and the hosts that load it), and each component's `renderers` is an object: `rails` and `tsx` each with the name, signature and examples, and `tsx` with its import and its props spelled camelCase. `llms.txt` and `doc/` carry the TSX name, signature and examples.
@@ -227,7 +269,7 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
 - `lc_search`'s trigger label (the plain variant, and the default variant's pill from sm up) keeps to one line with an ellipsis: `not-sr-only` came after the truncation and reset it (LCUI-42). `lc_file_drop`: a long file name truncates inside the zone, its ✕ inside the dashed edge, at any width: the zone's and the list's grid columns are `minmax(0, 1fr)` (LCUI-91).
 - Menu and picker glass in dark (LCUI-37): a denser `--accent` fill (94% from sm up), a fainter edge and rim (`--lc-glass-menu-edge`, `--lc-glass-menu-rim`), a hover in the panel's own colour (`--lc-row-hover-bg`, opaque so `--lc-surface` matches the row) and 120% backdrop saturation. The backdrop's values are variables now, `--lc-glass-blur` and `--lc-glass-saturate`, which any glass takes.
 - `lc_card variant: :interactive` takes its rest fill from `--lc-card-surface` and its hover fill from `--lc-card-hover-surface`, so an interactive card can sit on the page's fill (LCUI-87). `--lc-dialog-title-leading` sets a dialog title's line height (LCUI-89). `--spacing-section` and `--spacing-region` read `--lc-section-spacing` and `--lc-region-spacing` where they are used, so `gap-section`, `p-section` and the section layouts follow a region that sets them, such as a narrow column or a container-relative `clamp(…cqi…)`; a page that sets neither looks as before (LCUI-90).
-- The dialogs and the document-level components in TypeScript (LCUI-70): `lcSheet` (with its `header`, `close` and `footer` parts) and `lcSnapSheet` (`body`), `lcMenu` and `lcPopover` (with the `trigger` part) over one `panel`, `lcMenuOption`, `lcMenuRadio`, `lcMenuCheckbox`, `lcMenuGroup`, `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` (which return attributes to spread, held by core tests), `lcTooltip`, `lcCollapsible` (`summary`), `lcCopyButton`, `lcThemeScript`, `lcThemeSwitcher`, `lcThemeColorMetaTag` and `lcHotkeysDialog`, each held to its cases. `lcDialog` builds on `sheetDialog` and the sheet's `close` instead of repeating them. They write what the Ruby helpers write, `data-lc-menu-target` and `data-action` included, until the menu's own conversion. Left to the host: `lcThemeScript`'s `nonce: true` is the request's nonce, so here `nonce:` is a string or none, and `lcThemeSwitcher` needs a `name:` (menu and segmented), since Rails numbers the radios within a render. `lc_modal_frame` and `lc_confirm_dialog` are Turbo's (a frame, and the dialog Turbo's confirm opens) and have no TypeScript renderer: on htmx a dialog with `open:` arrives in whatever element `hx-target` names and opens itself, and the host's confirm opens `lc_confirm_dialog`.
+- The dialogs and the document-level components in TypeScript (LCUI-70): `lcSheet` (with its `header`, `close` and `footer` parts) and `lcSnapSheet` (`body`), `lcMenu` and `lcPopover` (with the `trigger` part) over one `panel`, `lcMenuOption`, `lcMenuRadio`, `lcMenuCheckbox`, `lcMenuGroup`, `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` (which return attributes to spread, held by core tests), `lcTooltip`, `lcCollapsible` (`summary`), `lcCopyButton`, `lcThemeScript`, `lcThemeSwitcher`, `lcThemeColorMetaTag` and `lcHotkeysDialog`, each held to its cases. `lcDialog` builds on `sheetDialog` and the sheet's `close` instead of repeating them. They write what the Ruby helpers write, `data-lc-menu-target` and `data-action` included, until the menu's own conversion. Left to the host: `lcThemeScript`'s `nonce: true` is the request's nonce, so here `nonce:` is a string or none, and `lcThemeSwitcher` needs a `name:` (menu and segmented), since Rails numbers the radios within a render. `lc_modal_frame` is Turbo's and has no TypeScript renderer: on htmx a dialog with `open:` arrives in whatever element `hx-target` names and opens itself. `LcConfirmDialog` is the dialog the host's confirm opens.
 - `Component#check` reads a list of strings as the list of symbols a value may be, so `detents: %w[medium large]` works as a case or a JSON body gives it. `formButton` in the TypeScript core writes Rails' order for `button_to` (`_method` before the button, params and the token after it) and `autocomplete="off"` on the token alone.
 - htmx: `lc_confirm_dialog`, a held toast (`after_refresh:`) and the announcer's live nodes carry `hx-preserve` beside `data-turbo-permanent`, so they survive a body swap as the same elements (the htmx project checks the dialog across a boosted visit).
 

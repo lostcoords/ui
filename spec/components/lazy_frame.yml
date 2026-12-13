@@ -1,5 +1,7 @@
 # lazy_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: lazy_frame
+renderers:
+- rails
 classes:
 - lc-lazy-frame
 - lc-lazy-frame--padding-md
@@ -20,11 +22,14 @@ elements:
 arguments:
 - name: id
   doc: 'The frame''s id; the page at src: answers with a turbo-frame of the same id'
+  type: string
+  required: true
 - name: block
   doc: A placeholder of your own, instead of the skeleton lines
 options:
 - name: src
   doc: The URL it loads once it reaches the screen
+  type: string
   required: true
 - name: skeleton
   doc: How many skeleton lines stand in for the content
@@ -33,8 +38,10 @@ options:
   default: 3
 - name: poll
   doc: Reloads it this often, such as "15s" or 15.seconds; nil never does
+  type: string | number | null
 - name: link_label
   doc: 'The link to src: that stands in for the frame without JavaScript'
+  type: Child
   default:
     t: lostcoords.ui.lazy_frame.open
 - name: padding
@@ -48,6 +55,7 @@ options:
 - name: error_attributes
   doc: 'HTML attributes for the row a failed load shows, its message and retry, such
     as data:'
+  type: Attributes
   default: {}
 aria:
 - name: aria-busy

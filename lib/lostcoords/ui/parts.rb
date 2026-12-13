@@ -179,25 +179,25 @@ module Lostcoords::Ui
 
       # A current link's icon turns solid, so the page reads by shape as well as by fill and weight.
       # A block replaces the icon, label and count, as in `nav.link(url) { … }`.
-      def link(label = nil, url = nil, **options, &block)
+      def link(content = nil, url = nil, **options, &block)
         Lostcoords::Ui::NavList.parse(options, :link) => [ { icon:, current:, count: }, attributes ]
-        url = label if block
+        url = content if block
         raise ArgumentError, "nav link needs a URL" if url.blank?
 
         current = (:page if on_page?(url)) if current == :auto
         @current ||= current
-        content = if block
+        body = if block
           view.capture(&block)
         else
-          view.send(:lc_label!, label, :label)
+          view.send(:lc_label!, content, :label)
           view.safe_join([
             (view.lc_icon(icon, variant: (current ? :solid : :outline)) if icon),
-            view.tag.span(label, data: { slot: "nav-list-label" }),
+            view.tag.span(content, data: { slot: "nav-list-label" }),
             (view.tag.span(count, data: { slot: "nav-list-count" }) unless count.nil?)
           ].compact)
         end
         defaults = { aria: { current: current.presence&.to_s }, data: { slot: "nav-list-link" } }
-        view.tag.li(view.link_to(content, url, **attrs(defaults, attributes)), data: { slot: "nav-list-item" })
+        view.tag.li(view.link_to(body, url, **attrs(defaults, attributes)), data: { slot: "nav-list-item" })
       end
 
       # A titled group of links in a column; it yields the builder too, so a group can be written alone. The list is named with aria-label, not an id, so the
@@ -223,14 +223,14 @@ module Lostcoords::Ui
     class Toc < Base
       # A block replaces the text, as in `toc.link("#usage") { … }`: a word card, say. The link takes
       # class: and other attributes as any link does.
-      def link(label, url = nil, **options, &block)
+      def link(content, url = nil, **options, &block)
         Lostcoords::Ui::Toc.parse(options, :link) => [ { indent: }, attributes ]
-        url = label if block
-        view.send(:lc_label!, label, :label) unless block
+        url = content if block
+        view.send(:lc_label!, content, :label) unless block
         raise ArgumentError, "toc link needs an anchor URL, such as \"#usage\"" unless url.to_s.match?(/#./)
 
         defaults = { data: { slot: "toc-link", indent: (true if indent) } }
-        view.tag.li(view.link_to(block ? view.capture(&block) : label, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
+        view.tag.li(view.link_to(block ? view.capture(&block) : content, url, **attrs(defaults, attributes)), data: { slot: "toc-item" })
       end
     end
 
@@ -412,11 +412,11 @@ module Lostcoords::Ui
     end
 
     class DescriptionList < Base
-      def item(term, detail = nil, **attributes, &block)
+      def item(term, content = nil, **attributes, &block)
         view.tag.div(**attrs({ data: { slot: "description-list-item" } }, attributes)) do
           view.safe_join([
             view.tag.dt(term, data: { slot: "description-list-term" }),
-            view.tag.dd(block ? view.capture(&block) : detail, data: { slot: "description-list-detail" })
+            view.tag.dd(block ? view.capture(&block) : content, data: { slot: "description-list-detail" })
           ])
         end
       end

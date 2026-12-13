@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The TSX tab: DocsTsx reads each ERB example as TSX for @lostcoords/ui-tsf. packages/ui-tsf/docs_examples.test.tsx
+# The TSX tab: DocsTsx reads each ERB example as TSX for @lostcoords/ui/jsx. packages/ui/jsx/docs_examples.test.tsx
 # renders every TSX through the components and holds it to the HTML the ERB writes.
 class TsxTest < ActionDispatch::IntegrationTest
   def tsx(erb) = DocsTsx.from(erb)
@@ -17,11 +17,11 @@ class TsxTest < ActionDispatch::IntegrationTest
     assert_equal %(<LcCard class="w-full" data-lc-x="1">\n  <p>Hi <b>there</b></p>\n  <LcBadge aria-label="Fresh">New</LcBadge>\n</LcCard>), result.source
   end
 
-  test "a block that yields a builder is a function of it, and a part a call" do
+  test "a block that yields a builder holds its parts, written as static members of the component" do
     result = tsx(%(<%= lc_dialog id: "d", title: "Delete" do |dialog| %>\n  <p>Sure?</p>\n  <%= dialog.footer do %><%= dialog.close "Stay" %><% end %>\n<% end %>))
-    assert_includes result.source, "{(dialog) => ("
-    assert_includes result.source, "dialog.close({ label: \"Stay\" })"
-    assert_includes result.source, "dialog.footer("
+    assert_includes result.source, '<LcDialog.Close label="Stay" />'
+    assert_includes result.source, "<LcDialog.Footer>"
+    refute_includes result.source, "=>"
   end
 
   test "an example with Rails-only Ruby has no TSX, and says what" do
@@ -46,7 +46,7 @@ class TsxTest < ActionDispatch::IntegrationTest
     assert_select "[data-host-panel=rails] [data-language=erb]", minimum: 1
     assert_select "[data-host-panel=typescript] [data-language=tsx]", minimum: 1
     assert_select "#example-0-code-tsx-content", text: /<LcButton>Create project<\/LcButton>/
-    assert_select "#usage-code-tsx-content", text: /import \{ LcButton \} from "@lostcoords\/ui\/html"/
+    assert_select "#usage-code-tsx-content", text: /import \{ LcButton \} from "@lostcoords\/ui\/jsx"/
     assert_select "[data-host-panel=typescript] td", text: "iconPosition"
     assert_select "[data-host-panel=rails] td", text: "icon_position"
     assert_select "script", text: /lostcoords-ui:host/

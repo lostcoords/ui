@@ -14,7 +14,7 @@ lc_list_motion(as: :ul, item: nil, **attributes, &block)
 
 TypeScript:
 
-`LcListMotion`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListMotion`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListMotion({ as = "ul", item = undefined, ...attributes, children })

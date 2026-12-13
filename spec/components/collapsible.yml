@@ -21,6 +21,7 @@ elements:
 options:
 - name: title
   doc: The summary; or a summary part renders your own
+  type: Child
 - name: open
   doc: Starts open
   flag: true
@@ -45,10 +46,12 @@ options:
   - start
 - name: summary_attributes
   doc: Attributes for the <summary>, such as a class that lays it out
+  type: Attributes
   default: {}
 - name: group
   doc: 'Names an accordion: of the collapsibles that share a group, one is open at
     a time (the <details name>)'
+  type: string
 removed:
 - name: card
   instead: 'use variant: :plain for card: false; variant: :card is the default'
@@ -63,3 +66,14 @@ aria:
 - name: name
   doc: 'With group:, the collapsibles share a <details name> and are an accordion:
     opening one closes the other'
+arguments:
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_collapsible
+- name: block
+  doc: 'The summary''s content, in place of title:'
+  type: Child
+  only:
+  - summary

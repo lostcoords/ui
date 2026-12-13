@@ -14,10 +14,10 @@ lc_alert(message = nil, title: nil, tone: :default, **attributes, &block)
 
 TypeScript:
 
-`LcAlert`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcAlert`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-LcAlert({ message, title = undefined, tone = "default", ...attributes, children })
+LcAlert({ children, title = undefined, tone = "default", ...attributes })
 ```
 
 - `title:` A bold first line above the message
@@ -40,7 +40,7 @@ Rails:
 TypeScript:
 
 ```tsx
-<LcAlert message="That name is already taken." tone="destructive" />
+<LcAlert tone="destructive">That name is already taken.</LcAlert>
 ```
 
 Success:
@@ -54,7 +54,7 @@ Rails:
 TypeScript:
 
 ```tsx
-<LcAlert message="Changes saved." tone="success" />
+<LcAlert tone="success">Changes saved.</LcAlert>
 ```
 
 Title and actions:
@@ -73,21 +73,11 @@ Rails:
 TypeScript:
 
 ```tsx
-<LcAlert
-  message="Your card was declined. Update the payment method to keep the workspace active."
-  title="Payment failed"
-  tone="destructive"
->
-  {(alert) => (
-    <>
-      {alert.actions(
-        {},
-        <>
-          <LcButton size="sm">Update payment</LcButton>
-          <LcButton variant="ghost" size="sm">Dismiss</LcButton>
-        </>,
-      )}
-    </>
-  )}
+<LcAlert title="Payment failed" tone="destructive">
+  Your card was declined. Update the payment method to keep the workspace active.
+  <LcAlert.Actions>
+    <LcButton size="sm">Update payment</LcButton>
+    <LcButton variant="ghost" size="sm">Dismiss</LcButton>
+  </LcAlert.Actions>
 </LcAlert>
 ```

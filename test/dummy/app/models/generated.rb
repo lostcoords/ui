@@ -3,7 +3,6 @@
 # test/generated_test.rb fails while any of them is out of date.
 module Generated
   DOC = Rails.root.join("../../doc")
-  TSF = Lostcoords::Ui::Engine.root.join("packages/ui-tsf")
 
   def self.files
     Lostcoords::Ui::Typescript.files.transform_keys { Pathname(it) }

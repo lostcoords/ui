@@ -12,7 +12,7 @@ Steps:
   js         Biome
   css        Stylelint
   house      the house rules (test/house_rules.rb)
-  types      tsc over the TypeScript core, tsf and the type fixture
+  types      tsc over the TypeScript core and its type fixture, and the tsf adapter
 
 With no steps, runs every linter. --fix autocorrects where the tool supports it.
 USAGE
@@ -39,9 +39,9 @@ run_ruby() {
 run_javascript() {
   echo "== Linting JavaScript =="
   if [[ "$fix" == true ]]; then
-    npx --no-install biome check --write packages/ui/js packages/ui/html packages/ui/check packages/ui-tsf test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check --write packages/ui/js packages/ui/jsx packages/ui/check test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   else
-    npx --no-install biome check packages/ui/js packages/ui/html packages/ui/check packages/ui-tsf test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
+    npx --no-install biome check packages/ui/js packages/ui/jsx packages/ui/check test/dummy/app/javascript test/browser test/docs/browser test/unit playwright.config.js
   fi
 }
 
@@ -61,13 +61,13 @@ run_house() {
 
 run_types() {
   echo "== Type-checking TypeScript =="
-  # The type fixture (packages/ui-tsf/types.fixture.tsx) marks its bad usages `@ts-expect-error`: one
+  # The type fixture (packages/ui/jsx/types.fixture.tsx) marks its bad usages `@ts-expect-error`: one
   # that compiles fails the check. Uses the kit's TypeScript, else the one of the tsf checkout beside this one.
   local tsc=node_modules/.bin/tsc
   [[ -x "$tsc" ]] || tsc=../tsf/node_modules/.bin/tsc
   [[ -x "$tsc" ]] || { echo "No tsc: npm install, or check out tsf beside this repository" >&2; exit 1; }
   local project
-  for project in packages/ui/tsconfig.json packages/ui-tsf/tsconfig.json packages/ui-tsf/tsconfig.fixture.json; do
+  for project in packages/ui/tsconfig.json; do
     "$tsc" -p "$project"
   done
 }

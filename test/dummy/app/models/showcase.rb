@@ -14,7 +14,7 @@ module Showcase
 
     def source = File.read(File.expand_path("../views/showcase/specimens/_#{specimen}.html.erb", __dir__)).strip
 
-    # The same example as TSX for @lostcoords/ui-tsf (DocsTsx::Result), or why it has none.
+    # The same example as TSX for @lostcoords/ui/jsx (DocsTsx::Result), or why it has none.
     def tsx(id: "my-component")
       result = DocsTsx.from(source.gsub("EXAMPLE_ID", id))
       gap = DocsTsx::DIVERGENT[specimen.to_s]

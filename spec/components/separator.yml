@@ -18,6 +18,7 @@ elements:
 arguments:
 - name: label
   doc: Text centred on the line, such as "or"; nil draws only the line
+  type: Child
 options:
 - name: orientation
   doc: A line across the row, or a line between items in a row

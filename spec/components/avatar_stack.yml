@@ -16,6 +16,10 @@ variables:
 elements:
 - tags:
   - span
+arguments:
+- name: block
+  doc: Its avatars
+  type: Child
 options:
 - name: size
   doc: 'Pins its avatars to one size: a name or any step of the spacing scale'
@@ -34,7 +38,9 @@ options:
   - sm
 - name: label
   doc: Names the group ("Alex, Sam and Jamie")
+  type: Child
 - name: row_attributes
   doc: Attributes for the inner row that overlaps the avatars, such as a controller
     target
+  type: Attributes
   default: {}

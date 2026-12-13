@@ -14,7 +14,7 @@ lc_toggle(label = nil, pressed: false, variant: :filled, size: :md, href: nil, c
 
 TypeScript:
 
-`LcToggle`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToggle`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggle({
@@ -55,7 +55,7 @@ lc_toggle_to(label = nil, url = nil, pressed: false, variant: :filled, size: :md
 
 TypeScript:
 
-`LcToggleTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcToggleTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcToggleTo({

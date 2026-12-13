@@ -23,10 +23,17 @@ elements:
   - actions
 arguments:
 - name: message
-  doc: What it says; a block adds content below it
+  doc: 'What it says: its text; elements and parts follow it'
+  type: Child
+  as: children
+- name: block
+  doc: Its content
+  only:
+  - actions
 options:
 - name: title
   doc: A bold first line above the message
+  type: Child
 - name: tone
   doc: 'Its colour role and icon: default is a note in the text''s own colour; destructive,
     for an error, is role="alert", announced at once, the others role="status"'

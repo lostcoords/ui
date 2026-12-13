@@ -220,7 +220,7 @@
       "command": "bunx lc-check --agents",
       "docs": "Before you use a component or prop new to this app, read its Markdown for your version: `https://ui.lostcoords.com/doc/components/<id>.md`, the guides at `https://ui.lostcoords.com/doc/guides/<name>.md`, and the index at `https://ui.lostcoords.com/llms.txt`.",
       "call": [
-        "A component is a JSX element from `@lostcoords/ui-tsf`: `<LcButton variant=\"secondary\">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition=\"end\"`); the content is the children.",
+        "A component is a JSX element from `@lostcoords/ui/jsx`: `<LcButton variant=\"secondary\">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition=\"end\"`); the content is the children.",
         "The element's own attributes, `hx-*` included, go on it: `<LcButton icon=\"plus\" hx-post=\"/projects\">Create project</LcButton>`.",
         "Each component's page shows its TSX beside the ERB.",
         "A prop the component doesn't have throws, and names the one meant."

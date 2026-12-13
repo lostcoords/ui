@@ -14,7 +14,7 @@ lc_pager(previous: nil, next: nil, label: "Pages", variant: :cards, **attributes
 
 TypeScript:
 
-`LcPager`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcPager`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcPager({

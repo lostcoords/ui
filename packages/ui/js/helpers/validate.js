@@ -1,4 +1,3 @@
-import { Turbo } from "@hotwired/turbo-rails"
 import { host } from "lostcoords/ui/helpers/host"
 
 // Live validation for every form with data-lc-validate (lc_form_with validate: true), through
@@ -13,7 +12,8 @@ import { host } from "lostcoords/ui/helpers/host"
 // error summary on the page loses the errors the answer no longer has, and goes when none is left.
 //
 // One request at a time per form: what changes meanwhile goes in the next one. A real submit cancels
-// a validation. It needs Turbo 8.0.18 or newer, for Turbo.morphElements. The form carries data-lc-validating while one is in flight, and dispatches
+// a validation. The host morphs the groups (host.morph: Turbo.morphElements, which needs Turbo 8.0.18 or newer, or
+// htmx's outerMorph), so it runs under both. The form carries data-lc-validating while one is in flight, and dispatches
 // lc-validate:start (cancelable) and lc-validate:end with { names, success, response, error }, as
 // Turbo's submit-start and submit-end do. `import "lostcoords/ui"` loads this and calls
 // delegateValidation.
@@ -44,10 +44,6 @@ export function delegateValidation() {
 function queue(control, delay) {
   const form = control.form
   if (!control.name || control.type === "file" || !form?.matches(FORM)) return
-  if (!Turbo.morphElements) {
-    console.error("lc_form_with(validate:) needs Turbo 8.0.18 or newer, for Turbo.morphElements")
-    return
-  }
 
   let state = forms.get(form)
   if (!state) {
@@ -113,7 +109,7 @@ async function run(form, state) {
       console.error(`${form.action} saved instead of validating: return early when lc_validating?`)
     const success =
       Boolean(html) && !response.redirected && (response.ok || response.status === 422)
-    if (success) update(form, html, names)
+    if (success) await update(form, html, names)
     dispatch(form, "lc-validate:end", { names, success, response, error })
   }
 }
@@ -145,7 +141,7 @@ function touchedNames(form, state) {
   return [...new Set([...state.touched, ...invalid.map((control) => control.name)])]
 }
 
-function update(form, html, names) {
+async function update(form, html, names) {
   const answer = new DOMParser().parseFromString(html, "text/html")
   const next =
     (form.id && answer.getElementById(form.id)) ||
@@ -163,7 +159,7 @@ function update(form, html, names) {
   const said = []
   for (const [group, counterpart] of groups) {
     const before = errorOf(group)
-    morph(group, counterpart)
+    await morph(group, counterpart)
     const after = errorOf(group)
     if (after && after !== before) said.push(after)
   }
@@ -213,7 +209,7 @@ function pruneSummary(form, next) {
 
 // The answer's values are what the person had when it was sent; the screen keeps what they have
 // now, and each control's initial value, which form.reset() and the unsaved-changes guard read.
-function morph(group, counterpart) {
+async function morph(group, counterpart) {
   const controls = group.matches("input, select, textarea")
     ? [group]
     : [...group.querySelectorAll("input, select, textarea")]
@@ -227,7 +223,7 @@ function morph(group, counterpart) {
     if (current) textarea.textContent = current.defaultValue
   }
   try {
-    Turbo.morphElements(group, counterpart)
+    await host.morph(group, counterpart)
   } finally {
     for (const release of releases) release()
   }

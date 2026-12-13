@@ -14,7 +14,7 @@ lc_dialog(id:, title:, description: nil, label: nil, trigger: :button, trigger_v
 
 TypeScript:
 
-`LcDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDialog({
@@ -81,6 +81,14 @@ Rails:
 lc_confirm_dialog(**attributes)
 ```
 
+TypeScript:
+
+`LcConfirmDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+LcConfirmDialog({ ...attributes })
+```
+
 ## lc_sheet
 
 Rails:
@@ -91,7 +99,7 @@ lc_sheet(detents: :fit, size: nil, open: false, edge: nil, page_url: nil, keep_i
 
 TypeScript:
 
-`LcSheet`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSheet`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSheet({
@@ -179,23 +187,16 @@ TypeScript:
   description="Projects group pages and members."
   label="New project"
 >
-  {(dialog) => (
-    <>
-      <form method="dialog" class="flex flex-col gap-inset">
-        <LcField label="Project name" id="my-dialog-dialog-name">
-          {(field) => (
-            <LcInput name="project[name]" {...field} />
-          )}
-        </LcField>
-        {dialog.footer(
-          {},
-          <>
-            {dialog.close({})}
-            <LcButton type="submit">Create project</LcButton>
-          </>,
-        )}
-      </form>
-    </>
-  )}
+  <form method="dialog" class="flex flex-col gap-inset">
+    <LcField label="Project name" id="my-dialog-dialog-name">
+      {(field) => (
+        <LcInput name="project[name]" {...field} />
+      )}
+    </LcField>
+    <LcDialog.Footer>
+      <LcDialog.Close />
+      <LcButton type="submit">Create project</LcButton>
+    </LcDialog.Footer>
+  </form>
 </LcDialog>
 ```

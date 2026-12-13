@@ -43,8 +43,12 @@ elements:
 arguments:
 - name: label
   doc: Its accessible name
+  type: Child
+  required: true
 - name: url
   doc: Where it goes, as for link_to and button_to
+  type: string
+  required: true
   only:
   - lc_icon_button_link_to
   - lc_icon_button_to
@@ -53,6 +57,7 @@ arguments:
 options:
 - name: icon
   doc: A Heroicon name; a block renders other content instead, such as an avatar
+  type: IconName
 - name: size
   doc: The button's size
   values:
@@ -95,13 +100,16 @@ options:
   doc: 'true shows the label on hover and keyboard focus; text shows that text and
     describes the button with it. The lc-tooltip span around the button is then its
     outer element, which class: and the other attributes land on'
+  type: Child
 - name: button_attributes
   doc: 'Attributes for the button itself (the link of lc_icon_button_link_to), such
     as its id:, aria:, data: or disabled:; they join the rest without tooltip:, when
     the button is the outer element'
+  type: Attributes
   default: {}
 - name: form_attributes
   doc: Attributes for button_to's form
+  type: Attributes
   default: {}
   only:
   - lc_icon_button_to
@@ -114,6 +122,7 @@ options:
 - name: count_label
   doc: What a screen reader hears for the count, which describes the button, %{count}
     standing for it; the number by default
+  type: Child
 removed:
 - name: shape
   value: circle

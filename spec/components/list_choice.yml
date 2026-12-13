@@ -11,12 +11,17 @@ elements:
 arguments:
 - name: title
   doc: The row's main line; or pass a block
+  type: Child
+- name: block
+  doc: The row's content, instead of a title
 options:
 - name: name
   doc: The input's name
+  type: string
   required: true
 - name: value
   doc: The input's value
+  type: string | number
   required: true
 - name: checked
   doc: Starts chosen
@@ -28,11 +33,14 @@ options:
   - checkbox
 - name: subtitle
   doc: As on lc_list_row
+  type: Child
 - name: icon
   doc: As on lc_list_row
+  type: IconName
 - name: disabled
   doc: Disables its hidden input
   flag: true
 - name: input_attributes
   doc: Attributes for the hidden input
+  type: Attributes
   default: {}

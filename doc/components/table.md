@@ -14,7 +14,7 @@ lc_table(label: nil, scroll: true, variant: :default, padding: :md, table_attrib
 
 TypeScript:
 
-`LcTable`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcTable`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcTable({

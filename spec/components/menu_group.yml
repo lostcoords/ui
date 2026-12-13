@@ -9,7 +9,13 @@ elements:
 arguments:
 - name: label
   doc: The heading over its options
+  type: Child
+  required: true
+- name: block
+  doc: Its options
+  type: Child
 options:
 - name: id
   doc: The group's id, which its label's id starts from
+  type: string
   required: true

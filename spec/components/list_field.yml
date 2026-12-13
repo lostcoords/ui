@@ -15,13 +15,17 @@ elements:
 arguments:
 - name: label
   doc: The label column's text, which names the control
+  type: Child
+  required: true
 - name: block
   doc: The control
 options:
 - name: icon
   doc: Stands for the label in a narrow row; the label stays the accessible name
+  type: IconName
 - name: id
   doc: Makes the label a <label> for the control with this id
+  type: string
 - name: variant
   doc: plain drops the row's panel, for a field drawn inside another element, such
     as a collapsible's summary

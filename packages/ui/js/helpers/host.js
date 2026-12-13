@@ -1,6 +1,6 @@
 // What the kit needs from whatever swaps the page, so no module outside an adapter says `turbo:`:
 // `lc:leave` and `lc:arrive` on the document (detail.target is the document, or the frame or morphed
-// element), `host.keep` and `host.visit`. A page may leave more than once on its way out, so what a
+// element), `host.keep`, `host.visit` and `host.morph`. A page may leave more than once on its way out, so what a
 // listener does on leave must be safe to repeat. The default host needs no framework (pagehide,
 // pageshow, location.assign); helpers/hosts/turbo.js is Turbo's.
 //
@@ -12,6 +12,7 @@ const halves = {}
 const keepers = new Set()
 const watchers = new Set()
 let navigate = (url) => location.assign(url)
+let morphWith
 
 const signal = (type, detail, cancelable = false) =>
   document.dispatchEvent(new CustomEvent(type, { detail, cancelable }))
@@ -25,8 +26,9 @@ export const host = {
   // visit(url, options); address(url), which the host takes for the page it rendered; requestEvent,
   // the event a request announces itself with (a held one has detail.resume()); adapters, a function
   // per module that imports the host's half of it, loaded with the module.
-  use({ visit, address, requestEvent, adapters }) {
+  use({ visit, address, requestEvent, adapters, morph }) {
     if (visit) navigate = visit
+    if (morph) morphWith = morph
     if (address) host.address = address
     if (requestEvent) host.requestEvent = requestEvent
     Object.assign(halves, adapters)
@@ -37,6 +39,8 @@ export const host = {
   address: (url) => history.replaceState(history.state, "", url),
   adapter: (module) => halves[module]?.(),
   visit: (url, options) => navigate(url, options),
+  // Morphs element into what counterpart (an element of another document) holds, keeping what host.keep names.
+  morph: (element, counterpart) => morphWith(element, counterpart),
 
   // Whether a morph must leave this attribute as the page has it.
   kept: (element, name) =>

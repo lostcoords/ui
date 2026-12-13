@@ -25,6 +25,7 @@ elements:
 options:
 - name: title
   doc: Its heading
+  type: Child
   default:
     t: lostcoords.ui.hotkeys.title
 events:

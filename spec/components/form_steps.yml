@@ -37,6 +37,8 @@ elements:
 arguments:
 - name: title
   doc: 'The step''s name: its fieldset''s legend and its entry in the stepper'
+  type: Child
+  required: true
   only:
   - step
 - name: block
@@ -45,15 +47,24 @@ arguments:
   - step
 - name: name
   doc: The name of the field whose answer it shows, such as "signup[email]"
+  type: string
+  required: true
   only:
   - echo
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_form_steps
 options:
 - name: id
   doc: The id each step's fieldset id starts from ("<id>-1"), which the URL's hash
     names
+  type: string
   required: true
 - name: label
   doc: Names the stepper above the steps
+  type: Child
   required: true
 - name: step
   doc: The index of the step the form opens on, from 0, such as the step a failed
@@ -65,21 +76,26 @@ options:
 - name: submit
   doc: The text of a submit button at the end of the last step; leave it out to put
     your own in the last step
+  type: Child
 - name: back_label
   doc: The Back button's text
+  type: Child
   default:
     t: lostcoords.ui.form_steps.back
 - name: next_label
   doc: The Next button's text
+  type: Child
   default:
     t: lostcoords.ui.form_steps.next
 - name: label
   doc: The step's name in the stepper, when the title is too long for it; the title
     stays the legend
+  type: Child
   only:
   - step
 - name: hint
   doc: As on lc_fieldset, but before the fields
+  type: Child
   only:
   - step
 - name: skip_if
@@ -87,6 +103,7 @@ options:
     its fields neither stop Next nor submit, and Next, Back and the stepper pass over
     it. Not on the last step. To pass over one part of a step, put data-lc-skip-if
     on any element in it, or skip_if: on an lc_fieldset'
+  type: string
   only:
   - step
 - name: ready_if
@@ -94,14 +111,17 @@ options:
     the step, until it matches inside the form. Whatever the page does to make it
     match (an element a search renders, an attribute a script sets) is the step becoming
     ready'
+  type: string
   only:
   - step
 - name: blank
   doc: What it shows while the field has no answer
+  type: Child
   only:
   - echo
 - name: filled
   doc: What it shows in place of the answer once there is one, such as "Yes"
+  type: Child
   only:
   - echo
 removed:

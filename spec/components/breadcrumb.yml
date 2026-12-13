@@ -13,8 +13,11 @@ arguments:
 - name: items
   doc: The trail, as [label, url] pairs; the last is the current page and needs no
     URL
+  required: true
+  type: Child | readonly (Child | readonly [Child, string])[]
 options:
 - name: label
   doc: Names the navigation
+  type: Child
   default:
     t: lostcoords.ui.breadcrumb.label

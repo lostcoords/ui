@@ -49,9 +49,27 @@ arguments:
   - nav
 - name: label
   doc: Names the button, or the action
+  type: Child
+  required: true
   only:
   - action
   - menu_action
+- name: block
+  doc: Its links, or a block that gets the builder and adds them
+  type: Child
+  only:
+  - nav
+  parts: lc_nav_list
+- name: block
+  doc: Its actions, or a block that gets the builder and adds them
+  type: Child
+  only:
+  - menu
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_dock
 options:
 - name: until
   doc: The breakpoint from which it hides, or false for a dock at every width
@@ -62,29 +80,35 @@ options:
   - false
 - name: transition_name
   doc: Names it for a view transition while one runs (see lc_app_header)
+  type: string
 - name: label
   doc: Names the button and its menu
+  type: Child
   required: true
   only:
   - menu
 - name: icon
   doc: The button's Heroicon
+  type: IconName
   default:
     string: plus
   only:
   - menu
 - name: id
   doc: The menu's id; made from the label by default
+  type: string
   only:
   - menu
 - name: icon
   doc: Its Heroicon
+  type: IconName
   required: true
   only:
   - action
   - menu_action
 - name: href
   doc: Makes it a link
+  type: string
   only:
   - action
   - menu_action

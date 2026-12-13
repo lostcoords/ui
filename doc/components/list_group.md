@@ -14,7 +14,7 @@ lc_list_section(heading, footnote: nil, level: 2, **attributes, &block)
 
 TypeScript:
 
-`LcListSection`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListSection`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListSection({ heading, footnote = undefined, level = 2, ...attributes, children })
@@ -33,7 +33,7 @@ lc_list_group(variant: :grouped, **attributes, &block)
 
 TypeScript:
 
-`LcListGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListGroup({ variant = "grouped", ...attributes, children })
@@ -51,7 +51,7 @@ lc_list_row(title = nil, subtitle: nil, icon: nil, href: nil, link_attributes: {
 
 TypeScript:
 
-`LcListRow`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListRow`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListRow({
@@ -90,7 +90,7 @@ lc_list_choice(title = nil, name:, value:, checked: false, type: :radio, subtitl
 
 TypeScript:
 
-`LcListChoice`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListChoice`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListChoice({
@@ -127,7 +127,7 @@ lc_list_item(title, subtitle: nil, icon: nil, link: nil, link_attributes: {}, to
 
 TypeScript:
 
-`LcListItem`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListItem`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListItem({
@@ -159,7 +159,7 @@ lc_list_field(label, icon: nil, id: nil, variant: :surface, as: :div, **attribut
 
 TypeScript:
 
-`LcListField`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcListField`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcListField({
@@ -188,7 +188,7 @@ lc_row_link(href = nil, current: false, pressed: nil, bleed: false, as: nil, **a
 
 TypeScript:
 
-`LcRowLink`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcRowLink`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRowLink({
@@ -234,4 +234,40 @@ Rails:
     <%= lc_list_row "Delete account", icon: "trash", as: :button, tone: :destructive %>
   <% end %>
 <% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcListSection
+  heading="Sign-in methods"
+  id="my-list_group"
+  footnote="Keep at least one way to sign in."
+  class="w-full max-w-md"
+>
+  <LcListGroup>
+    <LcListRow title="Email" subtitle="ada@example.com" icon="envelope">
+      <LcButton variant="secondary" size="sm">Change</LcButton>
+    </LcListRow>
+    <LcListRow title="Passkey" subtitle="Not set up" icon="key">
+      <LcButton variant="secondary" size="sm">Add</LcButton>
+    </LcListRow>
+    <LcListRow
+      title="Sign-in alerts"
+      subtitle="Email me when a new device signs in"
+      icon="bell"
+      as="label"
+      class="cursor-pointer"
+    >
+      <LcSwitch bare name="alerts" checked />
+    </LcListRow>
+    <LcListRow title="Recovery codes" icon="document-text" href="#recovery-codes">
+      <LcIcon name="chevron-right" variant="mini" class="size-5 text-muted-foreground rtl:rotate-180" />
+    </LcListRow>
+    <LcListRow title="Laptop" subtitle="Signed in 2 hours ago" icon="computer-desktop" href="#laptop">
+      <LcIconButton label="Sign out" icon="arrow-right-start-on-rectangle" size="sm" tooltip />
+    </LcListRow>
+    <LcListRow title="Delete account" icon="trash" as="button" tone="destructive" />
+  </LcListGroup>
+</LcListSection>
 ```

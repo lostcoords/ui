@@ -23,6 +23,7 @@ elements:
 options:
 - name: label
   doc: Names the gauge, above it, and to a screen reader
+  type: Child
   required: true
 - name: value
   doc: The measurement
@@ -58,6 +59,7 @@ options:
 - name: value_text
   doc: What the value reads, beside the label and to a screen reader, such as "¥82,000
     of ¥100,000"; the percentage by default, false for none
+  type: Child
   allow_nil: true
 - name: size
   doc: The bar's thickness
@@ -71,7 +73,9 @@ options:
   flag: true
 - name: label_attributes
   doc: Attributes of the label
+  type: Attributes
   default: {}
 - name: bar_attributes
   doc: Attributes of the <meter>
+  type: Attributes
   default: {}

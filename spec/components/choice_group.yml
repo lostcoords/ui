@@ -9,9 +9,13 @@ elements:
   - fieldset
   via:
   - lc_fieldset
+arguments:
+- name: block
+  doc: The checkboxes, radios or switches
 options:
 - name: legend
   doc: Names the group; the rest is lc_fieldset's
+  type: Child
   required: true
 - name: columns
   doc: The choices side by side, 2 to 4 to a row from the sm breakpoint; stacked by

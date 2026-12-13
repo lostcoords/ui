@@ -32,23 +32,32 @@ controllers:
 elements:
 - tags:
   - label
+arguments:
+- name: block
+  doc: The file input, instead of name
 options:
 - name: name
   doc: Builds the input; a block renders your own instead (form.file_drop passes the
     form's), which must have class lc-sr-only
+  type: string
 - name: title
   doc: The zone's heading, which names the input
+  type: Child
   required: true
 - name: hint
   doc: A line under the title
+  type: Child
 - name: button
   doc: A decorative button's text inside the label, which already names the input
+  type: Child
 - name: icon
   doc: The badge's Heroicon
+  type: IconName
   default:
     string: arrow-up-tray
 - name: accept
   doc: The file types it takes
+  type: string
 - name: multiple
   doc: Takes several files
   flag: true
@@ -77,11 +86,13 @@ options:
   flag: true
 - name: error
   doc: Marks the input invalid and shows under the zone
+  type: Child
 - name: disabled
   doc: Disables the input
   flag: true
 - name: input_attributes
   doc: 'Attributes for the input name: builds'
+  type: Attributes
   default: {}
 events:
 - name: lc-file-drop:change

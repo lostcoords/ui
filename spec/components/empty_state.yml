@@ -15,15 +15,22 @@ slots:
 elements:
 - tags:
   - div
+arguments:
+- name: block
+  doc: Content below the text, such as an action
 options:
 - name: title
   doc: The heading
+  type: Child
 - name: text
   doc: A line of muted text under it
+  type: Child
 - name: icon
   doc: A Heroicon in a round badge above
+  type: IconName
 - name: media
   doc: Your own markup above in place of icon:, such as an illustration or a mascot
+  type: Child
 - name: level
   doc: The heading's level
   values:

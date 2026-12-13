@@ -24,6 +24,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: Its content, which it stacks
 options:
 - name: padding
   doc: 'Its padding, and the gap between its children: md is --lc-card-padding (the
@@ -51,4 +54,5 @@ options:
   - interactive
 - name: as
   doc: The element
+  type: string
   default: div

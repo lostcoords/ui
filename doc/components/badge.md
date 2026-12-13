@@ -14,7 +14,7 @@ lc_badge(content = nil, tone: :default, shape: :square, **attributes, &block)
 
 TypeScript:
 
-`LcBadge`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcBadge`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcBadge({ children, tone = "default", shape = "square", ...attributes })

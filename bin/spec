@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # spec/ is the contract's source (lib/lostcoords/ui/spec.rb, cases.rb); this writes what is made from it.
 #
-#   bin/spec                            # every generated file: the TypeScript (packages/ui/html/generated,
-#                                       #   packages/ui/check/generated, packages/ui-tsf/generated), the host
+#   bin/spec                            # every generated file: the TypeScript (packages/ui/jsx/generated,
+#                                       #   packages/ui/check/generated), the host
 #                                       #   loaders (packages/ui/js/helpers/hosts/controllers.js) and doc/
 #   bin/spec --cases badge [alert ...]  # a starting spec/cases/badge.yml, once; edit it
 #   bin/spec --expected [badge ...]     # rewrites the expected HTML of those cases (all when none is named), after a change that is meant
@@ -23,7 +23,6 @@ names = names.map { it.delete_prefix("lc_").underscore }
 case mode
 when nil
   puts Generated.write.then { it.empty? ? "Up to date" : it }
-  system("bun", "packages/ui-tsf/generate.ts", exception: true) if File.file?("packages/ui-tsf/generate.ts")
 when "--cases"
   abort("Usage: bin/spec --cases <component>...") if names.empty?
   names.each { puts Ui::Cases.write_skeleton(it) }

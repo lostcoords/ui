@@ -14,7 +14,7 @@ lc_glass(variant: :bar, as: :div, **attributes, &block)
 
 TypeScript:
 
-`LcGlass`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcGlass`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcGlass({ variant = "bar", as = "div", ...attributes, children })

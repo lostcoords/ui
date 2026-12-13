@@ -51,19 +51,25 @@ options:
 - name: name
   doc: The file input's name, such as "user[avatar]"; form.avatar_upload passes the
     attribute's
+  type: string
   required: true
 - name: person
   doc: 'The name the avatar stands for: its initials and its accessible name'
+  type: string
 - name: src
   doc: The photo it has now
+  type: string
 - name: initials
   doc: The avatar's initials, which otherwise come from person:, as on lc_avatar
+  type: string
 - name: color
   doc: The avatar's fill under the initials, as on lc_avatar, such as the member's
     colour
+  type: string
 - name: avatar_attributes
   doc: Attributes for the avatar, such as a style that sets --lc-avatar-color for
     a light colour
+  type: Attributes
   default: {}
 - name: trigger
   doc: 'button: a button beside the avatar picks a photo, and one removes it; icon:
@@ -76,19 +82,24 @@ options:
   - false
 - name: label
   doc: The text of the button that picks a photo, which names the file input
+  type: Child
   default:
     t: lostcoords.ui.avatar_upload.choose
 - name: remove
   doc: The name of a checkbox that asks the server to remove the photo, such as "user[remove_avatar]";
     shown while there is one
+  type: string
 - name: remove_confirm
   doc: A question the icon's menu's Remove asks first, in the kit's confirm dialog,
     such as "Remove your photo?"
+  type: string
 - name: initials_from
   doc: The id of a text field, such as the name field, whose value the initials follow
     as it is typed
+  type: string
 - name: accept
   doc: The file types it takes
+  type: string
   default:
     string: image/*
 - name: crop_size
@@ -113,11 +124,13 @@ options:
   default: xl
 - name: error
   doc: As on lc_field; marks the input invalid
+  type: Child
 - name: disabled
   doc: Disables picking and removing
   flag: true
 - name: input_attributes
   doc: 'Attributes for the file input, such as direct_upload: true'
+  type: Attributes
   default: {}
 events:
 - name: lc-avatar-upload:change

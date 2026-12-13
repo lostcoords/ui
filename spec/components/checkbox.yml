@@ -14,13 +14,17 @@ arguments:
 - name: label
   doc: 'The label''s text; nil renders the control in a label that is only its hit
     area, which then needs aria: { label: }'
+  type: Child
+  required: true
 - name: block
   doc: Content under the label of a card, such as a preview
 options:
 - name: name
   doc: The input's name
+  type: string
 - name: value
   doc: The input's value
+  type: string | number
   default:
     string: '1'
 - name: checked
@@ -28,17 +32,21 @@ options:
   flag: true
 - name: unchecked_value
   doc: Submitted while unchecked, as Rails' check_box does; nil omits it
+  type: string | null
   allow_nil: true
   default:
     string: '0'
 - name: hint
   doc: A line under the label that describes the control
+  type: Child
 - name: error
   doc: As hint:, and marks the control invalid
+  type: Child
 - name: input_attributes
   doc: 'Attributes for the <input> beyond its id, aria: and its own (disabled:, required:,
     form:), which reach it as keywords, such as its data:; class: and the rest place
     the label'
+  type: Attributes
   default: {}
 - name: variant
   doc: card draws the whole label as a selectable tile, for plan or theme pickers;

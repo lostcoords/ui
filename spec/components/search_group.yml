@@ -10,3 +10,7 @@ elements:
 arguments:
 - name: title
   doc: The heading over its results
+  type: Child
+  required: true
+- name: block
+  doc: The results under the heading

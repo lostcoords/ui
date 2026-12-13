@@ -60,7 +60,7 @@ module KitBuilders
   def self.tsx_signature(name, method, component, taker)
     props = method.parameters.flat_map do |kind, parameter|
       case kind
-      when :req, :opt then [ parameter == :content ? "children" : DocsTsx.camel(parameter) ]
+      when :req, :opt then [ children?(component, taker, parameter) ? "children" : DocsTsx.camel(parameter) ]
       when :block then [ "children" ]
       when :keyrest
         component.options_for(taker).map { |option| option.required ? DocsTsx.camel(option.name) : "#{DocsTsx.camel(option.name)} = #{DocsTsx.literal(default_of(option))}" } + [ "...attributes" ]
@@ -71,12 +71,17 @@ module KitBuilders
     one.size <= 90 ? one : "#{name}({\n#{props.map { "  #{it}," }.join("\n")}\n})"
   end
 
+  # Whether an argument is the content, which the TSX takes as children.
+  def self.children?(component, taker, name)
+    name.to_s == "content" || Array(Lostcoords::Ui::Spec.read(component.name)["arguments"]).any? { it["name"] == name.to_s && it["as"] == "children" }
+  end
+
   # The rows of the inputs table as the TSX component takes them.
   def self.tsx_inputs(inputs, component, taker)
     options = component.options_for(taker).index_by { it.name.to_s }
     inputs.map do |input|
       option = options[input.name.to_s]
-      name = input.name == :content || input.name == :block ? "children" : DocsTsx.camel(input.name)
+      name = input.name == :block || children?(component, taker, input.name) ? "children" : DocsTsx.camel(input.name)
       default = option && !option.required ? DocsTsx.literal(default_of(option)) : input.default
       values = option&.values&.map { |value| VALUE_NAMES.fetch(value) { DocsTsx.literal(value) } }&.join(" · ")
       Input.new(name, default, values, DocsTsx.prose(input.doc))

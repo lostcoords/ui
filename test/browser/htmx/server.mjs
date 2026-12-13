@@ -41,6 +41,19 @@ const answers = {
   "/fx/500": (_, response) => html(response, 500, "<p>Something broke on our side</p>"),
   "/fx/503": (_, response) => html(response, 503, "<p>Back soon</p>", { "Retry-After": "30" }),
   "/fx/422": (_, response) => html(response, 422, "<strong>Name can't be blank</strong>"),
+  // The form again, validating (X-Lc-Validate): the field it names is invalid.
+  "/fx/validate": (_, response) =>
+    html(
+      response,
+      200,
+      `<form id="live" action="/fx/validate" method="post" data-lc-validate>
+  <div class="lc-field" data-slot="field">
+    <label for="live-name">Name</label>
+    <input id="live-name" name="name" aria-invalid="true" aria-describedby="live-name-error">
+    <p id="live-name-error" data-slot="field-error">Name can't be blank</p>
+  </div>
+</form>`,
+    ),
   "/fx/ok": (_, response) => html(response, 200, "Done"),
   "/fx/slow": (_, response) => later(700, () => html(response, 200, "Slow answer")),
   // Answers once the whole body has arrived, a moment later, so the upload's progress shows.

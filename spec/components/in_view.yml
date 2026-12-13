@@ -1,5 +1,7 @@
 # in_view: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: in_view
+renderers:
+- rails
 helpers:
 - lc_reveal
 classes:
@@ -24,6 +26,7 @@ arguments:
 options:
 - name: as
   doc: The element
+  type: string
   default: div
 - name: once
   doc: Stays shown once it has been seen; false hides it again as it leaves
@@ -38,6 +41,7 @@ options:
 - name: margin
   doc: Grows or shrinks the screen it enters, as a CSS margin such as "0px 0px -10%
     0px"
+  type: string
 events:
 - name: lc-in-view:enter
   doc: The element came into view

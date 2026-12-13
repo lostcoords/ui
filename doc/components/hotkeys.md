@@ -14,7 +14,7 @@ lc_hotkeys_dialog(title: "Keyboard shortcuts", **attributes)
 
 TypeScript:
 
-`LcHotkeysDialog`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcHotkeysDialog`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcHotkeysDialog({ title = "Keyboard shortcuts", ...attributes })
@@ -91,4 +91,15 @@ Rails:
   <%= lc_toggle_group_item "Good", value: "good", data: { lc_hotkey: "3" } %>
   <%= lc_toggle_group_item "Easy", value: "easy", data: { lc_hotkey: "4" } %>
 <% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcToggleGroup label="Grade">
+  <LcToggleGroupItem label="Again" value="again" data-lc-hotkey="1" />
+  <LcToggleGroupItem label="Hard" value="hard" data-lc-hotkey="2" />
+  <LcToggleGroupItem label="Good" value="good" data-lc-hotkey="3" />
+  <LcToggleGroupItem label="Easy" value="easy" data-lc-hotkey="4" />
+</LcToggleGroup>
 ```

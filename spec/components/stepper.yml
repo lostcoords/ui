@@ -23,11 +23,19 @@ elements:
 arguments:
 - name: title
   doc: The step's name
+  type: Child
+  required: true
   only:
   - step
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_stepper
 options:
 - name: label
   doc: Names the list, such as "Sign-up progress"
+  type: Child
   required: true
 - name: step
   doc: 'The step the person is on, by its index from 0; the steps before it are done.
@@ -39,14 +47,17 @@ options:
   - lc_stepper
 - name: value
   doc: 'The step the person is on, by its value or title, in place of step:'
+  type: string | number
   only:
   - lc_stepper
 - name: value
   doc: 'What lc_stepper''s value: calls it; its title by default'
+  type: string | number
   only:
   - step
 - name: href
   doc: Links the step, such as a done step back to its page
+  type: string
   only:
   - step
 events:

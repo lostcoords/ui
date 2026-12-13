@@ -28,6 +28,11 @@ arguments:
   doc: Attributes for the body
   only:
   - body
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: Child
+  only:
+  - lc_snap_sheet
 options:
 - name: until
   doc: The breakpoint from which it is a plain element in your own frame, or false
@@ -57,6 +62,7 @@ options:
   default:
 - name: handle_attributes
   doc: 'Attributes for the handle; aria: { label: } names it'
+  type: Attributes
   default: {}
 events:
 - name: lc-snap-sheet:settle

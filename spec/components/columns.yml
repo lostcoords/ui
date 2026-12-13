@@ -8,6 +8,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: The groups that flow into columns
 options:
 - name: count
   doc: 2 from lg, or 3 from xl (2 from md)
@@ -16,4 +19,5 @@ options:
   - 3
 - name: as
   doc: The element
+  type: string
   default: div

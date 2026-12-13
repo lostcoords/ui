@@ -24,12 +24,15 @@ options:
 - name: name
   doc: 'The name every tag submits under, with [] added: "place[tags]" submits place[tags][]
     once per tag'
+  type: string
   required: true
 - name: value
   doc: The tags it starts with
+  type: readonly string[]
   default: []
 - name: suggestions
   doc: Tags offered as the person types, from a native <datalist>
+  type: readonly string[]
 - name: max
   doc: The most tags it takes; nil for no limit
   values:
@@ -39,6 +42,7 @@ options:
   doc: 'Attributes for the text field beyond its id, aria: and its own (placeholder:,
     disabled:), which reach it as keywords, such as its data:; class: and the rest
     place the box that holds the tags and the field'
+  type: Attributes
   default: {}
 removed:
 - name: wrapper_attributes

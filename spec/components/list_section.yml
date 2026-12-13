@@ -13,9 +13,14 @@ elements:
 arguments:
 - name: heading
   doc: The heading over the group
+  type: Child
+  required: true
+- name: block
+  doc: Its rows
 options:
 - name: footnote
   doc: A note under the group
+  type: Child
 - name: level
   doc: The heading's level
   values:

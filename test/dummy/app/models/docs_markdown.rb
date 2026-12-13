@@ -54,7 +54,7 @@ module DocsMarkdown
       lines += [ "## #{name}", "" ]
       lines += labelled(host, :rails, [ "```ruby", entry[:signature], "```", "" ])
       tsx = entry.dig(:renderers, :tsx)
-      lines += labelled(host, :typescript, [ "`#{tsx[:name]}`, from `#{tsx[:package]}` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition=\"end\"`), and the content is the children.", "", "```tsx", tsx[:signature], "```", "" ]) if tsx
+      lines += labelled(host, :typescript, [ "`#{tsx[:name]}`, from `#{tsx[:package]}`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition=\"end\"`), and the content is the children.", "", "```tsx", tsx[:signature], "```", "" ]) if tsx
       lines += options(entry[:options], shown)
       if entry[:parts]
         lines += [ "Parts:", "" ]
@@ -158,7 +158,7 @@ module DocsMarkdown
 
   def self.summary
     "One component kit for Rails with Turbo and for TypeScript with htmx. A Rails view calls lc_* helpers, and a tsf view writes the same " \
-      "components as JSX (<LcButton>, from @lostcoords/ui/html, or @lostcoords/ui-tsf on tsf). Both write the same semantic HTML and ARIA with their own Stimulus wiring, styled by one " \
+      "components as JSX (<LcButton>, from @lostcoords/ui/jsx). Both write the same semantic HTML and ARIA with their own Stimulus wiring, styled by one " \
       "Tailwind CSS v4 stylesheet in a cascade layer below your utilities. Rails: Ruby 4.0, Rails 8.1, importmap. TypeScript: tsf, htmx 4.0.2 or later, " \
       "a bundler with code splitting. Built for #{Lostcoords::Ui.browser_floor} and later. Read the installed version's docs before using an option " \
       "you haven't seen: a keyword or prop no option takes raises, naming the option to use."

@@ -18,15 +18,19 @@ elements:
 options:
 - name: label
   doc: The label
+  type: Child
   required: true
 - name: id
   doc: The control's id, which the label, hint and error follow
+  type: string
   required: true
 - name: hint
   doc: A line under the control that describes it
+  type: Child
 - name: error
   doc: A message or a list of them, such as record.errors.full_messages_for(:name);
     marks the control invalid
+  type: Child
 - name: required
   doc: Marks the control required
   flag: true
@@ -39,3 +43,9 @@ options:
   values:
   - md
   - sm
+arguments:
+- name: block
+  doc: Its content, or a block that gets the builder and adds its parts
+  type: 'Child | ((control: Attributes & { id: string }) => Child)'
+  only:
+  - lc_field

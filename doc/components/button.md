@@ -14,7 +14,7 @@ lc_button(content = nil, variant: :primary, tone: :default, size: :md, layout: :
 
 TypeScript:
 
-`LcButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcButton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButton({
@@ -56,7 +56,7 @@ lc_button_link_to(content = nil, url = nil, variant: :primary, tone: :default, s
 
 TypeScript:
 
-`LcButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcButtonLinkTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButtonLinkTo({
@@ -86,7 +86,7 @@ lc_button_to(content = nil, url = nil, variant: :primary, tone: :default, size: 
 
 TypeScript:
 
-`LcButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcButtonTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcButtonTo({
@@ -120,7 +120,7 @@ lc_icon_button(label, icon: nil, size: :md, icon_size: nil, shape: :round, varia
 
 TypeScript:
 
-`LcIconButton`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcIconButton`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButton({
@@ -163,7 +163,7 @@ lc_icon_button_link_to(label, url, icon: nil, size: :md, icon_size: nil, shape: 
 
 TypeScript:
 
-`LcIconButtonLinkTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcIconButtonLinkTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButtonLinkTo({
@@ -197,7 +197,7 @@ lc_icon_button_to(label, url, icon: nil, size: :md, icon_size: nil, shape: :roun
 
 TypeScript:
 
-`LcIconButtonTo`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcIconButtonTo`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIconButtonTo({
@@ -233,7 +233,7 @@ lc_icon(name, variant: :outline, label: nil, **attributes)
 
 TypeScript:
 
-`LcIcon`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcIcon`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcIcon({ name, variant = "outline", label = undefined, ...attributes })
@@ -252,7 +252,7 @@ lc_select_trigger(value = nil, label: nil, popup:, variant: :filled, size: :md, 
 
 TypeScript:
 
-`LcSelectTrigger`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSelectTrigger`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSelectTrigger({

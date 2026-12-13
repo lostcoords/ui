@@ -14,7 +14,7 @@ lc_nav_list(label:, orientation: :vertical, indicator: :fill, size: :md, size_un
 
 TypeScript:
 
-`LcNavList`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcNavList`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcNavList({
@@ -49,7 +49,7 @@ LcNavList({
 Parts:
 
 - `nav.current?`
-- `nav.link(label = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)`: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
+- `nav.link(content = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)`: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
 - `nav.group(title, **attributes, &block)`
 
 ## Keyboard and ARIA
@@ -81,24 +81,14 @@ TypeScript:
 
 ```tsx
 <LcNavList label="Settings" class="w-full max-w-60">
-  {(nav) => (
-    <>
-      {nav.group(
-        { title: "Workspace" },
-        <>
-          {nav.link({ label: "General", url: "#general", current: "page" })}
-          {nav.link({ label: "Members", url: "#members" })}
-          {nav.link({ label: "Billing", url: "#billing" })}
-        </>,
-      )}
-      {nav.group(
-        { title: "Account" },
-        <>
-          {nav.link({ label: "Profile", url: "#profile" })}
-          {nav.link({ label: "Notifications", url: "#notifications" })}
-        </>,
-      )}
-    </>
-  )}
+  <LcNavList.Group title="Workspace">
+    <LcNavList.Link url="#general" current="page">General</LcNavList.Link>
+    <LcNavList.Link url="#members">Members</LcNavList.Link>
+    <LcNavList.Link url="#billing">Billing</LcNavList.Link>
+  </LcNavList.Group>
+  <LcNavList.Group title="Account">
+    <LcNavList.Link url="#profile">Profile</LcNavList.Link>
+    <LcNavList.Link url="#notifications">Notifications</LcNavList.Link>
+  </LcNavList.Group>
 </LcNavList>
 ```

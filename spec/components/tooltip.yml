@@ -11,8 +11,11 @@ elements:
 arguments:
 - name: text
   doc: The hint
+  type: Child
+  required: true
 - name: block
   doc: Renders the trigger with the attributes it yields
+  type: 'Child | ((wiring: Attributes) => Child)'
 options:
 - name: describes
   doc: Points the trigger's aria-describedby at the tooltip, for text that adds to
@@ -20,6 +23,7 @@ options:
   flag: true
 - name: id
   doc: The tooltip's id; a random one by default, unique across Turbo renders
+  type: string
 - name: side
   doc: Which side of the trigger it shows on
   values:

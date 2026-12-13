@@ -49,7 +49,7 @@ jobs:
       - run: npm ci
       - uses: oven-sh/setup-bun@v2
       - run: bin/lint
-      # Ruby, bun and node tests; the ui-tsf ones are skipped without a tsf checkout beside the repository.
+      # Ruby, bun and node tests; the interop test also runs against tsf's Html when a checkout is beside the repository.
       - run: bin/test
       - run: bin/contract-check${{ github.ref_type == 'tag' && ' --release' || '' }}
       - run: bin/size-budget

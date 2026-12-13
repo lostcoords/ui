@@ -9,6 +9,9 @@ elements:
 - tags:
   - div
   option: as
+arguments:
+- name: block
+  doc: Its content
 options:
 - name: size
   doc: page pads its sides with the gutter or the safe-area inset, whichever is wider;
@@ -19,4 +22,5 @@ options:
   - form
 - name: as
   doc: The element
+  type: string
   default: div

@@ -14,7 +14,7 @@ lc_dock(until: :sm, transition_name: nil, **attributes, &block)
 
 TypeScript:
 
-`LcDock`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcDock`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcDock({ until = "sm", transitionName = undefined, ...attributes, children })
@@ -63,29 +63,15 @@ TypeScript:
 ```tsx
 <div class="relative h-80 w-full max-w-sm overflow-hidden rounded-3xl bg-background transform-gpu">
   <LcDock until={false}>
-    {(dock) => (
-      <>
-        {dock.nav(
-          { label: "Sections" },
-          (nav) => (
-            <>
-              {nav.link({ label: "Home", url: "#", icon: "home", current: "page" })}
-              {nav.link({ label: "Notes", url: "#", icon: "document-text" })}
-              {nav.link({ label: "People", url: "#", icon: "users" })}
-            </>
-          ),
-        )}
-        {dock.menu(
-          { label: "Create", id: "dock-specimen-menu" },
-          (menu) => (
-            <>
-              {menu.action({ label: "New note", icon: "pencil-square", primary: true })}
-              {menu.action({ label: "New project", icon: "rectangle-stack" })}
-            </>
-          ),
-        )}
-      </>
-    )}
+    <LcDock.Nav label="Sections">
+      <LcNavList.Link url="#" icon="home" current="page">Home</LcNavList.Link>
+      <LcNavList.Link url="#" icon="document-text">Notes</LcNavList.Link>
+      <LcNavList.Link url="#" icon="users">People</LcNavList.Link>
+    </LcDock.Nav>
+    <LcDock.Menu label="Create" id="dock-specimen-menu">
+      <LcDock.MenuAction label="New note" icon="pencil-square" primary />
+      <LcDock.MenuAction label="New project" icon="rectangle-stack" />
+    </LcDock.Menu>
   </LcDock>
 </div>
 ```

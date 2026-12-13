@@ -14,7 +14,7 @@ lc_switch(label, name: nil, value: "1", checked: false, unchecked_value: "0", hi
 
 TypeScript:
 
-`LcSwitch`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcSwitch`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcSwitch({

@@ -7,24 +7,20 @@
 #       136 to 89 KB gzip). The repository keeps them; test/build_gem_test.rb holds each stripped module
 #       to the same syntax tree as its source.
 #
-#   bin/build npm [--output dir] [--tsf-output dir]   @lostcoords/ui, the package the release publishes
+#   bin/build npm [--output dir]   @lostcoords/ui, the package the release publishes
 #       to npm, into packages/ui/dist:
 #
 #   dist/css/      packages/ui/css, with index.css (engine.css's import list) as the entry
 #   dist/js/       packages/ui/js with its comments taken out (as `bin/build gem` does) and each
 #                  `lostcoords/ui/...` specifier rewritten to a relative path, which every bundler
 #                  and every browser resolves with no configuration
-#   dist/html/     packages/ui/html, the TypeScript markup core, as the sources (.ts and .tsx, each file
+#   dist/jsx/      packages/ui/jsx, the TypeScript markup core, as the sources (.ts and .tsx, each file
 #                  carrying its own JSX pragma) without its tests: Bun, Vite and Astro compile them
 #   dist/icons/    packages/ui/icons
 #   dist/rules.json    packages/ui/rules.json, the kit's rules, which lc-check --agents renders
 #   dist/check/    lib/lostcoords/ui/test/*.mjs, the page and work budgets, and packages/ui/check, the TSX ViewCheck
 #                  (checkViews, and the lc-check bin) as sources without tests
 #   dist/package.json  packages/ui/package.json with the version of lib/lostcoords/ui/version.rb
-#
-# `bin/build npm` also builds @lostcoords/ui-tsf (packages/ui-tsf: the tsf components, their sources
-# without tests, with its peer dependency on @lostcoords/ui at this version), into
-# packages/ui-tsf/dist, or the --tsf-output directory.
 #
 # Publish the dist directory, not packages/ui. The hosts are exports of package.json: ./hosts/turbo
 # (js/index.js) and ./hosts/htmx (js/htmx.js). helpers/hosts/controllers.js (bin/host-loaders) names
@@ -144,7 +140,6 @@ end
 module BuildNpm
   ROOT = File.expand_path("..", __dir__)
   PACKAGE = File.join(ROOT, "packages/ui")
-  TSF_PACKAGE = File.join(ROOT, "packages/ui-tsf")
   ENGINE_CSS = File.join(ROOT, "app/assets/tailwind/lostcoords_ui/engine.css")
 
   extend self
@@ -159,7 +154,7 @@ module BuildNpm
 
     copy_css(output)
     copy_js(output)
-    copy_html(output)
+    copy_jsx(output)
     FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
     FileUtils.mkdir_p(File.join(output, "check"))
     copy_check(output)
@@ -167,27 +162,6 @@ module BuildNpm
     FileUtils.cp(File.join(PACKAGE, "rules.json"), output)
     FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(PACKAGE, "README.md") ], output)
     write_package(output)
-    output
-  end
-
-  # @lostcoords/ui-tsf: its TypeScript sources, which import @lostcoords/ui/html and tsf by their package names.
-  def run_tsf(arguments)
-    output = File.expand_path(arguments.fetch(arguments.index("--tsf-output") + 1), ROOT) if arguments.include?("--tsf-output")
-    output ||= File.join(TSF_PACKAGE, "dist")
-    FileUtils.rm_rf(output)
-    FileUtils.mkdir_p(output)
-
-    Dir[File.join(TSF_PACKAGE, "**/*.{ts,tsx}")].reject { it.include?("/dist/") || it.match?(/\.test\.tsx?\z/) || it.end_with?("generate.ts") }.each do |path|
-      target = File.join(output, path.delete_prefix("#{TSF_PACKAGE}/"))
-      FileUtils.mkdir_p(File.dirname(target))
-      FileUtils.cp(path, target)
-    end
-    FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(TSF_PACKAGE, "README.md") ], output)
-    package = JSON.parse(File.read(File.join(TSF_PACKAGE, "package.json")))
-    package["version"] = npm_version(Lostcoords::Ui::VERSION)
-    package["peerDependencies"]["@lostcoords/ui"] = package["version"]
-    package.delete("private")
-    File.write(File.join(output, "package.json"), JSON.pretty_generate(package) + "\n")
     output
   end
 
@@ -219,20 +193,38 @@ module BuildNpm
       end
     end
 
-    def copy_html(output)
-      Dir[File.join(PACKAGE, "html/**/*.{ts,tsx}")].reject { it.end_with?(".test.ts") }.each do |path|
-        target = File.join(output, "html", path.delete_prefix("#{PACKAGE}/html/"))
-        FileUtils.mkdir_p(File.dirname(target))
-        FileUtils.cp(path, target)
-      end
+    def copy_jsx(output)
+      compile_jsx(output)
     end
 
-    # The TSX ViewCheck's sources: they import ../html/generated and read ../html/components, which the package holds.
+    # jsx and locales ship compiled: ESM with declarations and source maps (the sources inlined), since Node refuses to
+    # strip types inside node_modules. A source file beside its declaration would be read by tsc in place of it.
+    def compile_jsx(output)
+      built = Dir.mktmpdir("lc-jsx")
+      ok = system(File.join(ROOT, "node_modules/.bin/tsc"), "-p", File.join(PACKAGE, "tsconfig.build.json"), "--outDir", built)
+      abort "tsc failed to build @lostcoords/ui/jsx" unless ok
+      Dir[File.join(built, "{jsx,locales}/**/*.{js,d.ts,js.map,d.ts.map}")].each do |path|
+        target = File.join(output, path.delete_prefix("#{built}/"))
+        FileUtils.mkdir_p(File.dirname(target))
+        if path.end_with?(".d.ts")
+          # A declaration names its sibling by the extension its source had; the compiled one is .js (read as .d.ts).
+          File.write(target, File.read(path).gsub(%r{((?:from|import\()\s*["']\.[^"']*)\.tsx?(["'])}, '\1.js\2'))
+        else
+          FileUtils.cp(path, target)
+        end
+      end
+    ensure
+      FileUtils.rm_rf(built) if built
+    end
+
+    # The TSX ViewCheck's sources: they import ../jsx/generated and read ../jsx/components, compiled.
     def copy_view_check(output)
       Dir[File.join(PACKAGE, "check/**/*.ts")].reject { it.end_with?(".test.ts") }.each do |path|
         target = File.join(output, "check", path.delete_prefix("#{PACKAGE}/check/"))
         FileUtils.mkdir_p(File.dirname(target))
-        FileUtils.cp(path, target)
+        # The check reads the core as the package ships it, compiled: ../jsx/x.ts is ../jsx/x.js there.
+        File.write(target, File.read(path).gsub(%r{(\.\./jsx/[\w/${}.]*?)\.tsx?\b}, '\1.js'))
+        File.chmod(File.stat(path).mode, target)
       end
     end
 
@@ -249,6 +241,12 @@ module BuildNpm
       package = JSON.parse(File.read(File.join(PACKAGE, "package.json")))
       package["version"] = npm_version(Lostcoords::Ui::VERSION)
       package.delete("private")
+      # Built files first: the sources of the repo are what a checkout uses, the compiled ones what Node can load.
+      %w[jsx locales].each do |entry|
+        package["exports"]["./#{entry}"] = { "types" => "./#{entry}/index.d.ts", "default" => "./#{entry}/index.js" }
+      end
+      package["exports"]["./jsx-runtime"] = { "types" => "./jsx/jsx-runtime.d.ts", "default" => "./jsx/jsx-runtime.js" }
+      package["exports"]["./jsx-dev-runtime"] = package["exports"]["./jsx-runtime"]
       File.write(File.join(output, "package.json"), JSON.pretty_generate(package) + "\n")
     end
 end
@@ -256,9 +254,7 @@ end
 if $PROGRAM_NAME == __FILE__
   case ARGV.shift
   when "gem" then puts BuildGem.run(ARGV)
-  when "npm"
-    puts BuildNpm.run(ARGV)
-    puts BuildNpm.run_tsf(ARGV)
+  when "npm" then puts BuildNpm.run(ARGV)
   else abort "Usage: bin/build gem|npm [--output path]"
   end
 end

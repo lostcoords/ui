@@ -14,7 +14,7 @@ lc_radio(label, name:, value:, checked: false, hint: nil, error: nil, input_attr
 
 TypeScript:
 
-`LcRadio`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcRadio`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcRadio({
@@ -49,7 +49,7 @@ lc_choice_group(legend:, columns: nil, **attributes, &block)
 
 TypeScript:
 
-`LcChoiceGroup`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+`LcChoiceGroup`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
 LcChoiceGroup({ legend, columns = undefined, ...attributes, children })

@@ -29,7 +29,7 @@ Taste stays in this app: its palette, radius, spacing rhythm and which sizes it 
 
 ### Calling components
 
-- A component is a JSX element from `@lostcoords/ui-tsf`: `<LcButton variant="secondary">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition="end"`); the content is the children.
+- A component is a JSX element from `@lostcoords/ui/jsx`: `<LcButton variant="secondary">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition="end"`); the content is the children.
 - The element's own attributes, `hx-*` included, go on it: `<LcButton icon="plus" hx-post="/projects">Create project</LcButton>`.
 - Each component's page shows its TSX beside the ERB.
 - A prop the component doesn't have throws, and names the one meant.
