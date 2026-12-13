@@ -1,5 +1,6 @@
 # search_result: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: search_result
+cases: required
 classes:
 - lc-search-result
 slots:

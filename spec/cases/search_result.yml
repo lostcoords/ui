@@ -1,0 +1,17 @@
+# search_result: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: search_result
+cases:
+- name: default
+  args: [Home, "/"]
+- name: detail
+  args: [Home, "/"]
+  props: { detail: The start page }
+- name: icon
+  args: [Home, "/"]
+  props: { icon: home }
+- name: keywords
+  args: [Home, "/"]
+  props: { keywords: index start }
+- name: block
+  args: [Home, "/"]
+  content: <b>Custom</b>

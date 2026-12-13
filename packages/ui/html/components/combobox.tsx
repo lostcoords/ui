@@ -3,7 +3,11 @@
 /** @jsxRuntime classic */
 import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
 import { elementAttributes } from "../generated/html.ts"
-import type { ComboboxOptionProps, ComboboxProps, ComboboxResultsProps } from "../generated/types.ts"
+import type {
+  ComboboxOptionProps,
+  ComboboxProps,
+  ComboboxResultsProps,
+} from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { lcLabel, present } from "../support.tsx"
@@ -314,18 +318,18 @@ export function lcCombobox(props: ComboboxProps): Html {
     <div {...attributes({ class: "lc-combobox" }, box, { data: root })}>
       {list ? fallback(id, name, list, chosen, multiple, named, attrs) : null}
       {field(
-          id,
-          name,
-          src,
-          chosen,
-          placeholder,
-          multiple,
-          icon,
-          size,
-          attrs,
-          withField ? null : label,
-          list != null,
-        )}
+        id,
+        name,
+        src,
+        chosen,
+        placeholder,
+        multiple,
+        icon,
+        size,
+        attrs,
+        withField ? null : label,
+        list != null,
+      )}
       {multiple ? null : (
         <input
           {...flat({
@@ -362,5 +366,9 @@ export function lcComboboxResults(
   const [{ id }, attrs] = parse("combobox_results", "lc_combobox_results", props)
   const frame = id ? `${id}-results` : request.turboFrame
   if (!frame) throw new TypeError("lc_combobox_results needs id: outside a combobox request")
-  return h("turbo-frame", attributes({ data: { slot: "combobox-results" } }, attrs, { id: frame }), content)
+  return h(
+    "turbo-frame",
+    attributes({ data: { slot: "combobox-results" } }, attrs, { id: frame }),
+    content,
+  )
 }

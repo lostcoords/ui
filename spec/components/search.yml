@@ -1,5 +1,6 @@
 # search: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: search
+cases: required
 classes:
 - lc-search
 - lc-search--anchored

@@ -1,0 +1,61 @@
+# search: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: search
+cases:
+- name: default
+  props:
+    label: Search the site
+    variant: default
+    history: false
+- name: with-results
+  props:
+    label: Search the site
+    placeholder: Find a page
+    trigger_label: Find
+  content:
+  - helper: lc_search_group
+    args: [Pages]
+    content:
+    - helper: lc_search_result
+      args: [Home, "/"]
+      props: { detail: Start here, icon: home, keywords: index start }
+    - helper: lc_search_result
+      args: [Pricing, "/pricing"]
+  - '<p>Recent pages</p>'
+- name: src
+  props:
+    label: Search
+    src: /search
+    param: term
+    empty: Nothing for %{query}
+- name: variant-plain
+  props:
+    label: Search
+    variant: plain
+    id: header-search
+- name: shortcut-alt
+  props:
+    label: Search
+    shortcut: alt+j
+- name: shortcut-none
+  props:
+    label: Search
+    shortcut: ~
+- name: history
+  props:
+    label: Search
+    history: true
+    history_limit: 3
+- name: history-key
+  props:
+    label: Search
+    history: my-search
+    history_items: results
+- name: history-queries
+  props:
+    label: Search
+    history: true
+    history_items: queries
+- name: anchored
+  props:
+    label: Search
+    anchored: true

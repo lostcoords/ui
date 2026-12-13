@@ -1,0 +1,72 @@
+<div class="lc-search-host" data-lc-lazy-controller="lc-search" data-lc-search-empty="No results" data-lc-search-error-text="Search is unavailable. Try again." data-lc-search-history="lc-search:lc-search" data-lc-search-history-limit="3" data-lc-search-one="%{count} result" data-lc-search-other="%{count} results" data-lc-search-param="q" data-lc-search-shortcut="mod+k" data-slot="search">
+  <button aria-controls="lc-search" aria-haspopup="dialog" class="lc-search-trigger" data-slot="search-trigger" type="button">
+    <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" stroke-linecap="round" stroke-linejoin="round">
+      </path>
+    </svg>
+    <span>
+      Search…
+    </span>
+    <kbd aria-hidden="true" data-slot="search-shortcut">
+      Ctrl K
+    </kbd>
+  </button>
+  <dialog aria-label="Search" class="lc-search" data-slot="search-dialog" id="lc-search">
+    <div class="lc-search-stack" data-lc-search-dismiss="" data-slot="search-stack">
+      <form data-slot="search-form" method="get" role="search">
+        <div class="lc-search-bar lc-glass lc-glass--bar" data-slot="search-bar">
+          <svg aria-hidden="true" class="lc-icon" data-slot="search-glyph" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" stroke-linecap="round" stroke-linejoin="round">
+            </path>
+          </svg>
+          <input aria-label="Search" autocapitalize="off" autocomplete="off" class="lc-search-input" data-slot="search-input" enterkeyhint="search" name="q" placeholder="Search" spellcheck="false" type="search">
+          <button aria-label="Clear search" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="search-clear" hidden="hidden" type="button">
+            <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round">
+              </path>
+            </svg>
+          </button>
+        </div>
+        <button class="lc-button lc-button--ghost lc-button--sm" data-slot="search-cancel" type="button">
+          Cancel
+        </button>
+      </form>
+      <div class="lc-search-panel lc-glass lc-glass--panel" data-slot="search-panel">
+        <div aria-labelledby="lc-search-history-title" data-slot="search-history" hidden="hidden" role="group">
+          <div data-slot="search-history-header">
+            <p data-slot="search-group-title" id="lc-search-history-title">
+              Recent searches
+            </p>
+            <button class="lc-button lc-button--ghost lc-button--sm" data-slot="search-history-clear" type="button">
+              Clear
+            </button>
+          </div>
+          <div data-slot="search-history-list">
+          </div>
+          <template data-slot="search-history-row">
+            <button class="lc-search-result" data-slot="search-recent" type="button">
+              <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round">
+                </path>
+              </svg>
+              <span data-slot="search-result-text">
+                <span data-slot="search-result-title">
+                </span>
+              </span>
+              <svg aria-hidden="true" class="lc-icon" data-slot="search-result-enter" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499" stroke-linecap="round" stroke-linejoin="round">
+                </path>
+              </svg>
+            </button>
+          </template>
+        </div>
+        <div data-slot="search-results">
+        </div>
+        <p data-slot="search-empty" hidden="hidden">
+        </p>
+      </div>
+      <p aria-atomic="true" class="lc-sr-only" data-slot="search-status" role="status">
+      </p>
+    </div>
+  </dialog>
+</div>

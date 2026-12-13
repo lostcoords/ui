@@ -1,0 +1,11 @@
+# search_group: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: search_group
+cases:
+- name: default
+  args: [Pages]
+  content: '<a href="/">Home</a>'
+- name: attributes
+  args: [People]
+  props:
+    class: extra
+    data: { probe: "1" }
