@@ -19,4 +19,6 @@ fi
 # Stryker's --mutate takes one comma-separated list.
 args=()
 (( $# )) && args=(--mutate "$(IFS=,; echo "$*")")
-exec tmp/mutation/node_modules/.bin/stryker run test/mutation/stryker.config.json "${args[@]+"${args[@]}"}"
+tmp/mutation/node_modules/.bin/stryker run test/mutation/stryker.config.json "${args[@]+"${args[@]}"}"
+# The score is held to test/mutation_floor.yml; a run of some files (paths given) only reports.
+(( $# )) || ruby test/mutation/score.rb

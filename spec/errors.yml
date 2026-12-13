@@ -2082,3 +2082,387 @@
     id: ''
   error: id must not be blank
   tsx: id must not be blank
+- helper: lc_app_header
+  args: []
+  props: {}
+  error: lc_app_header needs a block
+  tsx: LcAppHeader needs content
+- helper: lc_toc
+  props:
+    label: Contents
+  error: 'lc_toc needs headings: or a block'
+  tsx: LcToc needs headings or children
+- helper: lc_toc
+  props:
+    label: Contents
+    headings: "<h2 id=a>A</h2>"
+    levels:
+    - 7
+  error: levels must be heading levels from 1 to 6
+  tsx: 'LcToc: levels must be heading levels from 1 to 6'
+- helper: lc_progress
+  props:
+    label: P
+    max: 0
+  error: 'max: must be positive'
+  tsx: 'LcProgress: max must be positive'
+- helper: lc_progress
+  props:
+    label: ''
+    value: 1
+  error: label must not be blank
+  tsx: LcProgress label must not be blank
+- helper: lc_meter
+  props:
+    label: ''
+    value: 1
+  error: label must not be blank
+  tsx: LcMeter label must not be blank
+- helper: lc_rating
+  props:
+    label: R
+    value: 9
+  error: 'Invalid value: 9. A shown rating is a number from 0 to 5'
+  tsx: 'LcRating: invalid value 9. A shown rating is a number from 0 to 5'
+- helper: lc_skeleton
+  props:
+    height: -1
+  error: 'height: -1 isn''t a positive number of steps; use a number above 0, :sm,
+    :md or :lg'
+  tsx: 'LcSkeleton: height -1 isn''t a positive number of steps; use a number above
+    0, "sm", "md" or "lg"'
+- helper: lc_toggle_group
+  props:
+    label: G
+    variant: segmented
+    size: sm
+  error: 'size: sizes pills; a segmented toggle group has one size'
+  tsx: 'LcToggleGroup: size sizes pills; a segmented toggle group has one size'
+- helper: lc_toggle_group
+  props:
+    label: G
+    layout: grid
+  error: 'layout: :grid needs columns:, and only a grid takes them'
+  tsx: 'LcToggleGroup: layout "grid" needs columns, and only a grid takes them'
+- helper: lc_toggle_group
+  props:
+    label: G
+    selection: app
+    name: x
+  error: 'selection: :app leaves the choice to your controller; a nav or named group
+    has its own (links, native radios)'
+  tsx: 'LcToggleGroup: selection "app" leaves the choice to your controller; a nav
+    or named group has its own (links, native radios)'
+- helper: lc_toggle_group
+  props:
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_toggle
+  args:
+  - X
+  props:
+    href: "/x"
+    disabled: true
+  error: a link can't be disabled; render it as a button instead
+  tsx: A toggle link can't be disabled; render a button toggle instead
+- helper: lc_toggle
+  args:
+  - X
+  props:
+    href: "/x"
+    pressed: true
+  error: 'pressed: marks a button; a link toggle takes current:'
+  tsx: 'LcToggle: pressed marks a button; a link toggle takes current'
+- helper: lc_toggle
+  args:
+  - X
+  props:
+    current: true
+  error: 'current: marks a link; a button toggle takes pressed:'
+  tsx: 'LcToggle: current marks a link; a button toggle takes pressed'
+- helper: lc_toggle
+  args:
+  - X
+  props:
+    href: "/x"
+    current: maybe
+  error: 'Invalid current: "maybe" for lc_toggle. Expected one of: true, false, :page'
+  tsx: 'Invalid current: "maybe" for LcToggle. Expected one of: true, false, "page"'
+- helper: lc_toggle
+  args:
+  - X
+  props:
+    icon_only: true
+  error: 'icon_only: true needs icon: and a label, not a block'
+  tsx: iconOnly needs an icon and a label, not children
+- helper: lc_nav_list
+  props:
+    label: ''
+  content:
+  - part: link
+    args:
+    - A
+    - "/a"
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_nav_list
+  props:
+    label: Nav
+    dock_until: md
+    orientation: vertical
+  content:
+  - part: link
+    args:
+    - A
+    - "/a"
+  error: 'dock_until: needs orientation: :horizontal'
+  tsx: 'LcNavList: dockUntil needs orientation="horizontal"'
+- helper: lc_nav_list
+  props:
+    label: Nav
+    equal: true
+  content:
+  - part: link
+    args:
+    - A
+    - "/a"
+  error: 'equal: needs orientation: :horizontal'
+  tsx: 'LcNavList: equal needs orientation="horizontal"'
+- helper: lc_nav_list
+  props:
+    label: Nav
+    size_until: md
+    size: sm
+  content:
+  - part: link
+    args:
+    - A
+    - "/a"
+  error: 'size_until: makes the row compact below a breakpoint; size: :sm is compact
+    at every width'
+  tsx: 'LcNavList: sizeUntil makes the row compact below a breakpoint; size="sm" is
+    compact at every width'
+- helper: lc_pagination
+  props:
+    label: P
+    page: 1
+    pages: 3
+    url: "/p?page=%{page}"
+    slots: 0
+  error: 'slots: must be at least 1'
+  tsx: 'LcPagination: slots must be at least 1'
+- helper: lc_pagination
+  props:
+    label: P
+    pages: 3
+    url: "/p"
+  error: 'lc_pagination needs a Pagy object, or page: and pages:'
+  tsx: LcPagination needs page and pages
+- helper: lc_pagination
+  props:
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_form_steps
+  props:
+    id: s
+    label: L
+  error: lc_form_steps needs at least one step
+  tsx: LcFormSteps needs at least one Step
+- helper: lc_tabs
+  props:
+    id: t
+    label: T
+  error: lc_tabs needs at least one panel
+  tsx: LcTabs needs at least one Panel
+- helper: lc_tabs
+  props:
+    id: ''
+    label: T
+  content:
+  - part: panel
+    props:
+      label: A
+      value: a
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_list_row
+  props:
+    title: T
+    open: true
+  error: 'open: is for a collapsible row'
+  tsx: 'LcListRow: open is for a collapsible row'
+- helper: lc_button
+  args:
+  - X
+  props:
+    available_at: '2030-01-01T00:00:00Z'
+  error: 'available_at: must be a Time'
+  tsx: 'LcButton: availableAt must be a Date'
+- helper: lc_carousel
+  props:
+    label: C
+    position_label: x
+  error: 'position_label: needs %{index} and %{count}, as in "%{index} of %{count}"'
+  tsx: 'LcCarousel: positionLabel needs %{index} and %{count}, as in "%{index} of
+    %{count}"'
+- helper: lc_code_block
+  args:
+  - x
+  props:
+    id: ''
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_code_block
+  args:
+  - x
+  props:
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_emoji_picker
+  props:
+    name: x
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_field
+  props:
+    label: ''
+    id: x
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_stepper
+  props:
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_file_drop
+  props:
+    title: ''
+  error: title must not be blank
+  tsx: title must not be blank
+- helper: lc_combobox
+  props:
+    id: ''
+  error: id must not be blank
+  tsx: id must not be blank
+- helper: lc_picker_panel
+  props:
+    id: x
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_table
+  props:
+    label: ''
+  error: 'a scrolling table needs label: or aria: { labelledby: }'
+  tsx: 'LcTable: a scrolling table needs label or aria-labelledby'
+- helper: lc_reorder
+  props:
+    id: x
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_tag_input
+  props:
+    name: ''
+  error: name must not be blank
+  tsx: name must not be blank
+- helper: lc_breadcrumb
+  args:
+  - []
+  props: {}
+  error: lc_breadcrumb needs at least one item
+  tsx: LcBreadcrumb needs at least one item
+- helper: lc_icon_button
+  args:
+  - A
+  props:
+    icon: plus
+    count: -1
+  error: 'count: is a whole number of 0 or more'
+  tsx: 'LcIconButton: count is a whole number of 0 or more'
+- helper: lc_icon_button
+  args:
+  - A
+  props:
+    icon: plus
+    count_label: x
+  error: 'count_label: describes count:; pass a count'
+  tsx: 'LcIconButton: countLabel describes count; pass a count'
+- helper: lc_icon_button
+  args:
+  - A
+  props:
+    icon: plus
+    variant: glass
+    elevated: true
+  error: 'elevated: lifts a button off what is behind it; a glass one already floats'
+  tsx: 'LcIconButton: elevated lifts a button off what is behind it; a glass one already
+    floats'
+- helper: lc_lazy_frame
+  args:
+  - f
+  props:
+    src: ''
+  error: src must not be blank
+  tsx: src must not be blank
+- helper: lc_search
+  props:
+    label: S
+    history_limit: 0
+  error: 'history_limit: must be a positive number'
+  tsx: 'LcSearch: historyLimit must be a positive number'
+- helper: lc_empty_state
+  props:
+    icon: inbox
+    media: x
+  content: x
+  error: 'Pass icon: or media:, not both'
+  tsx: LcEmptyState takes an icon or media, not both
+- helper: lc_section
+  props:
+    title: T
+    anchor: true
+  content: x
+  error: 'anchor: true needs an id'
+  tsx: 'LcSection: anchor needs an id'
+- helper: lc_section
+  props:
+    title: ''
+  content: x
+  error: title must not be blank
+  tsx: title must not be blank
+- helper: lc_row_link
+  args:
+  - "/x"
+  props:
+    current: true
+    as: button
+  content: x
+  error: 'href needs as: :a'
+  tsx: 'LcRowLink: href needs as="a"'
+- helper: lc_row_link
+  args:
+  - "/x"
+  props:
+    pressed: true
+  content: x
+  error: 'pressed: marks a button; a link row takes current:'
+  tsx: 'LcRowLink: pressed marks a button; a link row takes current'
+- helper: lc_list_field
+  args:
+  - ''
+  props: {}
+  content: x
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_search_group
+  args:
+  - ''
+  props: {}
+  content: x
+  error: title must not be blank
+  tsx: title must not be blank

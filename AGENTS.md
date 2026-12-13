@@ -80,6 +80,7 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - `COVERAGE=1 bin/test` prints Ruby (SimpleCov) and bun coverage; `bin/ci` holds it to `test/coverage_floor.yml`: raise
   the floor with the number. `bin/mutation` (Stryker, once per release) lists what the cases don't catch: a survivor
   is a missing case.
+- `bin/mutation` (Stryker, once per release, not in `bin/ci`) fails under `test/mutation_floor.yml`; a mutant no case can catch is listed with its reason in `test/mutation/equivalent.yml`.
 - `test/browser/axe.spec.js` runs in Chromium alone: axe reads the DOM, ARIA and stylesheet, which don't differ by engine.
   WebKit and Firefox scan only colour contrast (computed colours differ by engine) on the pages it names. Other specs run
   in every engine; narrow one only with the reason written in the spec.

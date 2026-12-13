@@ -1,0 +1,5 @@
+# Mutants no case can catch, each with why: the mutated line behaves the same. `bin/mutation` leaves them out of the
+# score. file: the end of the path; code: text of the mutated line; mutator and replacement: optional narrowing.
+# Not measured: dialog, sheet and snap_sheet (test/mutation/stryker.config.json leaves them out of `mutate` while 0.26's S2
+# rebuilds them; put them back after).
+equivalent: []

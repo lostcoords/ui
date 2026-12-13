@@ -1,8 +1,8 @@
 {
   "$schema": "../../tmp/mutation/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "command",
-  "commandRunner": { "command": "bun test packages/ui/jsx/conformance.test.ts packages/ui/jsx/forms.test.tsx packages/ui/jsx/attributes.test.ts packages/ui/jsx/panel.test.ts" },
-  "mutate": ["packages/ui/jsx/components/*.tsx", "packages/ui/jsx/support.tsx", "packages/ui/jsx/attributes.ts", "packages/ui/jsx/normalize.ts"],
+  "commandRunner": { "command": "bun test packages/ui/jsx/conformance.test.ts packages/ui/jsx/forms.test.tsx packages/ui/jsx/attributes.test.ts packages/ui/jsx/panel.test.ts packages/ui/jsx/helpers.test.ts packages/ui/jsx/normalize.test.ts packages/ui/jsx/support.test.tsx" },
+  "mutate": ["packages/ui/jsx/components/*.tsx", "packages/ui/jsx/support.tsx", "packages/ui/jsx/attributes.ts", "packages/ui/jsx/normalize.ts", "packages/ui/jsx/root.ts", "packages/ui/jsx/translate.ts", "!packages/ui/jsx/components/dialog.tsx", "!packages/ui/jsx/components/sheet.tsx", "!packages/ui/jsx/components/snap_sheet.tsx"],
   "coverageAnalysis": "off",
   "ignorePatterns": ["docs", "coverage", "tmp", "node_modules", ".jj", ".git", "test/browser", "test/dummy/tmp", "test/dummy/log", "test/dummy/app/assets/builds", "test/contracts", "test/perf", "test/docs", "packages/ui/dist", "doc", "seo", "plans"],
   "tempDirName": "tmp/mutation/sandbox",
@@ -10,6 +10,6 @@
   "reporters": ["clear-text", "json"],
   "jsonReporter": { "fileName": "tmp/mutation/report.json" },
   "timeoutMS": 60000,
-  "concurrency": 4,
+  "concurrency": 6,
   "disableTypeChecks": true
 }

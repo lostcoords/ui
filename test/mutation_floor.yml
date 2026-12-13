@@ -1,0 +1,5 @@
+# What `bin/mutation` must score (Stryker, in percent, equivalent mutants left out: test/mutation/equivalent.yml), once per
+# release, not in bin/ci. Raise it with the score; never lower it to pass. 84.65 measured on 0.26 (7,064 mutants, 1,084
+# survivors, 58 minutes at concurrency 6) before the cases that followed it (spec/errors.yml's 54 rows and the unit tests
+# helpers.test.ts and support.test.tsx), so the next run should score more: raise the floor to it.
+score: 84
