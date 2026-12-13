@@ -1,4 +1,4 @@
-// The kit's own text, from the locales bin/spec --generate reads out of config/locales. A renderer
+// The kit's own text, from the locales bin/spec reads out of config/locales. A renderer
 // that has its own i18n passes its function to translator(); the default reads these, in the locale
 // set by locale(), and in English for a key a locale does not ship.
 import { locales, type Messages } from "./generated/locales.ts"

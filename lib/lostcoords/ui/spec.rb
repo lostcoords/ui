@@ -2,8 +2,8 @@ require "yaml"
 
 module Lostcoords::Ui
   # spec/components/<component>.yml: a component's public surface as data that Ruby and Bun both read,
-  # the source of Component's declarations for each component that has one (the DSL in its helper
-  # file, for the rest). A file is the DSL's calls in order:
+  # the source of Component's declarations. A file is Component's declaring calls in order. Its style
+  # is YAML.dump's (test/spec_test.rb holds each file to it):
   #
   #   component: badge                 # the module's name, underscored
   #   needs: markup                    # markup: HTML alone (a case in spec/cases is required); omitted: it has behaviour
@@ -28,7 +28,7 @@ module Lostcoords::Ui
   # number, string or html); `{ range: [2, 3] }` a Range; a nested list a list. default: is the first
   # value when left out (`default: ~` for nil); `{ t: "lostcoords.ui.menu.label", with: { index: "%{index}" } }`
   # is the kit's translation of a key, looked up each time. only: names the helpers (or parts) that
-  # take it. `bin/spec --dump <component>` writes a component's file from its DSL, once.
+  # take it.
   module Spec
     extend self
 
@@ -73,36 +73,8 @@ module Lostcoords::Ui
       Array(data["aria"]).each { component.aria(it.fetch("name"), it.fetch("doc")) }
     end
 
-    # The component's file, as bin/spec --dump writes it, from its declarations.
-    def dump(component)
-      surface = component.surface.except(:events).reject { |_, names| names.empty? }.transform_keys(&:to_s)
-      data = {
-        "component" => component.name.demodulize.underscore,
-        "needs" => component.needs,
-        "cases" => component.cases,
-        "helpers" => (component.helpers.map(&:to_s) if component.helpers != [ :"lc_#{component.name.demodulize.underscore}" ]),
-        **surface,
-        "elements" => component.elements.map { { "tags" => it.tags, "option" => it.option&.to_s, "via" => it.via.presence, "only" => listed(it.only) }.compact },
-        "arguments" => component.arguments.map { { "name" => it.name.to_s, "doc" => it.doc, "only" => listed(it.only) }.compact },
-        "options" => component.options.map { dump_option(it) },
-        "events" => component.events.map { dump_event(it) },
-        "removed" => component.removals.map { { "name" => it.name.to_s, "value" => (it.value.is_a?(Symbol) ? it.value.to_s : it.value), "instead" => it.instead, "version" => it.version }.compact },
-        "deprecated" => component.deprecations.map { { "name" => it.name.to_s, "value" => (it.value.is_a?(Symbol) ? it.value.to_s : it.value), "instead" => it.instead, "version" => it.version }.compact },
-        "pattern" => (component.pattern && { "slug" => component.pattern.slug, "title" => component.pattern.title }),
-        "keyboard" => component.keyboard.map { { "keys" => it.keys.map(&:to_s), "action" => it.action } },
-        "aria" => component.aria.map { { "name" => it.name, "doc" => it.doc } }
-      }.compact.reject { |key, value| key != "helpers" && value.respond_to?(:empty?) && value.empty? }
-      "# #{component.name.demodulize.underscore}: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)\n" + YAML.dump(data).delete_prefix("---\n")
-    end
-
     private
-      def dump_event(event)
-        { "name" => event.name, "doc" => event.doc, "detail" => event.detail.to_h { |key, doc| [ key.to_s, doc ] }.presence,
-          "bubbles" => (false unless event.bubbles), "cancelable" => (true if event.cancelable), "internal" => (true if event.internal) }.compact
-      end
-
       def symbols(value) = Array(value).map(&:to_sym)
-      def listed(only) = only.map(&:to_s).presence
 
       def declare(component, data)
         name = data.fetch("name").to_sym
@@ -140,51 +112,6 @@ module Lostcoords::Ui
           -> { Support.t(key, **with) }
         else raise ArgumentError, "Unknown spelling in a spec: #{tagged.inspect}"
         end
-      end
-
-      def dump_option(option)
-        data = { "name" => option.name.to_s, "doc" => option.doc }
-        if option.flag?
-          data["flag"] = true
-        else
-          data["values"] = option.values.map { encode(it) } if option.values
-          data["required"] = true if option.required
-          data["allow_nil"] = true if option.allow_nil
-          data["default"] = encode_default(option) unless option.required || option.default == option.values&.first
-        end
-        data["only"] = listed(option.only) if option.only.any?
-        data
-      end
-
-      def encode(value)
-        case value
-        when Symbol then value.to_s
-        when String then { "string" => value }
-        when Class then { "type" => TYPES.key(value) || raise(ArgumentError, "Unknown type in a spec: #{value}") }
-        when Range then { "range" => [ value.begin, value.end ] }
-        when Array then value.map { encode(it) }
-        when Hash then value.empty? ? {} : raise(ArgumentError, "No spelling for #{value.inspect} in a spec")
-        when nil, true, false, Numeric then value
-        else raise ArgumentError, "No spelling for #{value.inspect} in a spec"
-        end
-      end
-
-      # A lambda default is read by running it with Support.t recording the key it asks for.
-      def encode_default(option)
-        return encode(option.default) unless option.default.respond_to?(:call)
-
-        asked = []
-        original = Support.method(:t)
-        Support.define_singleton_method(:t) { |key, **with| asked << [ key, with ]; original.call(key, **with) }
-        begin
-          option.default.call
-        ensure
-          Support.define_singleton_method(:t, original)
-        end
-        raise ArgumentError, "default of #{option.name} must be one Support.t call to go in a spec" unless asked.one?
-
-        key, with = asked.first
-        { "t" => key, "with" => (with.transform_keys(&:to_s) if with.any?) }.compact
       end
   end
 end

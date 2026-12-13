@@ -1,24 +1,10 @@
 module Lostcoords::Ui
   module InfiniteScroll
     extend Component
-    component classes: %w[lc-infinite-scroll], slots: %w[infinite-scroll infinite-scroll-items infinite-scroll-next infinite-scroll-status],
-      attributes: %w[data-lc-infinite-scroll-pages]
-    event "lc-infinite-scroll:load", "A page of items was added", detail: { count: "How many arrived", items: "The elements added" }
-    element :div
-    argument :id, "The list's id, the same on every page: the next page is read from the element with it"
-    argument :block, "This page's items"
-    option :next, "The next page: its URL, nil on the last page, or a Pagy object (anything with page and next, and page_url if it has one)", required: true
-    option :as, "The list element", %i[ul ol div]
-    option :more_label, "The link to the next page, shown while it loads and without JavaScript", default: -> { Support.t("lostcoords.ui.infinite_scroll.more") }
-    option :items_attributes, "HTML attributes for the list element", default: {}
-    option :start, "When the first page after this one loads: :auto as the link comes into view, :manual when the link is pressed (every page after it then loads by itself)", %i[auto manual]
-    option :page_param, "The query parameter next: sets to the page number when it builds the URL from a Pagy object without page_url", default: "page"
 
     # The turbo-frame the next page arrives in, which names the request (Turbo-Frame) for the
     # controller: lc_infinite_scroll_page?(id).
     def self.next_frame(id) = "#{id}-next"
-    aria "role=status", "Reads out how many items arrived, or that the next page failed to load"
-    aria "aria-busy", "true on the next page's frame while it loads"
   end
 
   module InfiniteScrollHelper

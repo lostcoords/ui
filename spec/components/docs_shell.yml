@@ -1,0 +1,42 @@
+# docs_shell: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: docs_shell
+classes:
+- lc-docs-shell
+slots:
+- docs-shell
+- docs-shell-contents
+- docs-shell-main
+- docs-shell-menu
+- docs-shell-page
+- docs-shell-sidebar
+variables:
+- "--lc-docs-shell-contents-width"
+- "--lc-docs-shell-sidebar-width"
+attributes:
+- data-lc-scroll-keeper-key
+controllers:
+- lc-scroll-keeper
+elements:
+- tags:
+  - div
+options:
+- name: navigation
+  doc: The sidebar, usually lc_nav_list; below lg it fills a menu above the page
+  required: true
+- name: contents
+  doc: The column beside the page from xl, usually lc_toc; it stacks whatever you
+    pass, such as a toc above a list of related pages
+- name: menu_label
+  doc: Names the menu that holds the navigation below lg
+  default:
+    t: lostcoords.ui.docs_shell.menu
+- name: sidebar_label
+  doc: Names the sidebar
+  default:
+    t: lostcoords.ui.docs_shell.sidebar
+- name: main_attributes
+  doc: Attributes for the <main>, such as a max width for a reading page
+  default: {}
+aria:
+- name: "<aside>"
+  doc: Each sidebar, named and in the Tab order, so the keyboard can scroll it

@@ -4,9 +4,8 @@ require "lostcoords/ui/agents"
 # the site: each guide is its rendered page, and each component page its declarations
 # (DocsReference, which api.json publishes) and its own examples, each example once.
 #
-#   bin/rails docs:markdown    writes doc/ (test/docs/markdown_test.rb fails while it is stale)
+#   bin/spec    writes doc/ (test/generated_test.rb fails while it is stale)
 module DocsMarkdown
-  ROOT = Rails.root.join("../../doc")
   # A component file holds at most this many examples, and stops adding them past BUDGET bytes.
   EXAMPLES = 3
   BUDGET = 2_400
@@ -30,21 +29,6 @@ module DocsMarkdown
     when "guides" then DocsGuides::ALL.find { it.slug == name }&.then { guide(it) }
     when "components" then Showcase.sections.find { it.id.to_s == name }&.then { component(it) }
     end
-  end
-
-  def self.write(root = ROOT)
-    FileUtils.rm_rf(Dir[File.join(root, "{guides,components}")])
-    files.each do |path, body|
-      FileUtils.mkdir_p(File.dirname(File.join(root, path)))
-      File.write(File.join(root, path), body)
-    end
-  end
-
-  # The files under root that differ from what write would put there, or are missing or extra.
-  def self.stale(root = ROOT)
-    expected = files
-    present = Dir[File.join(root, "{guides,components}/*.md")].map { it.delete_prefix("#{root}/") }
-    (expected.keys | present).sort.reject { |path| File.file?(File.join(root, path)) && File.read(File.join(root, path)) == expected[path] }
   end
 
   def self.url(path) = "#{Kiln.config.url}#{path}"

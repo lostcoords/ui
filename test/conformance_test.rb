@@ -2,10 +2,8 @@ require "test_helper"
 
 module Lostcoords::Ui
   # Ruby is the reference: it writes spec/cases/expected, and every other implementation is held to
-  # those files. UPDATE_CASES=1 bin/test test/conformance_test.rb rewrites them after a change that is meant.
+  # those files. bin/spec --expected rewrites them after a change that is meant.
   class ConformanceTest < ActiveSupport::TestCase
-    UPDATE = ENV["UPDATE_CASES"].present?
-
     def view = @view ||= Cases.view
 
     test "every component that needs cases has them" do
@@ -32,9 +30,8 @@ module Lostcoords::Ui
           label = "#{name} #{kase['name']}"
           html = Cases.render(view, kase, name)
           path = Cases.expected_path(name, kase["name"])
-          File.write(path, html) if UPDATE && (!File.exist?(path) || File.read(path) != html)
 
-          problems << "#{label} has no #{path}; UPDATE_CASES=1 bin/test test/conformance_test.rb writes it" unless File.exist?(path)
+          problems << "#{label} has no #{path}; bin/spec --expected writes it" unless File.exist?(path)
           problems << "#{label} no longer writes #{path}" if File.exist?(path) && File.read(path) != html
         rescue StandardError => error
           problems << "#{label}: #{error.class}: #{error.message.lines.first&.strip}"
@@ -55,12 +52,7 @@ module Lostcoords::Ui
     end
 
     test "no expected file is left without its case" do
-      expected = Dir[File.join(Cases::DIRECTORY, "expected", "*.html")].map { File.basename(it, ".html") }
-      cases = Cases.names.flat_map { |name| Cases.read(name).fetch("cases").map { "#{name}.#{it['name']}" } }
-      stale = expected - cases
-      stale.each { File.delete(File.join(Cases::DIRECTORY, "expected", "#{it}.html")) } if UPDATE
-
-      assert_empty stale unless UPDATE
+      assert_empty Cases.orphans.map { File.basename(it) }, "bin/spec --expected removes them"
     end
 
     test "the cases of a component that needs them give each of its options and values" do

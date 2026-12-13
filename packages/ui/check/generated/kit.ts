@@ -1,4 +1,4 @@
-// Written by bin/spec --generate from spec/ and config/locales: do not edit.
+// Written by bin/spec from spec/ and config/locales: do not edit.
 export const kit = {
   "contract": {
     "classes": [
@@ -2232,6 +2232,29 @@ export const kit = {
         "display"
       ]
     },
+    "docs_shell": {
+      "helpers": [
+        "lc_docs_shell"
+      ],
+      "classes": [
+        "lc-docs-shell"
+      ],
+      "slots": [
+        "docs-shell",
+        "docs-shell-contents",
+        "docs-shell-main",
+        "docs-shell-menu",
+        "docs-shell-page",
+        "docs-shell-sidebar"
+      ],
+      "controllers": [
+        "lc-scroll-keeper"
+      ],
+      "looks": [
+        "display",
+        "padding"
+      ]
+    },
     "emoji_picker": {
       "helpers": [
         "lc_emoji_picker"
@@ -2412,6 +2435,19 @@ export const kit = {
         "display"
       ]
     },
+    "foundations": {
+      "helpers": [
+        "lc_tw"
+      ],
+      "classes": [
+        "lc-sr-only"
+      ],
+      "slots": [],
+      "controllers": [
+        "lc-selection"
+      ],
+      "looks": []
+    },
     "glass": {
       "helpers": [
         "lc_glass"
@@ -2575,6 +2611,35 @@ export const kit = {
         "text"
       ]
     },
+    "in_view": {
+      "helpers": [
+        "lc_reveal"
+      ],
+      "classes": [
+        "lc-reveal"
+      ],
+      "slots": [],
+      "controllers": [],
+      "looks": []
+    },
+    "infinite_scroll": {
+      "helpers": [
+        "lc_infinite_scroll"
+      ],
+      "classes": [
+        "lc-infinite-scroll"
+      ],
+      "slots": [
+        "infinite-scroll",
+        "infinite-scroll-items",
+        "infinite-scroll-next",
+        "infinite-scroll-status"
+      ],
+      "controllers": [],
+      "looks": [
+        "display"
+      ]
+    },
     "inline": {
       "helpers": [
         "lc_inline"
@@ -2660,6 +2725,27 @@ export const kit = {
         "padding",
         "shadow",
         "text"
+      ]
+    },
+    "lazy_frame": {
+      "helpers": [
+        "lc_lazy_frame"
+      ],
+      "classes": [
+        "lc-lazy-frame",
+        "lc-lazy-frame--padding-md",
+        "lc-lazy-frame--padding-sm"
+      ],
+      "slots": [
+        "lazy-frame",
+        "lazy-frame-error",
+        "lazy-frame-fallback",
+        "lazy-frame-message",
+        "lazy-frame-placeholder"
+      ],
+      "controllers": [],
+      "looks": [
+        "display"
       ]
     },
     "link": {
@@ -2896,6 +2982,16 @@ export const kit = {
     "modal_frame": {
       "helpers": [
         "lc_modal_frame"
+      ],
+      "classes": [],
+      "slots": [],
+      "controllers": [],
+      "looks": []
+    },
+    "module_preload": {
+      "helpers": [
+        "lc_module_preload_tags",
+        "lc_controller_preload_tags"
       ],
       "classes": [],
       "slots": [],
@@ -3493,6 +3589,25 @@ export const kit = {
         "lc-split--aside-sm"
       ],
       "slots": [],
+      "controllers": [],
+      "looks": [
+        "display"
+      ]
+    },
+    "split_button": {
+      "helpers": [
+        "lc_split_button"
+      ],
+      "classes": [
+        "lc-split-button",
+        "lc-split-button--block",
+        "lc-split-button--outline"
+      ],
+      "slots": [
+        "split-button",
+        "split-button-action",
+        "split-button-toggle"
+      ],
       "controllers": [],
       "looks": [
         "display"

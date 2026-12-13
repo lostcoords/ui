@@ -1,4 +1,4 @@
-// The validator: what Component#parse does in Ruby, over the data bin/spec --generate writes from
+// The validator: what Component#parse does in Ruby, over the data bin/spec writes from
 // spec/components. A helper parses its props into its options (checked, defaulted) and the rest,
 // which are HTML attributes of the element they land on; anything else raises, naming what was likely meant.
 import type { Attrs } from "./attributes.ts"

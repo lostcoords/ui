@@ -136,6 +136,15 @@ for it (`gem "lostcoords-ui", "0.26.0.rc1"`); 0.25 stays the default.
   `--accent-foreground`), not the lines 0.25.0's entry names.
 
 ### Changes
+- YAML is the only declaration (B29), the kit's own tooling: the last seven components that declared
+  themselves in Ruby (docs shell, in view, infinite scroll, lazy frame, module preload, split button and
+  Foundations) are in `spec/components/*.yml`, and `Component`'s fallback for a helper declaring itself
+  in Ruby, with `bin/spec --dump`, is gone. `bin/spec` alone writes every generated file (the TypeScript
+  in `packages/ui`, the host loaders, `doc/`), `bin/spec --cases <component>` scaffolds a case file and
+  `bin/spec --expected` rewrites the expected HTML; they replace `bin/host-loaders`, `bin/rails
+  docs:markdown`, `bin/spec --generate` and `UPDATE_CASES=1`, and `test/generated_test.rb` holds every
+  generated file current. Apps are unaffected: no helper, option or published name changed. The
+  TypeScript core now also has the specs and types of those seven components.
 - The TypeScript-native API (B21): the documented way to write a component is the JSX one, `<LcButton
   variant="secondary" icon="map-pin" hx-post="/x">Use my location</LcButton>`, with camelCase props and
   `children`; the `lcButton(props, content)` functions stay exported, undocumented. `bin/spec --generate` writes

@@ -1,4 +1,4 @@
-// Written by bin/spec --generate from spec/ and config/locales: do not edit.
+// Written by bin/spec from spec/ and config/locales: do not edit.
 export type Messages = { [key: string]: string | Messages }
 
 export const locales: Record<string, Messages> = {

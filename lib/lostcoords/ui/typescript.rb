@@ -1,7 +1,7 @@
 require "json"
 
 module Lostcoords::Ui
-  # The TypeScript core's generated modules (packages/ui/html/generated), written by `bin/spec --generate`
+  # The TypeScript core's generated modules (packages/ui/html/generated), written by `bin/spec`
   # and held current by a test. They read spec/components/*.yml, config/locales/*.yml and Html's tables, so
   # the validators the core runs are the ones Component#parse is:
   #
@@ -23,7 +23,7 @@ module Lostcoords::Ui
 
     DIRECTORY = File.expand_path("../../../packages/ui/html/generated", __dir__)
     CHECK_DIRECTORY = File.expand_path("../../../packages/ui/check/generated", __dir__)
-    HEADER = "// Written by bin/spec --generate from spec/ and config/locales: do not edit.\n"
+    HEADER = "// Written by bin/spec from spec/ and config/locales: do not edit.\n"
 
     def files
       specs = Spec.names.to_h { [ it, Spec.read(it) ] }

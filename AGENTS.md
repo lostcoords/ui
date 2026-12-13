@@ -16,7 +16,7 @@ They apply to the kit's examples too.
   Make the change lighter, or raise the line it names and say why in the commit.
 - `bin/browser-test --project=htmx` builds `bin/htmx-site` (the cases' pages, htmx and the entry bundled
   with splitting) and runs `test/browser/htmx` in Chromium, with no docs build. After a controller or a
-  feature is added, renamed or removed, `bin/host-loaders` rewrites the list the htmx host loads from.
+  feature is added, renamed or removed, `bin/spec` rewrites the list the htmx host loads from.
 - `bin/browser-test` builds the docs export and runs `test/browser` in Chromium, WebKit and
   Firefox. `RERUN_FAILED=1` runs a failed test once more. A test that passes only on the rerun is
   flaky: `test/dummy/tmp/flaky/tests.tsv` keeps it with its traces, to fix. In parallel
@@ -36,7 +36,7 @@ They apply to the kit's examples too.
 - Options are strict. Each component declares its options and the element that `class:` and
   attributes land on. A renamed option gets a `removed` line naming its replacement. A component
   with a file in `spec/components/` declares them there (that file is the source: edit it, and keep
-  its `bin/spec --dump` style); one without still declares them in the DSL of its helper.
+  its YAML.dump style, which `test/spec_test.rb` holds).
 - `docs/` is a build product (`bin/rails kiln:build`, which `bin/browser-test` runs). Don't edit or
   commit it.
 

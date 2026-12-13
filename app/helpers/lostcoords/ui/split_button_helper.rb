@@ -1,20 +1,6 @@
-require_relative "panel_helper"
-require_relative "button_helper"
-
 module Lostcoords::Ui
   module SplitButton
     extend Component
-    component classes: %w[lc-split-button lc-split-button--block lc-split-button--outline], slots: %w[split-button split-button-action split-button-toggle]
-    element :div
-    argument :label, "The action's text, or rendered HTML"
-    argument :items, "The menu's lc_menu_option items"
-    Panel.trigger_options(self)
-    option :href, "Makes the action a link"
-    option :menu_label, "Names the toggle and its menu", default: -> { Support.t("lostcoords.ui.menu.label") }
-    Button.options.each { |button| option button.name, "As on lc_button", button.values, default: button.default unless button.only.any? }
-    option :action_attributes, "Attributes for the action", default: {}
-    option :toggle_attributes, "Attributes for the toggle", default: {}
-    removed :menu_attributes, "use panel_attributes:, as on lc_menu", "0.24.0"
   end
 
   module SplitButtonHelper

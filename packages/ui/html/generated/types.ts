@@ -1,4 +1,4 @@
-// Written by bin/spec --generate from spec/ and config/locales: do not edit.
+// Written by bin/spec from spec/ and config/locales: do not edit.
 import type { Attributes, Child, ElementAttributes } from "../spec.ts"
 import type { IconName } from "./icons.ts"
 
@@ -524,6 +524,20 @@ export type DockMenuActionPartProps = ElementAttributes<"button" | "a"> & {
 export type DockNavPartProps = ElementAttributes<"nav", never, "current_path" | "dock_until" | "equal" | "indicator" | "label" | "orientation" | "scroll" | "size" | "size_until" | "slide" | "transition_name"> & Partial<NavListProps> & {
 }
 
+/** The options and attributes of lc_docs_shell. */
+export type DocsShellProps = ElementAttributes<"div"> & {
+  /** The sidebar, usually lc_nav_list; below lg it fills a menu above the page */
+  navigation: unknown
+  /** The column beside the page from xl, usually lc_toc; it stacks whatever you pass, such as a toc above a list of related pages */
+  contents?: unknown
+  /** Names the menu that holds the navigation below lg */
+  menu_label?: Child
+  /** Names the sidebar */
+  sidebar_label?: Child
+  /** Attributes for the <main>, such as a max width for a reading page */
+  main_attributes?: Attributes
+}
+
 /** The options and attributes of lc_emoji_picker. */
 export type EmojiPickerProps = ElementAttributes<"div"> & {
   /** The form field's name */
@@ -704,6 +718,10 @@ export type FormStepsEchoPartProps = ElementAttributes<"span"> & {
   filled?: unknown
 }
 
+/** The options and attributes of lc_tw. */
+export type TwProps = Attributes & {
+}
+
 /** The options and attributes of lc_glass. */
 export type GlassProps = ElementAttributes<string> & {
   /** Its look: bar a pill with a hairline, panel and menu rounded, disc a round button; menu and picker lift further and go solid on phones */
@@ -848,6 +866,36 @@ export type IconButtonToProps = ElementAttributes<"button", "button_to"> & {
   count_label?: Child
 }
 
+/** The options and attributes of lc_reveal. */
+export type RevealProps = ElementAttributes<string> & {
+  /** The element */
+  as?: string
+  /** Stays shown once it has been seen; false hides it again as it leaves */
+  once?: true | false
+  /** How much of it must be on screen, from 0 to 1 */
+  threshold?: number
+  /** Grows or shrinks the screen it enters, as a CSS margin such as "0px 0px -10% 0px" */
+  margin?: unknown
+}
+
+/** The options and attributes of lc_infinite_scroll. */
+export type InfiniteScrollProps = ElementAttributes<"div"> & {
+  /** The list's id, the same on every page: the next page is read from the element with it */
+  id: string
+  /** The next page: its URL, nil on the last page, or a Pagy object (anything with page and next, and page_url if it has one) */
+  next: unknown
+  /** The list element */
+  as?: "ul" | "ol" | "div"
+  /** The link to the next page, shown while it loads and without JavaScript */
+  more_label?: Child
+  /** HTML attributes for the list element */
+  items_attributes?: Attributes
+  /** When the first page after this one loads: :auto as the link comes into view, :manual when the link is pressed (every page after it then loads by itself) */
+  start?: "auto" | "manual"
+  /** The query parameter next: sets to the page number when it builds the URL from a Pagy object without page_url */
+  page_param?: string
+}
+
 /** The options and attributes of lc_inline. */
 export type InlineProps = ElementAttributes<string> & {
   /** The space between its children */
@@ -890,6 +938,24 @@ export type InputProps = ElementAttributes<"input"> & {
 export type KbdProps = ElementAttributes<"kbd"> & {
   /** A key or a combination joined by +, such as "mod+k", "shift+enter" or "esc"; mod is ⌘ on Apple platforms and Ctrl elsewhere */
   keys: Child
+}
+
+/** The options and attributes of lc_lazy_frame. */
+export type LazyFrameProps = ElementAttributes<"turbo-frame"> & {
+  /** The frame's id; the page at src: answers with a turbo-frame of the same id */
+  id: string
+  /** The URL it loads once it reaches the screen */
+  src: string
+  /** How many skeleton lines stand in for the content */
+  skeleton?: number
+  /** Reloads it this often, such as "15s" or 15.seconds; nil never does */
+  poll?: unknown
+  /** The link to src: that stands in for the frame without JavaScript */
+  link_label?: Child
+  /** Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile */
+  padding?: "none" | "sm" | "md"
+  /** HTML attributes for the row a failed load shows, its message and retry, such as data: */
+  error_attributes?: Attributes
 }
 
 /** The options and attributes of lc_link. */
@@ -1140,6 +1206,14 @@ export type MeterProps = ElementAttributes<"div"> & {
 export type ModalFrameProps = ElementAttributes<"turbo-frame"> & {
   /** The frame's id, which links name in data-turbo-frame */
   id?: string
+}
+
+/** The options and attributes of lc_module_preload_tags. */
+export type ModulePreloadTagsProps = Attributes & {
+}
+
+/** The options and attributes of lc_controller_preload_tags. */
+export type ControllerPreloadTagsProps = Attributes & {
 }
 
 /** The options and attributes of lc_nav_list. */
@@ -1608,6 +1682,42 @@ export type SplitProps = ElementAttributes<string> & {
   aside?: "sm" | "md" | "lg"
   /** The element */
   as?: string
+}
+
+/** The options and attributes of lc_split_button. */
+export type SplitButtonProps = ElementAttributes<"div"> & {
+  /** The action's text, or rendered HTML */
+  label: Child
+  /** The panel's id */
+  id: string
+  /** How the panel lines up along its trigger's edge; start and end follow the writing direction */
+  align?: "end" | "start" | "center"
+  /** Attributes for the panel, such as its width. class: and the rest land on the outer element: the host around the trigger and the panel, or the panel itself with trigger: false */
+  panel_attributes?: Attributes
+  /** Makes the action a link */
+  href?: string
+  /** Names the toggle and its menu */
+  menu_label?: Child
+  /** As on lc_button */
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "glass" | "inset"
+  /** As on lc_button */
+  tone?: "default" | "destructive"
+  /** As on lc_button */
+  size?: "sm" | "md" | "lg"
+  /** As on lc_button */
+  layout?: "inline" | "stacked" | "adaptive"
+  /** As on lc_button */
+  elevated?: boolean
+  /** As on lc_button */
+  block?: boolean
+  /** As on lc_button */
+  icon?: IconName
+  /** As on lc_button */
+  icon_position?: "start" | "end"
+  /** Attributes for the action */
+  action_attributes?: Attributes
+  /** Attributes for the toggle */
+  toggle_attributes?: Attributes
 }
 
 /** The options and attributes of lc_stack. */

@@ -20,8 +20,6 @@ module Lostcoords::Ui
   # under the first response's policy.
   module ModulePreload
     extend Component
-    component helpers: %i[lc_module_preload_tags lc_controller_preload_tags], attributes: %w[data-lc-preload-modules data-lc-preload-after data-lc-preload-controller]
-    argument :entry_points, "The importmap names the page imports; \"application\" when none are given", only: :lc_module_preload_tags
 
     CONTROLLER_ATTRIBUTE = /\sdata-controller\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
     LAZY_ATTRIBUTE = /\sdata-lc-lazy-controller\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i

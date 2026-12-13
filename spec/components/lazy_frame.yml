@@ -1,0 +1,56 @@
+# lazy_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: lazy_frame
+classes:
+- lc-lazy-frame
+- lc-lazy-frame--padding-md
+- lc-lazy-frame--padding-sm
+slots:
+- lazy-frame
+- lazy-frame-error
+- lazy-frame-fallback
+- lazy-frame-message
+- lazy-frame-placeholder
+attributes:
+- data-lc-lazy-frame-retry
+- data-lc-poll
+- data-lc-poll-visit
+elements:
+- tags:
+  - turbo-frame
+arguments:
+- name: id
+  doc: 'The frame''s id; the page at src: answers with a turbo-frame of the same id'
+- name: block
+  doc: A placeholder of your own, instead of the skeleton lines
+options:
+- name: src
+  doc: The URL it loads once it reaches the screen
+  required: true
+- name: skeleton
+  doc: How many skeleton lines stand in for the content
+  values:
+  - type: integer
+  default: 3
+- name: poll
+  doc: Reloads it this often, such as "15s" or 15.seconds; nil never does
+- name: link_label
+  doc: 'The link to src: that stands in for the frame without JavaScript'
+  default:
+    t: lostcoords.ui.lazy_frame.open
+- name: padding
+  doc: 'Pads what the frame shows of its own until its content arrives (the placeholder,
+    the message and retry a failed load shows, the link without JavaScript), not the
+    content: sm or md, as a card pads, where the frame sits flush in a tile'
+  values:
+  - none
+  - sm
+  - md
+- name: error_attributes
+  doc: 'HTML attributes for the row a failed load shows, its message and retry, such
+    as data:'
+  default: {}
+aria:
+- name: aria-busy
+  doc: true on the frame until its content arrives
+- name: role=alert
+  doc: The message a failed load shows, with a button that tries again

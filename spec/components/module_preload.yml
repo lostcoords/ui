@@ -1,0 +1,14 @@
+# module_preload: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: module_preload
+helpers:
+- lc_module_preload_tags
+- lc_controller_preload_tags
+attributes:
+- data-lc-preload-modules
+- data-lc-preload-after
+- data-lc-preload-controller
+arguments:
+- name: entry_points
+  doc: The importmap names the page imports; "application" when none are given
+  only:
+  - lc_module_preload_tags

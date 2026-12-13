@@ -1,19 +1,6 @@
 module Lostcoords::Ui
   module LazyFrame
     extend Component
-    component classes: %w[lc-lazy-frame lc-lazy-frame--padding-md lc-lazy-frame--padding-sm], slots: %w[lazy-frame lazy-frame-error lazy-frame-fallback lazy-frame-message lazy-frame-placeholder],
-      attributes: %w[data-lc-lazy-frame-retry data-lc-poll data-lc-poll-visit]
-    element :"turbo-frame"
-    argument :id, "The frame's id; the page at src: answers with a turbo-frame of the same id"
-    argument :block, "A placeholder of your own, instead of the skeleton lines"
-    option :src, "The URL it loads once it reaches the screen", required: true
-    option :skeleton, "How many skeleton lines stand in for the content", [ Integer ], default: 3
-    option :poll, "Reloads it this often, such as \"15s\" or 15.seconds; nil never does", default: nil
-    option :link_label, "The link to src: that stands in for the frame without JavaScript", default: -> { Support.t("lostcoords.ui.lazy_frame.open") }
-    option :padding, "Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile", %i[none sm md]
-    option :error_attributes, "HTML attributes for the row a failed load shows, its message and retry, such as data:", default: {}
-    aria "aria-busy", "true on the frame until its content arrives"
-    aria "role=alert", "The message a failed load shows, with a button that tries again"
   end
 
   module LazyFrameHelper

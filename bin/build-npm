@@ -17,7 +17,7 @@
 # packages/ui-tsf/dist, or the --tsf-output directory.
 #
 # Publish the dist directory, not packages/ui. The hosts are exports of package.json: ./hosts/turbo
-# (js/index.js) and ./hosts/htmx (js/htmx.js). helpers/hosts/controllers.js (bin/host-loaders) names
+# (js/index.js) and ./hosts/htmx (js/htmx.js). helpers/hosts/controllers.js (bin/spec) names
 # the controllers and helpers the htmx host loads, by relative path, for a bundler to split.
 #
 #   bin/build-npm                      # packages/ui/dist

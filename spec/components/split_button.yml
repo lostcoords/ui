@@ -1,0 +1,90 @@
+# split_button: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: split_button
+classes:
+- lc-split-button
+- lc-split-button--block
+- lc-split-button--outline
+slots:
+- split-button
+- split-button-action
+- split-button-toggle
+elements:
+- tags:
+  - div
+arguments:
+- name: label
+  doc: The action's text, or rendered HTML
+- name: items
+  doc: The menu's lc_menu_option items
+options:
+- name: id
+  doc: The panel's id
+  required: true
+- name: align
+  doc: How the panel lines up along its trigger's edge; start and end follow the writing
+    direction
+  values:
+  - end
+  - start
+  - center
+- name: panel_attributes
+  doc: 'Attributes for the panel, such as its width. class: and the rest land on the
+    outer element: the host around the trigger and the panel, or the panel itself
+    with trigger: false'
+  default: {}
+- name: href
+  doc: Makes the action a link
+- name: menu_label
+  doc: Names the toggle and its menu
+  default:
+    t: lostcoords.ui.menu.label
+- name: variant
+  doc: As on lc_button
+  values:
+  - primary
+  - secondary
+  - outline
+  - ghost
+  - glass
+  - inset
+- name: tone
+  doc: As on lc_button
+  values:
+  - default
+  - destructive
+- name: size
+  doc: As on lc_button
+  values:
+  - sm
+  - md
+  - lg
+  default: md
+- name: layout
+  doc: As on lc_button
+  values:
+  - inline
+  - stacked
+  - adaptive
+- name: elevated
+  doc: As on lc_button
+  flag: true
+- name: block
+  doc: As on lc_button
+  flag: true
+- name: icon
+  doc: As on lc_button
+- name: icon_position
+  doc: As on lc_button
+  values:
+  - start
+  - end
+- name: action_attributes
+  doc: Attributes for the action
+  default: {}
+- name: toggle_attributes
+  doc: Attributes for the toggle
+  default: {}
+removed:
+- name: menu_attributes
+  instead: use panel_attributes:, as on lc_menu
+  version: 0.24.0

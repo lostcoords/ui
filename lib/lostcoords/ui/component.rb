@@ -3,12 +3,7 @@ module Lostcoords::Ui
   # the docs print its inputs tables from it, and Contract publishes every component's surface.
   #
   #   module Button
-  #     extend Component
-  #     component helpers: %i[lc_button lc_button_to], classes: %w[lc-button lc-button--sm], slots: %w[button]
-  #     option :size, "Height and padding", %i[md sm lg]
-  #     flag :block, "Fills the width of its row"
-  #     removed :variant, "use tone: :destructive", "0.18.0", value: :destructive
-  #     deprecated :size, "use size: :sm", "0.24.0", value: :xs   # warns until 0.24.0 removes it
+  #     extend Component   # reads spec/components/button.yml (lib/lostcoords/ui/spec.rb)
   #   end
   #
   #   options, attributes = Button.parse(options)   # options checked and defaulted; the rest are HTML
@@ -83,7 +78,6 @@ module Lostcoords::Ui
       all << component
       component.reset
       Spec.apply(component, Spec.read(component.name)) if Spec.exist?(component.name)
-      component.instance_variable_set(:@from_spec, Spec.exist?(component.name))
     end
 
     # The component a helper belongs to: the app's ejected copy where there is one (it registers
@@ -119,24 +113,14 @@ module Lostcoords::Ui
     # Every name the component publishes, by kind; its events are the ones it declares with event.
     def surface = @surface.merge(events: @events.map(&:name).sort)
 
-    # Starts the declarations over: a component's own, or none, as extend finds them.
+    # Starts the declarations over, as extend does before it reads the component's file.
     def reset
       @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements, @events = Array.new(8) { [] }
       @pattern = @options_for = @element_for = @needs = @cases = nil
       component
     end
 
-    # A component declared in spec/components/ is read from its file. Declaring it in Ruby as well
-    # (an ejected copy of a helper written before the move) starts it over: the copy's own wins.
-    def declare
-      return unless @from_spec
-
-      @from_spec = false
-      reset
-    end
-
     def component(helpers: [ :"lc_#{name.demodulize.underscore}" ], **surface)
-      declare
       unknown = surface.keys - KINDS
       raise ArgumentError, "Unknown surface: #{unknown.join(', ')}" if unknown.any?
       raise ArgumentError, "Declare events with event, one line each" if surface.key?(:events)
@@ -146,7 +130,6 @@ module Lostcoords::Ui
     end
 
     def option(name, doc, values = nil, default: values&.first, required: false, only: nil, allow_nil: false)
-      declare
       @options << Option.new(name, doc, values, default, required, Array(only), allow_nil)
     end
 
@@ -155,26 +138,22 @@ module Lostcoords::Ui
     # A positional argument or the block of its helpers, which Ruby's own signature takes: this is
     # its line of docs. Named attributes, it describes the rest when that isn't the root's HTML.
     def argument(name, doc, only: nil)
-      declare
       @arguments << Argument.new(name, doc, Array(only))
     end
 
     # instead: the rest of the error, as in "use size: :sm" or "tabs are horizontal".
     def removed(name, instead, version, value: nil)
-      declare
       @removals << Removed.new(name, value, instead, version)
     end
 
     # An option, or one value of it, that still works and warns through Lostcoords::Ui.deprecate,
     # naming version, the release that removes it. Declare the option itself as before.
     def deprecated(name, instead, version, value: nil)
-      declare
       @deprecations << Deprecated.new(name, value, instead, version)
     end
 
     # Where class: and the keywords no option takes land: tags, by name, as Html lists them.
     def element(*tags, option: nil, via: nil, only: nil)
-      declare
       unknown = tags.map(&:to_s) - Html::ELEMENTS.keys
       raise ArgumentError, "Unknown element: #{unknown.join(', ')}; add it to Html::ELEMENTS" if unknown.any?
       via = Array(via).map(&:to_s)
@@ -196,12 +175,10 @@ module Lostcoords::Ui
     def pattern(slug = nil, title = slug&.tr("-", " ")&.capitalize)
       return @pattern unless slug
 
-      declare
       @pattern = Pattern.new(slug, title)
     end
 
     def key(keys, action)
-      declare
       @keyboard << Key.new(Array(keys), action)
     end
 
@@ -217,7 +194,6 @@ module Lostcoords::Ui
     def aria(name = nil, doc = nil)
       return @aria unless name
 
-      declare
       @aria << Aria.new(name, doc)
     end
 

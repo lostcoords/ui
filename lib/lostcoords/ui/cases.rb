@@ -4,7 +4,7 @@ require "nokogiri"
 module Lostcoords::Ui
   # spec/cases/<component>.yml: the inputs every markup implementation is held to, and
   # spec/cases/expected/<component>.<case>.html: the HTML each must write for them, normalized. Ruby
-  # writes the expected files first (UPDATE_CASES=1 bin/test test/conformance_test.rb), since it is the
+  # writes the expected files first (bin/spec --expected), since it is the
   # reference; the TypeScript renderer is held to the same files.
   #
   #   component: badge
@@ -42,6 +42,36 @@ module Lostcoords::Ui
     def expected_path(component, name) = File.join(DIRECTORY, "expected", "#{component}.#{name}.html")
     def names = Dir[File.join(DIRECTORY, "*.yml")].map { File.basename(it, ".yml") }.sort
     def read(component) = YAML.safe_load_file(path(component), aliases: false)
+
+    # The expected files no case writes.
+    def orphans
+      cases = names.flat_map { |name| read(name).fetch("cases").map { expected_path(name, it["name"]) } }
+      Dir[File.join(DIRECTORY, "expected", "*.html")] - cases
+    end
+
+    # bin/spec --expected: rewrites the expected HTML of the components' cases (every component's when none is given, which also removes the files no case writes).
+    def write_expected(components = names)
+      view = self.view
+      orphans.each { File.delete(it) } if components == names
+      components.flat_map do |component|
+        read(component).fetch("cases").filter_map do |kase|
+          path = expected_path(component, kase["name"])
+          html = render(view, kase, component)
+          next if File.exist?(path) && File.read(path) == html
+
+          File.write(path, html)
+          path
+        end
+      end
+    end
+
+    # bin/spec --cases: a starting file for the component, once.
+    def write_skeleton(component)
+      raise ArgumentError, "#{path(component)} exists: edit it" if File.exist?(path(component))
+
+      File.write(path(component), "# #{component}: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)\n" + YAML.dump(skeleton(view, component)).delete_prefix("---\n"))
+      path(component)
+    end
 
     # A view to render cases in: the dummy app's, with a request, as a page has.
     def view

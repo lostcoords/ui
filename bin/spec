@@ -1,14 +1,17 @@
 #!/usr/bin/env ruby
-# spec/ is the contract's source (lib/lostcoords/ui/spec.rb, cases.rb).
+# spec/ is the contract's source (lib/lostcoords/ui/spec.rb, cases.rb); this writes what is made from it.
 #
-#   bin/spec --dump badge [alert ...]   # writes spec/components/badge.yml from the component's DSL, once
-#   bin/spec --cases badge [alert ...]  # writes a starting spec/cases/badge.yml, once; edit it
-#   bin/spec --generate                 # writes packages/ui/html/generated (the TypeScript core's types, validators, locales)
+#   bin/spec                            # every generated file: the TypeScript (packages/ui/html/generated,
+#                                       #   packages/ui/check/generated, packages/ui-tsf/generated), the host
+#                                       #   loaders (packages/ui/js/helpers/hosts/controllers.js) and doc/
+#   bin/spec --cases badge [alert ...]  # a starting spec/cases/badge.yml, once; edit it
+#   bin/spec --expected [badge ...]     # rewrites the expected HTML of those cases (all when none is named), after a change that is meant
 #
-# After a dump, delete the component's DSL calls from its helper (keep `extend Component`): Component
-# then reads the file. The generated contract, api.json and llms.txt do not change. After cases are
-# written or edited, UPDATE_CASES=1 bin/test test/conformance_test.rb writes the expected HTML.
+# Run bin/spec after a spec, a locale, a controller, a feature or a docs page changes;
+# test/generated_test.rb fails while a generated file is out of date.
 require "bundler/setup"
+# The docs pages render with the built stylesheet, which the app has to find when it boots.
+system("bin/rails", "tailwindcss:build", exception: true, out: File::NULL, err: File::NULL) if ARGV.empty?
 require "rails"
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../test/dummy/config/environment"
@@ -16,24 +19,15 @@ require_relative "../test/dummy/config/environment"
 Dir.chdir(File.expand_path("..", __dir__))
 Ui = Lostcoords::Ui
 mode, *names = ARGV
-if mode == "--generate"
-  Ui::Typescript.write
-  puts Ui::Typescript.files.keys
-  exit
-end
-abort("Usage: bin/spec --dump|--cases <component>...") unless %w[--dump --cases].include?(mode) && names.any?
-
-names.each do |given|
-  name = given.to_s.delete_prefix("lc_").underscore
-  if mode == "--dump"
-    component = Ui::Component.named(name)
-    abort("#{Ui::Spec.path(name)} exists: it is the source; edit it") if Ui::Spec.exist?(name)
-    File.write(Ui::Spec.path(name), Ui::Spec.dump(component))
-    puts Ui::Spec.path(name)
-  else
-    abort("#{Ui::Cases.path(name)} exists: edit it") if File.exist?(Ui::Cases.path(name))
-    view = Ui::Cases.view
-    File.write(Ui::Cases.path(name), "# #{name}: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)\n" + YAML.dump(Ui::Cases.skeleton(view, name)).delete_prefix("---\n"))
-    puts Ui::Cases.path(name)
-  end
+names = names.map { it.delete_prefix("lc_").underscore }
+case mode
+when nil
+  puts Generated.write.then { it.empty? ? "Up to date" : it }
+  system("bun", "packages/ui-tsf/generate.ts", exception: true) if File.file?("packages/ui-tsf/generate.ts")
+when "--cases"
+  abort("Usage: bin/spec --cases <component>...") if names.empty?
+  names.each { puts Ui::Cases.write_skeleton(it) }
+when "--expected"
+  puts Ui::Cases.write_expected(names.presence || Ui::Cases.names)
+else abort("Usage: bin/spec [--cases <component>... | --expected [<component>...]]")
 end

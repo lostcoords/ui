@@ -1,4 +1,4 @@
-// Written by bin/spec --generate from spec/ and config/locales: do not edit.
+// Written by bin/spec from spec/ and config/locales: do not edit.
 /** The positional arguments of each helper, in Ruby's order: the first of lc_button_link_to is its content, the second its url. */
 export const signatures: Record<string, readonly string[]> = {
   "lc_alert": ["message"],
@@ -27,6 +27,7 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_description_list": [],
   "lc_dialog": [],
   "lc_dock": [],
+  "lc_docs_shell": [],
   "lc_emoji_picker": [],
   "lc_empty_state": [],
   "lc_error_summary": ["errors"],
@@ -35,6 +36,7 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_file_drop": [],
   "lc_form_with": [],
   "lc_form_steps": [],
+  "lc_tw": [],
   "lc_glass": [],
   "lc_heading": ["content"],
   "lc_hotkeys_dialog": [],
@@ -43,9 +45,12 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_icon_button": ["label"],
   "lc_icon_button_link_to": ["label","url"],
   "lc_icon_button_to": ["label","url"],
+  "lc_reveal": [],
+  "lc_infinite_scroll": ["id"],
   "lc_inline": [],
   "lc_input": [],
   "lc_kbd": ["keys"],
+  "lc_lazy_frame": ["id"],
   "lc_link": ["content","url"],
   "lc_list_choice": ["title"],
   "lc_list_field": ["label"],
@@ -61,6 +66,8 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_menu_checkbox": ["label"],
   "lc_meter": [],
   "lc_modal_frame": [],
+  "lc_module_preload_tags": [],
+  "lc_controller_preload_tags": [],
   "lc_nav_list": [],
   "lc_pager": [],
   "lc_pagination": ["pagy"],
@@ -88,6 +95,7 @@ export const signatures: Record<string, readonly string[]> = {
   "lc_snap_sheet": [],
   "lc_spinner": [],
   "lc_split": [],
+  "lc_split_button": ["label"],
   "lc_stack": [],
   "lc_stepper": [],
   "lc_switch": ["label"],

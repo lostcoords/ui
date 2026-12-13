@@ -1,0 +1,45 @@
+# in_view: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: in_view
+helpers:
+- lc_reveal
+classes:
+- lc-reveal
+variables:
+- "--lc-reveal-distance"
+- "--lc-reveal-duration"
+attributes:
+- data-lc-in-view
+- data-lc-in-view-margin
+- data-lc-in-view-motion
+- data-lc-in-view-once
+- data-lc-in-view-threshold
+- data-lc-in-view-watch
+elements:
+- tags:
+  - div
+  option: as
+arguments:
+- name: block
+  doc: Its content
+options:
+- name: as
+  doc: The element
+  default: div
+- name: once
+  doc: Stays shown once it has been seen; false hides it again as it leaves
+  values:
+  - true
+  - false
+- name: threshold
+  doc: How much of it must be on screen, from 0 to 1
+  values:
+  - type: number
+  default: 0.2
+- name: margin
+  doc: Grows or shrinks the screen it enters, as a CSS margin such as "0px 0px -10%
+    0px"
+events:
+- name: lc-in-view:enter
+  doc: The element came into view
+- name: lc-in-view:leave
+  doc: The element left the view
