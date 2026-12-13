@@ -1,0 +1,15 @@
+# combobox_results: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: combobox_results
+slots:
+- combobox-results
+elements:
+- tags:
+  - turbo-frame
+arguments:
+- name: block
+  doc: The lc_combobox_option rows that match the request's text; none shows the empty
+    note
+options:
+- name: id
+  doc: The combobox's id; by default the frame the request names in its Turbo-Frame
+    header

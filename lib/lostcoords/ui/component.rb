@@ -110,6 +110,10 @@ module Lostcoords::Ui
 
     # What it needs besides HTML: "markup" for nothing (every renderer gets it from the cases), nil for a controller or script.
     attr_accessor :needs
+    # "required" for a component with a controller whose markup the cases hold every renderer to (markup-only ones always are).
+    attr_accessor :cases
+
+    def cases_required? = needs == "markup" || cases == "required"
     attr_reader :helpers, :options, :arguments, :removals, :deprecations, :keyboard, :elements, :events
 
     # Every name the component publishes, by kind; its events are the ones it declares with event.
@@ -118,7 +122,7 @@ module Lostcoords::Ui
     # Starts the declarations over: a component's own, or none, as extend finds them.
     def reset
       @options, @arguments, @removals, @deprecations, @keyboard, @aria, @elements, @events = Array.new(8) { [] }
-      @pattern = @options_for = @element_for = @needs = nil
+      @pattern = @options_for = @element_for = @needs = @cases = nil
       component
     end
 

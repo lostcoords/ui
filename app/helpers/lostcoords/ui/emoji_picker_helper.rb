@@ -3,36 +3,6 @@ require_relative "picker_panel_helper"
 module Lostcoords::Ui
   module EmojiPicker
     extend Component
-    component classes: %w[lc-emoji-picker lc-emoji-picker-choice lc-emoji-picker-preview lc-emoji-picker-search lc-emoji-picker-tones],
-      slots: %w[emoji-picker emoji-picker-choice emoji-picker-count emoji-picker-custom emoji-picker-grid emoji-picker-options emoji-picker-preview-emoji emoji-picker-preview-name emoji-picker-section emoji-picker-tone-glyph],
-      attributes: %w[data-lc-lazy-controller data-lc-emoji-picker-auto-submit data-lc-emoji-picker-catalog-url data-lc-emoji-picker-recent-scope],
-      variables: %w[--lc-emoji-cell], controllers: %w[lc-emoji-picker]
-    event "lc-emoji-picker:change", "An emoji is chosen; its radio is checked already", detail: { value: "The emoji" }
-    event "lc-emoji-picker:connect", "The lazily loaded picker is ready", internal: true
-    element :div
-    option :name, "The form field's name", required: true
-    option :label, "Names the group and the panel", required: true
-    option :value, "The chosen emoji; with none, and no quick choices, the field is blank until one is picked"
-    option :quick, "A few choices shown as they are, native radios that work without JavaScript", default: []
-    option :recent, "Emoji used lately", default: []
-    option :recent_scope, "Remembers recent emoji in the browser under this name"
-    flag :auto_submit, "Submits the form on a choice"
-    option :size, "lg widens the panel", PickerPanel.values(:size)
-    option :catalog_url, "Your own copy of the catalog; the engine serves one by default"
-    option :trigger_attributes, "Attributes for the button that opens the panel", default: {}
-    option :panel_attributes, "Attributes for the panel", default: {}
-    removed :lazy, "the picker always starts its controller on first use; delete the option", "0.24.0"
-    pattern "listbox"
-    key "ArrowDown", "In the search field, moves to the first emoji; in the grid, to the emoji below"
-    key %w[ArrowLeft ArrowRight], "Moves to the emoji before or after"
-    key "ArrowUp", "Moves to the emoji above; from the top row, back to the search field"
-    key %w[Home End], "Moves to the first or the last emoji"
-    key "Enter", "In the search field, picks the first match; on an emoji, picks it"
-    key "Escape", "Closes the panel and puts focus back on its trigger"
-    aria "aria-haspopup", "dialog, on the trigger, with aria-controls naming the panel; beside quick choices, aria-pressed while the picked emoji is the value"
-    aria "role=listbox", "Each section's grid, named by its section"
-    aria "role=option", "Each emoji, named by its name, aria-selected on the one chosen; the grid is one Tab stop"
-    aria "role=status", "Reads out how many emoji match the search"
   end
 
   module EmojiPickerHelper

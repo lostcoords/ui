@@ -299,6 +299,12 @@ export type ComboboxOptionProps = Attributes & {
   selected?: boolean
 }
 
+/** The options and attributes of lc_combobox_results. */
+export type ComboboxResultsProps = Attributes & {
+  /** The combobox's id; by default the frame the request names in its Turbo-Frame header */
+  id?: unknown
+}
+
 /** The options and attributes of lc_container. */
 export type ContainerProps = Attributes & {
   /** page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures */
@@ -363,6 +369,32 @@ export type DialogProps = Attributes & {
 
 /** The options and attributes of close. */
 export type DialogClosePartProps = Attributes & {
+}
+
+/** The options and attributes of lc_emoji_picker. */
+export type EmojiPickerProps = Attributes & {
+  /** The form field's name */
+  name: unknown
+  /** Names the group and the panel */
+  label: unknown
+  /** The chosen emoji; with none, and no quick choices, the field is blank until one is picked */
+  value?: unknown
+  /** A few choices shown as they are, native radios that work without JavaScript */
+  quick?: unknown
+  /** Emoji used lately */
+  recent?: unknown
+  /** Remembers recent emoji in the browser under this name */
+  recent_scope?: unknown
+  /** Submits the form on a choice */
+  auto_submit?: boolean
+  /** lg widens the panel */
+  size?: "md" | "lg"
+  /** Your own copy of the catalog; the engine serves one by default */
+  catalog_url?: unknown
+  /** Attributes for the button that opens the panel */
+  trigger_attributes?: Attributes
+  /** Attributes for the panel */
+  panel_attributes?: Attributes
 }
 
 /** The options and attributes of lc_empty_state. */
@@ -815,6 +847,16 @@ export type PaginationProps = Attributes & {
   label?: unknown
 }
 
+/** The options and attributes of lc_picker_panel. */
+export type PickerPanelProps = Attributes & {
+  /** The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by */
+  id: unknown
+  /** Names the dialog */
+  label: unknown
+  /** Its width from sm up */
+  size?: "md" | "lg"
+}
+
 /** The options and attributes of lc_progress. */
 export type ProgressProps = Attributes & {
   /** Names the bar, above it, and to a screen reader */
@@ -929,6 +971,56 @@ export type RowLinkProps = Attributes & {
   bleed?: boolean
   /** label wraps a control, such as a radio, that the row picks; a link with href, a button without by default */
   as?: "a" | "button" | "label" | null
+}
+
+/** The options and attributes of lc_search. */
+export type SearchProps = Attributes & {
+  /** Names the dialog and the field */
+  label: unknown
+  /** The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result */
+  src?: unknown
+  /** The query's parameter */
+  param?: unknown
+  /** The field's placeholder; label: by default */
+  placeholder?: unknown
+  /** The trigger's text, which names it */
+  trigger_label?: unknown
+  /** The trigger's look: default is an icon button on phones and a filled pill with its text from sm up; plain is its icon-less text at every width, with no fill, filling the box it is placed in, for a trigger inside a bar of your own */
+  variant?: "default" | "plain"
+  /** The note for a query with no results; %{query} stands for the query */
+  empty?: unknown
+  /** The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it */
+  shortcut?: unknown
+  /** The dialog's id, for a page with two searches */
+  id?: unknown
+  /** Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true) */
+  history?: false | true | string
+  /** How many recent queries history: keeps */
+  history_limit?: number
+  /** What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again */
+  history_items?: "queries" | "results"
+  /** Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top */
+  anchored?: boolean
+}
+
+/** The options and attributes of lc_search_group. */
+export type SearchGroupProps = Attributes & {
+  /** The heading over its results */
+  title: Child
+}
+
+/** The options and attributes of lc_search_result. */
+export type SearchResultProps = Attributes & {
+  /** The result's main line */
+  title: Child
+  /** Where it goes */
+  url: string
+  /** A line of detail under the title */
+  detail?: unknown
+  /** A Heroicon in a badge before it */
+  icon?: unknown
+  /** Words the browser filter matches without showing them */
+  keywords?: unknown
 }
 
 /** The options and attributes of lc_section. */

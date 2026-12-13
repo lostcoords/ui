@@ -11,10 +11,6 @@ module Lostcoords::Ui
 
   module ComboboxResults
     extend Component
-    component slots: %w[combobox-results]
-    element :"turbo-frame"
-    argument :block, "The lc_combobox_option rows that match the request's text; none shows the empty note"
-    option :id, "The combobox's id; by default the frame the request names in its Turbo-Frame header"
   end
 
   module ComboboxHelper

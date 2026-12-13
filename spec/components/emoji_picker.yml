@@ -1,0 +1,113 @@
+# emoji_picker: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: emoji_picker
+classes:
+- lc-emoji-picker
+- lc-emoji-picker-choice
+- lc-emoji-picker-preview
+- lc-emoji-picker-search
+- lc-emoji-picker-tones
+slots:
+- emoji-picker
+- emoji-picker-choice
+- emoji-picker-count
+- emoji-picker-custom
+- emoji-picker-grid
+- emoji-picker-options
+- emoji-picker-preview-emoji
+- emoji-picker-preview-name
+- emoji-picker-section
+- emoji-picker-tone-glyph
+variables:
+- "--lc-emoji-cell"
+attributes:
+- data-lc-lazy-controller
+- data-lc-emoji-picker-auto-submit
+- data-lc-emoji-picker-catalog-url
+- data-lc-emoji-picker-recent-scope
+controllers:
+- lc-emoji-picker
+elements:
+- tags:
+  - div
+options:
+- name: name
+  doc: The form field's name
+  required: true
+- name: label
+  doc: Names the group and the panel
+  required: true
+- name: value
+  doc: The chosen emoji; with none, and no quick choices, the field is blank until
+    one is picked
+- name: quick
+  doc: A few choices shown as they are, native radios that work without JavaScript
+  default: []
+- name: recent
+  doc: Emoji used lately
+  default: []
+- name: recent_scope
+  doc: Remembers recent emoji in the browser under this name
+- name: auto_submit
+  doc: Submits the form on a choice
+  flag: true
+- name: size
+  doc: lg widens the panel
+  values:
+  - md
+  - lg
+- name: catalog_url
+  doc: Your own copy of the catalog; the engine serves one by default
+- name: trigger_attributes
+  doc: Attributes for the button that opens the panel
+  default: {}
+- name: panel_attributes
+  doc: Attributes for the panel
+  default: {}
+events:
+- name: lc-emoji-picker:change
+  doc: An emoji is chosen; its radio is checked already
+  detail:
+    value: The emoji
+- name: lc-emoji-picker:connect
+  doc: The lazily loaded picker is ready
+  internal: true
+removed:
+- name: lazy
+  instead: the picker always starts its controller on first use; delete the option
+  version: 0.24.0
+pattern:
+  slug: listbox
+  title: Listbox
+keyboard:
+- keys:
+  - ArrowDown
+  action: In the search field, moves to the first emoji; in the grid, to the emoji
+    below
+- keys:
+  - ArrowLeft
+  - ArrowRight
+  action: Moves to the emoji before or after
+- keys:
+  - ArrowUp
+  action: Moves to the emoji above; from the top row, back to the search field
+- keys:
+  - Home
+  - End
+  action: Moves to the first or the last emoji
+- keys:
+  - Enter
+  action: In the search field, picks the first match; on an emoji, picks it
+- keys:
+  - Escape
+  action: Closes the panel and puts focus back on its trigger
+aria:
+- name: aria-haspopup
+  doc: dialog, on the trigger, with aria-controls naming the panel; beside quick choices,
+    aria-pressed while the picked emoji is the value
+- name: role=listbox
+  doc: Each section's grid, named by its section
+- name: role=option
+  doc: Each emoji, named by its name, aria-selected on the one chosen; the grid is
+    one Tab stop
+- name: role=status
+  doc: Reads out how many emoji match the search

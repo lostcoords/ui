@@ -1,0 +1,35 @@
+# picker_panel: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: picker_panel
+classes:
+- lc-picker-panel
+- lc-picker-panel--lg
+- lc-picker-option
+slots:
+- picker-panel
+- picker-panel-body
+- picker-panel-empty
+- picker-panel-error
+- picker-panel-footer
+- picker-panel-loading
+- picker-panel-search
+- picker-panel-search-input
+- picker-panel-status
+- picker-panel-tabs
+- picker-panel-trigger
+variables:
+- "--lc-picker-panel-width"
+elements:
+- tags:
+  - dialog
+options:
+- name: id
+  doc: The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by
+  required: true
+- name: label
+  doc: Names the dialog
+  required: true
+- name: size
+  doc: Its width from sm up
+  values:
+  - md
+  - lg

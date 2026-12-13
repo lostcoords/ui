@@ -1,58 +1,16 @@
 module Lostcoords::Ui
   module Search
     extend Component
-    component classes: %w[lc-search lc-search--anchored lc-search-bar lc-search-host lc-search-input lc-search-panel lc-search-stack lc-search-trigger lc-search-trigger--plain],
-      slots: %w[search search-bar search-cancel search-clear search-dialog search-empty search-form search-glyph search-history search-history-clear search-history-header search-history-list search-history-row search-input search-panel search-recent search-results search-shortcut search-stack search-status search-trigger],
-      variables: %w[--lc-search-backdrop --lc-search-bar-bg --lc-search-bar-height --lc-search-panel-bg],
-      attributes: %w[data-lc-lazy-controller data-lc-search-anchor data-lc-search-dismiss data-lc-search-open data-lc-search-keywords
-        data-lc-search-anchored data-lc-search-empty data-lc-search-error-text data-lc-search-history data-lc-search-history-items
-        data-lc-search-history-limit data-lc-search-one data-lc-search-other data-lc-search-param data-lc-search-shortcut data-lc-search-src], controllers: %w[lc-search]
-    event "lc-search:connect", "The lazily loaded search is ready", internal: true
-    event "lc-search:query", "The query changed; cancel it to search yourself", detail: { query: "The text typed", results: "The results element" }, cancelable: true
-    element :div
-    option :label, "Names the dialog and the field", required: true
-    option :src, "The URL the field requests as the user types, with the query in param:, answered with lc_search_group and lc_search_result"
-    option :param, "The query's parameter", default: "q"
-    option :placeholder, "The field's placeholder; label: by default"
-    option :trigger_label, "The trigger's text, which names it", default: -> { Support.t("lostcoords.ui.search.trigger") }
-    option :variant, "The trigger's look: default is an icon button on phones and a filled pill with its text from sm up; plain is its icon-less text at every width, with no fill, filling the box it is placed in, for a trigger inside a bar of your own", %i[default plain]
-    option :empty, "The note for a query with no results; %{query} stands for the query", default: -> { Support.t("lostcoords.ui.search.empty") }
-    option :shortcut, "The page-wide key that opens it: a letter or digit with a modifier, mod being ⌘ on Apple platforms and Ctrl elsewhere; nil drops it", default: "mod+k", allow_nil: true
-    option :id, "The dialog's id, for a page with two searches", default: "lc-search"
-    option :history, "Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under (\"lc-search:<id>\" for true)", [ false, true, String ]
-    option :history_limit, "How many recent queries history: keeps", [ Integer ], default: 5
-    option :history_items, "What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again", %i[queries results]
-    flag :anchored, "Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top"
-    removed :lazy, "drop it: search always starts its controller on first use", "0.24.0"
     # The names a shortcut's modifiers take in the hint a server renders.
     MODIFIERS = { "mod" => "Ctrl", "ctrl" => "Ctrl", "alt" => "Alt", "shift" => "Shift", "meta" => "Meta" }.freeze
-    pattern "dialog-modal", "Dialog (modal)"
-    key "ArrowDown", "From the field, moves to the first result, or the first recent query while the field is empty; then to the next"
-    key "ArrowUp", "Moves to the previous result; from the first, back to the field"
-    key "Enter", "In the field, opens the first result; on a result, opens it"
-    key "Escape", "Closes search and puts focus back where it was"
-    aria "aria-haspopup", "dialog, on the trigger, with aria-controls naming the dialog and aria-keyshortcuts naming shortcut:"
-    aria "<dialog>", "Search, a modal dialog named by label:"
-    aria "role=search", "The form around the field"
-    aria "role=status", "Reads out how many results the query found"
   end
 
   module SearchGroup
     extend Component
-    component slots: %w[search-group search-group-title]
-    element :div
-    argument :title, "The heading over its results"
   end
 
   module SearchResult
     extend Component
-    component classes: %w[lc-search-result], slots: %w[search-result search-result-detail search-result-enter search-result-text search-result-title]
-    element :a
-    argument :title, "The result's main line"
-    argument :url, "Where it goes"
-    option :detail, "A line of detail under the title"
-    option :icon, "A Heroicon in a badge before it"
-    option :keywords, "Words the browser filter matches without showing them"
   end
 
   module SearchHelper

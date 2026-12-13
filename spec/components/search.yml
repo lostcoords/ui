@@ -1,0 +1,166 @@
+# search: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: search
+classes:
+- lc-search
+- lc-search--anchored
+- lc-search-bar
+- lc-search-host
+- lc-search-input
+- lc-search-panel
+- lc-search-stack
+- lc-search-trigger
+- lc-search-trigger--plain
+slots:
+- search
+- search-bar
+- search-cancel
+- search-clear
+- search-dialog
+- search-empty
+- search-form
+- search-glyph
+- search-history
+- search-history-clear
+- search-history-header
+- search-history-list
+- search-history-row
+- search-input
+- search-panel
+- search-recent
+- search-results
+- search-shortcut
+- search-stack
+- search-status
+- search-trigger
+variables:
+- "--lc-search-backdrop"
+- "--lc-search-bar-bg"
+- "--lc-search-bar-height"
+- "--lc-search-panel-bg"
+attributes:
+- data-lc-lazy-controller
+- data-lc-search-anchor
+- data-lc-search-dismiss
+- data-lc-search-open
+- data-lc-search-keywords
+- data-lc-search-anchored
+- data-lc-search-empty
+- data-lc-search-error-text
+- data-lc-search-history
+- data-lc-search-history-items
+- data-lc-search-history-limit
+- data-lc-search-one
+- data-lc-search-other
+- data-lc-search-param
+- data-lc-search-shortcut
+- data-lc-search-src
+controllers:
+- lc-search
+elements:
+- tags:
+  - div
+options:
+- name: label
+  doc: Names the dialog and the field
+  required: true
+- name: src
+  doc: The URL the field requests as the user types, with the query in param:, answered
+    with lc_search_group and lc_search_result
+- name: param
+  doc: The query's parameter
+  default:
+    string: q
+- name: placeholder
+  doc: 'The field''s placeholder; label: by default'
+- name: trigger_label
+  doc: The trigger's text, which names it
+  default:
+    t: lostcoords.ui.search.trigger
+- name: variant
+  doc: 'The trigger''s look: default is an icon button on phones and a filled pill
+    with its text from sm up; plain is its icon-less text at every width, with no
+    fill, filling the box it is placed in, for a trigger inside a bar of your own'
+  values:
+  - default
+  - plain
+- name: empty
+  doc: The note for a query with no results; %{query} stands for the query
+  default:
+    t: lostcoords.ui.search.empty
+- name: shortcut
+  doc: 'The page-wide key that opens it: a letter or digit with a modifier, mod being
+    ⌘ on Apple platforms and Ctrl elsewhere; nil drops it'
+  allow_nil: true
+  default:
+    string: mod+k
+- name: id
+  doc: The dialog's id, for a page with two searches
+  default:
+    string: lc-search
+- name: history
+  doc: 'Keeps the queries a person searched with on this device and offers them while
+    the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>"
+    for true)'
+  values:
+  - false
+  - true
+  - type: string
+- name: history_limit
+  doc: 'How many recent queries history: keeps'
+  values:
+  - type: integer
+  default: 5
+- name: history_items
+  doc: 'What history: keeps: the queries searched with, which a press searches again,
+    or the results opened (each one''s link, title and detail), which a press opens
+    again'
+  values:
+  - queries
+  - results
+- name: anchored
+  doc: 'Opens as a dropdown from the trigger, or from the nearest element around it
+    marked data-lc-search-anchor, instead of over the whole page: the field lands
+    on that box, the results hang under it, and the page stays clear. Below sm it
+    spans the screen at the box''s top'
+  flag: true
+events:
+- name: lc-search:connect
+  doc: The lazily loaded search is ready
+  internal: true
+- name: lc-search:query
+  doc: The query changed; cancel it to search yourself
+  detail:
+    query: The text typed
+    results: The results element
+  cancelable: true
+removed:
+- name: lazy
+  instead: 'drop it: search always starts its controller on first use'
+  version: 0.24.0
+pattern:
+  slug: dialog-modal
+  title: Dialog (modal)
+keyboard:
+- keys:
+  - ArrowDown
+  action: From the field, moves to the first result, or the first recent query while
+    the field is empty; then to the next
+- keys:
+  - ArrowUp
+  action: Moves to the previous result; from the first, back to the field
+- keys:
+  - Enter
+  action: In the field, opens the first result; on a result, opens it
+- keys:
+  - Escape
+  action: Closes search and puts focus back where it was
+aria:
+- name: aria-haspopup
+  doc: 'dialog, on the trigger, with aria-controls naming the dialog and aria-keyshortcuts
+    naming shortcut:'
+- name: "<dialog>"
+  doc: 'Search, a modal dialog named by label:'
+- name: role=search
+  doc: The form around the field
+- name: role=status
+  doc: Reads out how many results the query found

@@ -7,6 +7,7 @@ module Lostcoords::Ui
   #
   #   component: badge                 # the module's name, underscored
   #   needs: markup                    # markup: HTML alone (a case in spec/cases is required); omitted: it has behaviour
+  #   cases: required                  # a component with behaviour whose markup the cases also hold every renderer to
   #   helpers: [lc_badge]              # omitted: lc_<component>
   #   classes: [lc-badge]              # each surface kind (Component::KINDS) is a list of names
   #   elements: [{ tags: [span], only: lc_badge }]   # Component#element: tags, option, via, only
@@ -52,6 +53,7 @@ module Lostcoords::Ui
       helpers = data.key?("helpers") ? data["helpers"].map(&:to_sym) : [ :"lc_#{data.fetch('component')}" ]
       component.component(helpers:, **surface)
       component.needs = data["needs"]
+      component.cases = data["cases"]
       Array(data["elements"]).each do |element|
         component.element(*element.fetch("tags"), option: element["option"]&.to_sym, via: element["via"], only: symbols(element["only"]))
       end
@@ -74,6 +76,7 @@ module Lostcoords::Ui
       data = {
         "component" => component.name.demodulize.underscore,
         "needs" => component.needs,
+        "cases" => component.cases,
         "helpers" => (component.helpers.map(&:to_s) if component.helpers != [ :"lc_#{component.name.demodulize.underscore}" ]),
         **surface,
         "elements" => component.elements.map { { "tags" => it.tags, "option" => it.option&.to_s, "via" => it.via.presence, "only" => listed(it.only) }.compact },

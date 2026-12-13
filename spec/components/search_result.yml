@@ -1,0 +1,25 @@
+# search_result: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: search_result
+classes:
+- lc-search-result
+slots:
+- search-result
+- search-result-detail
+- search-result-enter
+- search-result-text
+- search-result-title
+elements:
+- tags:
+  - a
+arguments:
+- name: title
+  doc: The result's main line
+- name: url
+  doc: Where it goes
+options:
+- name: detail
+  doc: A line of detail under the title
+- name: icon
+  doc: A Heroicon in a badge before it
+- name: keywords
+  doc: Words the browser filter matches without showing them

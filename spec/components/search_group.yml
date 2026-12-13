@@ -1,0 +1,11 @@
+# search_group: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: search_group
+slots:
+- search-group
+- search-group-title
+elements:
+- tags:
+  - div
+arguments:
+- name: title
+  doc: The heading over its results

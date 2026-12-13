@@ -8,8 +8,8 @@ module Lostcoords::Ui
 
     def view = @view ||= Cases.view
 
-    test "every markup-only component has cases" do
-      markup = Spec.names.select { Component.named(it).needs == "markup" }
+    test "every component that needs cases has them" do
+      markup = Spec.names.select { Component.named(it).cases_required? }
 
       assert_empty markup - Cases.names, "add spec/cases/<component>.yml for these (bin/spec --cases <component> writes a start)"
     end
@@ -63,8 +63,8 @@ module Lostcoords::Ui
       assert_empty stale unless UPDATE
     end
 
-    test "the cases of a markup-only component give each of its options and values" do
-      left = Spec.names.select { Component.named(it).needs == "markup" && Cases.names.include?(it) }.flat_map do |name|
+    test "the cases of a component that needs them give each of its options and values" do
+      left = Spec.names.select { Component.named(it).cases_required? && Cases.names.include?(it) }.flat_map do |name|
         Cases.uncovered(Component.named(name), Cases.read(name).fetch("cases"), Cases.read(name)["untested"] || []).map { "#{name}: #{it}" }
       end
 
