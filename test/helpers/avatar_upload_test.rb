@@ -11,10 +11,10 @@ module Lostcoords::Ui
       assert_equal "Alex Lee", root.at_css("[data-slot=avatar]")["aria-label"]
       assert_nil root.at_css("[data-slot=avatar-image]")
       assert_equal %w[user[avatar] user_avatar image/* lc-sr-only], [ input["name"], input["id"], input["accept"], input["class"] ]
-      assert_equal "Choose a photo", input.parent.text
+      assert_equal "Choose Photo", input.parent.text
       assert_nil root.at_css("[data-slot=avatar-upload-remove]")
       assert_equal [ "", nil ], dialog.at_css("[data-slot=dialog-close]").then { [ it["data-lc-dialog-close"], it["data-action"] ] }, "asks to close, which runs the cancel openDialog was given"
-      assert_equal "Crop photo", dialog.at_css("[data-slot=dialog-title]").text
+      assert_equal "Crop Photo", dialog.at_css("[data-slot=dialog-title]").text
     end
 
     test "the crop stage is keyboard operable, described by its hint, and doesn't drag a sheet" do
@@ -36,7 +36,7 @@ module Lostcoords::Ui
       assert_includes root.at_css("[data-slot=avatar]")["class"].split, "lc-avatar--lg"
       assert_equal %w[user[remove_avatar] 1], [ remove["name"], remove["value"] ]
       assert_nil remove["checked"]
-      assert_equal "Remove photo", remove.parent.text
+      assert_equal "Remove Photo", remove.parent.text
     end
 
     test "errors mark the input and show under it, disabled: disables both controls, and the labels translate" do
@@ -73,13 +73,13 @@ module Lostcoords::Ui
 
       assert_nil root.at_css("[data-slot=avatar-upload-actions]")
       assert_equal "Remove it?", root["data-lc-avatar-upload-remove-confirm"]
-      assert_equal %w[user_avatar Choose\ a\ photo], [ badge["for"], badge.text ]
+      assert_equal %w[user_avatar Choose\ Photo], [ badge["for"], badge.text ]
       # The input follows its badge, so the badge shows the input's focus, and is named without it.
       assert_equal "user_avatar", badge.next_element["id"]
-      assert_equal "Choose a photo", badge.next_element["aria-label"]
+      assert_equal "Choose Photo", badge.next_element["aria-label"]
       assert_equal "Profile photo", menu.at_css("button.lc-avatar-badge[aria-haspopup=menu]")["aria-label"]
       items = menu.css("[role=menuitem]")
-      assert_equal [ "Change photo", "Remove photo" ], items.map { |item| item.text.strip }
+      assert_equal [ "Change Photo", "Remove Photo" ], items.map { |item| item.text.strip }
       assert_equal %w[avatar-upload-menu-change avatar-upload-menu-remove], items.map { |item| item["data-slot"] }
       remove = avatar.at_css("[data-slot=avatar-upload-remove][hidden] > input[type=checkbox][name='user[remove_avatar]']")
       assert_nil remove["data-slot"], "only the buttons' Remove photo toggle is heard for its own input"
@@ -117,12 +117,12 @@ module Lostcoords::Ui
 
     test "rotate: adds the turns and the straighten slider, and every crop has zoom buttons" do
       plain = fragment(view.lc_avatar_upload(name: "photo")).at_css("dialog")
-      assert_equal [ "Zoom out", "Zoom in" ], plain.css("[data-slot=avatar-upload-zoom] button").map { |button| button["aria-label"] }
+      assert_equal [ "Zoom Out", "Zoom In" ], plain.css("[data-slot=avatar-upload-zoom] button").map { |button| button["aria-label"] }
       assert_nil plain.at_css("[data-slot=avatar-upload-rotate]")
 
       turns = fragment(view.lc_avatar_upload(name: "photo", rotate: true)).at_css("[data-slot=avatar-upload-rotate]")
       slider = turns.at_css("input[type=range]")
-      assert_equal [ "Rotate left", "Rotate right" ], turns.css("button").map { |button| button["aria-label"] }
+      assert_equal [ "Rotate Left", "Rotate Right" ], turns.css("button").map { |button| button["aria-label"] }
       assert_equal %w[-45 45 0 Straighten], [ slider["min"], slider["max"], slider["value"], slider["aria-label"] ]
     end
 

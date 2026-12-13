@@ -55,7 +55,7 @@ module Lostcoords::Ui
       assert panel.at_css("section[data-slot=emoji-picker-section]:not([data-section])[hidden] [data-slot=emoji-picker-grid]")
       assert_equal "%{count} emoji found", panel.at_css("p[role=status]")["data-template"]
       assert panel.at_css("[data-slot=picker-panel-loading][hidden] [role=status]")
-      assert_equal "Try again", panel.at_css("[data-slot=picker-panel-error][hidden] button").text.strip
+      assert_equal "Try Again", panel.at_css("[data-slot=picker-panel-error][hidden] button").text.strip
 
       empty = picker
       assert empty.at_css("section[data-section=recent]").key?("hidden"), "an empty recent section still renders, for recents the browser remembers"

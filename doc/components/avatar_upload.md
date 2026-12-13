@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/avatar_upload
 ## lc_avatar_upload
 
 ```ruby
-lc_avatar_upload(name:, person: nil, src: nil, initials: nil, color: nil, avatar_attributes: {}, trigger: :button, label: "Choose a photo", remove: nil, remove_confirm: nil, initials_from: nil, accept: "image/*", crop_size: 512, rotate: false, size: :xl, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
+lc_avatar_upload(name:, person: nil, src: nil, initials: nil, color: nil, avatar_attributes: {}, trigger: :button, label: "Choose Photo", remove: nil, remove_confirm: nil, initials_from: nil, accept: "image/*", crop_size: 512, rotate: false, size: :xl, error: nil, disabled: false, input_attributes: {}, **attributes, &block)
 ```
 
 TSX: `LcAvatarUpload`, from `@lostcoords/ui/html` (`@lostcoords/ui-tsf` on tsf). Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
@@ -21,7 +21,7 @@ LcAvatarUpload({
   color = undefined,
   avatarAttributes = {},
   trigger = "button",
-  label = "Choose a photo",
+  label = "Choose Photo",
   remove = undefined,
   removeConfirm = undefined,
   initialsFrom = undefined,

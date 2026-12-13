@@ -124,7 +124,7 @@ export const locales: Record<string, Messages> = {
       "results": "%{count} emoji found",
       "loading": "Loading emoji",
       "load_error": "Couldn't load the emoji.",
-      "retry": "Try again",
+      "retry": "Try Again",
       "recently_used": "Recently used",
       "search_label": "Search emoji",
       "search_placeholder": "Search emoji",
@@ -157,7 +157,7 @@ export const locales: Record<string, Messages> = {
       "recent_results": "Recently opened",
       "forget": "Clear",
       "trigger": "Search…",
-      "clear": "Clear search",
+      "clear": "Clear Search",
       "cancel": "Cancel",
       "empty": "No results",
       "error": "Search is unavailable. Try again.",
@@ -189,30 +189,30 @@ export const locales: Record<string, Messages> = {
       "remove": "Remove {name}"
     },
     "avatar_upload": {
-      "choose": "Choose a photo",
-      "remove": "Remove photo",
-      "crop": "Crop photo",
+      "choose": "Choose Photo",
+      "remove": "Remove Photo",
+      "crop": "Crop Photo",
       "stage": "Photo position",
       "hint": "Drag to move the photo, and pinch or scroll to zoom. With the keyboard, the arrow keys move it and + and − zoom.",
       "zoom": "Zoom",
-      "apply": "Use photo",
+      "apply": "Use Photo",
       "unreadable": "This photo can't be previewed here. It uploads as it is.",
       "menu": "Profile photo",
-      "change": "Change photo",
-      "zoom_out": "Zoom out",
-      "zoom_in": "Zoom in",
-      "rotate_left": "Rotate left",
-      "rotate_right": "Rotate right",
+      "change": "Change Photo",
+      "zoom_out": "Zoom Out",
+      "zoom_in": "Zoom In",
+      "rotate_left": "Rotate Left",
+      "rotate_right": "Rotate Right",
       "straighten": "Straighten"
     },
     "lazy_frame": {
       "loading": "Loading…",
       "error": "This couldn't load.",
-      "retry": "Try again",
-      "open": "Open this section"
+      "retry": "Try Again",
+      "open": "Open This Section"
     },
     "infinite_scroll": {
-      "more": "Load more",
+      "more": "Load More",
       "loaded": {
         "one": "%{count} more item loaded",
         "other": "%{count} more items loaded"
@@ -227,7 +227,7 @@ export const locales: Record<string, Messages> = {
     "table": {
       "select_all": "Select all rows",
       "select": "Select %{label}",
-      "clear": "Clear selection",
+      "clear": "Clear Selection",
       "matching": "Select all %{count}",
       "all_selected": "All %{count} selected",
       "selected": {
@@ -610,8 +610,8 @@ export const locales: Record<string, Messages> = {
     },
     "toast": {
       "dismiss": "閉じる",
-      "undo": "元に戻す",
-      "undo_available": "元に戻せます。"
+      "undo": "取り消す",
+      "undo_available": "取り消せます。"
     },
     "request": {
       "server": "サーバーでエラーが発生しました。",
@@ -683,7 +683,7 @@ export const locales: Record<string, Messages> = {
       "categories_nav": "絵文字のカテゴリ",
       "skin_tone": "肌の色",
       "skin_tones": {
-        "default": "標準",
+        "default": "デフォルト",
         "light": "薄い",
         "medium_light": "やや薄い",
         "medium": "中間",
@@ -725,7 +725,7 @@ export const locales: Record<string, Messages> = {
     },
     "reorder": {
       "handle": "%{item}を移動",
-      "instructions": "スペースキーで項目を持ち上げ、方向キーで移動し、スペースキーで置きます。Escキーで取り消します。",
+      "instructions": "スペースキーで項目を持ち上げ、矢印キーで移動し、スペースキーで置きます。Escキーで取り消します。",
       "picked": "%{item}を持ち上げました。%{count}件中%{position}番目です。",
       "moved": "%{item}を%{count}件中%{position}番目に移動しました。",
       "dropped": "%{item}を%{count}件中%{position}番目に置きました。",
@@ -741,9 +741,9 @@ export const locales: Record<string, Messages> = {
     "avatar_upload": {
       "choose": "写真を選択",
       "remove": "写真を削除",
-      "crop": "写真をトリミング",
+      "crop": "写真を切り取る",
       "stage": "写真の位置",
-      "hint": "ドラッグで写真を動かし、ピンチまたはスクロールで拡大・縮小します。キーボードでは方向キーで動かし、+と−で拡大・縮小します。",
+      "hint": "ドラッグで写真を動かし、ピンチまたはスクロールで拡大・縮小します。キーボードでは矢印キーで動かし、+と−で拡大・縮小します。",
       "zoom": "ズーム",
       "apply": "写真を使用",
       "unreadable": "この写真はここでプレビューできません。そのままアップロードされます。",
@@ -797,10 +797,10 @@ export const locales: Record<string, Messages> = {
       "control": "コントロール",
       "option": "オプション",
       "shift": "シフト",
-      "up": "上方向キー",
-      "down": "下方向キー",
-      "left": "左方向キー",
-      "right": "右方向キー"
+      "up": "上矢印キー",
+      "down": "下矢印キー",
+      "left": "左矢印キー",
+      "right": "右矢印キー"
     },
     "rating": {
       "star": {

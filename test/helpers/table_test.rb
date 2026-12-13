@@ -123,7 +123,7 @@ module Lostcoords::Ui
       assert_equal [ "Select all rows", nil ], [ all["aria-label"], all["name"] ]
       assert_nil bar["hidden"], "a row rendered selected shows the bar"
       assert_equal [ "group", "1 selected" ], [ bar["role"], bar.at_css("##{bar['aria-labelledby']}").text ]
-      assert bar.at_css("button[aria-label='Clear selection'][data-slot=table-clear]")
+      assert bar.at_css("button[aria-label='Clear Selection'][data-slot=table-clear]")
       assert_equal [ "status", "" ], [ status["role"], status.text ]
 
       assert render(SELECTABLE.sub(", checked: true", "")).at_css("[data-slot=table-bar][hidden]"), "with nothing selected the bar waits hidden"

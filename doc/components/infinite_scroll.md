@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/infinite_scroll
 ## lc_infinite_scroll
 
 ```ruby
-lc_infinite_scroll(id, next:, as: :ul, more_label: "Load more", items_attributes: {}, start: :auto, page_param: "page", **attributes, &block)
+lc_infinite_scroll(id, next:, as: :ul, more_label: "Load More", items_attributes: {}, start: :auto, page_param: "page", **attributes, &block)
 ```
 
 - `as:` (:ul, :ol, :div) The list element

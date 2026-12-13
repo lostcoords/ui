@@ -7,7 +7,7 @@ Online: https://ui.lostcoords.com/components/lazy_frame
 ## lc_lazy_frame
 
 ```ruby
-lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open this section", padding: :none, error_attributes: {}, **attributes, &block)
+lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section", padding: :none, error_attributes: {}, **attributes, &block)
 ```
 
 - `error_attributes:` HTML attributes for the row a failed load shows, its message and retry, such as data:

@@ -188,7 +188,7 @@ test.describe("search", () => {
     test("Clear empties the field", async ({ page }) => {
       await open(page)
       await field(page).fill("alex")
-      await dialog(page).getByRole("button", { name: "Clear search", exact: true }).click()
+      await dialog(page).getByRole("button", { name: "Clear Search", exact: true }).click()
       await expect(field(page)).toHaveValue("")
     })
 

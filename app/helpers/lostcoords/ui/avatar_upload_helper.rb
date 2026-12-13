@@ -13,7 +13,7 @@ module Lostcoords::Ui
     # A person's photo with a button that picks a new one, and a drop target for one. A picked or
     # dropped image opens a crop dialog in the avatar's round shape: drag, pinch or scroll to fit it,
     # or use the arrow keys and + and −, and the zoom slider; rotate: adds quarter turns and a
-    # straighten slider. Use photo draws the crop to a canvas, crop_size: pixels square, and puts
+    # straighten slider. Use Photo draws the crop to a canvas, crop_size: pixels square, and puts
     # that image in the file input in place of the picked file (DataTransfer), so the form uploads a
     # small, square image with no EXIF data, and Active Storage's direct upload sends that file as it
     # sends any other. The input's change fires then, not on the pick, so a form that saves on
@@ -64,7 +64,7 @@ module Lostcoords::Ui
     end
 
     private
-      # Choose a photo, with the input inside it, and Remove photo, a pressed toggle.
+      # Choose Photo, with the input inside it, and Remove Photo, a pressed toggle.
       def lc_avatar_upload_buttons(input, removal, label)
         choose = tag.label(**lc_attributes(lc_button_root(variant: :secondary, tone: :default, size: :sm, block: false), { data: { slot: "avatar-upload-choose" } })) do
           safe_join([ lc_icon("camera", data: { icon: "inline-start" }), label, input ])
@@ -97,7 +97,7 @@ module Lostcoords::Ui
       end
 
       # The crop dialog: the photo inside the avatar's circle, zoom (and rotate:'s turns and
-      # straighten), and Cancel and Use photo.
+      # straighten), and Cancel and Use Photo.
       def lc_avatar_upload_editor(base, rotate)
         t = ->(key) { lc_t("lostcoords.ui.avatar_upload.#{key}") }
         tool = ->(key, icon, data) { lc_icon_button(t.(key), icon: icon, data: data) }
