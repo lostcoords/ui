@@ -2,6 +2,7 @@ import { delegateCopy } from "lostcoords/ui/helpers/copy"
 import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { startFeatures } from "lostcoords/ui/helpers/features"
 import { preloadModules } from "lostcoords/ui/helpers/module_preload"
+import { foldNumerals } from "lostcoords/ui/helpers/numerals"
 import { markPlatform } from "lostcoords/ui/helpers/platform"
 import { delegateRequests } from "lostcoords/ui/helpers/requests"
 import { guardRootLanguage } from "lostcoords/ui/helpers/root_language"
@@ -24,6 +25,7 @@ preloadModules()
 guardDisabled()
 delegateCopy()
 guardRootLanguage()
+foldNumerals()
 delegateRequests()
 // A toast from a script, or from a server's HX-Trigger: lc:toast on the document, and lc:announce
 // for a message to screen readers, { message, politeness }, which loads its module when it first

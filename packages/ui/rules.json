@@ -82,6 +82,7 @@
       "findings": [
         "img_alt",
         "img_size",
+        "html_lang",
         "lazy_priority",
         "unlabelled",
         "placeholder_label",

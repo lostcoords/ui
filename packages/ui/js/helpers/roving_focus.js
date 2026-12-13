@@ -1,3 +1,6 @@
+import { composing } from "lostcoords/ui/helpers/composing"
+import { normalize } from "lostcoords/ui/helpers/normalize"
+
 // Arrow-key navigation shared by every list, toolbar and grid in the library.
 //
 // orientation:
@@ -48,7 +51,7 @@ export function navigate(
     filter = navigableItems,
   } = {},
 ) {
-  if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey) return null
+  if (event.defaultPrevented || composing(event) || event.altKey || event.metaKey) return null
 
   const list = filter(items)
   if (list.length === 0) return null
@@ -134,7 +137,7 @@ function typeaheadTarget(key, list, index, label) {
   if (key === " " && state.text === "") return null
 
   clearTimeout(state.timer)
-  state.text += key.toLocaleLowerCase()
+  state.text += key === " " ? key : normalize(key)
   state.timer = setTimeout(() => {
     state.text = ""
   }, TYPEAHEAD_RESET)
@@ -145,7 +148,7 @@ function typeaheadTarget(key, list, index, label) {
   const start = repeated ? index + 1 : Math.max(index, 0)
   for (let offset = 0; offset < list.length; offset++) {
     const item = list[(start + offset) % list.length]
-    if (label(item).startsWith(query)) return item
+    if (normalize(label(item)).startsWith(query)) return item
   }
   return null
 }

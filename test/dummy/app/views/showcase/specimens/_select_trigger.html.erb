@@ -17,8 +17,8 @@
 <% end %>
 <%= lc_menu id: "EXAMPLE_ID-language", label: "Language", align: :end do |menu| %>
   <% menu.trigger { |attrs| lc_select_trigger "English", label: "Language", popup: :menu, variant: :ghost, size: :sm, icon: "language", **attrs } %>
-  <%= lc_menu_radio "English", checked: true %>
-  <%= lc_menu_radio "日本語", checked: false %>
+  <%= lc_menu_radio "English", checked: true, lang: "en" %>
+  <%= lc_menu_radio "日本語", checked: false, lang: "ja" %>
 <% end %>
 <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "EXAMPLE_ID-picker" } do %>
   <span aria-hidden="true">🇯🇵</span><span>JPY</span>

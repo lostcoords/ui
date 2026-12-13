@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 
 const DIALOG_ID = "lc-confirm"
@@ -96,7 +97,7 @@ function requirePhrase(dialog, phrase) {
     button.disabled = !matches()
   }
   const enter = (event) => {
-    if (event.key !== "Enter") return
+    if (event.key !== "Enter" || composing(event)) return
     event.preventDefault()
     if (matches()) button.click()
   }

@@ -1,4 +1,5 @@
 import { whenPresent } from "lostcoords/ui/helpers/arrival"
+import { composing } from "lostcoords/ui/helpers/composing"
 import { holdUntil } from "lostcoords/ui/helpers/features"
 import { host } from "lostcoords/ui/helpers/host"
 import { preloadOnUse } from "lostcoords/ui/helpers/module_preload"
@@ -69,7 +70,7 @@ function held(event) {
 // The page-wide shortcut of an element that hasn't started: it starts the element, and the key is
 // held until its controller can answer it. Another modal dialog on top keeps it from opening.
 function pressed(event) {
-  if (event.defaultPrevented || event.isComposing || event.repeat) return
+  if (event.defaultPrevented || composing(event) || event.repeat) return
   const elements = shortcutted(event).filter((element) => waiting(element).length)
   if (!elements.length || document.querySelector("dialog:modal:not([data-closing])")) return
   start(elements, event)

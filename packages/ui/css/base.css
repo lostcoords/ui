@@ -1,5 +1,25 @@
 /* Document defaults and the accessibility floor: the focus ring, the reduced-motion guard and Japanese
    type. They sit in the base layer, under every component and every host rule. */
+
+/* Kana and kanji in monospace text: the Japanese faces in front of the mono stack, for these
+   characters only (the range), so Latin and symbols keep the mono face. Behind the stack they would
+   never be reached: its `monospace` is a generic family, which answers for every character with the
+   platform's pick (Osaka-Mono on a Mac) and ends the walk. Two weights, for <strong> in code. */
+@layer components.lc {
+  @font-face {
+    font-family: "LC Japanese Mono";
+    font-weight: 400;
+    src: local("HiraginoSans-W3"), local("Hiragino Sans W3"), local("YuGothic-Regular"), local("Yu Gothic"), local("Meiryo"), local("NotoSansJP-Regular"), local("Noto Sans JP"), local("NotoSansCJKjp-Regular"), local("Noto Sans CJK JP");
+    unicode-range: U+3000-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+  }
+  @font-face {
+    font-family: "LC Japanese Mono";
+    font-weight: 700;
+    src: local("HiraginoSans-W6"), local("Hiragino Sans W6"), local("YuGothic-Bold"), local("Yu Gothic Bold"), local("Meiryo-Bold"), local("Meiryo Bold"), local("NotoSansJP-Bold"), local("Noto Sans JP Bold"), local("NotoSansCJKjp-Bold"), local("Noto Sans CJK JP Bold");
+    unicode-range: U+3000-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+  }
+}
+
 @layer base {
   :root { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }
@@ -32,6 +52,21 @@
   :where(body):lang(ja), :where([lang]:not(html)):lang(ja) { letter-spacing: 0.02em; }
   button:where([lang]):lang(ja), input:where([lang]):lang(ja), select:where([lang]):lang(ja), textarea:where([lang]):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
+
+  /* Monospace has no kana: Japanese in code, preformatted text or a sample takes the Japanese faces
+     ("LC Japanese Mono", below). */
+  :where(code):lang(ja), :where(pre):lang(ja), :where(samp):lang(ja) { font-family: "LC Japanese Mono", var(--font-mono); }
+
+  /* Kana and kanji have no italic, so an italic is a slant the browser makes (and in a Japanese
+     face it spoils the strokes). Emphasis is a dot over each character (傍点), JLReq's own, and
+     nothing synthesizes a style (font-synthesis-style, below). */
+  :where(em):lang(ja), :where(i):lang(ja), :where(cite):lang(ja), :where(dfn):lang(ja), :where(var):lang(ja), :where(address):lang(ja), :where(blockquote):lang(ja) { font-style: normal; }
+  :where(em):lang(ja) { text-emphasis: filled sesame; text-emphasis-position: over right; }
+
+  /* A quarter em between kanji and Latin or digits, which JLReq sets and the browser leaves off
+     (Chrome's default is no-autospace). In reading text only: a one-line control's width stays what
+     its text measures. */
+  :where(p):lang(ja), :where(li):lang(ja), :where(dd):lang(ja), :where(figcaption):lang(ja), :where(blockquote):lang(ja) { text-autospace: normal; }
   :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { line-height: 1.4; letter-spacing: 0; }
 
   /* Japanese line breaking: no line starts with a small kana or closing punctuation, a paragraph
@@ -41,8 +76,13 @@
   :where(p):lang(ja), :where(li):lang(ja), :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { line-break: strict; }
   :where(p):lang(ja), :where(li):lang(ja), :where(dd):lang(ja), :where(figcaption):lang(ja) { text-wrap-style: pretty; }
 
+  /* All Japanese text breaks strictly, not only paragraphs: a button, badge, toast or table cell wraps
+     like a line of text. It inherits, so it is set where the language is. */
+  :where(html):lang(ja), :where([lang]):lang(ja) { font-synthesis-style: none; line-break: strict; }
+
+  /* Short text that wraps (a heading, a label, a button, a toast) breaks between phrases. */
   @supports (word-break: auto-phrase) {
-    :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja) { word-break: auto-phrase; }
+    :where(h1):lang(ja), :where(h2):lang(ja), :where(h3):lang(ja), :where(h4):lang(ja), :where(h5):lang(ja), :where(button):lang(ja), :where(label):lang(ja), :where(legend):lang(ja), :where(summary):lang(ja), :where(th):lang(ja), :where(caption):lang(ja), :where(dt):lang(ja), :where(.lc-badge):lang(ja), :where(.lc-toast):lang(ja), :where(.lc-alert):lang(ja) { word-break: auto-phrase; }
   }
 
   /* No double-tap zoom delay on controls, and no grey flash on a tap: controls draw their own

@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
@@ -66,7 +67,7 @@ function focusField(field) {
 }
 
 function pressed(event) {
-  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return
+  if (event.defaultPrevented || composing(event) || event.repeat) return
   const combo = comboFromEvent(event)
   if (!combo) return
   if (event.timeStamp - typedAt > SEQUENCE_TIMEOUT) typed = []

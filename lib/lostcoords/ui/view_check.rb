@@ -567,6 +567,10 @@ module Lostcoords::Ui
         finding(line, :unnamed_icon, "#{kind} shows only an icon and has no name; use lc_icon_button, which takes the name as its label, or add aria-label")
       end
 
+      def html_lang(line)
+        finding(line, :html_lang, "<html> has no lang: browsers pick the font for Han characters from it (without it Japanese kanji can come out in a Chinese or Korean face), screen readers pick the voice and the spellchecker the dictionary; write lang=\"<%= I18n.locale %>\"")
+      end
+
       def lazy_priority(line)
         finding(line, :lazy_priority, "loading=\"lazy\" with fetchpriority=\"high\": the image that should load first waits for layout; drop loading=\"lazy\"")
       end
@@ -1085,6 +1089,7 @@ module Lostcoords::Ui
           found << finding(attribute_line(element, "style"), :transition_all, "transition: all animates every property, layout ones too; name the properties") if value(element, "style").to_s.match?(/transition(?:-property)?\s*:\s*all\b/)
           found.concat(check_inline_hiding(value(element, "style"), attribute_line(element, "style"))) unless mailer?
           found.concat(check_widget(element.name, value(element, "role"), element.attributes.key?("popover"), element.line))
+          found << html_lang(element.line) if element.name == "html" && !element.dynamic && !element.attributes.key?("lang")
           found << lazy_priority(element.line) if value(element, "loading") == "lazy" && value(element, "fetchpriority") == "high"
           found << finding(element.line, :rebuilt, "a hand-made <progress>; use lc_progress, or lc_meter for a measure", token: "progress") if element.name == "progress"
           found.concat(check_viewport(value(element, "content"), element.line)) if element.name == "meta" && value(element, "name") == "viewport"

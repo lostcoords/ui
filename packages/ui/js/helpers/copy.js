@@ -1,3 +1,5 @@
+import { composing } from "lostcoords/ui/helpers/composing"
+
 // Every lc_copy_button on the page, now and later, through one click listener on the document: a
 // copy button carries no controller and costs nothing until it is pressed. It copies its value
 // (data-lc-copy-value) or the text of the element its data-lc-copy-source names (an input's or
@@ -38,7 +40,8 @@ export function delegateCopy() {
     if (target.matches?.(FALLBACK)) target.select()
   })
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && event.target.matches?.(FALLBACK)) event.preventDefault()
+    if (event.key === "Enter" && !composing(event) && event.target.matches?.(FALLBACK))
+      event.preventDefault()
   })
   // A page the host kept for Back comes back as it was first shown, not mid-confirmation.
   document.addEventListener("lc:leave", ({ detail: { incoming } }) => {

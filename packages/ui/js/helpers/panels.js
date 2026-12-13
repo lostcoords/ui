@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { panelBehaviour } from "lostcoords/ui/helpers/floating_panel"
 import { menuItems, navigateMenu } from "lostcoords/ui/helpers/roving_focus"
 
@@ -257,6 +258,7 @@ function ignoreDisabled(event) {
 
 // Each menu around the key's target hears it, innermost first.
 function keyPressed(event) {
+  if (composing(event)) return
   let host = hostAround(event.target, "lc-menu")
   while (host) {
     panelOn(host, "lc-menu").handleKeydown(event)

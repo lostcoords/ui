@@ -4,7 +4,7 @@
     <span class="font-normal text-muted-foreground">English</span>
   <% end %>
   <%= lc_toggle_group label: "Language", value: "en" do %>
-    <%= lc_toggle_group_item "English", value: "en", selected: true %>
-    <%= lc_toggle_group_item "日本語", value: "ja" %>
+    <%= lc_toggle_group_item "English", value: "en", selected: true, lang: "en" %>
+    <%= lc_toggle_group_item "日本語", value: "ja", lang: "ja" %>
   <% end %>
 <% end %>

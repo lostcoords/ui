@@ -1,17 +1,18 @@
 // navigate() from helpers/roving_focus.js, run by node's own test runner: node --test test/unit/
 //
-// The module is plain JavaScript with no imports. It reads a handful of DOM members from the event
+// The module is plain JavaScript with two tiny imports. It reads a handful of DOM members from the event
 // and the items, plus two globals (getComputedStyle for the text direction, Element for the
 // editable check). The stand-in below provides exactly those members and throws on anything else,
 // so a new DOM dependency in the helper fails here loudly.
 import assert from "node:assert/strict"
+import { register } from "node:module"
 import { afterEach, beforeEach, describe, mock, test } from "node:test"
-import {
-  isTextEntry,
-  navigableItems,
-  navigate,
-  rove,
-} from "../../packages/ui/js/helpers/roving_focus.js"
+
+// The module imports the kit's small helpers (composing, normalize) by their kit names.
+register("./kit_imports.mjs", import.meta.url)
+const { isTextEntry, navigableItems, navigate, rove } = await import(
+  "../../packages/ui/js/helpers/roving_focus.js"
+)
 
 class FakeElement {
   constructor({
@@ -478,6 +479,19 @@ describe("navigate", () => {
     test("the committed character searches once composing has ended", () => {
       const items = list(["あおもり", "いわて", "うつのみや"])
       assert.equal(press("う", items, items[0], { typeahead: true }).to, "うつのみや")
+    })
+
+    test("hiragana finds katakana, and a full-width letter finds a Latin one", () => {
+      const labels = ["アイス", "カフェ", "ｺｰﾋｰ", "Ｔea"]
+      for (const [key, found] of [["か", "カフェ"], ["こ", "ｺｰﾋｰ"], ["ｔ", "Ｔea"]]) {
+        const items = list(labels)
+        assert.equal(press(key, items, items[0], { typeahead: true }).to, found)
+      }
+    })
+
+    test("an item typed by keyCode 229 is the input method's, and searches nothing", () => {
+      const items = list(["あおもり", "いわて"])
+      assert.equal(press("い", items, items[0], { typeahead: true }, { keyCode: 229 }).to, null)
     })
   })
 

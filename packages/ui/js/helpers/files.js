@@ -62,12 +62,20 @@ export async function shrink(file, edge) {
   }
 }
 
+// A number in the page's language (<html lang>), not the browser's: a German page on an English
+// browser writes 2,4. A lang that is no language tag, such as en_US, formats in the browser's.
+function number(value, maximumFractionDigits) {
+  const options = { maximumFractionDigits }
+  try {
+    return new Intl.NumberFormat(document.documentElement.lang || undefined, options).format(value)
+  } catch {
+    return new Intl.NumberFormat(undefined, options).format(value)
+  }
+}
+
 // A size in the reader's units: 640 KB, 2.4 MB.
 export function formatSize(bytes) {
   const megabytes = bytes / (1024 * 1024)
-  if (megabytes < 1) {
-    return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB`
-  }
-  const digits = megabytes < 10 ? 1 : 0
-  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(megabytes)} MB`
+  if (megabytes < 1) return `${number(bytes / 1024, 0)} KB`
+  return `${number(megabytes, megabytes < 10 ? 1 : 0)} MB`
 }

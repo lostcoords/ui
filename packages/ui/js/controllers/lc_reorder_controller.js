@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { swallowNextClick } from "lostcoords/ui/helpers/drag"
 import {
@@ -230,7 +231,7 @@ export default class extends LcController {
       if (cancelled.pointerId === drag.pointerId) this.abandon()
     }
     this.onEscape = (pressed) => {
-      if (pressed.key !== "Escape") return
+      if (pressed.key !== "Escape" || composing(pressed)) return
       pressed.preventDefault()
       pressed.stopPropagation()
       this.abandon()

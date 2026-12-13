@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
@@ -103,8 +104,7 @@ export default class extends LcController {
   // form, and on a step before the last presses Next instead. An IME's Enter confirms the text and
   // is left alone; Safari sends it with isComposing false and keyCode 229.
   enter(event) {
-    if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
-    if (event.keyCode === 229) return
+    if (event.key !== "Enter" || event.defaultPrevented || composing(event)) return
     if (!(event.target instanceof HTMLInputElement) || !isTextEntry(event.target)) return
     const button = this.steps[this.index].querySelector("[data-lc-step-enter]")
     if (button) {

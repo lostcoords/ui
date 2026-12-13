@@ -109,6 +109,7 @@ end
 | `morph_without_id` | 8. A row that animates through a morph has an id, so the morph can tell which row was added or removed |
 | `img_alt` | An image without alt |
 | `img_size` | An image without dimensions |
+| `html_lang` | <html> has no lang |
 | `lazy_priority` | loading=lazy with fetchpriority=high |
 | `unlabelled` | A form control without a label |
 | `placeholder_label` | A placeholder as the only label |

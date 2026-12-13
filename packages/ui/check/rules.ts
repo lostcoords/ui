@@ -462,6 +462,13 @@ export const unnamedIcon = (report: Report, line: number, kind: string) =>
     `${kind} shows only an icon and has no name; use <LcIconButton>, which takes the name as its label, or add aria-label`,
   )
 
+export const htmlLang = (report: Report, line: number) =>
+  report(
+    line,
+    "html_lang",
+    "<html> has no lang: browsers pick the font for Han characters from it (without it Japanese kanji can come out in a Chinese or Korean face), screen readers pick the voice and the spellchecker the dictionary; write lang={I18n.locale}",
+  )
+
 export const lazyPriority = (report: Report, line: number) =>
   report(
     line,

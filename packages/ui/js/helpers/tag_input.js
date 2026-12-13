@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 
 // Every lc_tag_input on the page, now and later, through listeners on the document: a tag input
@@ -53,7 +54,7 @@ function takeOver(root) {
 
 function keydown(event) {
   const field = fieldOf(event)
-  if (!field || event.isComposing || event.keyCode === 229) return
+  if (!field || composing(event)) return
   const root = field.closest(ROOT)
 
   if (event.key === "Enter" && field.value.trim()) {

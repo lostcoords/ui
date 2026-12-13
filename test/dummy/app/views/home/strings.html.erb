@@ -2,6 +2,7 @@
   <%= toc.link "What the kit says", "#kit" %>
   <%= toc.link "Change a word", "#override" %>
   <%= toc.link "Choose the locale", "#locale" %>
+  <%= toc.link "Japanese", "#japanese" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -28,5 +29,7 @@
       <%= lc_text size: :small, tone: :muted do %>The getter in <%= lc_link "Installation", installation_path(anchor: "ts-connect") %> is called on every render, so a server that renders two requests at once never mixes their locales. A regional locale such as <code>ja-JP</code> reads its language's text, and an unknown one reads English.<% end %>
     <% end %>
   <% end %>
+
+  <%= render "strings_japanese" %>
 <% end %>
 <% end %>

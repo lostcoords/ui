@@ -20,6 +20,7 @@ import {
   checkTabindex,
   checkViewport,
   checkWidget,
+  htmlLang,
   lazyPriority,
   PASTE,
   sized,
@@ -349,6 +350,7 @@ export function checkJsx(report: Report, program: Node, source: string) {
       else if (!attribute.value || /return\s+false|preventDefault/.test(slice(attribute.value)))
         report(attribute.line, "paste_blocked", PASTE)
     }
+    if (tag === "html" && !element.attrs.has("lang") && !element.spread) htmlLang(report, line)
     if (value(element, "loading") === "lazy" && value(element, "fetchpriority") === "high")
       lazyPriority(report, line)
     const style = element.attrs.get("style")?.value

@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
@@ -164,7 +165,7 @@ export default class extends LcController {
   }
 
   keydown(event) {
-    if (event.isComposing || event.keyCode === 229) return
+    if (composing(event)) return
     const options = this.shownOptions
     switch (event.key) {
       case "ArrowDown":

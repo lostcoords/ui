@@ -73,31 +73,31 @@ js:
   controllers:
     # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
-    lc-emoji-picker: { bytes: 89400, gzip: 32900 }
+    lc-emoji-picker: { bytes: 91800, gzip: 33700 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 88300, gzip: 32700 }
+    lc-search: { bytes: 90600, gzip: 33600 }
     lc-sheet: { bytes: 45500, gzip: 16600 }
-    lc-snap-sheet: { bytes: 36800, gzip: 14000 }
-    lc-nav: { bytes: 33000, gzip: 13300 }
-    lc-dock: { bytes: 23900, gzip: 9600 }
-    lc-selection: { bytes: 21800, gzip: 8600 }
-    lc-tabs: { bytes: 20700, gzip: 8200 }
+    lc-snap-sheet: { bytes: 37600, gzip: 14400 }
+    lc-nav: { bytes: 34300, gzip: 14000 }
+    lc-dock: { bytes: 25500, gzip: 10500 }
+    lc-selection: { bytes: 23300, gzip: 9500 }
+    lc-tabs: { bytes: 22200, gzip: 9000 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
     # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row
     # (the underline, the row scrolling to the current link) and settleFocus after a link's focus
     # move, which brings helpers/focus and roving_focus into its imports; the page loads both
     # for its dialogs and menus anyway (28210 B, 10008 B gzip).
-    lc-toc: { bytes: 38400, gzip: 14000 }
-    lc-toast: { bytes: 14100, gzip: 5600 }
+    lc-toc: { bytes: 39900, gzip: 14800 }
+    lc-toast: { bytes: 14500, gzip: 5900 }
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
-    lc-combobox: { bytes: 77200, gzip: 28800 }
-    lc-file-drop: { bytes: 21400, gzip: 8400 }
-    lc-file-drop: { bytes: 21400, gzip: 8400 }
-    lc-reorder: { bytes: 56400, gzip: 19500 }
-    lc-scroll-keeper: { bytes: 12900, gzip: 5300 }
-    lc-toggle: { bytes: 12400, gzip: 5100 }
+    lc-combobox: { bytes: 79200, gzip: 28800 }
+    lc-file-drop: { bytes: 22500, gzip: 8900 }
+    lc-file-drop: { bytes: 22500, gzip: 8900 }
+    lc-reorder: { bytes: 58800, gzip: 20700 }
+    lc-scroll-keeper: { bytes: 13600, gzip: 5600 }
+    lc-toggle: { bytes: 13000, gzip: 5400 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 89000, gzip: 32700 }
+    lc-avatar-upload: { bytes: 92000, gzip: 33500 }

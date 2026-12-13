@@ -23,6 +23,8 @@
       line-break: strict;
       word-break: normal;
       overflow-wrap: anywhere;
+
+      & :where(blockquote) { font-style: normal; quotes: "「" "」" "『" "』"; }
     }
   }
 

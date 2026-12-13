@@ -162,6 +162,14 @@ export const FINDINGS = [
     "severity": "error"
   },
   {
+    "id": "html_lang",
+    "rule": "web_rules",
+    "number": 6,
+    "check": "views",
+    "message": "<html> has no lang",
+    "severity": "error"
+  },
+  {
     "id": "lazy_priority",
     "rule": "web_rules",
     "number": 6,
@@ -402,7 +410,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "web_rules",
-    "text": "From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, no `loading=\"lazy\"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
+    "text": "From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading=\"lazy\"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.",
     "checks": [
       "lc-check"
     ]

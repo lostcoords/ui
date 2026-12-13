@@ -123,7 +123,17 @@
      phone row that fit in one line wrapped. Kana and kanji fall through to the Japanese faces named after it.
      The UI font is named, not `system-ui`: on a Chinese or Korean Windows, `system-ui` is Microsoft YaHei or
      Malgun Gothic, which carry their own kanji, and Japanese text would take Chinese or Korean glyph forms. */
-  --font-japanese: -apple-system, blinkmacsystemfont, "Segoe UI", "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+  --font-japanese: var(--font-latin, -apple-system), blinkmacsystemfont, "Segoe UI", var(--font-japanese-faces);
+
+  /* An app's own Latin face for Japanese text, say `--font-latin: "Manrope"`: it draws the Latin and
+     digits, the system UI font backs it up, and kana and kanji go to --font-japanese-faces. Unset,
+     the system UI font draws them. */
+
+  /* The faces that draw kana and kanji, each a Japanese one, in the order a platform has them:
+     Hiragino on Apple, Yu Gothic then Meiryo on Windows. Monospace text takes them after its own
+     face, which has no kana, so they never fall to a face the platform picks (Osaka, or on a
+     Chinese or Korean system that language's kanji). */
+  --font-japanese-faces: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
 
   /* Type roles. Each sets size, line height, tracking and weight together. */
   --text-display: clamp(2.25rem, 1.92rem + 1.35vw, 3rem);
@@ -502,6 +512,15 @@
   :where(html):lang(ja), :where([lang]):lang(ja) {
     --font-sans: var(--font-japanese);
     --font-display: var(--font-japanese);
+  }
+
+  /* A passage in another language inside Japanese text: the swap above was resolved on <html> and
+     is inherited, so without this the passage's Latin would be drawn in Hiragino, whose Latin is
+     wider. It takes the Latin face and the system fonts. (Only inside Japanese: an English page
+     keeps the app's own --font-sans.) */
+  :where(:lang(ja)) :where([lang]):not(:lang(ja)) {
+    --font-sans: var(--font-latin, -apple-system), blinkmacsystemfont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
   }
 
   /* Japanese headings (W3C JLReq, the Digital Agency's DADS): no negative tracking, which

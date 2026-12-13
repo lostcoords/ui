@@ -93,7 +93,8 @@ module Lostcoords::Ui
       # A field with its count under it, the characters it holds out of its maxlength. The server
       # writes it where the value is known, so no empty counter shows before the script runs;
       # lc-char-count writes it on connect and as the value changes. Characters are counted as the
-      # browser's maxlength counts them: UTF-16 units, a line break as one.
+      # a person sees them, as graphemes (an emoji, or 𠮷, is one; the browser's maxlength counts
+      # it as two and Rails' length validation as one or more), a line break as one.
       def lc_char_counted(output, field, box, value = nil, maxlength = nil)
         tag.span(**lc_attributes({ class: "lc-char-count", data: { slot: "char-count", controller: "lc-char-count" } }, box)) do
           field + tag.output(lc_char_count_text(value, maxlength), id: output, data: { slot: "char-count-output" })
@@ -101,7 +102,7 @@ module Lostcoords::Ui
       end
 
       def lc_char_count_text(value, maxlength)
-        count = value.to_s.gsub("\r\n", "\n").encode("UTF-16LE").bytesize / 2
+        count = value.to_s.gsub("\r\n", "\n").grapheme_clusters.length
         maxlength.present? ? "#{count} / #{maxlength}" : count.to_s
       end
 

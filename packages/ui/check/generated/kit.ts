@@ -4229,10 +4229,14 @@ export const kit = {
       "var(--font-mono)"
     ],
     "--font-japanese": [
-      "-apple-system, blinkmacsystemfont, \"Segoe UI\", \"Hiragino Sans\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", sans-serif"
+      "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", var(--font-japanese-faces)"
+    ],
+    "--font-japanese-faces": [
+      "\"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", \"YuGothic\", \"Meiryo\", \"Noto Sans JP\", \"Noto Sans CJK JP\", sans-serif"
     ],
     "--font-sans": [
-      "var(--font-japanese)"
+      "var(--font-japanese)",
+      "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", ui-sans-serif, system-ui, sans-serif"
     ],
     "--foreground": [
       "color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11))",

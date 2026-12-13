@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { settleFocus } from "lostcoords/ui/helpers/focus"
 
 // Everything open that a person can dismiss, in the order it opened: dialogs, menus, popovers,
@@ -124,8 +125,9 @@ function listen(on) {
 
 function dismissOnEscape(event) {
   if (event.key !== "Escape") return
-  // Escape that cancels an IME conversion belongs to the input method, as it does for a native dialog.
-  if (event.isComposing || event.keyCode === 229) return
+  // Escape that cancels an IME conversion is the input method's. Chromium still sends the close
+  // request (a dialog's cancel, the CloseWatcher), the key's default action, so that is cancelled.
+  if (composing(event)) return event.preventDefault()
   if (clearSearchField(event)) return
 
   // With only exits playing, Escape is the page's, as it is once they end.

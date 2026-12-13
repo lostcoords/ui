@@ -1,3 +1,5 @@
+import { composing } from "lostcoords/ui/helpers/composing"
+import { normalize } from "lostcoords/ui/helpers/normalize"
 import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 
 // The searchable list behind lc_search, lc_emoji_picker and every CatalogPicker: what a query
@@ -9,17 +11,7 @@ import { navigableItems, navigate, rove } from "lostcoords/ui/helpers/roving_foc
 // Enter in the field picks the first option. A listbox of options (role=option) is one Tab stop
 // (roving tabindex), and aria-selected marks the option that is the value, not the one with focus.
 
-// The form a query and a text are compared in: NFKC folds full-width Latin (ＵＳＤ) and half-width
-// kana (ｾﾝ) into the forms people type, then lower-case in the page's language. A lang that is no
-// language tag, such as en_US, lower-cases without one.
-export function normalize(text, locale = globalThis.document?.documentElement.lang || undefined) {
-  const folded = String(text ?? "").normalize("NFKC")
-  try {
-    return folded.toLocaleLowerCase(locale).trim()
-  } catch {
-    return folded.toLowerCase().trim()
-  }
-}
+export { normalize }
 
 const words = (text) => text.split(/\s+/).filter(Boolean)
 
@@ -83,7 +75,7 @@ export function fieldKeydown(
   options,
   { first = () => navigableItems(options)[0], enter = true } = {},
 ) {
-  if (event.isComposing || event.keyCode === 229) return
+  if (composing(event)) return
   const down = event.key === "ArrowDown"
   if (!down && !(event.key === "Enter" && enter && event.target.value.trim())) return
   const option = first(event.key)

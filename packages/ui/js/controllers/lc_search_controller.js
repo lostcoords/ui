@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
@@ -144,7 +145,7 @@ export default class extends LcController {
     this.#trigger.setAttribute("aria-keyshortcuts", shortcut.aria)
     if (this.#hint) this.#hint.textContent = shortcut.hint
     this.shortcutPressed = (event) => {
-      if (event.defaultPrevented || event.isComposing || event.repeat) return
+      if (event.defaultPrevented || composing(event) || event.repeat) return
       if (!isShortcut(event, shortcut)) return
       const modal = topModalElement()
       if (modal && modal !== this.#dialog) return

@@ -12,8 +12,15 @@ const { entry, fieldKeydown, matches, normalize, rank } = await import(
 describe("normalize", () => {
   test("folds full-width Latin and half-width kana into the forms people type", () => {
     assert.equal(normalize("ＵＳＤ"), "usd")
-    assert.equal(normalize("ｾﾝ"), "セン")
+    assert.equal(normalize("ｾﾝ"), "せん")
     assert.equal(normalize("  Ｃａｆé "), "café")
+  })
+
+  test("folds katakana into hiragana, so a query in either finds both", () => {
+    assert.equal(normalize("カフェ"), normalize("かふぇ"))
+    assert.equal(normalize("ｶﾌｪ"), "かふぇ")
+    assert.equal(normalize("ラーメン"), "らーめん")
+    assert.equal(matches("コーヒー専門店", "こーひー"), true)
   })
 
   test("lower-cases in the given language", () => {

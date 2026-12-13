@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
 import { host } from "lostcoords/ui/helpers/host"
 
@@ -94,8 +95,7 @@ function changed(event) {
 // would submit itself (a form of several fields without a submit button doesn't). An IME's Enter
 // confirms its text; Safari sends it with keyCode 229.
 function entered(event) {
-  if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
-  if (event.keyCode === 229) return
+  if (event.key !== "Enter" || event.defaultPrevented || composing(event)) return
   const field = event.target
   if (!(field instanceof HTMLInputElement) || !field.matches(TYPED)) return
   if (field.form?.getAttribute(ROOT) !== "change") return

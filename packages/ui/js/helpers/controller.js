@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { composing } from "lostcoords/ui/helpers/composing"
 import { host } from "lostcoords/ui/helpers/host"
 
 // The base of the kit's controllers, and of an app's own that want the same convention:
@@ -141,6 +142,8 @@ export class LcController extends Controller {
   // The walk follows the event's path as it was dispatched, not the tree as it is now, so a part a
   // listener below removed or replaced is still heard.
   handleEvent(event) {
+    // A key an input method owns is no controller's.
+    if (event.type === "keydown" && composing(event)) return
     const slots = this.constructor.events[event.type]
     const path = event.composedPath()
     const end = path.indexOf(this.element)

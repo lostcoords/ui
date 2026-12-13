@@ -122,6 +122,10 @@ module Lostcoords::Ui
       assert_equal [ "#{DocsProject.invalid_example.name.to_s.length} / 80", DocsProject.invalid_example.email.to_s.length.to_s ], counted.css("output").map(&:text)
       assert_equal %w[docs_project_name-count docs_project_email-count], counted.css("span.lc-char-count [data-slot=textarea], span.lc-char-count [data-slot=input]").map { |control| control["aria-describedby"] }
 
+      # A counter counts what a person sees as one character, as the script does: an emoji or 𠮷 is one.
+      emoji = form { |f| f.text_field(:name, char_count: true, value: "𠮷野家👨‍👩‍👧🙂", maxlength: 20) }
+      assert_equal [ "5 / 20" ], emoji.css("output").map(&:text)
+
       html = form { |f| view.safe_join([ f.text_area(:name, autogrow: true), f.textarea(:email), f.check_box(:public), f.checkbox(:public, role: "switch") ]) }
       first, second = html.css("textarea")
       box, switch = html.css("input[type=checkbox]")

@@ -313,6 +313,25 @@ findings:
         good: |
           export const a = <img src="/a.png" alt="" width="40" height="40" />
 
+  - id: html_lang
+    rule: web_rules
+    check: views
+    message: "<html> has no lang"
+    text: "`<html lang>`"
+    hosts: [rails, typescript]
+    severity: error
+    fixtures:
+      rails:
+        path: app/views/layouts/application.html.erb
+        bad: '<html><body></body></html>'
+        good: '<html lang="<%= I18n.locale %>"><body></body></html>'
+      typescript:
+        path: app/views/layouts/application.tsx
+        bad: |
+          export const a = <html><body /></html>
+        good: |
+          export const a = <html lang={I18n.locale}><body /></html>
+
   - id: lazy_priority
     rule: web_rules
     check: views

@@ -279,3 +279,21 @@ test("an attr of another type, a slot named like an Object member, and keepAttri
   assert.equal(result.calls, 1)
   assert.deepEqual(result.kept, [true, true, false])
 })
+
+test("a keydown an input method owns (isComposing, or Safari's keyCode 229) reaches no action", async () => {
+  const heard = await run(async () => {
+    window.application.register("lc-ime", class extends LcController {
+      static on = { keydown: { "": "key" }, click: { "": "key" } }
+      key(event) { (window.heardKeys ??= []).push(event.type + (event.isComposing ? ":composing" : "") + (event.keyCode === 229 ? ":229" : "")) }
+    })
+    await mount('<div data-controller="lc-ime"><input></div>')
+    const input = document.querySelector("input")
+    const press = (init) => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...init }))
+    press({ isComposing: true })
+    press({ keyCode: 229 })
+    press({})
+    input.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    return window.heardKeys
+  })
+  assert.deepEqual(heard, ["keydown", "click"])
+})

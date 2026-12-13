@@ -103,7 +103,7 @@
     margin: 0;
     padding: var(--spacing-inset);
     overflow-x: auto;
-    font-family: var(--font-mono);
+    font-family: "LC Japanese Mono", var(--font-mono);
     font-size: var(--_lc-code-size);
     line-height: 1.7;
     tab-size: 2;
