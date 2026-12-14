@@ -21,17 +21,17 @@ const emojiNames = Bun.YAML.parse(
 // The icons an app keeps in app/assets/icons (Icons.app): the docs app's, which the cases may name.
 const appIcons = join(import.meta.dir, "../../../test/dummy/app/assets/icons")
 const { registerIcons } = await import("./components/icon.tsx")
-registerIcons(
-  Object.fromEntries(
-    readdirSync(appIcons)
-      .filter((file) => file.endsWith(".svg"))
-      .map((file) => [file.slice(0, -4), readFileSync(join(appIcons, file), "utf8")]),
-  ),
+const icons = Object.fromEntries(
+  readdirSync(appIcons)
+    .filter((file) => file.endsWith(".svg"))
+    .map((file) => [file.slice(0, -4), readFileSync(join(appIcons, file), "utf8")]),
 )
 const { connectHost } = await import("./host.ts")
-/** What a server connects for the cases: the emoji names. A runner calls this in beforeAll, since another test file may have reset the host. */
-export const connectCaseHost = () =>
-  connectHost(() => ({ emojiName: (emoji: string) => emojiNames[emoji] ?? emoji }))
+/** Each suite supplies the dummy app's icons and emoji names independently of test order. */
+export const connectCaseHost = ({ catalogPath }: { catalogPath?: string } = {}) => {
+  registerIcons(icons)
+  connectHost(() => ({ catalogPath, emojiName: (emoji: string) => emojiNames[emoji] ?? emoji }))
+}
 
 export const casesDirectory = join(import.meta.dir, "../../../spec/cases")
 export type Content = string | Node[]

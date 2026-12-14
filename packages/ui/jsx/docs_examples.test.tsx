@@ -2,10 +2,11 @@
 // writes it from the ERB) is compiled as an app would, rendered through the components and held to the HTML the
 // ERB writes. Needs Ruby (bin/docs-examples); without it the file is skipped.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { connectCaseHost } from "./cases.ts"
 import { shared } from "./hosts.ts"
-import { connectHost, normalize, resetHost } from "./index.ts"
+import { normalize, resetHost } from "./index.ts"
 
 const root = join(import.meta.dir, "../../..")
 const scratch = join(import.meta.dir, ".docs-examples")
@@ -17,16 +18,7 @@ const run = Bun.which("bundle")
   : undefined
 
 describe.skipIf(run?.exitCode !== 0)("the docs' TSX examples", () => {
-  // What the docs app supplies to its renders: where the engine serves the emoji catalog.
-  const emojiNames = Bun.YAML.parse(
-    readFileSync(join(root, "config/emoji_search_names.yml"), "utf8"),
-  ) as Record<string, string>
-  beforeAll(() =>
-    connectHost(() => ({
-      catalogPath: "/emoji-catalog.html",
-      emojiName: (emoji) => emojiNames[emoji] ?? emoji,
-    })),
-  )
+  beforeAll(() => connectCaseHost({ catalogPath: "/emoji-catalog.html" }))
   afterAll(resetHost)
   const examples: Example[] = run ? JSON.parse(run.stdout.toString()) : []
   rmSync(scratch, { recursive: true, force: true })

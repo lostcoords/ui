@@ -20,7 +20,7 @@ tests=()
 while IFS= read -r file; do
   case "$file" in
     test/*_test.rb | test/*/*_test.rb) [[ -f "$file" ]] && tests+=("$file") ;;
-    packages/ui/*.test.ts | packages/ui/*/*.test.ts | packages/ui/*/*/*.test.ts) [[ -f "$file" ]] && tests+=("$file") ;;
+    packages/ui/*.test.ts | packages/ui/*.test.tsx) [[ -f "$file" ]] && tests+=("$file") ;;
     test/unit/*.test.js) [[ -f "$file" ]] && tests+=("$file") ;;
   esac
 done <<< "$changed"
