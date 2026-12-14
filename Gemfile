@@ -2,7 +2,6 @@ source "https://rubygems.org"
 
 gemspec
 
-gem "rails", ">= 8.0"
 gem "importmap-rails", ">= 2.0"
 gem "propshaft"
 gem "puma"
@@ -11,12 +10,7 @@ gem "tailwindcss-rails", "~> 4.4"
 gem "turbo-rails"
 
 # Static export of the docs app (test/dummy) to docs/
-gem "kiln", "~> 0.2.0"
-
-group :development do
-  # Live reload for the docs server (bin/rails server)
-  gem "hotwire-spark", require: false
-end
+gem "kiln", "~> 0.5.0"
 
 group :development, :test do
   gem "bundler-audit", require: false
@@ -29,6 +23,8 @@ group :test do
   # COVERAGE=1 bin/test: Ruby line and branch coverage (test/test_helper.rb)
   gem "simplecov", require: false
   gem "playwright-ruby-client", "~> 1.64", require: false
-  # The receipts table of Lostcoords::Ui::SavesOnce, in memory.
+  # The receipts table of Lostcoords::Ui::SavesOnce and the asset-pipeline integration test.
+  gem "activerecord", require: false
+  gem "activestorage", require: false
   gem "sqlite3", require: false
 end

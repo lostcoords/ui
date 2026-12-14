@@ -1,4 +1,6 @@
-require_relative "boot"
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../../../Gemfile", __dir__)
+
+require "bundler/setup"
 
 require "rails"
 require "active_model/railtie"
@@ -10,14 +12,6 @@ Bundler.require(*Rails.groups)
 # The kit's own tooling, which the gem leaves out of an app's boot: the conformance cases and the
 # TypeScript generator read spec/cases, which only this repository has.
 require "lostcoords/ui/typescript"
-
-# Live reload for the docs server only. kiln:build and tests never load it, so docs/ stays clean.
-# bin/browser-test sets LIVE_RELOAD=0: every page a suite loads opens Spark's socket, and a few dozen
-# of them leave the server too busy to answer the next suite's pages in time.
-if Rails.env.development? && defined?(Rails::Server) && ENV["LIVE_RELOAD"] != "0"
-  require "action_cable/engine"
-  require "hotwire-spark"
-end
 
 module Dummy
   class Application < Rails::Application
