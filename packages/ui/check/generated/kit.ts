@@ -383,6 +383,7 @@ export const kit = {
     ],
     "utilities": [
       "lc-copy-icon",
+      "lc-field-states",
       "lc-focus-ring",
       "lc-focus-ring-inset",
       "lc-hairline",
@@ -398,6 +399,7 @@ export const kit = {
       "lc-press-fill",
       "lc-row-press",
       "lc-scroll-fade-x",
+      "lc-scroll-pills",
       "lc-selected-fill",
       "lc-selected-mark",
       "lc-sheet-frame",

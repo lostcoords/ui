@@ -14,7 +14,7 @@
      Turbo still sees it come into view. A closed menu already hides its frame. While open,
      its items must contribute to the menu's grid the moment they arrive, before Turbo marks
      the frame complete. Layout containment would break that subgrid. */
-  .lc-lazy-frame:not([complete], [data-state="error"], .lc-menu *) {
+  .lc-lazy-frame:not([complete], [data-state="error"], [role="menu"] *) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 6rem;
   }

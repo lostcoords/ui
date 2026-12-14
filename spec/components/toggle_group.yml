@@ -9,6 +9,8 @@ classes:
 - lc-toggle-group--scroll-narrow
 - lc-toggle-group--segmented
 - lc-toggle-group--stacked
+utilities:
+- lc-scroll-pills
 slots:
 - toggle-group
 variables:
