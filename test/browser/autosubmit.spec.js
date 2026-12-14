@@ -1,4 +1,5 @@
 // engines: chromium: form submission and the request lifecycle: fetch and DOM events, the same code in each engine (ENGINES=differing leaves it out of WebKit and Firefox)
+import { fieldComposition } from "./ime.js"
 import { expect, ready, test, visit } from "./support.js"
 
 // lc_form_with(auto_submit: :change) and auto_submit: :connect (data-lc-autosubmit="change" and
@@ -216,4 +217,37 @@ test.describe("auto_submit: :connect", () => {
     await page.evaluate(() => import("lostcoords/ui").then((ui) => ui.started()))
     expect(resume.count()).toBe(1)
   })
+})
+
+test("a pending autosave waits for conversion in another field @LCUI-155-autosave", async ({
+  page,
+  browserName,
+}) => {
+  await page.clock.install()
+  await withFixture(
+    page,
+    `<form id="fixture-form" data-lc-autosubmit data-lc-autosubmit-delay="5000">
+      <input name="name"><textarea name="note"></textarea>
+    </form>`,
+  )
+  await form(page).evaluate((form) => {
+    window.saved = []
+    form.addEventListener("submit", (event) => {
+      event.preventDefault()
+      window.saved.push(Object.fromEntries(new FormData(form)))
+    })
+  })
+  const ime = await fieldComposition(page, browserName, form(page).locator("textarea"))
+  await form(page)
+    .locator("input")
+    .evaluate((field) => {
+      field.value = "A"
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  await ime.compose("じょ")
+  await page.clock.runFor(5100)
+  expect(await page.evaluate(() => window.saved)).toEqual([])
+  await ime.commit("女")
+  await page.clock.runFor(5100)
+  expect(await page.evaluate(() => window.saved)).toEqual([{ name: "A", note: "女" }])
 })

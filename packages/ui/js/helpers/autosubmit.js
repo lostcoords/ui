@@ -1,6 +1,7 @@
 import { requestAutosubmit } from "lostcoords/ui/helpers/auto_submission"
 import { composing } from "lostcoords/ui/helpers/composing"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
+import { formEdits } from "lostcoords/ui/helpers/form_edits"
 import { host } from "lostcoords/ui/helpers/host"
 
 // Every form marked data-lc-autosubmit, now and later, through listeners on the document: it
@@ -31,7 +32,7 @@ const DELAY = 300
 const TYPED =
   "textarea, input:not([type]), input:is([type=text], [type=search], [type=email], [type=url], [type=tel], [type=password], [type=number], [type=range])"
 
-let delegated = false
+let deferForComposition
 // Per form: the pending send, the fields as last sent, and whether a change waits for the answer.
 const timers = new WeakMap()
 const sentFields = new WeakMap()
@@ -45,14 +46,10 @@ const latest = new WeakMap()
 const unconfirmed = new WeakMap()
 
 export function delegateAutosubmit() {
-  if (delegated) return
-  delegated = true
+  if (deferForComposition) return
 
   host.keepIf(keepsEdit)
-  document.addEventListener("input", changed)
-  document.addEventListener("change", changed)
-  // A key typed through an input method (Japanese, Chinese) is final only when composition ends.
-  document.addEventListener("compositionend", changed)
+  deferForComposition = formEdits(changed, (form) => schedule(form, 0))
   document.addEventListener("keydown", entered)
   document.addEventListener("lc:arrive", ({ detail: { kind, target } }) => {
     if (kind === "load" || kind === "restore") submitArrived(document, !returning())
@@ -80,7 +77,6 @@ export function submitEnded(form, submission, success) {
 }
 
 function changed(event) {
-  if (event.isComposing) return
   const control = event.target
   const form = control.form
   if (!form?.hasAttribute(ROOT)) return
@@ -129,7 +125,7 @@ function schedule(form, delay) {
 }
 
 function send(form) {
-  if (!form.isConnected || !form.hasAttribute(ROOT)) return
+  if (!form.isConnected || !form.hasAttribute(ROOT) || deferForComposition(form)) return
   if (form.getAttribute("aria-busy") === "true" && !isGet(form)) return waiting.add(form)
   const sent = sentFields.get(form)
   if (sent) {

@@ -1,3 +1,4 @@
+import { fieldComposition } from "./ime.js"
 import { expect, test, visit } from "./support.js"
 
 // lc_form_with(validate: true) on the Field page. The docs are static, so a route stands in for
@@ -231,4 +232,26 @@ test("The error summary drops what the answer no longer lists", async ({ page })
   await name.fill("Ada")
   await email.focus()
   await expect(form.locator("[data-slot=error-summary]")).toHaveCount(0)
+})
+
+test("an input pause validates committed text only @LCUI-155-validation", async ({
+  page,
+  browserName,
+}) => {
+  await page.clock.install()
+  const server = await serve(page)
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await form.evaluate((form) => {
+    form.dataset.lcValidate = "input"
+    form.dataset.lcValidateDelay = "50"
+  })
+  const ime = await fieldComposition(page, browserName, form.getByLabel("Name"))
+  await ime.compose("じょ")
+  await page.clock.runFor(100)
+  expect(await page.evaluate(() => window.started)).toEqual([])
+  await ime.commit("女")
+  await page.clock.runFor(100)
+  await expect.poll(() => ended(page)).toBe(1)
+  expect(server.requests.map((request) => request.values[NAME])).toEqual(["女"])
 })

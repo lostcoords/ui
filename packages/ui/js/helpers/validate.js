@@ -1,3 +1,4 @@
+import { formEdits } from "lostcoords/ui/helpers/form_edits"
 import { host } from "lostcoords/ui/helpers/host"
 
 // Live validation for every form with data-lc-validate (lc_form_with validate: true), through
@@ -27,16 +28,18 @@ const DELAY = 400
 
 // Per form, once a person has changed one of its fields.
 const forms = new WeakMap()
-let delegated = false
+let deferForComposition
 
 export function delegateValidation() {
-  if (delegated) return
-  delegated = true
+  if (deferForComposition) return
 
-  document.addEventListener("change", ({ target }) => queue(target, 0))
-  document.addEventListener("input", ({ target }) => {
-    if (target.form?.dataset.lcValidate === "input") queue(target, delayOf(target.form))
-  })
+  deferForComposition = formEdits(
+    ({ type, target }) => {
+      if (type === "change") queue(target, 0)
+      else if (target.form?.dataset.lcValidate === "input") queue(target, delayOf(target.form))
+    },
+    (form) => schedule(form, forms.get(form), 0),
+  )
   // A real submit answers for every field: what a validation would say comes too late.
   document.addEventListener("submit", ({ target }) => cancel(target), { capture: true })
 }
@@ -51,6 +54,10 @@ function queue(control, delay) {
     forms.set(form, state)
   }
   state.pending.add(control.name)
+  schedule(form, state, delay)
+}
+
+function schedule(form, state, delay) {
   clearTimeout(state.timer)
   state.timer = setTimeout(() => {
     state.timer = null
@@ -70,7 +77,7 @@ function cancel(form) {
 
 async function run(form, state) {
   // A field still being typed in waits for its pause.
-  while (state.pending.size && !state.timer) {
+  while (state.pending.size && !state.timer && !deferForComposition(form)) {
     const data = new FormData(form)
     // A field the last request sent as it is now has its answer already.
     const names = [...state.pending].filter(
