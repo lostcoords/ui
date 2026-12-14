@@ -1,4 +1,5 @@
 import { CatalogPicker } from "lostcoords/ui/helpers/catalog_picker"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 
 const TONE_MODIFIERS = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"]
 const TONE_STORAGE_KEY = "lostcoords_ui:lc-emoji-picker:tone"
@@ -78,22 +79,20 @@ export default class extends CatalogPicker {
     this.tone = this.readTone()
     this.syncTones()
     this.initialCustom = this.custom.value
-    this.listen(document, "reset", (event) => this.formReset(event))
+    // The browser restores the checked radio, but the custom radio's emoji is ours.
+    onFormReset(
+      this,
+      () => this.custom,
+      () => {
+        this.custom.value = this.initialCustom
+        this.syncOptions()
+      },
+    )
     // The picker starts on first use (helpers/lazy_controllers), so someone has reached for it:
     // the catalog of every emoji loads now, and the press that started it is held until
     // lc-emoji-picker:connect. Opening the panel waits for the same request.
     this.fetchCatalog()
     this.dispatch("connect", { cancelable: false })
-  }
-
-  // A reset restores which radio is checked, not the emoji this one was given since; the trigger
-  // follows once it has.
-  formReset(event) {
-    if (event.target !== this.custom.form) return
-    setTimeout(() => {
-      this.custom.value = this.initialCustom
-      this.syncOptions()
-    })
   }
 
   open(opener) {

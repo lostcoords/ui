@@ -1,4 +1,5 @@
 import { composing } from "lostcoords/ui/helpers/composing"
+import { afterFormReset } from "lostcoords/ui/helpers/form_reset"
 import { dispatchChange, initialOf, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 
 // Every lc_tag_input on the page, now and later, through listeners on the document: a tag input
@@ -36,9 +37,8 @@ export function delegateTagInputs() {
   // Before Turbo or the browser reads the form: what was typed and not yet added goes with it.
   document.addEventListener("submit", submitted, true)
   document.addEventListener("reset", (event) => {
-    // Reset is cancelable. Leave untouched fields on their comma-separated fallback.
-    queueMicrotask(() => {
-      if (event.defaultPrevented) return
+    // Leave untouched fields on their comma-separated fallback.
+    afterFormReset(event, () => {
       for (const root of event.target.querySelectorAll(ROOT)) {
         if (
           root.querySelector(FIELD).disabled ||

@@ -100,6 +100,30 @@ test.describe("toggle group selection", () => {
       .toBe(true)
   })
 
+  test("a canceled reset keeps the chosen button and its Tab stop", async ({ page }) => {
+    const group = page.locator("[data-controller~=lc-selection]").first()
+    await group.evaluate((group) => {
+      const form = document.createElement("form")
+      group.before(form)
+      form.append(group)
+    })
+    const current = group.locator("[aria-checked=true]")
+    const initial = await current.getAttribute("data-value")
+    await group.locator("[aria-checked=false]").first().click()
+    const chosen = await current.getAttribute("data-value")
+    expect(chosen).not.toBe(initial)
+    await group.evaluate((group) => {
+      const form = group.closest("form")
+      document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+      form.reset()
+    })
+    await expect(current).toHaveAttribute("data-value", chosen)
+    await expect(current).toHaveAttribute("tabindex", "0")
+    await group.evaluate((group) => group.closest("form").reset())
+    await expect(current).toHaveAttribute("data-value", initial)
+    await expect(current).toHaveAttribute("tabindex", "0")
+  })
+
   test("Native form reset restores the initial selection", async ({ page }) => {
     await item(page, "Annual").click()
     await expect(checkedBilling(page)).toHaveValue("annual")

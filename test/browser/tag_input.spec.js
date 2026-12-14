@@ -38,6 +38,18 @@ test.describe("a tag input", () => {
       input.form.reset()
     })
     expect(await submitted(page)).toEqual(["Wi-Fi", "Garden"])
+    // A native click can run microtasks before the next document listener cancels.
+    await field(page).evaluate((input) => {
+      const button = document.createElement("button")
+      button.type = "reset"
+      button.textContent = "Reset tags"
+      input.form.append(button)
+      document.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+    })
+    await page.getByRole("button", { name: "Reset tags" }).click()
+    expect(await submitted(page)).toEqual(["Wi-Fi", "Garden"])
+    await expect(tags(page)).toHaveText(["Wi-Fi", "Garden"])
+
     await field(page).evaluate((input) => input.form.reset())
     expect(await submitted(page)).toEqual(["Wi-Fi", "Quiet"])
     await expect(tags(page)).toHaveText(["Wi-Fi", "Quiet"])

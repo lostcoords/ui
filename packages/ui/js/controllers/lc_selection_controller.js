@@ -1,5 +1,6 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
 
 // A group of radio buttons: one selected at most. With no value nothing is selected, and the
@@ -22,11 +23,13 @@ export default class extends LcController {
 
   setup() {
     const initial = this.valueValue
-    const form = this.element.closest("form")
-    if (form)
-      this.listen(form, "reset", () => {
+    onFormReset(
+      this,
+      () => this.items[0],
+      () => {
         this.valueValue = initial
-      })
+      },
+    )
   }
 
   get items() {

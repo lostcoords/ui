@@ -93,7 +93,9 @@ js:
   controllers:
     # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
-    lc-emoji-picker: { bytes: 97700, gzip: 36100 }
+    # LCUI-140: lc-emoji-picker and lc-selection share helpers/form_reset so a later
+    # listener can cancel a native reset without losing the current choice.
+    lc-emoji-picker: { bytes: 99000, gzip: 36700 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     lc-search: { bytes: 97100, gzip: 36100 }
@@ -106,7 +108,7 @@ js:
     lc-snap-sheet: { bytes: 56000, gzip: 21100 }
     lc-nav: { bytes: 35500, gzip: 14500 }
     lc-dock: { bytes: 26400, gzip: 10800 }
-    lc-selection: { bytes: 24100, gzip: 9800 }
+    lc-selection: { bytes: 24300, gzip: 10000 }
     lc-tabs: { bytes: 23000, gzip: 9300 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
     # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row

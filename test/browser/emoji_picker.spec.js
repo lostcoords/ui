@@ -126,6 +126,14 @@ test.describe("emoji picker focus", () => {
       )
     expect(await value()).toBe(emoji)
 
+    // A canceled reset leaves the custom radio's value and trigger alone.
+    await page.locator("#emoji-probe").evaluate((form) => {
+      form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+      form.reset()
+    })
+    expect(await value()).toBe(emoji)
+    await expect(trigger(page)).toHaveText(emoji)
+
     // A quick choice is a radio of the same name; a reset goes back to the server's value.
     await page.locator("label.lc-emoji-picker-choice").first().click()
     await expect(trigger(page)).toHaveText("＋")
