@@ -764,6 +764,9 @@ test.describe("polling", () => {
     let answer = (route) => route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
     await page.route("**/examples/build-status", (route) => answer(route))
 
+    // Turbo needs animation frames for rendering. Freeze only the failure
+    // sequence so time spent waiting for route replies cannot shorten a backoff.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
     await page.clock.runFor(POLL)
     await expect.poll(() => requestFailures(page)).toEqual([true])
     await expect.poll(() => polls(page)).toBe(2)
@@ -778,6 +781,7 @@ test.describe("polling", () => {
     expect(await polls(page)).toBe(3)
 
     answer = (route) => route.continue()
+    await page.clock.resume()
     await page.clock.runFor(1000)
     await reloaded(page, 4)
     await page.clock.runFor(POLL)

@@ -58,7 +58,8 @@ test.describe("sheets", () => {
       expect(target, id).toBe(["notes", "list", "results"].includes(id) ? 44 : 0)
       expect(style.grip.slice(0, 2)).toEqual(["36px", "5px"])
       if (alignment) {
-        expect(alignment.end, id).toBe(0)
+        // Firefox can round the two right edges a fraction of a CSS pixel apart.
+        expect(alignment.end, id).toBeCloseTo(0, 1)
         expect(alignment.start, id).toBeCloseTo(0, 0)
         expect(alignment.centre, id).toBeCloseTo(0, 0)
       }

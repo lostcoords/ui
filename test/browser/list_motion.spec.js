@@ -20,7 +20,14 @@ test.describe("list motion", () => {
       document.dispatchEvent(new CustomEvent("turbo:before-render"))
       window.Turbo.morphElements(current, next)
       document.dispatchEvent(new CustomEvent("turbo:morph"))
+      // Keep the intermediate state until the test has inspected it, even on a slow runner.
+      for (const animation of current.getAnimations({ subtree: true })) animation.pause()
     }, edit)
+
+  const finish = (page) =>
+    list(page).evaluate((element) => {
+      for (const animation of element.getAnimations({ subtree: true })) animation.finish()
+    })
 
   const dropCoffee = 'next.querySelector("#example-0-coffee").remove()'
   const bringCoffee = "" // the original list is the new page
@@ -48,6 +55,7 @@ test.describe("list motion", () => {
     await expect
       .poll(() => tea.evaluate((element) => element.getAnimations().length > 0))
       .toBe(true)
+    await finish(page)
     await expect.poll(() => tea.evaluate((element) => element.offsetHeight)).toBe(natural)
   })
 
@@ -58,6 +66,7 @@ test.describe("list motion", () => {
     expect(
       await list(page).evaluate((element) => [...element.children].map((child) => child.id)),
     ).toEqual(["example-0-coffee", "example-0-train", "example-0-lunch"])
+    await finish(page)
     await expect(coffee).toHaveCount(0)
   })
 
@@ -79,6 +88,7 @@ test.describe("list motion", () => {
     await expect(figure).toHaveAttribute("data-lc-rolling", "up")
     await expect(figure.locator("[data-lc-roll-from]")).toHaveText("¥2640")
     await expect(figure.locator("[data-lc-roll-to]")).toHaveText("¥3,000")
+    await finish(page)
     await expect(figure).not.toHaveAttribute("data-lc-rolling")
     await expect(figure).toHaveText("¥3,000")
     expect(await figure.locator("*").count()).toBe(0)

@@ -267,12 +267,16 @@ test.describe("a carousel's arrow keys in right-to-left text", () => {
   })
 })
 
-// Presses while the scroll runs count from the slide it heads to. The press is made inside the
-// page so no frame passes between them: the row is still near slide 1 when the last one lands.
+// Sample the dot and row in the same task as the presses. A round trip to the test
+// runner can take longer than the entire smooth scroll.
 const pressNext = (page, times) =>
   carousel(page).evaluate((root, n) => {
     const next = root.querySelector("[data-slot=carousel-next]")
+    const row = root.querySelector("[data-slot=carousel-viewport]")
+    const start = row.scrollLeft
     for (let i = 0; i < n; i++) next.click()
+    const dot = root.querySelector("[data-slot=carousel-dot][aria-current=true]")
+    return { target: dot?.getAttribute("aria-label"), moved: row.scrollLeft !== start }
   }, times)
 
 for (const dir of ["ltr", "rtl"]) {
@@ -287,9 +291,7 @@ for (const dir of ["ltr", "rtl"]) {
     })
 
     test("each press counts, and the dots follow the target at once", async ({ page }) => {
-      await pressNext(page, 3)
-      await expect(current(page)).toHaveAccessibleName("Slide 4")
-      expect(await shown(page)).not.toBe(3)
+      expect(await pressNext(page, 3)).toEqual({ target: "Slide 4", moved: false })
       await expect.poll(() => shown(page)).toBe(3)
       await expect(current(page)).toHaveAccessibleName("Slide 4")
       await expect(carousel(page).locator("[data-slot=carousel-status]")).toHaveText("4 of 5")

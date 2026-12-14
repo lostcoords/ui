@@ -31,6 +31,12 @@ The snap sheet also expands on focus and returns to the chosen height. Assert ge
 focus and direction of motion. A different frame rate or a different animation curve can
 satisfy the same checks.
 
+The replay steps the browser's sheet animations in 1/60 s increments. Native form
+scrolling runs in real time. Even if a worker misses a paint, it stops at the next
+recorded event so it can't skip a field switch or the middle of a slide.
+This measures the path of the animation. Use the live interaction tests for real
+timer delays and a phone to judge how smooth a browser actually draws it.
+
 ## When a real device adds information
 
 Use a phone for a new browser behavior, native keyboard interaction or visible motion

@@ -188,45 +188,53 @@ test.describe("nav list layouts", () => {
 
   test.describe("slide: true", () => {
     const slide = "main nav.lc-nav-list--slide"
-    const click = async (page) => {
-      const files = page.locator(`${slide} a[href="#files"]`)
-      const from = (await page.locator(`${slide} [aria-current=page]`).boundingBox()).x
-      const seen = lefts(page, slide, "#files")
-      await files.click()
-      await expect(files).toHaveAttribute("aria-current", "page")
-      return { from, to: (await files.boundingBox()).x, frames: await seen }
-    }
-
-    test("the indicator moves to the clicked link over a transform", async ({ page }) => {
+    test("the indicator slides to the clicked link using only a transform", async ({ page }) => {
       test.skip(!(await anchored(page)), "the current link paints its own mark")
-      const { from, to, frames } = await click(page)
-      const [low, high] = [Math.min(from, to) + 4, Math.max(from, to) - 4]
-      expect(frames.filter((left) => left > low && left < high).length).toBeGreaterThan(2)
-      expect(Math.abs(frames.at(-1) - to)).toBeLessThan(1)
-      await indicatorOnCurrent(page, slide)
-    })
-
-    test("it runs on the compositor: a transform, not an inset", async ({ page }) => {
-      test.skip(!(await anchored(page)), "the current link paints its own mark")
-      await page.locator(`${slide} a[href="#files"]`).click()
-      const properties = await page.evaluate(
-        (slide) =>
-          document
-            .querySelector(`${slide} > [data-slot=nav-list-indicator]`)
-            .getAnimations()
-            .flatMap((animation) =>
-              animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame)),
-            )
-            .filter((name) => !["offset", "easing", "composite", "computedOffset"].includes(name)),
-        slide,
-      )
+      // Sample the real animation at known times. Under load an entire slide can
+      // finish between two animation frames or before the click returns.
+      const { from, to, frames, properties } = await page.locator(slide).evaluate((list) => {
+        const indicator = list.querySelector("[data-slot=nav-list-indicator]")
+        const files = list.querySelector('a[href="#files"]')
+        const from = indicator.getBoundingClientRect().left
+        const to = files.getBoundingClientRect().left
+        files.click()
+        const [animation] = indicator.getAnimations()
+        animation.pause()
+        const { duration } = animation.effect.getTiming()
+        const frames = [0.1, 0.2, 0.3].map((fraction) => {
+          animation.currentTime = duration * fraction
+          return indicator.getBoundingClientRect().left
+        })
+        const properties = animation.effect
+          .getKeyframes()
+          .flatMap((frame) => Object.keys(frame))
+          .filter((name) => !["offset", "easing", "composite", "computedOffset"].includes(name))
+        animation.play()
+        return { from, to, frames, properties }
+      })
       expect(properties).toEqual(["transform", "transform"])
+      const progress = frames.map((left) => (left - from) / (to - from))
+      expect(progress[0]).toBeGreaterThan(0)
+      expect(progress[1]).toBeGreaterThan(progress[0])
+      expect(progress[2]).toBeGreaterThan(progress[1])
+      expect(progress[2]).toBeLessThan(1)
+      await expect(page.locator(`${slide} a[href="#files"]`)).toHaveAttribute(
+        "aria-current",
+        "page",
+      )
+      await indicatorOnCurrent(page, slide)
     })
 
     test("it is at the link at once under reduced motion", async ({ page }) => {
       test.skip(!(await anchored(page)), "the current link paints its own mark")
       await page.emulateMedia({ reducedMotion: "reduce" })
-      const { from, to, frames } = await click(page)
+      const files = page.locator(`${slide} a[href="#files"]`)
+      const from = (await page.locator(`${slide} [aria-current=page]`).boundingBox()).x
+      const seen = lefts(page, slide, "#files")
+      await files.click()
+      await expect(files).toHaveAttribute("aria-current", "page")
+      const to = (await files.boundingBox()).x
+      const frames = await seen
       const [low, high] = [Math.min(from, to) + 4, Math.max(from, to) - 4]
       expect(frames.filter((left) => left > low && left < high)).toEqual([])
     })

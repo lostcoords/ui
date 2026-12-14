@@ -113,6 +113,14 @@ test.describe("search", () => {
     test("The shortcut during the fade opens search again, and it stays open", async ({ page }) => {
       await pressShortcut(page)
       await expect.poll(() => isOpen(page)).toBe(true)
+      // Hold the exit until the second shortcut, even if the runner is busy.
+      await dialog(page).evaluate((element) => {
+        const closing = new MutationObserver(() => {
+          closing.disconnect()
+          for (const motion of element.getAnimations({ subtree: true })) motion.pause()
+        })
+        closing.observe(element, { attributeFilter: ["data-closing"] })
+      })
       await page.keyboard.press("Escape")
       await expect(dialog(page)).toHaveAttribute("data-closing", "")
       await pressShortcut(page)

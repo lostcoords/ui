@@ -30,8 +30,10 @@ async function openPhone(page, id, height, width = 440) {
   return sheet
 }
 
-// Run on the page's animation clock so a busy test runner cannot put a measurement
-// between a resize and the frame that consumes it. Observe for 300ms after settling.
+// Dispatch before the frame that consumes a resize and measure after it. A slow
+// worker can miss a whole transition or two focus changes in one wall-clock frame.
+// Step the sheet's real Web Animations on the trace clock. Native scrolling still
+// needs real time, but even a late paint must stop at the next recorded event.
 async function replay(sheet, { browser, steps }) {
   const viewport = window.visualViewport
   if (browser === "Safari") {
@@ -139,15 +141,32 @@ async function replay(sheet, { browser, steps }) {
       submitted,
     })
   }
-  const start = await new Promise(requestAnimationFrame)
+  const tick = 1000 / 60
+  const end = steps.at(-1)[0] + 300
+  let previous = await new Promise(requestAnimationFrame)
   sample(0)
   let ms = 0
   let index = 0
   do {
     while (index < steps.length && steps[index][0] <= ms) apply(steps[index++])
-    ms = (await new Promise(requestAnimationFrame)) - start
+    const now = await new Promise(requestAnimationFrame)
+    const next = steps[index]?.[0] ?? end
+    let elapsed = Math.min(now - previous, next - ms)
+    previous = now
+    for (const motion of sheet.getAnimations()) {
+      if (motion.playState === "finished") continue
+      elapsed = Math.min(tick, next - ms)
+      if (motion.playState === "running") {
+        motion.pause()
+        motion.currentTime = 0
+      }
+      const time = motion.currentTime + elapsed
+      if (time >= motion.effect.getComputedTiming().endTime) motion.finish()
+      else motion.currentTime = time
+    }
+    ms += elapsed
     sample(ms)
-  } while (index < steps.length || ms < steps.at(-1)[0] + 300)
+  } while (ms < end)
   return frames
 }
 
