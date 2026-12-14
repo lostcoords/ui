@@ -55,14 +55,15 @@ const LINE = 48
 export function scrollClear(
   scroller,
   field,
-  { top = 0, bottom = 0, middle, line, smooth = false } = {},
+  { top = 0, bottom = 0, limit = Infinity, middle, line, smooth = false } = {},
 ) {
   const [box, at, group] = [
     scroller.getBoundingClientRect(),
     field.getBoundingClientRect(),
     around(field),
   ]
-  const [first, last] = [box.top + top + REVEAL_MARGIN, box.bottom - bottom - REVEAL_MARGIN]
+  const first = box.top + top + REVEAL_MARGIN
+  const last = Math.min(box.bottom - bottom, limit) - REVEAL_MARGIN
   const fits = (part) => part.bottom - part.top <= last - first
   const clear = [group, at].find(fits) ?? lineOf(at, group, line, first, last)
   const [above, below] = [clear.top - first, clear.bottom - last]

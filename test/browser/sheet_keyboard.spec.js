@@ -546,6 +546,43 @@ test.describe("a sheet over the on-screen keyboard", () => {
     )
   })
 
+  test("a nested form above the keyboard keeps its usable height and sticky action @LCUI-156", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const dialog = await open(page, "long-form")
+    // A grid holds the header above a scrolling form. The sheet's keyboard spacer
+    // already shrinks the grid, so the keyboard never overlaps this scrollport.
+    await dialog.evaluate((sheet) => {
+      const header = sheet.querySelector("header")
+      const form = sheet.querySelector("form")
+      const pane = document.createElement("div")
+      pane.style.cssText =
+        "display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0; flex:1"
+      sheet.style.cssText += ";display:flex; flex-direction:column; overflow:clip"
+      form.style.cssText = "overflow:auto; min-height:0"
+      form.append(document.querySelector('#plain [data-slot="sheet-footer"]').cloneNode(true))
+      pane.append(header, form)
+      sheet.append(pane)
+    })
+    const form = dialog.locator("form")
+    const footer = form.locator("footer")
+    const first = dialog.getByLabel("Name", { exact: true })
+    await first.focus()
+    await raise(page)
+    await expect(dialog).toHaveAttribute("data-keyboard", "cover")
+    await settled(page)
+    const before = await box(form)
+    expect(before.bottom).toBe(SCREEN - KEYBOARD)
+    expect.soft(await form.evaluate((node) => node.scrollTop)).toBe(0)
+    const last = dialog.getByLabel("Notes", { exact: true })
+    await last.focus()
+    await settled(page)
+    expect(await box(form)).toEqual(before)
+    expect((await box(last)).bottom).toBeLessThanOrEqual((await box(footer)).top)
+    expect((await box(last)).top).toBeGreaterThanOrEqual(before.top)
+  })
+
   test("the keyboard covers a full sheet's footer and leaves its header usable @LCUI-94-footer", async ({
     page,
   }) => {

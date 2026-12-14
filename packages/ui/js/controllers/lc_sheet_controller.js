@@ -311,17 +311,13 @@ export default class extends LcController {
     })
   }
 
-  // Over the keyboard, focus that moves on to another field of the sheet with no press finds that
-  // field already in the middle of what is left to see. Safari's previous and next arrows offer
-  // only the fields in sight as focus lands, which it settles before the field hears of its focus,
-  // and then pan the screen until the field is in that middle, taking the sheet with it. From
-  // there the fields before and after it are in sight, and the screen has nowhere to pan.
+  // Centre the next field before Safari chooses which fields its arrows
+  // can reach and pans the page. A tap keeps the field under the finger.
   handOn({ relatedTarget }) {
     this.setLength("--_lc-sheet-editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
       return
     if (!relatedTarget.matches(TYPED)) return
-    if (this.detent.large) this.scrollRoom(Math.ceil(this.visible / 2))
     this.reveal(relatedTarget, Math.floor(visibleMiddle()))
   }
 
@@ -391,28 +387,30 @@ export default class extends LcController {
     return this.motion
   }
 
-  // Scrolls a field, the focused one unless another is named, clear of the sheet's edges and of
-  // the bars that stick to them, with its label: as the keyboard rises, and as focus moves to a
-  // field the browser has scrolled only as far as the sheet's edge, under a bar. With a `middle`,
-  // the field goes there (scrollClear).
+  // Reveal the field and label inside their own scrollport.
   reveal(field = this.element.querySelector(":focus"), middle = undefined) {
     if (!this.isSheet || !field) return
     if (field.closest('[data-slot$="-header"], [data-slot$="-footer"]')) return
     const scroller = this.scrollerFor(field.parentElement)
     if (!scroller) return
 
+    // Extra scroll room only extends the sheet body. In a flex layout
+    // a spacer outside the nested form would shrink it instead.
+    if (middle !== undefined && this.detent.large && scroller === this.body)
+      this.scrollRoom(Math.ceil(this.visible / 2))
+
     const bar = (name) => {
       const part = scroller.querySelector(`:scope > [data-slot$="-${name}"]`)
       return part && getComputedStyle(part).position === "sticky" ? part.offsetHeight : 0
     }
     const line = this.pressedAt?.target === field ? this.pressedAt.line : undefined
-    // A large sheet's content scrolls under the keyboard, which covers its bottom.
+    // A nested scroller may already end above the keyboard. Clip at its actual edge.
     const under = this.element.dataset.keyboard === "cover" ? this.covered : 0
     scrollClear(scroller, field, {
       top: bar("header"),
-      // Leave a line of breathing room for keyboard controls that can overlap
-      // the reported viewport, including the browser's previous/next bar.
-      bottom: under ? under + 24 : bar("footer"),
+      bottom: bar("footer"),
+      // Allow a line for the keyboard's previous/next controls.
+      limit: under ? this.element.getBoundingClientRect().bottom - under - 24 : undefined,
       smooth: under > 0 && middle === undefined && !prefersReducedMotion(),
       middle,
       line,
