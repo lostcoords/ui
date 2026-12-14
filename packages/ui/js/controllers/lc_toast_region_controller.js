@@ -62,6 +62,12 @@ export default class extends LcController {
       el.dispatchEvent(new CustomEvent("lc-toast-region:toggle", { detail: { open } }))
     }
     const mouse = (on) => (event) => event.pointerType === "mouse" && hold("pointer", on)
+    // Touch can focus the button and expand the deck before the click arrives.
+    let expand = false
+    this.listen(el, "pointerdown", (event) => {
+      expand =
+        event.pointerType === "touch" && !holds.size && el.hasAttribute("data-lc-toast-count")
+    })
     this.listen(el, "pointerenter", mouse(true))
     this.listen(el, "pointerleave", mouse(false))
     this.listen(el, "focusin", () => hold("focus", true))
@@ -70,7 +76,9 @@ export default class extends LcController {
       el,
       "click",
       (event) => {
-        if (el.hasAttribute("data-lc-toast-open") || !el.hasAttribute("data-lc-toast-count")) return
+        const firstTap = expand && event.detail > 0
+        expand = false
+        if (!firstTap && (holds.size || !el.hasAttribute("data-lc-toast-count"))) return
         event.stopPropagation()
         event.preventDefault()
         hold("tap", true)

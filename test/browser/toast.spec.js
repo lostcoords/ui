@@ -586,6 +586,39 @@ test.describe("a stacked toast region", () => {
   test.describe("on a touch screen", () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } })
 
+    for (const name of ["Undo", "Dismiss"]) {
+      test(`the first tap on a deck button expands before ${name}`, async ({ page }) => {
+        const button = toasts(page).nth(2).getByRole("button", { name })
+        await region(page).evaluate((el) => {
+          el.addEventListener(
+            "submit",
+            (event) => {
+              event.preventDefault()
+              el.dataset.submits = String(Number(el.dataset.submits ?? 0) + 1)
+            },
+            true,
+          )
+        })
+        await button.tap()
+        await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
+        await expect(region(page)).not.toHaveAttribute("data-submits")
+        await settled(page)
+        await expect(toasts(page)).toHaveCount(3)
+        await button.tap()
+        await expect(toasts(page)).toHaveCount(2)
+        if (name === "Undo") await expect(region(page)).toHaveAttribute("data-submits", "1")
+      })
+    }
+
+    test("a single remaining toast dismisses on the first tap", async ({ page }) => {
+      await toasts(page).evaluateAll((all) => {
+        for (const toast of all.slice(0, 2)) toast.remove()
+      })
+      await expect(region(page)).not.toHaveAttribute("data-lc-toast-count")
+      await toasts(page).getByRole("button", { name: "Dismiss" }).tap()
+      await expect(toasts(page)).toHaveCount(0)
+    })
+
     test("the first tap fans the deck out and a tap elsewhere folds it", async ({ page }) => {
       await toasts(page)
         .nth(2)
