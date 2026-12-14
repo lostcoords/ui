@@ -183,6 +183,7 @@ function oneWay(values) {
 
 const checks = {
   snap: "Search expands once and returns to the chosen height",
+  W2: "tap keeps a split amount clear through both viewport pans",
   B1: "a high field needs no scrolling",
   B2: "a covered field clears the keyboard in one scroll with Save pinned",
   B3: "Title expands the sheet once before Note",
@@ -198,18 +199,22 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
       const [check] = scenario.split(" ")
       const title =
         scenario === "B3 submit" ? "Save slides out with the keyboard up" : checks[check]
-      const issue = browser === "Android" ? 107 : 94
+      const issue = check === "W2" ? 157 : browser === "Android" ? 107 : 94
       const tag = `@LCUI-${issue}-${browser}-${scenario.replaceAll(" ", "-")}`
       test(`${scenario} ${title} ${tag}`, async ({ page }) => {
         const id =
-          check === "snap"
-            ? "results"
-            : check === "B4"
-              ? "short-form"
-              : check === "B3" || check === "B6"
-                ? "notes"
-                : "long-form"
+          {
+            W2: "expense-split",
+            snap: "results",
+            B3: "notes",
+            B4: "short-form",
+            B6: "notes",
+          }[check] ?? "long-form"
         const sheet = await openPhone(page, id, steps[0][2], browser === "Android" ? 448 : 440)
+        if (check === "W2") {
+          await sheet.locator("summary").click()
+          await settled(page.frame({ name: "phone" }))
+        }
         if (check === "B6") {
           await sheet.locator('[data-slot="sheet-grabber"]').click()
           await settled(page.frame({ name: "phone" }))
@@ -274,6 +279,16 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
         ).toBeUndefined()
         expect(up.actionBottom).toBeLessThan(up.keyboard)
         expect(up.header - up.top).toBeCloseTo(start.header - start.top, 0)
+        if (check === "W2") {
+          // Android pans the viewport twice with no page scroll. Compare
+          // the header and the field relative to that moving viewport.
+          expect(up.field).toBe("expense-split-amounts-aki")
+          expect(up.fieldTop).toBeGreaterThan(up.header)
+          expect(up.fieldBottom).toBeLessThan(up.keyboard)
+          expect(high.every((row) => Math.abs(row.header - start.header) < 1)).toBe(true)
+          oneWay(high.map((row) => row.scroll))
+          return
+        }
         if (check === "B4") {
           // Safari changes keyboard layout after a second (447px to 474px).
           const highest = Math.min(...high.map((r) => r.keyboard))
@@ -600,6 +615,130 @@ test.describe("a sheet over the on-screen keyboard", () => {
     expect(before.top).toBeGreaterThan(SCREEN - KEYBOARD)
     await dialog.getByRole("button", { name: "Cancel" }).click()
     await expect(dialog).toHaveJSProperty("open", false)
+  })
+
+  test.describe("W2 split amounts", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+    const keyboardTop = 438
+    const rise = Array.from({ length: 16 }, (_, i) =>
+      Math.round(844 - (844 - keyboardTop) * Math.sin(((i + 1) * Math.PI) / 32)),
+    )
+
+    async function split(page) {
+      const sheet = await open(page, "expense-split")
+      await sheet.locator("summary").tap()
+      await settled(page)
+      await sheet.getByRole("tab", { name: "Equal" }).tap()
+      await sheet.getByRole("tab", { name: "Amounts" }).tap()
+      await settled(page)
+      return sheet.getByRole("tabpanel", { name: "Amounts" })
+    }
+
+    // A real tap, without Playwright scrolling the target into view first.
+    // The first tap starts above the closed keyboard's edge. In the switch
+    // case only the field's top half needs to be visible above the open one.
+    async function tapAmount(field, heights) {
+      const page = field.page()
+      const before = await field.evaluate((input) => {
+        const rect = input.getBoundingClientRect()
+        return {
+          x: rect.left + rect.width / 2,
+          top: rect.top,
+          bottom: rect.bottom,
+          scroll: input.form.scrollTop,
+          header: input.closest("dialog").querySelector("header").getBoundingClientRect().top,
+          viewport: visualViewport.height,
+        }
+      })
+      expect(before.top).toBeLessThan(before.viewport)
+      if (!heights.length) expect(before.viewport).toBe(keyboardTop)
+      if (heights.length) {
+        expect(before.viewport).toBe(844)
+        expect(before.scroll).toBe(0)
+        expect(before.top).toBeGreaterThan(keyboardTop)
+        expect(before.bottom).toBeLessThan(before.viewport)
+      }
+      await page.touchscreen.tap(
+        before.x,
+        (before.top + Math.min(before.viewport, before.bottom)) / 2,
+      )
+      const frames = await field.evaluate(async (input, heights) => {
+        const sheet = input.closest("dialog")
+        const header = sheet.querySelector("header")
+        const frames = []
+        const start = performance.now()
+        const sample = (phase) => {
+          const rect = input.getBoundingClientRect()
+          frames.push({
+            phase,
+            ms: Math.round(performance.now() - start),
+            focus: document.activeElement.id,
+            scroll: input.form.scrollTop,
+            page: window.scrollY,
+            pan: visualViewport.offsetTop,
+            viewport: visualViewport.height,
+            header: header.getBoundingClientRect().top,
+            top: rect.top,
+            bottom: rect.bottom,
+          })
+        }
+        sample("tap")
+        for (const height of heights) {
+          await new Promise(requestAnimationFrame)
+          Object.defineProperty(visualViewport, "height", { value: height, configurable: true })
+          visualViewport.dispatchEvent(new Event("resize"))
+          sample("resize")
+        }
+        const end = performance.now() + 800
+        do {
+          await new Promise(requestAnimationFrame)
+          sample("settle")
+        } while (performance.now() < end)
+        return frames
+      }, heights)
+      const id = await field.getAttribute("id")
+      await test
+        .info()
+        .attach(id, { body: JSON.stringify({ before, frames }), contentType: "application/json" })
+      const last = frames.at(-1)
+      expect(last.focus).toBe(id)
+      expect(last.viewport).toBe(keyboardTop)
+      expect(last.top).toBeGreaterThan((await box(page.locator("#expense-split header"))).bottom)
+      expect(last.bottom).toBeLessThanOrEqual(keyboardTop)
+      expect(
+        frames.every((row) => row.header === before.header && row.page === 0 && row.pan === 0),
+      ).toBe(true)
+      oneWay([before.scroll, ...frames.map((row) => row.scroll)])
+      // Same minimal reveal for one resize or many. A monotonic scroll can
+      // still overshoot if a smooth scroll accumulates relative deltas.
+      expect(Math.abs(last.bottom - (keyboardTop - 36))).toBeLessThanOrEqual(1)
+    }
+
+    for (const [name, heights] of [
+      ["single", [keyboardTop]],
+      ["stepped", [790, 700, 590, 480, keyboardTop]],
+      ["eased", rise],
+    ]) {
+      test(`a closed keyboard rises under the first tapped amount, ${name} @LCUI-157-W2-${name}`, async ({
+        page,
+      }) => {
+        const amounts = await split(page)
+        await tapAmount(amounts.getByLabel("Kai"), heights)
+      })
+    }
+
+    test("a second amount takes focus with the keyboard still up @LCUI-157-W2-switch", async ({
+      page,
+    }) => {
+      const amounts = await split(page)
+      await tapAmount(amounts.getByLabel("Aki"), [keyboardTop])
+      await page.keyboard.type("20")
+      const next = amounts.getByLabel("Mina")
+      await next.evaluate((input) => {
+        input.form.scrollTop += input.getBoundingClientRect().top - visualViewport.height + 24
+      })
+      await tapAmount(next, [])
+    })
   })
 
   test.describe("real taps", () => {

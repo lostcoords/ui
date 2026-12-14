@@ -2,6 +2,11 @@
   "kit": [
     "@LCUI-107-Android-B3",
     "@LCUI-107-ime",
+    "@LCUI-157-Android-W2-first",
+    "@LCUI-157-W2-single",
+    "@LCUI-157-W2-stepped",
+    "@LCUI-157-W2-eased",
+    "@LCUI-157-W2-switch",
     "@LCUI-93-search-intent",
     "@LCUI-94-Brave-snap",
     "@LCUI-94-Brave-B1",

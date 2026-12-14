@@ -30,7 +30,7 @@
         <% end %>
         <% [["Category", "tag", %w[Food Travel Home Fun Other]], ["Paid by", "user", people]].each do |label, icon, choices| %>
           <%= lc_list_field label, icon:, as: :fieldset do %>
-            <%= lc_toggle_group label:, name: label.parameterize, value: choices.first, variant: :pills, size: :sm, scroll: :narrow do %>
+            <%= lc_toggle_group label:, name: "#{id}-#{label.parameterize}", value: choices.first, variant: :pills, size: :sm, scroll: :narrow do %>
               <% choices.each do |choice| %>
                 <%= lc_toggle_group_item choice, value: choice %>
               <% end %>
@@ -41,7 +41,7 @@
           <%= render "fixtures/expense_split", id: %>
         <% else %>
           <%= lc_list_field "Split", icon: "users", as: :fieldset do %>
-            <%= lc_toggle_group label: "Split", name: "split", value: "Amounts" do %>
+            <%= lc_toggle_group label: "Split", name: "#{id}-mode", value: "Amounts" do %>
               <% %w[Equal Amounts Shares].each do |choice| %>
                 <%= lc_toggle_group_item choice, value: choice %>
               <% end %>
