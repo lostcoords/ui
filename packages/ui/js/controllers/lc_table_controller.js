@@ -22,11 +22,12 @@ export default class extends LcController {
     change: { "": "change" },
     click: { "": "pick", "table-clear": "clear", "table-matching": "matchAll" },
     keydown: { "": "key" },
+    focusout: { "": "leave" },
   }
 
   initialize() {
     this.selected = new Set()
-    this.anchor = null
+    this.anchorValue = null
     this.matchingAll = false
     this.rows = []
     this.header = null
@@ -37,12 +38,15 @@ export default class extends LcController {
     this.scan()
     this.update()
     // Rows come and go in batches (the first render, a page of a list, a stream): one update
-    // follows each batch. The bar's own text changes are not rows.
+    // follows each batch. Filtering can change which rows are selectable without replacing any.
     this.rowWatch = new MutationObserver((records) => {
-      if (records.some((record) => [...record.addedNodes, ...record.removedNodes].some(isElement)))
-        this.schedule()
+      if (records.some(rowsChanged)) this.schedule()
     })
-    this.rowWatch.observe(this.element, { childList: true, subtree: true })
+    this.rowWatch.observe(this.element, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["hidden", "disabled"],
+    })
     // A morph or a frame render that reaches the table, from around it or inside it.
     this.listen(document, "lc:arrive", ({ detail: { target } }) => {
       if (target.contains(this.element) || this.element.contains(target)) this.schedule()
@@ -65,20 +69,26 @@ export default class extends LcController {
   // Escape clears. Shift+Space on a row extends like a shift-click: Firefox's click from the
   // keyboard says nothing of Shift.
   key(event) {
+    this.extending = event.key === " " && event.shiftKey ? event.target : null
     if (event.key === "Escape") this.clear(event)
-    else if (event.key === " " && event.shiftKey) this.extending = event.target
+  }
+
+  // Moving focus before Space comes up cancels the browser's keyboard click.
+  leave() {
+    this.extending = null
   }
 
   // The click lands before the change, with the box already toggled: a shift-click sets the range
   // here, and change() then updates once.
   pick(event) {
     const box = event.target
-    const extend = event.shiftKey || this.extending === box
+    const extend = event.shiftKey || (event.detail === 0 && this.extending === box)
     this.extending = null
     if (!extend || !this.rows.includes(box)) return
 
     const rows = this.selectable
-    const [from, to] = [rows.indexOf(this.anchor), rows.indexOf(box)].sort((a, b) => a - b)
+    const anchor = rows.findIndex((row) => row.value === this.anchorValue)
+    const [from, to] = [anchor, rows.indexOf(box)].sort((a, b) => a - b)
     if (from < 0) return
     for (const row of rows.slice(from, to + 1)) this.mark(row.value, box.checked)
   }
@@ -87,10 +97,10 @@ export default class extends LcController {
     const box = event.target
     if (this.header && box === this.header) {
       for (const row of this.selectable) this.mark(row.value, box.checked)
-      this.anchor = null
+      this.anchorValue = null
     } else if (this.rows.includes(box)) {
       this.mark(box.value, box.checked)
-      this.anchor = box
+      this.anchorValue = box.value
     } else return
     if (!box.checked) this.matchingAll = false
 
@@ -107,11 +117,14 @@ export default class extends LcController {
     const focused =
       event.type === "click" || this.part("table-bar")?.contains(document.activeElement)
     this.selected.clear()
-    this.anchor = null
+    this.anchorValue = null
     this.matchingAll = false
     this.update()
     this.changed()
-    if (focused) (this.header ?? this.rows[0])?.focus()
+    if (focused) {
+      const target = this.header?.disabled ? null : this.header
+      ;(target ?? this.selectable[0] ?? this.part("table-scroll"))?.focus()
+    }
   }
 
   // The bar's "Select all 1,234": on, every matching row; pressed again, the rows shown. The
@@ -158,6 +171,7 @@ export default class extends LcController {
       }
     }
     for (const value of this.selected) if (!present.has(value)) this.selected.delete(value)
+    if (!present.has(this.anchorValue)) this.anchorValue = null
     const count = this.selected.size
     const all = shown > 0 && shownSelected === shown
     if (this.matchingAll && !all) this.matchingAll = false
@@ -166,7 +180,8 @@ export default class extends LcController {
     const header = this.header
     if (header) {
       if (header.checked !== all) header.checked = all
-      if (header.indeterminate !== (count > 0 && !all)) header.indeterminate = count > 0 && !all
+      const mixed = shownSelected > 0 && !all
+      if (header.indeterminate !== mixed) header.indeterminate = mixed
       if (header.disabled !== (shown === 0)) header.disabled = shown === 0
     }
     const text = this.matchingAll
@@ -211,7 +226,14 @@ export default class extends LcController {
   }
 }
 
-const isElement = (node) => node.nodeType === Node.ELEMENT_NODE
+// Ignore the bar and header attributes that update() writes itself.
+function rowsChanged(record) {
+  if (record.attributeName === "hidden") return record.target.matches("tr, tbody")
+  if (record.attributeName === "disabled") return record.target.matches(ROWS)
+  return [...record.addedNodes, ...record.removedNodes].some(
+    (node) => node.nodeType === Node.ELEMENT_NODE,
+  )
+}
 
 function selectable(box) {
   return !box.disabled && !box.closest("tr[hidden], tbody[hidden]")

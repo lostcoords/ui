@@ -96,6 +96,35 @@ test.describe("row selection", () => {
     await expect(all(page)).toBeChecked()
   })
 
+  test("the header follows filters and disabled rows without losing selected values", async ({
+    page,
+  }) => {
+    await box(page, 0).check()
+    const first = rows(page).first()
+    await first.evaluate((row) => row.toggleAttribute("hidden", true))
+    await expect(all(page)).not.toBeChecked({ indeterminate: true })
+    await expect(all(page)).not.toBeChecked()
+    await expect(status(page)).toHaveText("1 selected")
+
+    await first.evaluate((row) => row.toggleAttribute("hidden", false))
+    await expect(all(page)).toBeChecked({ indeterminate: true })
+    await box(page, 0).evaluate((input) => input.toggleAttribute("disabled", true))
+    await expect(all(page)).not.toBeChecked({ indeterminate: true })
+    await box(page, 0).evaluate((input) => input.toggleAttribute("disabled", false))
+    await expect(all(page)).toBeChecked({ indeterminate: true })
+
+    await example(page)
+      .locator("tbody")
+      .evaluate((body) => {
+        body.hidden = true
+      })
+    await expect(all(page)).toBeDisabled()
+    await expect(all(page)).not.toBeChecked({ indeterminate: true })
+    await bar(page).getByRole("button", { name: "Clear selection" }).click()
+    await expect(example(page).locator("[data-slot=table-scroll]")).toBeFocused()
+    expect(await selected(page)).toEqual([])
+  })
+
   test("shift-click sets every row between the last one clicked and this one", async ({ page }) => {
     await box(page, 0).click()
     await box(page, 3).click({ modifiers: ["Shift"] })
@@ -107,12 +136,55 @@ test.describe("row selection", () => {
     await expect(status(page)).toHaveText("2 selected")
   })
 
+  test("a range follows its anchor by value after replacement, until that value leaves", async ({
+    page,
+  }) => {
+    await box(page, 0).check()
+    await rows(page)
+      .first()
+      .evaluate((row) => {
+        const fresh = row.cloneNode(true)
+        fresh.querySelector("input").checked = false
+        row.replaceWith(fresh)
+      })
+    await expect(box(page, 0)).toBeChecked()
+    await box(page, 3).click({ modifiers: ["Shift"] })
+    expect(await selected(page)).toEqual([0, 1, 2, 3])
+
+    // Once removed, a later row with the same value is a new arrival.
+    const removed = await rows(page)
+      .nth(3)
+      .evaluate((row) => {
+        row.remove()
+        return row.outerHTML
+      })
+    await expect(status(page)).toHaveText("3 selected")
+    await rows(page)
+      .last()
+      .evaluate((last, html) => last.insertAdjacentHTML("afterend", html), removed)
+    await box(page, 0).click({ modifiers: ["Shift"] })
+    expect(await selected(page)).toEqual([1, 2])
+  })
+
   test("Shift+Space extends the selection from the keyboard", async ({ page }) => {
     await box(page, 1).focus()
     await page.keyboard.press("Space")
     await box(page, 4).focus()
     await page.keyboard.press("Shift+Space")
     expect(await selected(page)).toEqual([1, 2, 3, 4])
+  })
+
+  test("leaving before Space comes up cancels a pending range", async ({ page }) => {
+    await box(page, 0).check()
+    await box(page, 3).focus()
+    await page.keyboard.down("Shift")
+    await page.keyboard.down("Space")
+    await page.keyboard.up("Shift")
+    await page.keyboard.press("Tab")
+    await page.keyboard.up("Space")
+    expect(await selected(page)).toEqual([0])
+    await box(page, 3).click()
+    expect(await selected(page)).toEqual([0, 3])
   })
 
   test("Escape clears the selection, and the clear button moves focus to the header", async ({
