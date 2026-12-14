@@ -98,7 +98,9 @@ js:
     lc-emoji-picker: { bytes: 99000, gzip: 36700 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 97100, gzip: 36100 }
+    # 0.26.3: retire stale requests and links on edit and carry ArrowDown to the new
+    # results (98213 B, 36365 B gzip).
+    lc-search: { bytes: 101200, gzip: 37500 }
     # 0.26 S2: helpers/keyboard (the on-screen keyboard read from visualViewport, about 4.5 KB and 1.8 KB gzip) in
     # both, and what each does with it: the lift, the room and the focused field kept clear.
     # LCUI-94: the sheets share drag-to-scroll handoff, keyboard motion and field reveal.

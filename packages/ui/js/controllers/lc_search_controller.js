@@ -282,7 +282,7 @@ export default class extends LcController {
   // New results replaced the row a reader had arrowed to: focus goes to the first new row, or back
   // to the field when the answer has none, instead of falling to the page.
   keepFocus() {
-    if (!this.inResults || !this.#dialog.open) return
+    if (!this.inResults || !this.#dialog.open || this.closing) return
     if (this.#results.contains(document.activeElement)) return
     const first = this.visibleResults()[0] ?? this.#field
     first.focus({ preventScroll: true })
@@ -307,9 +307,18 @@ export default class extends LcController {
     this.#clearButton.hidden = !this.#field.value
     this.showHistory()
     clearTimeout(this.timeout)
-    // The server answers each query, so it waits for a pause in typing.
-    if (this.src) this.timeout = setTimeout(() => this.search(), 150)
-    else this.search()
+    if (!this.src) return this.search()
+
+    // Only the next request waits for a pause. Retire the old links and request now,
+    // before either a press or an answer can act on the previous query.
+    this.inResults = false
+    this.request?.abort()
+    this.request = null
+    this.searched = null
+    this.loaded = null
+    this.#results.replaceChildren()
+    this.busy(true)
+    this.timeout = setTimeout(() => this.search(), 150)
   }
 
   submit(event) {
@@ -321,8 +330,14 @@ export default class extends LcController {
   // form's: openFirst().
   navigate(event) {
     const options = [...this.visibleRecent(), ...this.visibleResults()]
-    if (event.target === this.#field) fieldKeydown(event, options, { enter: false })
-    else if (options.includes(event.target)) optionKeydown(event, options, this.#field)
+    if (event.target === this.#field) {
+      // With no rows yet the field keeps focus. The same handoff as a replaced row
+      // takes ArrowDown to the first result when the answer arrives.
+      if (this.pending && !options.length && event.key === "ArrowDown") {
+        event.preventDefault()
+        this.inResults = true
+      } else fieldKeydown(event, options, { enter: false })
+    } else if (options.includes(event.target)) optionKeydown(event, options, this.#field)
   }
 
   // A recent query goes back in the field and is searched again. A recent result is a link.
@@ -391,13 +406,17 @@ export default class extends LcController {
   }
 
   search() {
+    clearTimeout(this.timeout)
     const query = this.query
     this.searched = query
     const event = this.dispatch("query", {
       detail: { query, results: this.#results },
       cancelable: true,
     })
-    if (event.defaultPrevented) return
+    if (event.defaultPrevented) {
+      if (this.pending) this.busy(false)
+      return
+    }
     if (this.src) this.load(query)
     else this.filter(query)
   }
@@ -460,7 +479,6 @@ export default class extends LcController {
   // Enter in the field opens the top result; while the server is still answering a newer
   // query, it waits for that answer.
   openFirst() {
-    clearTimeout(this.timeout)
     if (this.src && this.loaded !== this.query) {
       const query = this.query
       this.pendingOpen = query

@@ -211,7 +211,7 @@ test.describe("search", () => {
     test.describe("answered by a server", () => {
       const note = (page) => dialog(page).locator("[data-slot=search-empty]")
       // Routes /remote-search and holds each request until the test answers its query.
-      const server = async (page) => {
+      const server = async (page, { emptyStart = false } = {}) => {
         const held = new Map()
         const asked = new Map()
         await page.route(
@@ -226,7 +226,7 @@ test.describe("search", () => {
             await route.fulfill({
               contentType: "text/html",
               body:
-                query === "field" || query === ""
+                query === "field" || (query === "" && !emptyStart)
                   ? '<a data-slot="search-result" href="#fieldwork">Fieldwork</a>'
                   : "",
             })
@@ -251,6 +251,42 @@ test.describe("search", () => {
         }
       }
       const busy = (page) => page.locator("dialog[open] [data-slot=search-panel][aria-busy=true]")
+
+      test("ArrowDown and Enter wait for the current query instead of opening the last result", async ({
+        page,
+      }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("field")
+        await remote.answer("field")
+        await expect(busy(page)).toHaveCount(0)
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
+
+        await field(page).fill("nothing-here")
+        await remote.arrived("nothing-here")
+        await page.keyboard.press("ArrowDown")
+        await page.keyboard.press("Enter")
+        await remote.answer("nothing-here")
+        await expect(page).not.toHaveURL(/#fieldwork$/)
+        await expect(note(page)).toBeVisible()
+        await expect(field(page)).toBeFocused()
+      })
+
+      test("a pointer cannot open a previous answer during the next search", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("field")
+        await remote.answer("field")
+        await expect(busy(page)).toHaveCount(0)
+        const old = dialog(page).locator("a[href='#fieldwork']")
+        await expect(old).toBeVisible()
+        const box = await old.boundingBox()
+        await field(page).fill("nothing-here")
+        await remote.arrived("nothing-here")
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+        await remote.answer("nothing-here")
+        await expect(page).not.toHaveURL(/#fieldwork$/)
+      })
 
       test("repeated Enter for the same pending search activates one result", async ({ page }) => {
         const remote = await server(page)
@@ -287,8 +323,8 @@ test.describe("search", () => {
           await page.clock.runFor(delay)
           if (delay) await remote.arrived("field")
           await remote.answer("fiel")
-          // Before debounce, let the original answer settle before the next request starts.
-          if (!delay) await expect(busy(page)).toHaveCount(0)
+          // The pending state belongs to the edit, including the pause before its request.
+          await expect(busy(page)).toHaveCount(1)
           await page.clock.runFor(170)
           await remote.answer("field")
           await page.clock.resume()
@@ -368,25 +404,34 @@ test.describe("search", () => {
       }) => {
         const remote = await server(page)
         await open(page)
-        await field(page).fill("field")
-        await remote.arrived("field")
+        // The block's initial rows are usable while the empty query is in flight.
+        await remote.arrived("")
         await page.keyboard.press("ArrowDown")
         await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
-        await remote.answer("field")
+        await remote.answer("")
         await expect(dialog(page).locator("a[href='#fieldwork']")).toHaveCount(1)
         await expect(dialog(page).locator("[data-slot=search-result]")).toHaveCount(1)
         await expect(dialog(page).locator("a[href='#fieldwork']")).toBeFocused()
       })
 
-      test("An answer with no rows puts focus back in the field", async ({ page }) => {
+      test("ArrowDown during the debounce reaches the first new result", async ({ page }) => {
         const remote = await server(page)
         await open(page)
-        await field(page).fill("Nothing-Here")
-        await remote.arrived("Nothing-Here")
+        await field(page).fill("field")
+        await page.keyboard.press("ArrowDown")
+        await expect(field(page)).toBeFocused()
+        await remote.answer("field")
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeFocused()
+      })
+
+      test("An answer with no rows puts focus back in the field", async ({ page }) => {
+        const remote = await server(page, { emptyStart: true })
+        await open(page)
+        await remote.arrived("")
         await page.keyboard.press("ArrowDown")
         await expect(dialog(page).locator("[data-slot=search-result]").first()).toBeFocused()
-        await remote.answer("Nothing-Here")
-        await expect(note(page)).toBeVisible()
+        await remote.answer("")
+        await expect(busy(page)).toHaveCount(0)
         await expect(field(page)).toBeFocused()
       })
 
