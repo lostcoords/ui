@@ -89,8 +89,16 @@ test.describe("avatar upload", () => {
 
   test("a transparent crop keeps its alpha, and an opaque one is a WebP, or a JPEG where there is none", async ({
     page,
-    browserName,
   }) => {
+    // WebKit can encode WebP on Linux even when the macOS build cannot.
+    const webp = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          document
+            .createElement("canvas")
+            .toBlob((blob) => resolve(blob?.type === "image/webp"), "image/webp")
+        }),
+    )
     const transparent = await page.evaluate(() => {
       const canvas = document.createElement("canvas")
       canvas.width = 800
@@ -108,14 +116,14 @@ test.describe("avatar upload", () => {
     await dialog(page).getByRole("button", { name: "Use photo" }).click()
     await expect(dialog(page)).toBeHidden()
     const logo = await uploaded(page)
-    expect(logo.type).toBe(browserName === "webkit" ? "image/png" : "image/webp")
+    expect(logo.type).toBe(webp ? "image/webp" : "image/png")
     expect([logo.left, logo.right]).toEqual(["clear", "blue"])
 
     await input(page).setInputFiles(await photo(page))
     await dialog(page).getByRole("button", { name: "Use photo" }).click()
     await expect(dialog(page)).toBeHidden()
     const opaque = await uploaded(page)
-    expect(opaque.type).toBe(browserName === "webkit" ? "image/jpeg" : "image/webp")
+    expect(opaque.type).toBe(webp ? "image/webp" : "image/jpeg")
   })
 
   test("the keyboard zooms and moves the crop, and the upload is what the stage shows", async ({
