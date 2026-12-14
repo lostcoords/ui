@@ -3,6 +3,20 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.4
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.26.4. No application changes are required from 0.26.3.
+- For smoother keyboard opening in Chrome on Android, add `interactive-widget=resizes-content` to the existing viewport meta tag. This resizes the whole page, so check other fixed controls.
+- To animate the form as a group, put `data-lc-sheet-content` on a plain wrapper around the fields directly inside the form. Keep the header and Save button outside the scrolling form.
+
+### Changes
+
+- Phone sheets keep the focused field clear of the keyboard in nested scrollable forms, including forms with a sticky footer (LCUI-156).
+- A second keyboard resize, such as an autofill bar appearing, no longer adds the same scroll distance twice. Grouped fields animate into view as the keyboard opens (LCUI-157).
+- In a phone sheet, `enterkeyhint="done"` on a single-line input ends editing without submitting. Normal Return, multiline input and Japanese text conversion keep their usual behavior (LCUI-157).
+
 ## 0.26.3
 
 ### Upgrade
