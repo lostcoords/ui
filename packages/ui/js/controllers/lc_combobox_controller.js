@@ -58,8 +58,6 @@ export default class extends LcController {
 
   teardown() {
     this.releaseDrafts()
-    clearTimeout(this.timeout)
-    this.request?.abort()
     this.close({ immediate: true })
   }
 
@@ -166,7 +164,6 @@ export default class extends LcController {
 
   keydown(event) {
     if (composing(event)) return
-    const options = this.shownOptions
     switch (event.key) {
       case "ArrowDown":
       case "ArrowUp": {
@@ -177,9 +174,11 @@ export default class extends LcController {
           this.show()
           if (event.altKey) return
           if (!this.isOpen) return
+          const options = this.shownOptions
           return this.mark(this.chosenOption(options) ?? (down ? options[0] : options.at(-1)))
         }
         if (event.altKey) return down ? null : this.close()
+        const options = this.shownOptions
         const index = options.indexOf(this.active)
         if (index < 0) return this.mark(down ? options[0] : options.at(-1))
         return this.mark(
@@ -190,7 +189,7 @@ export default class extends LcController {
       case "End":
         if (!this.isOpen || !this.active) return
         event.preventDefault()
-        return this.mark(event.key === "Home" ? options[0] : options.at(-1))
+        return this.mark(event.key === "Home" ? this.shownOptions[0] : this.shownOptions.at(-1))
       case "Enter":
         if (!this.isOpen || !this.active) return
         event.preventDefault()
@@ -369,20 +368,14 @@ export default class extends LcController {
   }
 
   queue() {
-    clearTimeout(this.timeout)
     const query = this.query
-    if (!query) {
-      // No text, no request: the one in flight is cancelled and the options go.
-      this.request?.abort()
-      this.request = null
-      this.results.replaceChildren()
-      this.requested = null
-      this.loadedQuery = null
-      this.error = false
-      this.busy(false)
-      this.close()
-      return
-    }
+    // Retire the previous choices immediately. Only the next request waits for typing to stop.
+    this.results.replaceChildren()
+    this.loadedQuery = null
+    this.error = false
+    this.refresh({ searching: false, open: false })
+    if (!query) return
+    this.busy(true)
     this.timeout = setTimeout(() => this.load(query), PAUSE)
   }
 
@@ -392,9 +385,6 @@ export default class extends LcController {
     const url = new URL(this.src, location.href)
     url.searchParams.set(this.param, query)
     this.requested = query
-    this.error = false
-    this.busy(true)
-    this.request?.abort()
     const request = new AbortController()
     this.request = request
     const { id } = this.results
@@ -536,6 +526,13 @@ export default class extends LcController {
   }
 
   close({ immediate = false } = {}) {
+    // A request can outlive focus even before its popup has opened.
+    if (this.pending) {
+      clearTimeout(this.timeout)
+      this.request?.abort()
+      this.request = null
+      this.busy(false)
+    }
     if (!this.release) return
     const panel = this.panel
     this.release()

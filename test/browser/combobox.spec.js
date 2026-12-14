@@ -146,6 +146,23 @@ test.describe("combobox", () => {
       await expect(listbox(page, "Paid by").locator("[data-highlighted]")).toHaveText(/Sam Kim/)
     })
 
+    test("refiltering after no matches highlights the chosen option on the first arrow", async ({
+      page,
+    }) => {
+      await payer(page).fill("zzz")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Shift+Tab")
+      await payer(page).press("ArrowDown")
+      const chosen = listbox(page, "Paid by").locator("[aria-selected=true]")
+      await expect(chosen).toHaveText(/Sam Kim/)
+      await expect(payerValue(page)).toHaveValue("2")
+      await expect(chosen).toHaveAttribute("data-highlighted", "")
+      await expect(payer(page)).toHaveAttribute(
+        "aria-activedescendant",
+        (await chosen.getAttribute("id")) ?? "",
+      )
+    })
+
     test("Escape closes the list, then clears the field", async ({ page }) => {
       await payer(page).fill("a")
       await expect(payer(page)).toHaveAttribute("aria-expanded", "true")
@@ -303,6 +320,59 @@ test.describe("combobox", () => {
       await expect(page.locator("input[type=hidden][name='visit[cafe_id]']")).toHaveValue(
         "kohi-kobo",
       )
+    })
+
+    test("an edited cafe cannot commit the last query while its replacement loads", async ({
+      page,
+    }) => {
+      let release
+      const held = new Promise((resolve) => {
+        release = resolve
+      })
+      await page.route("**/combobox/cafes.html?*", async (route) => {
+        const first = new URL(route.request().url()).searchParams.get("q") === "ko"
+        if (!first) await held
+        await route.fulfill({ contentType: "text/html", body: frame([CAFES[first ? 0 : 2]]) })
+      })
+      await visit(page, "components/combobox")
+      const field = cafe(page)
+      const value = page.locator("input[type=hidden][name='visit[cafe_id]']")
+      await field.fill("ko")
+      await expect(options(page, "Cafe")).toHaveText([/Kohi Kobo/])
+      await field.fill("glitch")
+      expect(await page.locator("#cafe-results [role=option]").count()).toBe(0)
+      await expect(page.locator("#cafe-listbox")).toHaveAttribute("aria-busy", "true")
+      await field.press("ArrowDown")
+      await field.press("Enter")
+      expect(await value.inputValue()).toBe("")
+      release()
+      await expect(options(page, "Cafe")).toHaveText([/Glitch Coffee/])
+      await field.press("ArrowDown")
+      await field.press("Enter")
+      await expect(value).toHaveValue("Glitch Coffee")
+      await expect(field).toHaveAttribute("aria-expanded", "false")
+    })
+
+    test("returning focus after Tab cannot revive a dismissed cafe request", async ({ page }) => {
+      let release
+      const held = new Promise((resolve) => {
+        release = resolve
+      })
+      await page.route("**/combobox/cafes.html?*", async (route) => {
+        await held
+        await route.fulfill({ contentType: "text/html", body: frame(CAFES) }).catch(() => {})
+      })
+      await visit(page, "components/combobox")
+      const field = cafe(page)
+      const request = page.waitForRequest("**/combobox/cafes.html?*")
+      await field.fill("ko")
+      await request
+      await field.press("Tab")
+      await field.focus()
+      release()
+      await expect(page.locator("#cafe-listbox")).not.toHaveAttribute("aria-busy")
+      await expect(field).toHaveValue("")
+      await expect(field).toHaveAttribute("aria-expanded", "false")
     })
 
     test("The list keeps its side of the field as the results change", async ({ page }) => {
