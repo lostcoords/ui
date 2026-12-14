@@ -3,6 +3,7 @@ import { LcController } from "lostcoords/ui/helpers/controller"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
+import { keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import {
   forgetQueries,
@@ -169,6 +170,7 @@ export default class extends LcController {
     if (this.anchored) {
       this.place()
       addEventListener("resize", this.placed, { passive: true })
+      this.stopWatchingKeyboard = watchKeyboard(this.placed)
     }
     this.element.dataset.open = ""
     this.#dialog.showModal()
@@ -207,6 +209,8 @@ export default class extends LcController {
     this.unregisterDialog = null
     this.closing = false
     removeEventListener("resize", this.placed)
+    this.stopWatchingKeyboard?.()
+    this.stopWatchingKeyboard = null
     delete this.element.dataset.open
   }
 
@@ -221,6 +225,11 @@ export default class extends LcController {
     style.setProperty("--_lc-search-start", rtl ? `calc(100% - ${box.right}px)` : `${box.left}px`)
     style.setProperty("--_lc-search-width", `${box.width}px`)
     style.setProperty("--_lc-search-height", `${box.height}px`)
+    // What an on-screen keyboard leaves: the stack's height is bounded by it, not by the window's.
+    const { keyboard, height } = keyboardInset()
+    const viewport = window.visualViewport
+    if (keyboard > 0) style.setProperty("--_lc-search-room", `${viewport.offsetTop + height}px`)
+    else style.removeProperty("--_lc-search-room")
   }
 
   closed() {

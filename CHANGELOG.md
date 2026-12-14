@@ -16,6 +16,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
   generator (`Lostcoords::Ui::Cases`, `Lostcoords::Ui::Typescript`) are the kit's own tooling and no
   longer load with `require "lostcoords/ui"`. A test installs the built gem away from the
   repository, boots an eager-loaded Rails app on it and renders a component.
+- Panels (menu, popover, select, combobox, emoji picker, tooltip) and lc_search's anchored results are bounded by what a phone's on-screen keyboard leaves, not by the window: a list no longer opens behind the keys, and is placed again when the keyboard rises or leaves (LCUI-95).
 
 ## 0.26.0
 

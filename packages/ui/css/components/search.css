@@ -157,7 +157,7 @@
       inset-inline: var(--spacing-gutter);
       inline-size: auto;
       block-size: auto;
-      max-block-size: calc(100dvh - var(--_lc-search-top, 0rem) - var(--spacing-gutter));
+      max-block-size: calc(var(--_lc-search-room, 100dvh) - var(--_lc-search-top, 0rem) - var(--spacing-gutter));
       margin: 0;
       padding: 0;
       gap: --theme(--spacing-related inline);

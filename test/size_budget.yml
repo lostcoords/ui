@@ -86,13 +86,15 @@ js:
   # Any controller without a line below, with what it imports.
   controller: { bytes: 52000, gzip: 20000 }
   # Each controller with what it imports (0.21.1 plus 15%).
+  # 0.26.1 X4: every panel that helpers/place.js places (combobox, emoji picker, search, avatar upload)
+  # carries helpers/keyboard.js (about 3 KB, 1.2 KB gzip): panels are bounded by what the keyboard leaves.
   controllers:
     # 0.26 B11: lc-emoji-picker and lc-search on LcController carry controller.js and host.js
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
-    lc-emoji-picker: { bytes: 95200, gzip: 34900 }
+    lc-emoji-picker: { bytes: 97700, gzip: 36100 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
-    lc-search: { bytes: 94000, gzip: 34800 }
+    lc-search: { bytes: 97100, gzip: 36100 }
     # 0.26 S2: helpers/keyboard (the on-screen keyboard read from visualViewport, about 4.5 KB and 1.8 KB gzip) in
     # both, and what each does with it: the lift, the room and the focused field kept clear.
     lc-sheet: { bytes: 52300, gzip: 19100 }
@@ -111,10 +113,10 @@ js:
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
-    lc-combobox: { bytes: 82200, gzip: 30300 }
+    lc-combobox: { bytes: 85200, gzip: 31600 }
     lc-file-drop: { bytes: 23300, gzip: 9200 }
     lc-reorder: { bytes: 60800, gzip: 21400 }
     lc-scroll-keeper: { bytes: 14200, gzip: 5800 }
     lc-toggle: { bytes: 13500, gzip: 5700 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 95400, gzip: 34700 }
+    lc-avatar-upload: { bytes: 98000, gzip: 36000 }

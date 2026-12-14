@@ -5,6 +5,8 @@
 // placed once and the page holds still while it is open (the caller's holdScroll), so the two
 // never come apart.
 
+import { keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
+
 const MARGIN = 8
 const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" }
 
@@ -76,19 +78,27 @@ export function position({
 // such as lc_dock). A panel whose anchor is in that chrome, or in a dialog or another panel, never
 // moves, so nothing cuts it.
 function chrome(anchor) {
+  // What an on-screen keyboard leaves of the screen bounds a panel too: innerHeight ignores it, and
+  // a list opened below its field would sit behind the keys.
+  const keys = keyboardInset().keyboard > 0 ? window.visualViewport : null
+  const seen = { top: keys?.offsetTop ?? 0, bottom: keys ? keys.offsetTop + keys.height : Infinity }
   const header = document.querySelector(".lc-app-header")
   const glass = header?.querySelector('[data-slot="app-header-glass"]') ?? header
   const floor = document.querySelector("[data-lc-top-layer-floor]")
   return {
     clips: !anchor.closest("dialog, [popover], .lc-app-header, [data-lc-top-layer-floor]"),
-    top:
+    top: Math.max(
+      seen.top,
       glass?.getClientRects().length && !header.contains(anchor)
         ? glass.getBoundingClientRect().bottom
         : 0,
-    bottom:
+    ),
+    bottom: Math.min(
+      seen.bottom,
       floor?.getClientRects().length && !floor.contains(anchor)
         ? floor.getBoundingClientRect().top
         : window.innerHeight,
+    ),
   }
 }
 
@@ -181,9 +191,12 @@ export function place(panel, anchor, options = {}) {
   })
   resizes.observe(panel)
   window.addEventListener("resize", update, { passive: true })
+  // The keyboard rising or leaving, or the visible part panning under it, moves the room too.
+  const stopWatching = watchKeyboard(update)
 
   return () => {
     resizes.disconnect()
+    stopWatching()
     window.removeEventListener("resize", update)
     // Its tie to the anchor becomes a fixed place, held until its exit has run. A closed dialog is
     // position: absolute, placed from the top of the page rather than the window, so it would drop

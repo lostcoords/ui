@@ -3,7 +3,19 @@
 // The geometry is a pure function of rectangles, so it needs no DOM.
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { position } from "../../packages/ui/js/helpers/place.js"
+import { register } from "node:module"
+
+// place.js imports its siblings the way the browser does, by the importmap's names.
+const helpers = new URL("../../packages/ui/js/helpers/", import.meta.url).href
+register(
+  `data:text/javascript,${encodeURIComponent(`
+    export const resolve = (specifier, context, next) =>
+      specifier.startsWith("lostcoords/ui/helpers/")
+        ? next(${JSON.stringify(helpers)} + specifier.slice(22) + ".js", context)
+        : next(specifier, context)
+  `)}`,
+)
+const { position } = await import("../../packages/ui/js/helpers/place.js")
 
 const bounds = { top: 0, left: 0, right: 1000, bottom: 800 }
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height })
