@@ -29,7 +29,7 @@
   <% end %>
   <%= lc_section title: "1. Add the gem", id: "gem", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>Add this to your <code>Gemfile</code>, then run <code>bundle install</code>.<% end %>
-    <%= render "showcase/source_code", source: %(gem "lostcoords-ui", "~> #{Lostcoords::Ui::VERSION.split(".").first(2).join(".")}.0"), language: :ruby, id: "install-gem", label: "Gemfile entry" %>
+    <%= render "showcase/source_code", source: %(gem "lostcoords-ui", "~> #{Lostcoords::Ui::VERSION}"), language: :ruby, id: "install-gem", label: "Gemfile entry" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The engine makes all <code>lc_*</code> helpers available to views. There are no per-component Ruby or JavaScript imports. Commit <code>Gemfile.lock</code> to pin the version your app uses.<% end %>
   <% end %>
   <%= lc_section title: "2. Add the stylesheet", id: "styles", anchor: true do %>
