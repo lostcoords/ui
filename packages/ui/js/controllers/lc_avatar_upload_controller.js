@@ -61,13 +61,14 @@ export default class extends LcController {
     },
     pointerdown: { "avatar-upload-stage": "press" },
     keydown: { "avatar-upload-stage": "nudge" },
-    wheel: { "avatar-upload-stage": "wheel" },
   }
 
   // A reset or another pick retires both a pending decode and a crop being encoded.
   revision = 0
 
   setup() {
+    // Chromium can miss wheel input on the top layer if only an ancestor listens.
+    this.listen(this.stage, "wheel", (event) => this.wheel(event), { passive: false })
     onPickerReset(this, () => this.reset())
     if (!this.initialsFrom) return
     // What a blank name field goes back to: the initials and name the avatar was rendered with.
