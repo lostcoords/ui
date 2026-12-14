@@ -142,20 +142,30 @@ test.describe("nav list layouts", () => {
     await expect(activity).toHaveAttribute("aria-current", "page")
   })
 
-  // The left edge of an indicator in each of the next frames (every frame, for half a second).
-  const lefts = (page, selector, frames = 30) =>
+  // The left edge of an indicator in each frame from now until the link is current and the indicator has been still
+  // for three frames, with no animation running (waiting on that state, not on a count of frames: a slow click or a
+  // slow frame rate moved a fixed window off the slide, and WebKit failed so once).
+  const lefts = (page, selector, link) =>
     page.evaluate(
-      ({ selector, frames }) =>
+      ({ selector, link }) =>
         new Promise((done) => {
           const indicator = document.querySelector(`${selector} > [data-slot=nav-list-indicator]`)
+          const target = document.querySelector(`${selector} a[href="${link}"]`)
           const lefts = []
+          let still = 0
           const step = () => {
             lefts.push(indicator.getBoundingClientRect().left)
-            lefts.length < frames ? requestAnimationFrame(step) : done(lefts)
+            const resting =
+              target.getAttribute("aria-current") === "page" &&
+              indicator.getAnimations().length === 0 &&
+              lefts.length > 1 &&
+              lefts.at(-1) === lefts.at(-2)
+            still = resting ? still + 1 : 0
+            still >= 3 || lefts.length > 600 ? done(lefts) : requestAnimationFrame(step)
           }
           requestAnimationFrame(step)
         }),
-      { selector, frames },
+      { selector, link },
     )
 
   // LCUI-86: a tab bar is usually replaced by what its link starts, so a slide would be cut off and
@@ -167,7 +177,7 @@ test.describe("nav list layouts", () => {
       (await page.locator(`${row} [aria-current=page]`).boundingBox()).x,
       (await activity.boundingBox()).x,
     ]
-    const seen = lefts(page, row)
+    const seen = lefts(page, row, "#activity")
     await activity.click()
     await expect(activity).toHaveAttribute("aria-current", "page")
     const [low, high] = [Math.min(from, to) + 4, Math.max(from, to) - 4]
@@ -181,7 +191,7 @@ test.describe("nav list layouts", () => {
     const click = async (page) => {
       const files = page.locator(`${slide} a[href="#files"]`)
       const from = (await page.locator(`${slide} [aria-current=page]`).boundingBox()).x
-      const seen = lefts(page, slide)
+      const seen = lefts(page, slide, "#files")
       await files.click()
       await expect(files).toHaveAttribute("aria-current", "page")
       return { from, to: (await files.boundingBox()).x, frames: await seen }

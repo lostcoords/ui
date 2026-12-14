@@ -1,5 +1,5 @@
 # What COVERAGE=1 bin/test must reach when bin/ci asks (COVERAGE_FLOOR=1): just under what the suites cover today
-# (Ruby 94.81% of lines and 88.24% of branches of lib/ and app/; the TypeScript 98.28% of functions and 99.22% of
+# (Ruby 94.77% of lines and 88.62% of branches of lib/ and app/; the TypeScript 98.28% of functions and 99.22% of
 # lines, the kit's own files: bunfig.toml leaves out the docs examples bin/docs-examples writes, which counted when
 # the floor was first set and lifted it to 98.8 and 99.4). Raise it when a test lifts the number, never lower it to pass.
 ruby:

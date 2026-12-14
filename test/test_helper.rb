@@ -8,8 +8,11 @@ if ENV["COVERAGE"]
   SimpleCov.start do
     KitCoverage.configure(self)
     # bin/test runs the suite in four parts side by side (Ruby loses what a part has covered when the whole runs in one
-    # process), each writing its own result, which bin/test merges (SimpleCov.collate) and holds to the floor.
-    command_name ENV.fetch("COVERAGE_NAME", "ruby")
+    # process), each writing its own result under coverage/<name>/ (parts that shared one file overwrote each other's
+    # report), which bin/test merges (SimpleCov.collate) and holds to the floor.
+    name = ENV.fetch("COVERAGE_NAME", "ruby")
+    command_name name
+    coverage_dir "coverage/#{name}"
     merge_timeout 3600
   end
   # A test that starts another Ruby (bin/build, the generators) would write its own, partial result over this one.

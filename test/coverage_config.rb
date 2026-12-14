@@ -8,8 +8,11 @@ module KitCoverage
   def self.configure(config, floor: false)
     config.root ROOT
     config.enable_coverage :branch
-    config.track_files "{lib,app}/**/*.rb"
-    config.add_filter %r{\A/(?:.*/)?(test|bin|spec|docs|node_modules|packages)/}
+    # `cover` (SimpleCov 1.3's track_files) also restricts the report to this set, which the 1.2 filter alone did not: it
+    # let bin/build (168 lines, `load`ed by the build tests, which the filter below meant to leave out) into the numbers.
+    # The rake file is the kit's code too, and `*.rb` alone would leave it out.
+    config.cover "{lib,app}/**/*.{rb,rake}"
+    config.skip %r{\A/(?:.*/)?(test|bin|spec|docs|node_modules|packages)/}
     return unless floor
 
     held = YAML.safe_load_file(File.join(ROOT, "test/coverage_floor.yml")).fetch("ruby")

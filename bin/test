@@ -75,7 +75,7 @@ if [[ "$everything" == true ]]; then
     COVERAGE_FLOOR_HELD="${COVERAGE_FLOOR:+1}" bundle exec ruby -Itest -e '
       require "simplecov"
       require "coverage_config"
-      SimpleCov.collate(Dir["coverage/.resultset.json"]) do
+      SimpleCov.collate(Dir["coverage/*/.resultset.json"]) do
         KitCoverage.configure(self, floor: !ENV["COVERAGE_FLOOR_HELD"].to_s.empty?)
         merge_timeout 3600
       end
