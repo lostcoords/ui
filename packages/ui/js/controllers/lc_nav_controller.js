@@ -1,6 +1,6 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { dockWidth, holdDockRoom } from "lostcoords/ui/helpers/dock_room"
-import { watchKeyboardOpen } from "lostcoords/ui/helpers/keyboard"
+import { watchKeyboardOpen } from "lostcoords/ui/helpers/keyboard_open"
 import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Marks the link pressed current at once, before its page arrives, and keeps a row's current link
