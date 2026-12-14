@@ -133,7 +133,7 @@ module Showcase
         Example.new(:avatar_stack, "Avatar groups", :panel),
         Example.new(:avatar_badge, "Corner badge", :panel)
       ], %i[lc_avatar lc_avatar_stack lc_avatar_badge]),
-      Section.new(:image, "Image", "An asset with its own width and height, so the page keeps its room while the file loads.", [
+      Section.new(:image, "Image", "An image sized from its file, so the page keeps its room while it loads.", [
         Example.new(:image, "Sized from the file", :panel)
       ]),
       Section.new(:icon_badge, "Icon badge", "A small container for a symbol.", [

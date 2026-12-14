@@ -1,6 +1,6 @@
 # Image
 
-An asset with its own width and height, so the page keeps its room while the file loads.
+An image sized from its file, so the page keeps its room while it loads.
 
 Online: https://ui.lostcoords.com/components/image
 
@@ -20,5 +20,5 @@ Rails:
 
 ```erb
 <%# Width and height come from the file; CSS sets the size, so the page keeps its room before it loads. %>
-<%= lc_image "lc-sample.svg", alt: "A rounded bar", class: "w-48 h-auto text-primary" %>
+<%= lc_image "sample-bar.svg", alt: "A rounded bar", class: "w-48 h-auto text-primary" %>
 ```
