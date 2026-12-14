@@ -11,8 +11,10 @@
   /* A frame still waiting holds a skeleton that animates, and Chromium restyles each one in every
      frame, 60 frames' worth off screen. Until it has loaded the browser skips what a frame off screen
      holds, and its box keeps a stand-in height (the last one it had, once it has been drawn) so
-     Turbo still sees it come into view. */
-  .lc-lazy-frame:not([complete], [data-state="error"]) {
+     Turbo still sees it come into view. A closed menu already hides its frame. While open,
+     its items must contribute to the menu's grid the moment they arrive, before Turbo marks
+     the frame complete. Layout containment would break that subgrid. */
+  .lc-lazy-frame:not([complete], [data-state="error"], .lc-menu *) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 6rem;
   }

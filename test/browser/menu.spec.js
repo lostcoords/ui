@@ -375,7 +375,19 @@ test.describe("a menu that loads its items as it opens", () => {
         panel.getBoundingClientRect().left +
         panel.clientLeft +
         Number.parseFloat(getComputedStyle(panel).paddingLeft)
-      const frame = panel.querySelector(".lc-lazy-frame").getBoundingClientRect()
+      const loader = panel.querySelector(".lc-lazy-frame")
+      const frame = loader.getBoundingClientRect()
+      // Turbo inserts the items before marking the frame complete. Measure that first
+      // layout too: the label must already clear the icon, even for a single frame.
+      new MutationObserver((_, observer) => {
+        const item = loader.querySelector("[role=menuitem]")
+        if (!item) return
+        observer.disconnect()
+        const label = item.querySelector("[data-slot=menu-item-label]")
+        window.firstMenuInset = Math.round(
+          label.getBoundingClientRect().left - item.getBoundingClientRect().left,
+        )
+      }).observe(loader, { childList: true, subtree: true })
       const lines = [...panel.querySelectorAll(".lc-skeleton")].map((line) =>
         line.getBoundingClientRect(),
       )
@@ -397,21 +409,23 @@ test.describe("a menu that loads its items as it opens", () => {
     release()
     await expect(first(page)).toBeVisible()
     await settled(page)
-    const items = await menu(page)
+    const { firstInset, items } = await menu(page)
       .locator("[role=menuitem]")
-      .evaluateAll((items) =>
-        items.map((item) => ({
+      .evaluateAll((nodes) => ({
+        firstInset: window.firstMenuInset,
+        items: nodes.map((item) => ({
           width: Math.round(item.getBoundingClientRect().width),
           label: Math.round(
             item.querySelector("[data-slot=menu-item-label]").getBoundingClientRect().left -
               item.getBoundingClientRect().left,
           ),
         })),
-      )
+      }))
     expect(items).toHaveLength(3)
     expect(new Set(items.map((item) => item.width)).size).toBe(1)
     expect(new Set(items.map((item) => item.label)).size).toBe(1)
     expect(items[0].label).toBeGreaterThan(20)
+    expect(firstInset).toBe(items[0].label)
   })
 })
 
