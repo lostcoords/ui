@@ -4,10 +4,10 @@ require "tmpdir"
 module Lostcoords::Ui
   class ImageTest < HelperTest
     test "lc_image writes the asset's width and height and keeps the options" do
-      image = render('<%= lc_image "lc-sample.svg", alt: "", class: "w-64 h-auto", fetchpriority: "high" %>').at_css("img")
+      image = render('<%= lc_image "sample-bar.svg", alt: "", class: "w-64 h-auto", fetchpriority: "high" %>').at_css("img")
 
       assert_equal %w[120 40 w-64\ h-auto high], %w[width height class fetchpriority].map { image[it] }
-      assert_match(%r{/assets/lc-sample-\h+\.svg}, image["src"])
+      assert_match(%r{/assets/sample-bar-\h+\.svg}, image["src"])
     end
 
     test "a real lossless WebP in the dummy app reads as it was written" do
@@ -15,7 +15,7 @@ module Lostcoords::Ui
     end
 
     test "a size of its own wins over the file's" do
-      image = render('<%= lc_image "lc-sample.svg", alt: "", width: 60, height: 20 %>').at_css("img")
+      image = render('<%= lc_image "sample-bar.svg", alt: "", width: 60, height: 20 %>').at_css("img")
 
       assert_equal %w[60 20], %w[width height].map { image[it] }
     end
