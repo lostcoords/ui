@@ -252,6 +252,54 @@ test.describe("search", () => {
       }
       const busy = (page) => page.locator("dialog[open] [data-slot=search-panel][aria-busy=true]")
 
+      test("repeated Enter for the same pending search activates one result", async ({ page }) => {
+        const remote = await server(page)
+        await open(page)
+        await dialog(page).evaluate((el) => {
+          el.addEventListener("click", (event) => {
+            if (event.target.closest("[data-slot=search-result]"))
+              el.dataset.activations = String(Number(el.dataset.activations ?? 0) + 1)
+          })
+        })
+        await field(page).fill("field")
+        await field(page).press("Enter")
+        await field(page).press("Enter")
+        await remote.answer("field")
+        await expect(page).toHaveURL(/#fieldwork$/)
+        await expect(page.locator("dialog[data-activations]")).toHaveAttribute(
+          "data-activations",
+          "1",
+        )
+      })
+
+      for (const delay of [0, 160]) {
+        test(`editing cancels a pending Enter before the answer at ${delay}ms`, async ({
+          page,
+        }) => {
+          const remote = await server(page)
+          await open(page)
+          await page.clock.install()
+          await page.clock.pauseAt(new Date(Date.now() + 1000))
+          await field(page).fill("fiel")
+          await field(page).press("Enter")
+          await remote.arrived("fiel")
+          await field(page).press("d")
+          await page.clock.runFor(delay)
+          if (delay) await remote.arrived("field")
+          await remote.answer("fiel")
+          // Before debounce, let the original answer settle before the next request starts.
+          if (!delay) await expect(busy(page)).toHaveCount(0)
+          await page.clock.runFor(170)
+          await remote.answer("field")
+          await page.clock.resume()
+          await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
+          await expect(field(page)).toHaveValue("field")
+          await expect(page).not.toHaveURL(/#fieldwork$/)
+          await field(page).press("Enter")
+          await expect(page).toHaveURL(/#fieldwork$/)
+        })
+      }
+
       test("While the server answers, the empty note waits", async ({ page }) => {
         const remote = await server(page)
         await open(page)

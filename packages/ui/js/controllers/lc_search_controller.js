@@ -185,6 +185,7 @@ export default class extends LcController {
 
   close() {
     if (!this.#dialog.open || this.closing) return
+    this.pendingOpen = null
     this.closing = true
     // Leaving, as a dialog playing its exit is (helpers/dismiss_stack): the page's shortcuts work
     // while it fades, and a key typed then isn't typed into the query.
@@ -199,6 +200,7 @@ export default class extends LcController {
   }
 
   reset() {
+    this.pendingOpen = null
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
     if (this.#dialog) {
@@ -300,6 +302,7 @@ export default class extends LcController {
   // Chrome's last input event of a composition still reports isComposing, so the field also sends
   // compositionend here.
   input(event) {
+    this.pendingOpen = null
     if (event?.isComposing) return
     this.#clearButton.hidden = !this.#field.value
     this.showHistory()
@@ -407,12 +410,16 @@ export default class extends LcController {
     url.searchParams.set(this.param, query)
     this.failed = false
     this.busy(true)
-    this.loading = fetchHtml(url, { signal: request.signal })
+    fetchHtml(url, { signal: request.signal })
       .then((html) => {
         if (this.request !== request) return
         this.loaded = query
-        this.busy(false)
         this.#results.innerHTML = html
+        this.busy(false)
+        if (this.pendingOpen === query) {
+          this.pendingOpen = null
+          this.visibleResults()[0]?.click()
+        }
       })
       // A failed search shows no stale results under the new query: the panel says so, and the app
       // hears it through lc-request:failed.
@@ -424,12 +431,12 @@ export default class extends LcController {
           url: url.href,
           attempts: error.attempts,
         })
+        this.pendingOpen = null
         this.failed = true
         this.loaded = query
         this.#results.replaceChildren()
         this.busy(false)
       })
-    return this.loading
   }
 
   // While the server answers, the empty and prompt notes wait, so they never flash before results.
@@ -456,8 +463,8 @@ export default class extends LcController {
     clearTimeout(this.timeout)
     if (this.src && this.loaded !== this.query) {
       const query = this.query
+      this.pendingOpen = query
       if (this.searched !== query) this.search()
-      this.loading?.then(() => this.loaded === query && this.openFirst())
       return
     }
     this.visibleResults()[0]?.click()
