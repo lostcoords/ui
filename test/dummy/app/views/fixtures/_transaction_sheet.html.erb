@@ -5,7 +5,7 @@
 <% people = %w[Aki Mina Kai Leo Hana] %>
 <%= lc_button "Expense · #{placement}", variant: :secondary, data: { lc_dialog_open: id } %>
 <%= lc_sheet id:, size: :lg, detents: :large, aria: { label: "Add expense" },
-             class: ("open:flex open:flex-col max-sm:pb-0 max-sm:overflow-clip" if wrapped) do |sheet| %>
+             class: ("open:flex open:flex-col max-sm:[--lc-sheet-padding-block-end:0px] max-sm:overflow-clip" if wrapped) do |sheet| %>
   <% content = capture do %>
     <%= sheet.header class: "col-span-full" do %>
       <%= sheet.close "Close", size: :lg %>
@@ -18,8 +18,7 @@
           class="px-inset <%= wrapped ? 'col-start-1 row-start-2 min-h-0 overflow-y-auto overscroll-none [scrollbar-width:none] scroll-pb-[calc(5rem+env(safe-area-inset-bottom))]' : 'pb-10' %>">
       <div data-lc-sheet-content class="grid min-w-0 gap-inset py-related">
         <div class="grid justify-items-center gap-related py-related">
-          <label for="<%= id %>-amount" class="sr-only">Amount</label>
-          <input id="<%= id %>-amount" inputmode="decimal" name="amount" placeholder="0"
+          <input type="text" aria-label="Amount" id="<%= id %>-amount" inputmode="decimal" name="amount" placeholder="0"
                  class="min-w-0 w-full bg-transparent text-center text-4xl font-semibold">
           <select aria-label="Currency" name="currency" class="rounded-full bg-muted px-3 py-1">
             <option>🇯🇵 JPY</option><option>🇺🇸 USD</option><option>🇪🇺 EUR</option>

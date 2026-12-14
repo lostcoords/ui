@@ -13,7 +13,7 @@
               <% field = "#{id}-#{method.downcase}-#{person.downcase}" %>
               <label for="<%= field %>"><%= person %></label>
               <%= lc_input name: "#{method.downcase}[#{person}]", id: field, inputmode: method == "Shares" ? :numeric : :decimal,
-                           class: "h-9 max-w-32 text-end", placeholder: method == "Percent" ? "%" : "0" %>
+                           class: "max-w-32 text-end", placeholder: method == "Percent" ? "%" : "0" %>
             <% end %>
           </div>
         <% end %>
