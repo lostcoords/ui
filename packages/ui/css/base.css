@@ -53,6 +53,10 @@
   button:where([lang]):lang(ja), input:where([lang]):lang(ja), select:where([lang]):lang(ja), textarea:where([lang]):lang(ja) { letter-spacing: 0.02em; }
   :where(p):lang(ja) { line-height: 1.7; }
 
+  /* Noto Sans CJK JP's ruby annotations need more room above the base glyphs.
+     Give it to the annotated lines alone. */
+  :where(ruby):lang(ja) { line-height: 2; }
+
   /* Monospace has no kana: Japanese in code, preformatted text or a sample takes the Japanese faces
      ("LC Japanese Mono", below). */
   :where(code):lang(ja), :where(pre):lang(ja), :where(samp):lang(ja) { font-family: "LC Japanese Mono", var(--font-mono); }

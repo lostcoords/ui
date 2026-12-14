@@ -89,6 +89,8 @@ jobs:
       # bin/browser-test bundles the Turbo and htmx fixtures with Bun.
       - uses: oven-sh/setup-bun@v2
       - run: npx playwright install --with-deps chromium webkit firefox
+      # Playwright installs IPA Gothic, but the kit names Noto Sans CJK JP for Japanese.
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: bin/rails tailwindcss:build
       - run: bin/browser-test
       - run: SKIP_BUILD=1 bin/browser-test --project=docs

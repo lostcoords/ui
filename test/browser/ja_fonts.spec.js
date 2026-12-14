@@ -12,10 +12,8 @@ const JAPANESE =
 const FOREIGN =
   /(PingFang|Heiti|Songti|STHeiti|STSong|YaHei|SimSun|SimHei|JhengHei|Malgun|Apple SD Gothic|Apple Gothic|Nanum|Noto Sans (CJK )?(SC|TC|KR|HK))/i
 
-// Monospace text carries its own Latin and punctuation.
-const LATIN_OK = /^(Menlo|Monaco|SF Mono|Courier|Consolas)/i
-const MONO = new Set(["code", "code-block-comment", "prose-code"])
-
+// Measure the Japanese spans inside mixed code separately. The "// " prefix keeps
+// the platform's own monospace face and tells us nothing about the kanji.
 const FIXTURE = `
   <div id="fx" style="display:grid;gap:8px;padding:16px;max-width:560px">
     <h2 class="lc-heading" id="heading">見出しの文字:直骨角令</h2>
@@ -27,8 +25,8 @@ const FIXTURE = `
     <div role="menu" class="lc-menu"><button type="button" class="lc-menu-item" role="menuitem" id="menu-item">削除する</button></div>
     <div class="lc-toast lc-toast--success" id="toast">保存しました</div>
     <span class="lc-badge lc-badge--primary" id="badge">新着</span>
-    <code id="code">// 直したコメント</code>
-    <pre><code id="code-block-comment">// 骨と角と令の説明</code></pre>
+    <code id="code">// <span id="code-ja">直したコメント</span></code>
+    <pre><code id="code-block-comment">// <span id="code-block-ja">骨と角と令の説明</span></code></pre>
     <kbd class="lc-kbd" id="kbd">変換</kbd>
     <div class="lc-table-scroll"><table class="lc-table"><tbody><tr><th id="th">名前</th><td id="td">直子</td></tr></tbody></table></div>
     <h2 class="lc-dialog-title" id="dialog-title">プロジェクトを作成</h2>
@@ -45,8 +43,8 @@ const IDS = [
   "menu-item",
   "toast",
   "badge",
-  "code",
-  "code-block-comment",
+  "code-ja",
+  "code-block-ja",
   "kbd",
   "th",
   "td",
@@ -106,7 +104,6 @@ for (const locale of ["ja-JP", "zh-CN", "en-US"]) {
           expect(families.length, `${id} drew nothing`).toBeGreaterThan(0)
           for (const family of families) {
             expect(family, `${id} in ${family}`).not.toMatch(FOREIGN)
-            if (LATIN_OK.test(family) && MONO.has(id)) continue
             expect(family, `${id} in ${family}`).toMatch(JAPANESE)
           }
         }
