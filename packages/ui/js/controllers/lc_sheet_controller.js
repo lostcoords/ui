@@ -37,13 +37,8 @@ const KEYBOARD_DURATION = 280
 
 const DRAWER = ".lc-sheet--start, .lc-sheet--end"
 
-// A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
-// follows a drag between them, and a swipe down dismisses it. Over the on-screen keyboard a large
-// sheet stays where it is and its content scrolls the focused field clear; a short one rides up
-// onto the keyboard (keyboardChanged). At every width it holds a close for
-// its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
-// with open: opens as it arrives (see arrive). A drawer (edge:, lc-sheet--start, lc-sheet--end) is
-// never a bottom sheet: it has no detents and no drag.
+// On phones a large sheet stays put above a scrolling form. A short sheet
+// rides the keyboard. Drawers have no detents or drag.
 export default class extends LcController {
   static attrs = {
     detents: { type: String, default: "fit" },
@@ -239,6 +234,7 @@ export default class extends LcController {
   }
 
   clearKeyboard() {
+    cancelAnimationFrame(this.revealing)
     delete this.element.dataset.keyboard
     for (const name of ["room", "pan", "keyboard", "editor"]) this.setLength(`--_lc-sheet-${name}`)
   }
@@ -314,6 +310,7 @@ export default class extends LcController {
   // Centre the next field before Safari chooses which fields its arrows
   // can reach and pans the page. A tap keeps the field under the finger.
   handOn({ relatedTarget }) {
+    cancelAnimationFrame(this.revealing)
     this.setLength("--_lc-sheet-editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
       return
@@ -411,10 +408,29 @@ export default class extends LcController {
       bottom: bar("footer"),
       // Allow a line for the keyboard's previous/next controls.
       limit: under ? this.element.getBoundingClientRect().bottom - under - 24 : undefined,
-      smooth: under > 0 && middle === undefined && !prefersReducedMotion(),
+      move:
+        under && middle === undefined && !prefersReducedMotion()
+          ? (to) => this.scrollField(scroller, to)
+          : null,
       middle,
       line,
     })
+  }
+
+  // Chrome interrupts native smooth scrolling when the viewport pans.
+  // Retarget from the painted position and yield if the user scrolls.
+  scrollField(body, to) {
+    cancelAnimationFrame(this.revealing)
+    const from = body.scrollTop
+    const start = performance.now()
+    let last = from
+    const tick = (now) => {
+      if (Math.abs(body.scrollTop - last) > 1) return
+      const t = Math.min(1, Math.max(0, now - start) / KEYBOARD_DURATION)
+      last = body.scrollTop = to + (from - to) * (1 - t) ** 3
+      if (t < 1) this.revealing = requestAnimationFrame(tick)
+    }
+    this.revealing = requestAnimationFrame(tick)
   }
 
   // Sits the sheet at a detent, with no motion: its own height, and no transform.

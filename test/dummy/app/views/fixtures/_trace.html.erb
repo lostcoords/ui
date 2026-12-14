@@ -125,9 +125,10 @@
     history.replaceState(history.state, "", location.pathname + location.search + "#" + select.value)
     location.reload()
   })
+  const kit = new URLSearchParams(location.search).get("kit")
   const scenario = () => scenarios[select.selectedIndex]
   const instruct = () => {
-    panel.querySelector("#trace-build").textContent = controller().match(/-([0-9a-f]+)\.js$/)?.[1] ?? "local"
+    panel.querySelector("#trace-build").textContent = kit?.slice(0, 8) || controller().match(/-([0-9a-f]+)\.js$/)?.[1] || "local"
     const [id, , , instruction] = scenario()
     guide.textContent = id === "snap" || id.startsWith("B3-") || id.startsWith("W")
       ? instruction
@@ -299,7 +300,8 @@
     const label = select.value + "-" + browser.toLowerCase()
     const trace = {
       label,
-      fixture: new URLSearchParams(location.search).get("kit"),
+      fixture: kit,
+      reveal: import.meta.resolve("lostcoords/ui/helpers/field_reveal"),
       browser,
       feedback: result || null,
       controller: controller(),

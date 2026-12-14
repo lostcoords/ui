@@ -44,18 +44,13 @@ function around(field) {
 // A field taller than the room keeps this much of itself clear: a line and the space around it.
 const LINE = 48
 
-// Scrolls scroller so field, with its label, is clear of its top and bottom edges, and of `top` and
-// `bottom` pixels of bars stuck to them, by that scroller's own scrolling alone: scrollIntoView
-// would pan the screen under the keyboard too. It scrolls no further than that takes, so a field
-// in the clear stays where it is. A group taller than the room keeps the field itself clear. A
-// field taller than the room (a long textarea) keeps one line: the one `line` pixels down it,
-// where the visitor pressed, or else its first, which brings the label with it when both fit.
-// With `middle`, a height in the window, the field's middle goes there as far as that keeps it
-// clear (see visibleMiddle).
+// Scroll only the nearest pane. Keep the group clear of sticky bars and
+// the keyboard, falling back to the field or its tapped line if too tall.
+// Keyboard navigation centres the field where the available room allows.
 export function scrollClear(
   scroller,
   field,
-  { top = 0, bottom = 0, limit = Infinity, middle, line, smooth = false } = {},
+  { top = 0, bottom = 0, limit = Infinity, middle, line, move } = {},
 ) {
   const [box, at, group] = [
     scroller.getBoundingClientRect(),
@@ -74,9 +69,7 @@ export function scrollClear(
   }
   const delta = below > 0 ? Math.min(below, Math.max(0, above)) : Math.min(0, above)
   if (!delta) return
-  // A new keyboard frame replaces the target. WebKit adds scrollBy to
-  // the pending smooth destination even though delta is measured from here.
-  if (smooth) scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: "smooth" })
+  if (move) move(scroller.scrollTop + delta)
   else scroller.scrollTop += delta
 }
 
