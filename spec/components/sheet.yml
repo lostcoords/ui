@@ -73,7 +73,10 @@ options:
     and choices. Focusing a text field in a half sheet expands it to full height.
     Put actions needed while typing in the header. The keyboard can cover the footer.
     A heading between two buttons centres the title and aligns the actions with the
-    content inset. A form directly after the header scrolls independently.'
+    content inset. A form directly after the header scrolls independently. If Chrome
+    on Android pans the sheet when the keyboard opens, add interactive-widget=resizes-content
+    to the existing viewport meta tag. This resizes the whole page, so check other
+    fixed controls too.'
   values:
   - fit
   - large

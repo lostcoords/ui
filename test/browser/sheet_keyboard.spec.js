@@ -11,7 +11,8 @@ const recordings = JSON.parse(
   readFileSync(new URL("./sheet_keyboard_traces.json", import.meta.url)),
 )
 
-// Brave shrinks the fixed containing block, so change the real size of the document.
+// Brave and Android with resizes-content shrink the fixed containing block.
+// Give the frame the recorded layout height so fixed boxes really resize.
 // Safari only pans the visible part. Reproduce its DOM rects relative to the
 // visible area so the controller and the assertions see the same coordinates.
 async function openPhone(page, id, height, width = 440) {
@@ -60,7 +61,7 @@ async function replay(sheet, { browser, steps }) {
       const scrolled = window.scrollY !== scrollY
       if (browser === "Safari")
         Object.defineProperty(window, "scrollY", { configurable: true, value: scrollY })
-      if (browser === "Brave") window.frameElement.height = value
+      if (layout && browser !== "Safari") window.frameElement.height = value
       Object.defineProperty(window, "innerHeight", { configurable: true, value })
       for (const [key, n] of Object.entries({ height: action, offsetTop: extra, pageTop: extra })) {
         Object.defineProperty(viewport, key, { configurable: true, value: n })
@@ -199,7 +200,8 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
       const [check] = scenario.split(" ")
       const title =
         scenario === "B3 submit" ? "Save slides out with the keyboard up" : checks[check]
-      const issue = check === "W2" ? 157 : browser === "Android" ? 107 : 94
+      const issue =
+        check === "W2" || scenario === "B2 accessory" ? 157 : browser === "Android" ? 107 : 94
       const tag = `@LCUI-${issue}-${browser}-${scenario.replaceAll(" ", "-")}`
       test(`${scenario} ${title} ${tag}`, async ({ page }) => {
         const id =
@@ -367,7 +369,16 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
         if (check === "B2") {
           oneWay(rows.map((r) => r.scroll))
           expect(up.scroll).toBeGreaterThan(start.scroll)
-          expect(up.fieldBottom).toBeLessThanOrEqual(up.keyboard - 36)
+          if (scenario === "B2 accessory") {
+            // City was tapped in the B1 fixture. It is a covered field (B2).
+            // Chrome removes another 64px while the form is already moving.
+            const second = high.findIndex((row) => row.keyboard < high[0].keyboard)
+            expect(second).toBeGreaterThan(0)
+            expect(high[second - 1].scroll).toBeGreaterThan(start.scroll)
+            expect(high[second - 1].scroll).toBeLessThan(up.scroll)
+            expect(up.field).toBe("long-form-city")
+            expect(Math.abs(up.keyboard - up.fieldBottom - 36)).toBeLessThan(1)
+          } else expect(up.fieldBottom).toBeLessThanOrEqual(up.keyboard - 36)
         }
         if (check === "B5") {
           const fields = high.filter((r, i) => r.field !== high[i + 1]?.field)
