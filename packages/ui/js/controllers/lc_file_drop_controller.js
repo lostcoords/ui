@@ -1,5 +1,6 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { accepts, carriesFiles, formatSize, shrink } from "lostcoords/ui/helpers/files"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 
 // A drop zone around a file input, or the input itself (form.file_field with limits). A dropped file
 // goes to the input as a picked one would, so a form and other controllers need no drop code.
@@ -32,11 +33,23 @@ export default class extends LcController {
   setup() {
     this.chosen = [...this.input.files]
     this.urls = []
-    this.queue = Promise.resolve()
+    this.batch = { queue: Promise.resolve() }
+    onFormReset(
+      this,
+      () => this.input,
+      () => {
+        this.batch = { queue: Promise.resolve() }
+        this.chosen = []
+        this.input.value = ""
+        this.report([])
+        this.render()
+      },
+    )
     this.render()
   }
 
   teardown() {
+    this.batch = null
     this.revoke()
   }
 
@@ -84,11 +97,15 @@ export default class extends LcController {
 
   // One arrival at a time: a second drop waits for the first one's shrinking.
   adopt(incoming, removed) {
-    this.queue = this.queue.then(() => this.settle(incoming, removed))
-    return this.queue
+    // A reset starts a fresh queue without waiting for discarded photos to decode.
+    const batch = this.batch
+    batch.queue = batch.queue.then(() => {
+      if (batch === this.batch) return this.settle(incoming, removed, batch)
+    })
+    return batch.queue
   }
 
-  async settle(incoming, removed) {
+  async settle(incoming, removed, batch) {
     const refused = []
     let kept = this.chosen.filter((file) => file !== removed)
     if (incoming) {
@@ -103,6 +120,7 @@ export default class extends LcController {
         arriving = await Promise.all(
           arriving.map(async (file) => (await shrink(file, this.maxEdge)) ?? file),
         )
+      if (batch !== this.batch) return
       let total = kept.reduce((bytes, file) => bytes + file.size, 0)
       for (const file of arriving) {
         if (this.maxBytes && file.size > this.maxBytes) {

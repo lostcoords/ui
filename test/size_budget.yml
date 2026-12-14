@@ -118,7 +118,8 @@ js:
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
     lc-combobox: { bytes: 85200, gzip: 31600 }
-    lc-file-drop: { bytes: 23300, gzip: 9200 }
+    # 0.26.3: discard queued files and in-flight images on form reset.
+    lc-file-drop: { bytes: 24500, gzip: 9700 }
     lc-reorder: { bytes: 63300, gzip: 22200 }
     lc-scroll-keeper: { bytes: 14200, gzip: 5800 }
     lc-toggle: { bytes: 13500, gzip: 5700 }

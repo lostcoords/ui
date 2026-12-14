@@ -7,6 +7,18 @@ const zone = (page) => page.locator("#example-7 [data-slot=file-drop]")
 const input = (page) => zone(page).locator("input[type=file]")
 const names = (page) => zone(page).locator("[data-slot=file-drop-name]")
 
+async function wrapInForm(page) {
+  await zone(page).evaluate((zone) => {
+    const form = document.createElement("form")
+    zone.before(form)
+    form.append(zone)
+  })
+  await ready(page)
+}
+
+const submitted = (page) =>
+  input(page).evaluate(({ form, name }) => new FormData(form).getAll(name).map((file) => file.name))
+
 // A PNG of the given size, drawn by the browser, so a test can pick a photo of any dimensions.
 async function image(page, name, width, height, type = "image/png") {
   const data = await page.evaluate(
@@ -42,6 +54,44 @@ test.describe("file drop", () => {
     await input(page).setInputFiles([await image(page, "b.png", 40, 30)])
     await expect(names(page)).toHaveText(["a.jpg", "b.jpg"])
     await expect(input(page)).toHaveJSProperty("files.length", 2)
+  })
+
+  test("reset discards files and errors unless the form cancels it", async ({ page }) => {
+    await wrapInForm(page)
+    const error = zone(page).locator("[data-slot=file-drop-error]")
+    await input(page).setInputFiles([bytes("first.gif", 10), bytes("big.gif", 6 * 1024 * 1024)])
+    await expect(error).toBeVisible()
+    await input(page).evaluate(({ form }) => {
+      form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+      form.reset()
+    })
+    await expect(names(page)).toHaveText(["first.gif"])
+    await input(page).evaluate(({ form }) => form.reset())
+    await expect(error).toBeHidden()
+    await expect(names(page)).toHaveCount(0)
+    await input(page).setInputFiles(bytes("second.gif", 10))
+    await expect(names(page)).toHaveText(["second.gif"])
+    expect(await submitted(page)).toEqual(["second.gif"])
+  })
+
+  test("a reset discards both a pending resize and the pick behind it", async ({ page }) => {
+    await wrapInForm(page)
+    await page.evaluate(() => {
+      // Failed decoding keeps the original file. Hold it until the next batch is ready.
+      window.createImageBitmap = () =>
+        new Promise((_, reject) => {
+          window.failDecode = reject
+        })
+    })
+    await input(page).setInputFiles(await image(page, "first.png", 20, 10))
+    await page.waitForFunction(() => window.failDecode !== undefined)
+    await input(page).setInputFiles(bytes("queued.gif", 10))
+    await input(page).evaluate(({ form }) => form.reset())
+    await input(page).setInputFiles(bytes("second.gif", 10))
+    await expect(names(page)).toHaveText(["second.gif"])
+    await page.evaluate(() => window.failDecode())
+    expect(await submitted(page)).toEqual(["second.gif"])
+    await expect(names(page)).toHaveText(["second.gif"])
   })
 
   // A long name truncates inside the zone (LCUI-91): its row and the remove button stay within the dashed edge.
