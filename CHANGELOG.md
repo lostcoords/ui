@@ -3,6 +3,29 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.2
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.26.2. No application code changes are required from 0.26.1.
+- If you check the generated agent instructions, refresh them with `bin/rails g lostcoords_ui:agents`
+  or `bunx lc-check --agents`.
+
+### Changes
+
+- Remote comboboxes stop accepting results from the previous query as soon as you edit the field (LCUI-110).
+- After a filter finds no matches, the first arrow press highlights the selected option again (LCUI-113).
+- Editing or dismissing a pending search cancels the earlier Enter press (LCUI-111).
+- The first tap on a collapsed toast stack expands it. A second tap activates Undo or Dismiss (LCUI-115).
+- Keyboard reordering keeps the handle in view when you move an item or cancel the move (LCUI-112).
+- The emoji picker waits for the catalog before announcing an empty result (LCUI-114).
+- Autosubmit sends a replacement file even when its name and size match the previous file (LCUI-116).
+- Form review omits answers from skipped steps and preserves them if you return to those steps (LCUI-117).
+- Removing a file while another image is resizing keeps the new image (LCUI-118).
+- After you confirm Leave, Turbo history no longer restores the discarded edits (LCUI-119).
+- Closing a sheet during a drag cancels the gesture before the pointer lifts (LCUI-120).
+- Resetting a form restores both the original tags and their submitted values (LCUI-121).
+
 ## 0.26.1
 
 ### Upgrade
