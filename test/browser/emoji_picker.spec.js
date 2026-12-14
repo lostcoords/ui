@@ -148,6 +148,29 @@ test.describe("emoji picker focus", () => {
     await expect(openPanel(page).locator("[data-slot=picker-panel-empty]")).toBeVisible()
   })
 
+  test("a pending catalog waits to report matches for the typed query", async ({ page }) => {
+    let release
+    const held = new Promise((resolve) => {
+      release = resolve
+    })
+    await page.route("**/emoji-catalog*", async (route) => {
+      await held
+      await route.continue()
+    })
+    await visit(page, "components/emoji")
+    await openByMouse(page)
+    const panel = openPanel(page)
+    const search = panel.locator("input[type=search]")
+    const status = panel.locator("[data-slot=picker-panel-status]")
+    await search.fill("sushi")
+    await expect(panel.locator("[data-slot=picker-panel-loading]")).toBeVisible()
+    await expect(panel.locator("[data-slot=picker-panel-empty]")).toBeHidden()
+    await expect(status).toBeEmpty()
+    release()
+    await expect(status).toHaveText("1 emoji found")
+    await expect(search).toHaveValue("sushi")
+  })
+
   test("a catalog that fails to load says so and loads on Try again", async ({ page }) => {
     let fail = true
     await page.route("**/emoji-catalog*", (route) => (fail ? route.abort() : route.continue()))

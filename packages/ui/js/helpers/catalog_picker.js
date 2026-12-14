@@ -216,6 +216,8 @@ export class CatalogPicker extends LcController {
   }
 
   applyFilter(query) {
+    // activateCatalog applies the current query once there are results to search.
+    if (!this.catalogElement) return
     const searching = Boolean(query.trim())
     this.panel.toggleAttribute("data-searching", searching)
     const found = rank(this.entries, query)
