@@ -84,6 +84,16 @@ export default class extends LcController {
     // exception: Safari can restore the page hundreds of milliseconds before
     // visualViewport changes. Only window scroll reports the new fixed origin.
     this.listen(window, "scroll", () => this.alignTop(), { passive: true })
+    // exception: Chrome pans the visible viewport without scrolling the page.
+    // Apply just the new origin during scroll. Waiting for the keyboard resize
+    // callback leaves the header a frame behind throughout a field switch.
+    const viewport = window.visualViewport
+    if (viewport)
+      this.listen(viewport, "scroll", () => {
+        if (!this.keyboard || !this.detent?.large || this.drag || this.exiting) return
+        this.pan = viewport.offsetTop
+        this.element.style.setProperty("--_lc-sheet-pan", `${this.pan}px`)
+      })
     this.holdClose()
     this.shown = false
     this.observer = new MutationObserver(() => this.sync())

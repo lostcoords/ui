@@ -2,9 +2,9 @@
 // Use --submit to include Save. Keep the JSON rows of a new interaction in
 // sheet_keyboard_traces.json under its browser and benchmark (e.g. "B4 panned").
 // Keep just the inputs for sheet_keyboard.spec.js. Time starts at first field focus.
-// The screen was 440px wide, unzoomed, with pageTop equal to offsetTop. Each reading
+// The original phones were 440px wide on iOS and 448px on Android. Each reading
 // is [ms, visualViewport.height, innerHeight, offsetTop?, scrollY?]. Safari can
-// reset scrollY before offsetTop, otherwise they agree. Include changes
+// reset scrollY before offsetTop. Chrome can pan without page scroll. Include changes
 // between events too. The sheet's position and scroll are outputs, never replay inputs.
 import { readFileSync } from "node:fs"
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { expect, ready, settled, test, visit } from "./support.js"
 
-// iPhone inputs from fixtures/sheets, reduced by sheet_trace.js. Keep regressions
+// Phone inputs from fixtures/sheets, reduced by sheet_trace.js. Keep regressions
 // alongside the signed-off Brave B5 forward and Safari B3 submit and B9 Kana
 // runs. Simulator B5 covers the full return trip through all eight fields.
 // Brave B3 uses the repeat run through blur and the original dismissal,
@@ -66,7 +66,12 @@ async function replay(sheet, { browser, steps }) {
       }
       if (resized) viewport.dispatchEvent(new Event("resize"))
       if (scrolled) window.dispatchEvent(new Event("scroll"))
-      if (pan) viewport.dispatchEvent(new Event("scroll"))
+      if (pan) {
+        viewport.dispatchEvent(new Event("scroll"))
+        // Chrome can pan every frame without scrolling the page. Sample before
+        // the next animation callback too, as the phone recorder does.
+        if (browser === "Android") sample(ms)
+      }
       if (layout && browser !== "Safari") window.dispatchEvent(new Event("resize"))
     } else if (action === "tap") {
       const target = document.getElementById(value)
@@ -192,7 +197,8 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
       const [check] = scenario.split(" ")
       const title =
         scenario === "B3 submit" ? "Save slides out with the keyboard up" : checks[check]
-      const tag = `@LCUI-94-${browser}-${scenario.replaceAll(" ", "-")}`
+      const issue = browser === "Android" ? 107 : 94
+      const tag = `@LCUI-${issue}-${browser}-${scenario.replaceAll(" ", "-")}`
       test(`${scenario} ${title} ${tag}`, async ({ page }) => {
         const id =
           check === "snap"
@@ -202,7 +208,7 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
               : check === "B3" || check === "B6"
                 ? "notes"
                 : "long-form"
-        const sheet = await openPhone(page, id, steps[0][2])
+        const sheet = await openPhone(page, id, steps[0][2], browser === "Android" ? 448 : 440)
         if (check === "B6") {
           await sheet.locator('[data-slot="sheet-grabber"]').click()
           await settled(page.frame({ name: "phone" }))
@@ -256,7 +262,7 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
         // the broken build (a second tap on the same field). The keyboard
         // is still open. The very first tap must have survived conversion.
         const switching = scenario.startsWith("B9 retap")
-        if (!switching) expect(end.keyboard).toBe(start.keyboard)
+        if (!switching) expect(end.keyboard).toBe(steps[0][1])
         // WebKit can advance the compositor between two rect reads. Check
         // the inset within the sticky header in its own coordinate system.
         expect(

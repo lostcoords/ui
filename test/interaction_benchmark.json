@@ -1,5 +1,6 @@
 {
   "kit": [
+    "@LCUI-107-Android-B3",
     "@LCUI-93-search-intent",
     "@LCUI-94-Brave-snap",
     "@LCUI-94-Brave-B1",

@@ -11,6 +11,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- The sheet header stays in place when Android Chrome pans between fields (LCUI-107).
 - Input states and scrolling pill groups share the `lc-field-states` and `lc-scroll-pills` utilities.
 - Rails detects which modules to preload without rescanning multibyte text for every match (LCUI-151).
 - Search and combobox filters reuse the query across rows. Typing in a picker avoids a full keyboard navigation scan (LCUI-153).
