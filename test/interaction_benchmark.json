@@ -2,6 +2,7 @@
   "kit": [
     "@LCUI-107-Android-B3",
     "@LCUI-107-ime",
+    "@LCUI-156",
     "@LCUI-157-Android-B2-accessory",
     "@LCUI-157-Android-W2-first",
     "@LCUI-157-W2-single",
