@@ -4,7 +4,7 @@
     <%= lc_field label: "Project name", id: "EXAMPLE_ID-name" do |field| %>
       <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
     <% end %>
-    <%= lc_switch "Public project", name: "project[public]" %>
+    <%= lc_switch "Public project", name: "project[public]", id: "EXAMPLE_ID-public" %>
     <%= lc_text "Saving…", size: :small, tone: :muted, class: "invisible in-lc-pending:visible", aria: { hidden: true } %>
   <% end %>
 </div>

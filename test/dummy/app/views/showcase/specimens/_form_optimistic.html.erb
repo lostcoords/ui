@@ -8,6 +8,6 @@
     <% end %>
   </div>
   <%= lc_form_with url: example_project_path, method: :patch, auto_submit: true, optimistic: {}, data: { request_demo_answer: "server" } do %>
-    <%= lc_switch "Public project", name: "project[public]" %>
+    <%= lc_switch "Public project", name: "project[public]", id: "EXAMPLE_ID-public" %>
   <% end %>
 </div>

@@ -20,8 +20,17 @@
   <%= lc_menu_radio "English", checked: true, lang: "en" %>
   <%= lc_menu_radio "日本語", checked: false, lang: "ja" %>
 <% end %>
-<%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, aria: { controls: "EXAMPLE_ID-picker" } do %>
-  <span aria-hidden="true">🇯🇵</span><span>JPY</span>
+<%= lc_dialog id: "EXAMPLE_ID-picker", title: "Choose currency", size: :sm do |dialog| %>
+  <% dialog.trigger do |attrs| %>
+    <%= lc_select_trigger label: "Currency", popup: :dialog, size: :sm, **attrs do %>
+      <span aria-hidden="true">🇯🇵</span><span>JPY</span>
+    <% end %>
+  <% end %>
+  <%= lc_choice_group legend: "Show amounts in" do %>
+    <%= lc_radio "Japanese yen", name: "currency", value: "JPY", checked: true %>
+    <%= lc_radio "Euro", name: "currency", value: "EUR" %>
+    <%= lc_radio "US dollar", name: "currency", value: "USD" %>
+  <% end %>
 <% end %>
 <%# Inside lc_field the field's label names the trigger; give the field the menu trigger's id. %>
 <%= lc_field label: "Category", id: "EXAMPLE_ID-category-trigger", class: "w-56" do |field| %>

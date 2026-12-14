@@ -78,6 +78,13 @@ class StaticExportTest < ActiveSupport::TestCase
       preloaded = Set.new
       Dir[directory.join("**/*.html")].each do |page|
         html = Nokogiri::HTML(File.read(page))
+        # Preview IDs share the page with the example wrappers and code blocks.
+        if page.start_with?("#{directory}/components/")
+          ids = html.css("[id]").map { it["id"] }.tally
+          controls = html.css("[aria-controls]").flat_map { it["aria-controls"].split }
+          assert_empty ids.select { |_id, count| count > 1 }, "#{page} repeats IDs"
+          assert_empty controls - ids.keys, "#{page} has missing aria-controls targets"
+        end
         importmap = html.at_css('script[type="importmap"]') or next
         JSON.parse(importmap.content).fetch("imports").each do |name, url|
           assert_match %r{\A/assets/.+-\h{8}\.js\z}, url, "#{page} has an invalid importmap URL"

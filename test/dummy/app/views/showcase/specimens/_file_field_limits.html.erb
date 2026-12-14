@@ -1,5 +1,5 @@
 <%# A file field with limits is the same check and shrink as the drop zone's, on the bare input. %>
-<%= lc_form_with model: DocsProject.new, url: "#", class: "w-full max-w-sm" do |form| %>
+<%= lc_form_with model: DocsProject.new, url: "#", namespace: "EXAMPLE_ID", class: "w-full max-w-sm" do |form| %>
   <%= form.field :name, label: "Cover photo", as: :file_field, accept: "image/*", max_edge: 1600, max_bytes: 5.megabytes %>
   <%= form.submit "Upload" %>
 <% end %>

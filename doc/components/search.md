@@ -111,7 +111,7 @@ Rails:
 
 ```erb
 <%# Rows rendered in the block are filtered in the browser. Pass src: to have your server answer each query instead. %>
-<%= lc_search label: "Search the workspace", placeholder: "Search projects and people…", empty: "Nothing matches %{query}", id: "my-search", shortcut: nil do %>
+<%= lc_search label: "Search the workspace", placeholder: "Search projects and people…", empty: "Nothing matches %{query}", id: "my-search-search", shortcut: nil do %>
   <%= lc_search_group "Projects" do %>
     <%= lc_search_result "Fieldwork", "#fieldwork", detail: "A quieter identity for an outdoor journal.", icon: "sun", keywords: "brand identity" %>
     <%= lc_search_result "Sunday House", "#sunday-house", detail: "A welcoming home for a neighborhood bakery.", icon: "home", keywords: "website" %>
@@ -130,7 +130,7 @@ TypeScript:
   label="Search the workspace"
   placeholder="Search projects and people…"
   empty={"Nothing matches %{query}"}
-  id="my-search"
+  id="my-search-search"
   shortcut={null}
 >
   <LcSearchGroup title="Projects">

@@ -205,7 +205,7 @@ Settings:
 Rails:
 
 ```erb
-<%= lc_list_section "Sign-in methods", id: "my-list_group", footnote: "Keep at least one way to sign in.", class: "w-full max-w-md" do %>
+<%= lc_list_section "Sign-in methods", id: "my-list_group-methods", footnote: "Keep at least one way to sign in.", class: "w-full max-w-md" do %>
   <%= lc_list_group do %>
     <%= lc_list_row "Email", subtitle: "ada@example.com", icon: "envelope" do %>
       <%= lc_button "Change", variant: :secondary, size: :sm %>
@@ -232,7 +232,7 @@ TypeScript:
 ```tsx
 <LcListSection
   heading="Sign-in methods"
-  id="my-list_group"
+  id="my-list_group-methods"
   footnote="Keep at least one way to sign in."
   class="w-full max-w-md"
 >

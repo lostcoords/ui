@@ -206,12 +206,15 @@ test.describe("buttons", () => {
       }
     })
 
-    test("a select trigger that opens a long list declares a dialog", async ({ page }) => {
-      const triggers = await semantics(page)
-      expect(
-        triggers.some((trigger) => trigger.popup === "dialog"),
-        JSON.stringify(triggers),
-      ).toBe(true)
+    test("a select trigger opens the dialog it declares and takes focus back", async ({ page }) => {
+      const trigger = stage(page).locator("[data-slot=select-trigger][aria-haspopup=dialog]")
+      await trigger.press("Enter")
+      const dialog = page.getByRole("dialog", { name: "Choose currency" })
+      await expect(dialog).toBeVisible()
+      await expect(trigger).toHaveAttribute("aria-controls", await dialog.getAttribute("id"))
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+      await expect(trigger).toBeFocused()
     })
 
     // Keyboard: Enter opens the menu with focus inside, Escape closes it and returns focus.
