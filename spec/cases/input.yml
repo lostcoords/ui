@@ -6,6 +6,18 @@ cases:
   props: { type: date, name: day, id: day, value: { time: "2026-12-10T12:00:00Z" }, min: { time: "2026-12-01T12:00:00Z" }, max: { time: "2026-12-31T12:00:00Z" } }
 - name: value-datetime-local
   props: { type: datetime-local, name: when, id: when, value: { time: "2026-12-10T12:30:00Z" } }
+- name: value-month
+  props: { type: month, name: month, id: month, value: { time: "2026-12-10T12:30:00Z" } }
+- name: value-week
+  props: { type: week, name: week, id: week, value: { time: "2026-12-10T12:30:00Z" } }
+- name: value-week-year-end
+  props: { type: week, name: week, id: week, value: { time: "2027-01-01T12:30:00Z" } }
+- name: value-week-sunday
+  props: { type: week, name: week, id: week, value: { time: "2026-12-06T12:30:00Z" } }
+- name: value-week-first
+  props: { type: week, name: week, id: week, value: { time: "2026-01-04T12:30:00Z" } }
+- name: value-time-text
+  props: { type: text, name: at, id: at, value: { time: "2026-12-10T12:30:45Z" } }
 - name: value-time
   props: { type: time, name: at, id: at, value: { time: "2026-12-10T12:30:00Z" } }
 - name: default

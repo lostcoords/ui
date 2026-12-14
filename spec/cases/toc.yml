@@ -42,3 +42,14 @@ cases:
     - "#plain"
     props:
       id: plain-link
+- name: headings-entities
+  props:
+    headings: <h2 id="a">Fish &amp; chips &lt;b&gt; &quot;q&quot; &apos;s&apos;</h2><h2 id="b">&#65;&#x42;&#x4a; &foo; x&nbsp;y</h2>
+- name: headings-markup
+  props:
+    headings: <h2 class="x" id='single'>One <b>bold</b> <em>word</em></h2><h3 id = "spaced">Two</h3><H2 ID="upper">Three</H2><h2 data-id="no" >Skip</h2><h2 id="multi">Line
+      break</h2>
+- name: headings-levels-nest
+  props:
+    headings: <h1 id="a">A</h1><h2 id="b">B</h2><h6 id="c">C</h6>
+    levels: [1, 2, 6]

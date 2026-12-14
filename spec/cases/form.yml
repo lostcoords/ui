@@ -75,3 +75,11 @@ cases:
 - name: gap-region
   props: { url: /signups, gap: region }
   content: Fields
+- name: auto-submit-zero
+  props: { url: /signups, auto_submit: 0 }
+- name: card-default-padding
+  props: { url: /signups, variant: card }
+- name: optimistic-two-selectors
+  props: { url: /signups, optimistic: { "#save": { disabled: true }, "#note": { hidden: true } } }
+- name: optimistic-empty
+  props: { url: /signups, optimistic: {} }

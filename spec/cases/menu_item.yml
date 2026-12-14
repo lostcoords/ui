@@ -174,3 +174,75 @@ cases:
       data:
         turbo_confirm: Sure?
     tone: destructive
+- name: shortcut-key-esc
+  args: [Edit]
+  props: { shortcut: esc }
+- name: shortcut-key-escape
+  args: [Edit]
+  props: { shortcut: escape }
+- name: shortcut-key-enter
+  args: [Edit]
+  props: { shortcut: enter }
+- name: shortcut-key-return
+  args: [Edit]
+  props: { shortcut: return }
+- name: shortcut-key-tab
+  args: [Edit]
+  props: { shortcut: tab }
+- name: shortcut-key-space
+  args: [Edit]
+  props: { shortcut: space }
+- name: shortcut-key-backspace
+  args: [Edit]
+  props: { shortcut: backspace }
+- name: shortcut-key-delete
+  args: [Edit]
+  props: { shortcut: delete }
+- name: shortcut-key-home
+  args: [Edit]
+  props: { shortcut: home }
+- name: shortcut-key-end
+  args: [Edit]
+  props: { shortcut: end }
+- name: shortcut-key-pageup
+  args: [Edit]
+  props: { shortcut: pageup }
+- name: shortcut-key-pagedown
+  args: [Edit]
+  props: { shortcut: pagedown }
+- name: shortcut-key-up
+  args: [Edit]
+  props: { shortcut: up }
+- name: shortcut-key-down
+  args: [Edit]
+  props: { shortcut: down }
+- name: shortcut-key-left
+  args: [Edit]
+  props: { shortcut: left }
+- name: shortcut-key-right
+  args: [Edit]
+  props: { shortcut: right }
+- name: shortcut-ctrl
+  args: [Edit]
+  props: { shortcut: 'ctrl+x' }
+- name: shortcut-option
+  args: [Edit]
+  props: { shortcut: 'option+x' }
+- name: shortcut-meta
+  args: [Edit]
+  props: { shortcut: 'meta+x' }
+- name: shortcut-all-modifiers
+  args: [Edit]
+  props: { shortcut: 'shift+meta+alt+ctrl+x' }
+- name: shortcut-mod-only-key
+  args: [Edit]
+  props: { shortcut: 'mod+Home' }
+- name: shortcut-plus-key
+  args: [Edit]
+  props: { shortcut: 'ctrl++' }
+- name: shortcut-spaced
+  args: [Edit]
+  props: { shortcut: 'ctrl + shift + k' }
+- name: shortcut-upper-case-key
+  args: [Edit]
+  props: { shortcut: 'ctrl+K' }

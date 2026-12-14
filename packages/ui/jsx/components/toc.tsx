@@ -46,7 +46,7 @@ function headingsOf(html: string, levels: number[]): [number, string, string][] 
   const found: [number, string, string][] = []
   for (const match of html.matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi)) {
     const level = Number(match[1])
-    const id = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(match[2] as string)
+    const id = /(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(match[2] as string)
     if (levels.includes(level) && id)
       found.push([level, (id[1] ?? id[2]) as string, text(match[3] as string)])
   }

@@ -25,3 +25,92 @@ cases:
     page: 1
     pages: 4
     url: "/p/{page}"
+- name: series-first-of-many
+  props:
+    page: 1
+    pages: 20
+    url: /posts?page={page}
+- name: series-near-start
+  props:
+    page: 3
+    pages: 20
+    url: /posts?page={page}
+- name: series-start-edge
+  props:
+    page: 4
+    pages: 20
+    url: /posts?page={page}
+- name: series-middle
+  props:
+    page: 10
+    pages: 20
+    url: /posts?page={page}
+- name: series-end-edge
+  props:
+    page: 17
+    pages: 20
+    url: /posts?page={page}
+- name: series-near-end
+  props:
+    page: 18
+    pages: 20
+    url: /posts?page={page}
+- name: series-last-of-many
+  props:
+    page: 20
+    pages: 20
+    url: /posts?page={page}
+- name: series-slots-equal-pages
+  props:
+    page: 3
+    pages: 7
+    url: /posts?page={page}
+- name: series-slots-just-under-pages
+  props:
+    page: 4
+    pages: 8
+    url: /posts?page={page}
+- name: series-page-past-the-end
+  props:
+    page: 99
+    pages: 20
+    url: /posts?page={page}
+- name: series-page-below-one
+  props:
+    page: 0
+    pages: 20
+    url: /posts?page={page}
+- name: series-two-pages
+  props:
+    page: 2
+    pages: 2
+    url: /posts?page={page}
+- name: series-one-page-is-no-nav
+  props:
+    page: 1
+    pages: 1
+    url: /posts?page={page}
+- name: series-few-slots
+  props:
+    page: 5
+    pages: 20
+    url: /posts?page={page}
+    slots: 5
+- name: series-few-slots-start
+  props:
+    page: 1
+    pages: 20
+    url: /posts?page={page}
+    slots: 5
+- name: series-few-slots-end
+  props:
+    page: 20
+    pages: 20
+    url: /posts?page={page}
+    slots: 5
+- name: series-slots-over-pages
+  props:
+    page: 2
+    pages: 3
+    url: /posts?page={page}
+    slots: 9

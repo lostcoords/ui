@@ -18,3 +18,48 @@ cases:
   helper: lc_checkbox
   args: [~]
   props: { name: agree, input_attributes: { aria: { label: Sample } } }
+- name: id-from-name-and-value-brackets
+  helper: lc_checkbox
+  args: [Admin]
+  props: { name: "user[roles][]", value: "a b" }
+- name: id-from-name-and-value-trailing
+  helper: lc_checkbox
+  args: [Admin]
+  props: { name: "user[role]", value: "x!" }
+- name: id-given-wins
+  helper: lc_checkbox
+  args: [Admin]
+  props: { name: "user[role]", value: x, id: mine }
+- name: blank-content-is-no-content
+  helper: lc_checkbox
+  args: [Sample]
+  content: "   "
+  props: { name: agree }
+- name: blank-hint-is-no-hint
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, hint: "  " }
+- name: unchecked-value-needs-a-name
+  helper: lc_checkbox
+  args: [Sample]
+  props: { value: x, unchecked_value: "0" }
+- name: unchecked-value-with-a-name
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, unchecked_value: "0" }
+- name: unchecked-value-with-a-name-disabled
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, unchecked_value: "0", disabled: true }
+- name: chip-label-alone
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, variant: chip }
+- name: tile-with-icon-hint-and-error
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, variant: tile, icon: check, hint: Why, error: Required }
+- name: errors-list
+  helper: lc_checkbox
+  args: [Sample]
+  props: { name: agree, error: [One, Two] }

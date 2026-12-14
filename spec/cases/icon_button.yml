@@ -310,3 +310,19 @@ cases:
   args: [Sample]
   content: Sample
   props: { size: sm, icon_size: lg }
+- name: count-zero-draws-no-badge
+  helper: lc_icon_button
+  args: [Inbox]
+  props: { icon: bell, count: 0 }
+- name: count-one
+  helper: lc_icon_button
+  args: [Inbox]
+  props: { icon: bell, count: 1, id: inbox }
+- name: count-ninety-nine
+  helper: lc_icon_button
+  args: [Inbox]
+  props: { icon: bell, count: 99, count_label: unread }
+- name: count-hundred
+  helper: lc_icon_button
+  args: [Inbox]
+  props: { icon: bell, count: 100, count_label: unread }

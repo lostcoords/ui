@@ -2466,3 +2466,272 @@
   content: x
   error: title must not be blank
   tsx: title must not be blank
+- helper: lc_input
+  props:
+    type: text
+    format: short
+  error: 'format: writes out a date or time; type: is text'
+  tsx: format writes out a date or time; type is text
+- helper: lc_input
+  props:
+    type: date
+    format: short
+    char_count: true
+  error: 'pass format: or char_count:, not both'
+  tsx: pass format or charCount, not both
+- helper: lc_icon_button_link_to
+  args:
+  - Settings
+  - "/settings"
+  props:
+    icon: cog-6-tooth
+    button_attributes:
+      disabled: true
+  error: Links cannot be disabled; use lc_icon_button for a disabled control
+  tsx: Links cannot be disabled; use LcIconButton for a disabled control
+- helper: lc_pagination
+  props:
+    page: 1
+    pages: 3
+  error: 'lc_pagination needs a page''s URL: pass a block or url:'
+  tsx: 'LcPagination needs a page''s URL: pass url or a function as its children'
+- helper: lc_pagination
+  props:
+    page: 1
+  error: 'lc_pagination needs a Pagy object, or page: and pages:'
+  tsx: LcPagination needs page and pages
+- helper: lc_toggle_to
+  args:
+  - On
+  - ''
+  props: {}
+  error: lc_toggle_to needs a URL
+  tsx: LcToggleTo needs a url
+- helper: lc_toggle_to
+  args:
+  - On
+  - "/x"
+  props:
+    aria:
+      pressed: true
+  error: 'pressed: is the server''s state; lc_toggle_to sets aria-pressed itself'
+  tsx: 'LcToggleTo: pressed is the server''s state; it sets aria-pressed itself'
+- helper: lc_checkbox
+  args:
+  - Agree
+  props:
+    name: a
+    icon: bell
+  error: 'icon: leads a tile; variant: :tile draws it'
+  tsx: icon leads a tile; variant tile draws it
+- helper: lc_checkbox
+  args:
+  - Agree
+  props:
+    name: a
+    variant: chip
+    hint: Because
+  error: 'variant: :chip is the label alone; it takes no hint:, error: or block'
+  tsx: variant chip is the label alone; it takes no hint, error or children
+- helper: lc_form_with
+  props:
+    auto_submit: -1
+    url: "/x"
+  error: 'auto_submit: takes true or a nonnegative number of milliseconds'
+  tsx: 'LcFormWith: autoSubmit takes true or a nonnegative number of milliseconds'
+- helper: lc_form_with
+  props:
+    optimistic:
+      a: 1
+    url: "/x"
+  error: 'optimistic: takes { selector => { attribute => value } }'
+  tsx: 'LcFormWith: optimistic takes { selector: { attribute: value } }'
+- helper: lc_toc
+  props:
+    headings: "<h2 id=a>A</h2>"
+    label: ''
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_toc
+  props:
+    label: Contents
+    headings: "<h2 id=a>A</h2>"
+    scroller: ''
+  error: scroller must not be blank
+  tsx: scroller must not be blank
+- helper: lc_toc
+  props:
+    label: Contents
+    headings: "<h2 id=a>A</h2>"
+    levels:
+    - 0
+  error: levels must be heading levels from 1 to 6
+  tsx: 'LcToc: levels must be heading levels from 1 to 6'
+- helper: lc_toc
+  props:
+    label: Contents
+    headings: "<h2 id=a>A</h2>"
+    levels: []
+  error: levels must be heading levels from 1 to 6
+  tsx: 'LcToc: levels must be heading levels from 1 to 6'
+- helper: lc_code_block
+  props:
+    id: a
+    label: Both
+    title: T
+  content:
+  - part: source
+    args:
+    - a
+    - One
+  - part: source
+    args:
+    - b
+    - Two
+  error: 'title: names a block with one source; give each source in a block its own label:'
+  tsx: 'LcCodeBlock: title names a block with one source; give each source in a block its own label'
+- helper: lc_menu_option
+  args:
+  - Edit
+  props:
+    shortcut: ctrl+foo+bar+x
+  error: 'shortcut: "ctrl+foo+bar+x" has no key, or a modifier the kit doesn''t know (foo, bar)'
+  tsx: shortcut "ctrl+foo+bar+x" has no key, or a modifier the kit doesn't know (foo, bar)
+- helper: lc_menu_option
+  args:
+  - Edit
+  props:
+    icon: pencil
+    leading: y
+  error: 'Pass icon: or leading:, not both'
+  tsx: Pass icon or leading, not both
+- helper: lc_form_with
+  props:
+    url: "/x"
+    optimistic: x
+  error: 'optimistic: takes { selector => { attribute => value } }'
+  tsx: 'LcFormWith: optimistic takes { selector: { attribute: value } }'
+- helper: lc_form_with
+  props:
+    url: "/x"
+    optimistic:
+      "#a": x
+  error: 'optimistic: takes { selector => { attribute => value } }'
+  tsx: 'LcFormWith: optimistic takes { selector: { attribute: value } }'
+- helper: lc_form_with
+  props:
+    url: "/x"
+    optimistic:
+      "#a":
+        b: 1
+      "#c": 2
+  error: 'optimistic: takes { selector => { attribute => value } }'
+  tsx: 'LcFormWith: optimistic takes { selector: { attribute: value } }'
+- helper: lc_checkbox
+  args:
+  - ''
+  props:
+    name: agree
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_dialog
+  props:
+    id: d
+    title: ''
+    label: Open
+  content: Body
+  error: title must not be blank
+  tsx: title must not be blank
+- helper: lc_dialog
+  props:
+    id: d
+    title: T
+    label: ''
+  content: Body
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_dialog
+  props:
+    id: d
+    title: T
+    trigger: false
+    trigger_attributes:
+      class: x
+  content: Body
+  error: 'trigger: false renders no trigger; drop trigger_attributes:'
+  tsx: trigger={false} renders no trigger; drop triggerAttributes
+- helper: lc_dialog
+  props:
+    id: d
+    title: T
+    label: Open
+    trigger: icon
+  content: Body
+  error: 'trigger: :icon needs an icon:'
+  tsx: trigger="icon" needs an icon
+- helper: lc_snap_sheet
+  props:
+    aria:
+      label: x
+  error: lc_snap_sheet needs a block
+  tsx: LcSnapSheet needs content
+- helper: lc_snap_sheet
+  props:
+    aria:
+      label: x
+    rests:
+    - peek
+    - full
+    snap: half
+  content: Body
+  error: 'Invalid snap: :half. Expected one of its rests: :peek, :full'
+  tsx: 'Invalid snap: "half". Expected one of its rests: "peek", "full"'
+- helper: lc_icon_button
+  args:
+  - Inbox
+  props:
+    icon: bell
+    count: -1
+  error: 'count: is a whole number of 0 or more'
+  tsx: 'LcIconButton: count is a whole number of 0 or more'
+- helper: lc_icon_button
+  args:
+  - Inbox
+  props:
+    icon: bell
+    count_label: unread
+  error: 'count_label: describes count:; pass a count'
+  tsx: 'LcIconButton: countLabel describes count; pass a count'
+- helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    value: 0
+  error: 'Invalid value: 0. An input''s rating is a whole number from 1 to 5'
+  tsx: 'LcRating: invalid value 0. An input''s rating is a whole number from 1 to 5'
+- helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    value: '1.5'
+  error: 'Invalid value: "1.5". An input''s rating is a whole number from 1 to 5'
+  tsx: 'LcRating: invalid value "1.5". An input''s rating is a whole number from 1 to 5'
+- helper: lc_rating
+  props:
+    name: stars
+    label: Rating
+    value: '-1'
+  error: 'Invalid value: "-1". An input''s rating is a whole number from 1 to 5'
+  tsx: 'LcRating: invalid value "-1". An input''s rating is a whole number from 1 to 5'
+- helper: lc_rating
+  props:
+    value: -1
+  error: 'Invalid value: -1. A shown rating is a number from 0 to 5'
+  tsx: 'LcRating: invalid value -1. A shown rating is a number from 0 to 5'
+- helper: lc_rating
+  props:
+    name: stars
+    label: ''
+    value: 3
+  error: label must not be blank
+  tsx: LcRating label must not be blank

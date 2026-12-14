@@ -57,11 +57,13 @@ module Lostcoords::Ui
         raise ArgumentError, "A button with available_at: needs a text content or waiting_label:" if label.empty? && waiting_label.blank?
 
         seconds = (at - Time.current).ceil
-        waiting_label ||= if seconds >= 60
-          lc_t("lostcoords.ui.button.waiting_time", label: label, time: "%{time}")
-        else
-          lc_t("lostcoords.ui.button.waiting", label: label, seconds: "%{seconds}")
-        end
+        waiting_label = waiting_label.presence || (
+          if seconds >= 60
+            lc_t("lostcoords.ui.button.waiting_time", label: label, time: "%{time}")
+          else
+            lc_t("lostcoords.ui.button.waiting", label: label, seconds: "%{seconds}")
+          end
+        )
         available = lc_t("lostcoords.ui.button.available", label: label.presence || waiting_label.gsub(/%\{(?:seconds|time)\}/, "").squish)
         root = lc_attributes(root, { data: { lc_available_at: (at.to_r * 1000).round, lc_waiting_label: waiting_label, lc_available_label: available } })
         return [ root, content ] unless seconds.positive?

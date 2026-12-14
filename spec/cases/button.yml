@@ -417,3 +417,73 @@ cases:
   props:
     available_at:
       time: '2026-12-10T12:00:30Z'
+- name: available-at-59-seconds
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:59Z'
+- name: available-at-60-seconds
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:01:00Z'
+- name: available-at-over-a-minute
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:01:05Z'
+- name: available-at-over-an-hour
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T13:01:05Z'
+- name: available-at-now
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:00Z'
+- name: available-at-one-second
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:01Z'
+- name: available-at-markup-label
+  content: "<b>Send</b>   <i>again</i>"
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'
+- name: available-at-waiting-label
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'
+    waiting_label: 'Wait %{seconds}s'
+- name: available-at-blank-waiting-label
+  content: Resend
+  now: '2026-12-10T12:00:00Z'
+  props:
+    available_at:
+      time: '2026-12-10T12:00:30Z'
+    waiting_label: ''
+- name: available-at-icon-only-with-waiting-label
+  now: '2026-12-10T12:00:00Z'
+  props:
+    icon: envelope
+    available_at:
+      time: '2026-12-10T12:01:30Z'
+    waiting_label: 'Wait %{time}'
+- name: available-at-icon-only-ready
+  now: '2026-12-10T12:00:00Z'
+  props:
+    icon: envelope
+    available_at:
+      time: '2026-12-10T11:00:00Z'
+    waiting_label: 'Wait %{time}'

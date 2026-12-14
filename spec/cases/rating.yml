@@ -43,3 +43,23 @@ cases:
     label: Rating
     id: stars
     error: Choose a rating
+- name: shown-zero
+  props: { value: 0 }
+- name: shown-fraction
+  props: { value: 3.5 }
+- name: shown-small-fraction
+  props: { value: 0.3 }
+- name: shown-max
+  props: { value: 5 }
+- name: shown-whole-text
+  props: { value: "4.0" }
+- name: input-first-star
+  props: { name: stars, label: Rating, value: 1 }
+- name: input-last-star
+  props: { name: stars, label: Rating, value: 5 }
+- name: input-text-value
+  props: { name: stars, label: Rating, value: "2" }
+- name: input-signed-value
+  props: { name: stars, label: Rating, value: "+3" }
+- name: input-blank-value
+  props: { name: stars, label: Rating, value: "" }

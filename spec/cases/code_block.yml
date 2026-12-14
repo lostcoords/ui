@@ -99,3 +99,40 @@ cases:
     - TypeScript
     props:
       icon: typescript
+- name: language-names
+  props: { id: langs, label: Languages }
+  content:
+  - { part: source, args: ["a", TS], props: { language: typescript } }
+  - { part: source, args: ["b", JS], props: { language: javascript } }
+  - { part: source, args: ["c", CSS], props: { language: css } }
+  - { part: source, args: ["d", HTML], props: { language: html } }
+  - { part: source, args: ["e", JSON], props: { language: json } }
+  - { part: source, args: ["f", YAML], props: { language: yaml } }
+- name: lines-exactly-max
+  args: ["1\n2\n3"]
+  props: { id: exact, language: text, max_lines: 3 }
+- name: lines-trailing-newline-at-max
+  args: ["1\n2\n3\n"]
+  props: { id: trailing, language: text, max_lines: 3 }
+- name: lines-trailing-newline-over-max
+  args: ["1\n2\n3\n4\n"]
+  props: { id: trailing-over, language: text, max_lines: 3 }
+- name: sources-one-over-max
+  props: { id: mixed, label: Mixed, max_lines: 2 }
+  content:
+  - { part: source, args: ["1\n2", Short], props: { language: text } }
+  - { part: source, args: ["1\n2\n3", Long], props: { language: text } }
+- name: sources-all-within-max
+  props: { id: within, label: Within, max_lines: 3 }
+  content:
+  - { part: source, args: ["1\n2", Short], props: { language: text } }
+  - { part: source, args: ["1\n2\n3", Edge], props: { language: text } }
+- name: block-language-inherited
+  props: { id: inherited, label: Inherited, language: ruby }
+  content:
+  - { part: source, args: ["a = 1", One] }
+  - { part: source, args: ["b = 2", Two], props: { language: shell } }
+- name: source-without-a-label
+  props: { id: nolabel, label: Unlabelled }
+  content:
+  - { part: source, args: ["a", One], props: { value: x } }
