@@ -2765,3 +2765,65 @@
   props: { aria: { label: false } }
   error: 'a sheet needs a name: aria: { label: } or aria: { labelledby: }'
   tsx: 'a sheet needs a name: aria-label or aria-labelledby'
+- helper: lc_combobox
+  props: { id: payer, label: '  ', choices: [Alex, Sam] }
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_combobox
+  props: { id: people, label: People, src: /people, multiple: true, value: [[Alex, 1], [Sam]] }
+  error: 'with src: value: is [label, value], or a list of them'
+  tsx: 'with src, value is [label, value], or a list of them'
+- helper: lc_tabs
+  props: { id: plan, label: '' }
+  content:
+  - { part: panel, args: [Monthly], content: Pay monthly }
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_tabs
+  props: { id: plan, label: Plan, tab_param: '  ' }
+  content:
+  - { part: panel, args: [Monthly], content: Pay monthly }
+  error: tab_param must not be blank
+  tsx: tabParam must not be blank
+- helper: lc_tabs
+  props: { id: plan, label: Plan, value: yearly }
+  content:
+  - { part: panel, args: [Monthly], props: { value: monthly }, content: Pay monthly }
+  error: 'value: "yearly" names no panel'
+  tsx: 'LcTabs: value "yearly" names no Panel'
+- helper: lc_tabs
+  props: { id: plan, label: Plan }
+  content:
+  - { part: panel, args: [''], props: { value: monthly }, content: Pay monthly }
+  error: tab label must not be blank
+  tsx: "LcTabs: a Panel's label must not be blank"
+- helper: lc_toggle_group
+  props: { label: Sections, as: nav }
+  content:
+  - { helper: lc_toggle_group_item, args: [Overview] }
+  error: 'an item of a nav toggle group needs href:'
+  tsx: 'LcToggleGroupItem: an item of a nav toggle group needs href'
+- helper: lc_toggle_group
+  props: { label: Period, name: period }
+  content:
+  - { helper: lc_toggle_group_item, args: [Week], props: { selected: false, href: /week } }
+  error: "selected, href can't be used on an item of a radios toggle group"
+  tsx: "LcToggleGroupItem: selected, href can't be used on an item of a radios toggle group"
+- helper: lc_toggle_group
+  props: { label: Period }
+  content:
+  - { helper: lc_toggle_group_item, content: Week }
+  error: 'a toggle group item needs a value: or a label'
+  tsx: LcToggleGroupItem needs a value or a label
+- helper: lc_tabs
+  props: { id: account, label: Account }
+  content:
+  - { part: panel, args: [null], props: { value: profile }, content: Your profile }
+  error: tab label must not be blank
+  tsx: "LcTabs: a Panel's label must not be blank"
+- helper: lc_tabs
+  props: { id: project, label: Project }
+  content:
+  - { part: panel, args: ['  '], props: { value: activity }, content: Recent changes }
+  error: tab label must not be blank
+  tsx: "LcTabs: a Panel's label must not be blank"

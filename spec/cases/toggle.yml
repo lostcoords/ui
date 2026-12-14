@@ -1,5 +1,4 @@
 # toggle: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
-# icon: also takes html-safe markup (an emoji), which a string in YAML is not: no case gives it.
 # lc_toggle_to is a button_to form (no CSRF token in the test view).
 component: toggle
 cases:
@@ -96,3 +95,9 @@ cases:
     button_attributes:
       data:
         lc_hotkey: b
+- name: custom-icon
+  args: [Favorite]
+  props: { icon: { html: '⭐' } }
+- name: custom-icon-only
+  args: [Favorite]
+  props: { icon: { html: '⭐' }, icon_only: true }

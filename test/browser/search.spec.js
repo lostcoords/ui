@@ -310,6 +310,25 @@ test.describe("search", () => {
         )
       })
 
+      test("restoring the same query after an edit does not revive Enter @LCUI-93-search-intent", async ({
+        page,
+      }) => {
+        const remote = await server(page)
+        await open(page)
+        await field(page).fill("field")
+        await field(page).press("Enter")
+        await remote.arrived("field")
+        await field(page).fill("fiel")
+        await remote.answer("field")
+        await field(page).fill("field")
+        await remote.answer("field")
+        await expect(busy(page)).toHaveCount(0)
+        await expect(page).not.toHaveURL(/#fieldwork$/)
+        await expect(dialog(page).locator("a[href='#fieldwork']")).toBeVisible()
+        await field(page).press("Enter")
+        await expect(page).toHaveURL(/#fieldwork$/)
+      })
+
       for (const delay of [0, 160]) {
         test(`editing cancels a pending Enter before the answer at ${delay}ms`, async ({
           page,

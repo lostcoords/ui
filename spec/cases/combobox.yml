@@ -181,3 +181,14 @@ cases:
     - 1
     - Yuki
     multiple: true
+- name: empty-remote-value
+  props: { id: person, name: person, label: Person, src: /people, value: '' }
+- name: multiple-native-fallback
+  props:
+    id: roles
+    name: "roles[]"
+    label: Roles
+    multiple: true
+    choices: [[Reader, read], [Editor, edit]]
+    value: [read]
+    aria: { describedby: roles-hint, invalid: true, required: true, controls: roles-panel }

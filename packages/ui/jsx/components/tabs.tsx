@@ -14,8 +14,7 @@ const tabsParts = (panels: Panel[]) => ({
   Panel: ({ children, label, ...props }: LcTabsPanelProps): Html => {
     const [{ value }, rest] = parse("tabs", "Panel", props)
     const name = String(value ?? label)
-    if (label == null || label === "")
-      throw new TypeError("LcTabs: a Panel's label must not be blank")
+    lcLabel(label, "LcTabs: a Panel's label")
     if (panels.some((panel) => panel.value === name))
       throw new TypeError(`LcTabs: duplicate tab value ${name}`)
     panels.push({ value: name, label, content: children, attributes: rest })
