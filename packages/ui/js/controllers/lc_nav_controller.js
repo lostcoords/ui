@@ -1,6 +1,6 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { dockWidth, holdDockRoom } from "lostcoords/ui/helpers/dock_room"
-import { watchKeyboard } from "lostcoords/ui/helpers/keyboard"
+import { watchKeyboardOpen } from "lostcoords/ui/helpers/keyboard"
 import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 // Marks the link pressed current at once, before its page arrives, and keeps a row's current link
@@ -57,7 +57,7 @@ export default class extends LcController {
     this.releases = [
       // A docked nav list hides with the dock while the on-screen keyboard is open, and one that
       // isn't an lc_dock's own keeps the page's room for itself (helpers/dock_room).
-      this.element.matches("[class*='lc-nav-list--dock']") ? watchKeyboard() : () => {},
+      this.element.matches("[class*='lc-nav-list--dock']") ? watchKeyboardOpen() : () => {},
       this.element.matches("[class*='lc-nav-list--dock']:not(.lc-dock *)")
         ? holdDockRoom(this.element, dockWidth(this.element))
         : () => {},

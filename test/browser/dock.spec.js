@@ -115,8 +115,24 @@ test.describe("docked nav list on a phone", () => {
   test("It hides while the keyboard is open, and the page gives back its room", async ({
     page,
   }) => {
-    await page.evaluate(() => document.documentElement.setAttribute("data-lc-keyboard-open", ""))
-    await expect(page.getByRole("navigation", { name: "Project" })).toBeHidden()
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    const nav = page.getByRole("navigation", { name: "Project" })
+    // No test browser has an on-screen keyboard: the visible part reports one, as a phone's does
+    // (sheet_keyboard.spec.js does the same for the sheets).
+    const keyboard = (covered) =>
+      page.evaluate((covered) => {
+        const viewport = window.visualViewport
+        const height = window.innerHeight - covered
+        Object.defineProperty(viewport, "height", { get: () => height, configurable: true })
+        viewport.dispatchEvent(new Event("resize"))
+      }, covered)
+    await keyboard(340)
+    await expect(nav).toBeHidden()
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px")
+    await keyboard(0)
+    await expect(nav).toBeVisible()
+    await page.setViewportSize({ width: 400, height: 844 })
+    expect(errors).toEqual([])
   })
 })

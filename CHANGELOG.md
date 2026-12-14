@@ -16,6 +16,10 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
   generator (`Lostcoords::Ui::Cases`, `Lostcoords::Ui::Typescript`) are the kit's own tooling and no
   longer load with `require "lostcoords/ui"`. A test installs the built gem away from the
   repository, boots an eager-loaded Rails app on it and renders a component.
+- The dock and a docked nav list hide again while the on-screen keyboard is open (LCUI-101). 0.26.0's
+  rebuilt keyboard helper dropped the shared watch they called, so a page with a dock threw on every
+  resize. `watchKeyboardOpen()` (`lostcoords/ui/helpers/keyboard`) is that watch: it marks
+  `html[data-lc-keyboard-open]`, which an app's own bottom bar can read too.
 - Panels (menu, popover, select, combobox, emoji picker, tooltip) and lc_search's anchored results are bounded by what a phone's on-screen keyboard leaves, not by the window: a list no longer opens behind the keys, and is placed again when the keyboard rises or leaves (LCUI-95).
 
 ## 0.26.0
