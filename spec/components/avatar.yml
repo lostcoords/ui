@@ -29,6 +29,21 @@ elements:
 - tags:
   - span
   option: as
+root:
+  class: lc-avatar
+  slot: avatar
+modifiers:
+- option: size
+  omit: md
+- option: color
+  name: color
+- option: ring
+pieces:
+  initials:
+    slot: avatar-initials
+  image:
+    slot: avatar-image
+    attributes: image_attributes
 arguments:
 - name: name
   doc: 'The person''s name: the accessible name, and where the initials come from'

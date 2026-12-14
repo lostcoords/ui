@@ -101,8 +101,9 @@ module Lostcoords::Ui
             [ taker_name(taker, helpers), { element:, options:, arguments: argument_names(data, taker, helpers), yields:, partsOf: parts, withBlock: replaced.any? ? argument_names(data, taker, helpers) - replaced : nil }.reject { |key, value| (key == :yields && !value) || (key == :withBlock && value.nil?) || (key == :partsOf && value.nil?) } ]
           end
           retired = ->(key) { Array(data[key]).map { { name: prop_name(it["name"]), value: it["value"], instead: tsx_text(it["instead"]), version: it["version"] }.compact } }
-          rows = Array(data["modifiers"]).map { it.merge("option" => prop_name(it["option"])).transform_keys(&:to_sym) }
-          [ name, { helpers: helpers.map { component_name(it) }, root: data["root"]&.transform_keys(&:to_sym), modifiers: rows.presence, takers:, removed: retired.("removed") }.compact ]
+          rows = Array(data["modifiers"]).map { it.merge("option" => prop_name(it["option"]), "same_as" => (prop_name(it["same_as"]) if it["same_as"])).compact.transform_keys { |key| key.to_s == "same_as" ? :sameAs : key.to_sym } }
+          pieces = data["pieces"]&.transform_values { |mark| mark.merge("attributes" => (prop_name(mark["attributes"]) if mark["attributes"])).compact.transform_keys(&:to_sym) }
+          [ name, { helpers: helpers.map { component_name(it) }, root: data["root"]&.transform_keys(&:to_sym), pieces:, modifiers: rows.presence, takers:, removed: retired.("removed") }.compact ]
         end.to_h
         "#{HEADER}import type { ComponentSpec } from \"../spec.ts\"\n\nexport const specs: Record<string, ComponentSpec> = #{lines(body)}\n"
       end

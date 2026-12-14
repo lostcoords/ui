@@ -140,7 +140,7 @@ module Lostcoords::Ui
 
       super(method, collection, value_method, text_method, options, html_options) do |item|
         base = field_id(method, item.value)
-        @template.send(:lc_choice_label, "checkbox", item.text, { id: base, class: "lc-checkbox", data: { slot: "checkbox-input" } }, base) { |wired| item.check_box(invalid(method, wired)) }
+        @template.send(:lc_choice_label, "checkbox", item.text, @template.send(:lc_piece, Checkbox, :input, { shape: :square }, nil, { id: base }), base) { |wired| item.check_box(invalid(method, wired)) }
       end
     end
 
@@ -150,7 +150,7 @@ module Lostcoords::Ui
 
       super(method, collection, value_method, text_method, options, html_options) do |item|
         base = field_id(method, item.value)
-        @template.send(:lc_choice_label, "radio", item.text, { id: base, class: "lc-radio", data: { slot: "radio-input" } }, base) { |wired| item.radio_button(invalid(method, wired)) }
+        @template.send(:lc_choice_label, "radio", item.text, @template.send(:lc_piece, Radio, :input, {}, nil, { id: base }), base) { |wired| item.radio_button(invalid(method, wired)) }
       end
     end
 

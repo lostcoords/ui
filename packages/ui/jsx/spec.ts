@@ -66,13 +66,25 @@ export interface Modifier {
   option: string
   omit?: Scalar
   when?: Scalar
+  sameAs?: string
   prefix?: string
   name?: string
+  on?: string
+}
+/** The class and data-slot the table writes for the root or a piece, and the option whose hash is a piece's attributes. */
+export interface Mark {
+  class?: string
+  slot?: string
+  attributes?: string
+  /** The attributes the element always carries. */
+  attrs?: Attrs
 }
 export interface ComponentSpec {
   helpers: string[]
   /** The root element's class and data-slot, when the table writes them. */
-  root?: { class: string; slot?: string }
+  root?: Mark
+  /** The elements inside the root that carry their own class, slot or attributes option. */
+  pieces?: Record<string, Mark>
   modifiers?: Modifier[]
   takers: Record<
     string,

@@ -1,11 +1,11 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
+import { type Attrs, attributes, flat, merge } from "../attributes.ts"
 import { elementAttributes } from "../generated/html.ts"
 import type { LcFieldProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
-import { rootAttrs } from "../root.ts"
+import { pieceAttrs, rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -63,13 +63,13 @@ export const messages = (value: unknown): Child[] =>
 export function fieldMessages(id: unknown, hint: Child, errors: Child[], as = "p"): Html[] {
   const out: Html[] = []
   if (hint != null && hint !== false && String(hint).trim() !== "")
-    out.push(h(as, { id: id ? `${id}-hint` : null, "data-slot": "field-description" }, hint))
+    out.push(h(as, pieceAttrs("field", "hint", {}, null, { id: id ? `${id}-hint` : null }), hint))
   if (errors.length) {
     const joined = errors.flatMap((error, index) => (index ? [<br />, error] : [error]))
     out.push(
       h(
         as,
-        { id: id ? `${id}-error` : null, "data-slot": "field-error" },
+        pieceAttrs("field", "error", {}, null, { id: id ? `${id}-error` : null }),
         <span class="lc-sr-only">{t("lostcoords.ui.field.error_prefix")}</span>,
         joined,
       ),
@@ -81,7 +81,7 @@ export function fieldMessages(id: unknown, hint: Child, errors: Child[], as = "p
 /** A label, a control, a hint and the control's errors. The children may be a function of the control's attributes: spread them into the control. */
 export function LcField({ children, ...props }: LcFieldProps): Html {
   const [options, rest] = parse("field", "LcField", props)
-  const { label, id, hint, error, required, optional, size } = options
+  const { label, id, hint, error, required, optional } = options
   lcLabel(label, "label")
   lcLabel(id, "id")
   if (required && optional) throw new TypeError("LcField is required or optional, not both")
@@ -99,9 +99,10 @@ export function LcField({ children, ...props }: LcFieldProps): Html {
     },
   }
   const note = optional ? (
-    <span data-slot="field-optional">{t("lostcoords.ui.field.optional")}</span>
+    <span {...pieceAttrs("field", "optional", options, null)}>
+      {t("lostcoords.ui.field.optional")}
+    </span>
   ) : null
-  const modifier = size === "md" ? null : size
   const body =
     children === undefined
       ? null
@@ -110,12 +111,7 @@ export function LcField({ children, ...props }: LcFieldProps): Html {
         )
   return (
     <div {...rootAttrs("field", options, rest, { data: { invalid: errors.length ? true : null } })}>
-      <label
-        id={`${id}-label`}
-        for={id}
-        class={lcClass("lc-label", modifier)}
-        data-slot="field-label"
-      >
+      <label {...pieceAttrs("field", "label", options, null, { id: `${id}-label`, for: id })}>
         {label}
         {note ? " " : null}
         {note}

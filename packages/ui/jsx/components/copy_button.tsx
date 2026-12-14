@@ -8,7 +8,7 @@ import { parse } from "../spec.ts"
 import { t } from "../translate.ts"
 import { buttonRoot } from "./button.tsx"
 import { glyphOf } from "./icon.tsx"
-import { iconButtonClasses } from "./icon_button.tsx"
+import { iconButtonRoot } from "./icon_button.tsx"
 
 /** Its icons, one per state, drawn in one <svg>: the stylesheet shows the state's. */
 const ICONS: Record<string, string> = {
@@ -95,7 +95,7 @@ export function LcCopyButton({ label: given, ...props }: LcCopyButtonProps): Htm
   const onlyIcon = iconOnly === true
   variant ??= onlyIcon ? "ghost" : "secondary"
   const look = onlyIcon
-    ? { class: iconButtonClasses({ size, variant }), data: { slot: "icon-button" } }
+    ? iconButtonRoot({ size, variant })
     : buttonRoot({ variant, tone: "default", size, block })
   const button = merge(merge(look, { type: "button", aria: { label } }), buttonAttributes, {
     type: "button",

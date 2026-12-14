@@ -80,8 +80,7 @@ module Lostcoords::Ui
           next lc_button(label, variant: variant || :secondary, size: size, icon: "chevron-down", icon_position: :end, **wiring) if kind == :button && chevron
           next lc_button(label, variant: variant || :secondary, size: size, icon: button_icon, **wiring) if kind == :button
 
-          classes = lc_icon_button_classes(size: size, variant: variant, quiet: variant.nil?)
-          tag.button(custom ? trigger : lc_icon(icon), **lc_attributes({ type: "button", class: classes, aria: { label: label }, data: { slot: "icon-button" } }, wiring))
+          tag.button(custom ? trigger : lc_icon(icon), **lc_attributes(lc_icon_button_root({ size: size, variant: variant }, quiet: variant.nil?).merge(type: "button", aria: { label: label }), wiring))
         end
       end
 
@@ -103,13 +102,13 @@ module Lostcoords::Ui
         trigger = parts.rendered_trigger || default_trigger.call(lc_attributes(trigger_attributes, {}, wiring)) unless standalone
         name = if title then { labelledby: "#{id}-title" } elsif standalone then { label: label } else { labelledby: "#{id}-trigger" } end
         required = { id: id, role: role, popover: "manual", tabindex: (-1 if role == "dialog"), aria: name }
-        defaults = { class: "lc-panel #{marks[:class]} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
-        heading = tag.h2(title, id: "#{id}-title", class: "lc-heading lc-heading--subheading") if title
+        defaults = { class: "#{marks[:class]} #{lc_glass_classes(:menu)}", data: { side: side, align: align } }
+        heading = tag.h2(title, **lc_root(Heading, { size: :subheading }, {}, { id: "#{id}-title" })) if title
         own = standalone ? lc_attributes(panel_attributes, attributes) : panel_attributes
-        panel = tag.div(safe_join([ heading, content ].compact), **lc_attributes(defaults, own, required))
+        panel = tag.div(safe_join([ heading, content ].compact), **lc_piece(Panel, :panel, {}, own, defaults, required))
         return panel if standalone
 
-        tag.div(safe_join([ trigger, panel ]), **lc_attributes({ class: "lc-panel-host" }, attributes, { data: marks[:host].merge(host_data || {}) }))
+        tag.div(safe_join([ trigger, panel ]), **lc_piece(Panel, :host, {}, attributes, {}, { data: marks[:host].merge(host_data || {}) }))
       end
   end
 end

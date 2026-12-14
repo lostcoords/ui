@@ -13,3 +13,21 @@ slots:
 - choice-content
 - choice-control
 - choice-label
+root:
+  class: lc-choice
+modifiers:
+- option: variant
+  omit: default
+- option: bare
+derived:
+- variant
+- bare
+pieces:
+  control:
+    slot: choice-control
+  body:
+    slot: choice-body
+  label:
+    slot: choice-label
+  content:
+    slot: choice-content

@@ -31,6 +31,14 @@ elements:
   - button_to
   only:
   - lc_toggle_to
+root:
+  class: lc-toggle
+  slot: toggle
+modifiers:
+- option: variant
+- option: size
+- option: icon_only
+  name: icon_only
 arguments:
 - name: label
   doc: Its text; or pass a block

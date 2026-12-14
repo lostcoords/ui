@@ -24,25 +24,22 @@ module Lostcoords::Ui
     # an id: or a name:. A nil label is for a row selector the row labels. class: places the label;
     # the input's own attributes, id: and aria: reach the input (Control).
     def lc_checkbox(label, **options, &block)
-      Checkbox.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, variant:, icon:, shape:, input_attributes: }, attributes ]
-      input = { type: "checkbox", name: name, value: value, checked: checked, class: lc_class("lc-checkbox", (shape unless shape == :square)) }
-      lc_choice("checkbox", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, icon: icon, unchecked_value: unchecked_value, &block)
+      Checkbox.parse(options) => [ look, attributes ]
+      lc_choice(Checkbox, look, label, attributes, &block)
     end
 
     def lc_radio(label, **options, &block)
-      Radio.parse(options) => [ { name:, value:, checked:, hint:, error:, variant:, icon:, input_attributes: }, attributes ]
-      input = { type: "radio", name: name, value: value, checked: checked, class: "lc-radio" }
-      lc_choice("radio", label, input, attributes, input_attributes, hint: hint, error: error, variant: variant, icon: icon, &block)
+      Radio.parse(options) => [ look, attributes ]
+      lc_choice(Radio, look, label, attributes, &block)
     end
 
     # A checkbox drawn as a switch. It submits with the form, like a checkbox. bare: is the input
     # alone, for a row that is the label.
     def lc_switch(label, **options)
-      Switch.parse(options) => [ { name:, value:, checked:, unchecked_value:, hint:, error:, bare:, input_attributes: }, attributes ]
-      input = { type: "checkbox", role: "switch", name: name, value: value, checked: checked, class: "lc-switch" }
-      return lc_bare_switch(label, input, attributes, input_attributes, hint, error, unchecked_value) if bare
+      Switch.parse(options) => [ look, attributes ]
+      return lc_bare_switch(label, look, attributes) if look[:bare]
 
-      lc_choice("switch", label, input, attributes, input_attributes, hint: hint, error: error, unchecked_value: unchecked_value)
+      lc_choice(Switch, look, label, attributes)
     end
 
     # lc_fieldset with its checkboxes, radios or switches stacked, or in columns: side by side from sm up.
@@ -55,23 +52,24 @@ module Lostcoords::Ui
 
     private
       # The input alone, with its unchecked value's hidden field: a row that is the label names it.
-      def lc_bare_switch(label, input, attributes, input_attributes, hint, error, unchecked_value)
-        raise ArgumentError, "bare: renders the input alone, which the row around it labels; pass nil as the label, and no hint: or error:" if label || hint || error.present?
+      def lc_bare_switch(label, look, attributes)
+        raise ArgumentError, "bare: renders the input alone, which the row around it labels; pass nil as the label, and no hint: or error:" if label || look[:hint] || look[:error].present?
 
-        input = lc_attributes(input.merge(data: { slot: "switch-input" }), lc_attributes(attributes, input_attributes))
-        hidden = hidden_field_tag(input[:name], unchecked_value, id: nil, disabled: input[:disabled]) if input[:name] && !unchecked_value.nil?
+        input = lc_piece(Switch, :input, look, lc_attributes(attributes, look[:input_attributes]), look.slice(:name, :value, :checked))
+        hidden = hidden_field_tag(input[:name], look[:unchecked_value], id: nil, disabled: input[:disabled]) if input[:name] && !look[:unchecked_value].nil?
         safe_join([ hidden, tag.input(**input) ].compact)
       end
 
-      def lc_choice(slot, label, input, attributes, input_attributes, hint: nil, error: nil, variant: :default, icon: nil, unchecked_value: nil, &block)
-        box, control = lc_control_attributes(attributes, :input, input_attributes)
-        input = lc_attributes(input.merge(data: { slot: "#{slot}-input" }), control)
+      # A native checkbox, radio or switch in its label: the component's input piece is the control.
+      def lc_choice(component, look, label, attributes, &block)
+        box, control = lc_control_attributes(attributes, :input, look[:input_attributes])
+        input = lc_piece(component, :input, look, control, look.slice(:name, :value, :checked))
         lc_label!(label || input.dig(:aria, :label) || input.dig(:aria, :labelledby), :label)
         name = input[:name]
         base = input[:id].presence || ("#{name}_#{input[:value]}".gsub(/[^\w-]+/, "_").delete_suffix("_") if name)
-        hidden = hidden_field_tag(name, unchecked_value, id: nil, disabled: input[:disabled]) if name && !unchecked_value.nil?
+        hidden = hidden_field_tag(name, look[:unchecked_value], id: nil, disabled: input[:disabled]) if name && !look[:unchecked_value].nil?
         content = capture(&block) if block
-        lc_choice_label(slot, label, input, base, hint: hint, errors: Array(error).compact_blank, variant: variant, icon: icon, content: content, **box) do |wired|
+        lc_choice_label(component.name.demodulize.underscore, label, input, base, hint: look[:hint], errors: Array(look[:error]).compact_blank, variant: look.fetch(:variant, :default), icon: look[:icon], content: content, **box) do |wired|
           safe_join([ hidden, tag.input(**wired) ].compact)
         end
       end
@@ -85,17 +83,16 @@ module Lostcoords::Ui
         raise ArgumentError, "variant: :chip is the label alone; it takes no hint:, error: or block" if variant == :chip && (hint.present? || errors.any? || content.present?)
         described = [ ("#{base}-hint" if base && hint.present?), ("#{base}-error" if base && errors.any?) ].compact
         wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) }.compact }
-        control = tag.span(yield(lc_attributes(input, wiring)), data: { slot: "choice-control" })
-        classes = lc_class("lc-choice", (variant unless variant == :default), (:bare unless label))
-        tag.label(**lc_attributes({ class: classes, data: { slot: slot } }, attributes)) do
+        control = tag.span(yield(lc_attributes(input, wiring)), **lc_piece(Choice, :control, {}))
+        tag.label(**lc_root(Choice, { variant: variant, bare: !label }, attributes, { data: { slot: slot } })) do
           next control unless label
 
           body = [
-            tag.span(label, id: ("#{base}-label" if base), data: { slot: "choice-label" }),
+            tag.span(label, **lc_piece(Choice, :label, {}, nil, { id: ("#{base}-label" if base) })),
             *lc_field_messages(base, hint, errors, as: :span),
-            (tag.span(content, data: { slot: "choice-content" }) if content.present?)
+            (tag.span(content, **lc_piece(Choice, :content, {})) if content.present?)
           ].compact
-          safe_join([ control, (lc_icon_badge(icon: icon, size: 8, aria: { hidden: true }) if icon), tag.span(safe_join(body), data: { slot: "choice-body" }) ].compact)
+          safe_join([ control, (lc_icon_badge(icon: icon, size: 8, aria: { hidden: true }) if icon), tag.span(safe_join(body), **lc_piece(Choice, :body, {})) ].compact)
         end
       end
   end

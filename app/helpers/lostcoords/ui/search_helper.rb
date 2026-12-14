@@ -66,13 +66,12 @@ module Lostcoords::Ui
     # One result: a link with an optional icon badge and a line of detail. A block replaces the title
     # and detail.
     def lc_search_result(title, url, **options, &block)
-      SearchResult.parse(options) => [ { detail:, icon:, keywords: }, attributes ]
+      SearchResult.parse(options) => [ { detail:, icon:, keywords: } => look, attributes ]
       lc_label!(url, :url)
       lc_label!(title, :title) unless block
-      defaults = { class: "lc-search-result", data: { slot: "search-result", lc_search_keywords: keywords.presence } }
-      tag.a(**lc_attributes(defaults, attributes, { href: url })) do
-        body = block ? capture(&block) : tag.span(data: { slot: "search-result-text" }) do
-          safe_join([ tag.span(title, data: { slot: "search-result-title" }), tag.span(detail, data: { slot: "search-result-detail" }) ])
+      tag.a(**lc_root(SearchResult, look, attributes, { data: { lc_search_keywords: keywords.presence } }, { href: url })) do
+        body = block ? capture(&block) : tag.span(**lc_piece(SearchResult, :text, look)) do
+          safe_join([ tag.span(title, **lc_piece(SearchResult, :title, look)), tag.span(detail, **lc_piece(SearchResult, :detail, look)) ])
         end
         safe_join([ (lc_icon_badge(icon: icon) if icon), body, lc_icon("arrow-turn-down-left", data: { slot: "search-result-enter" }) ].compact)
       end
@@ -108,9 +107,9 @@ module Lostcoords::Ui
         text = items == :results ? safe_join([ tag.span(data: { slot: "search-result-title" }), tag.span(data: { slot: "search-result-detail" }) ]) : tag.span(data: { slot: "search-result-title" })
         content = safe_join([ lc_icon("clock"), tag.span(text, data: { slot: "search-result-text" }), lc_icon("arrow-turn-down-left", data: { slot: "search-result-enter" }) ])
         row = if items == :results
-          tag.a(content, href: "#", class: "lc-search-result", data: { slot: "search-recent" })
+          tag.a(content, **lc_piece(Search, :recent, {}, nil, { class: "lc-search-result", href: "#" }))
         else
-          tag.button(content, type: "button", class: "lc-search-result", data: { slot: "search-recent" })
+          tag.button(content, **lc_piece(Search, :recent, {}, nil, { class: "lc-search-result", type: "button" }))
         end
         tag.div(hidden: true, role: "group", aria: { labelledby: title_id }, data: { slot: "search-history" }) do
           safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list" }),

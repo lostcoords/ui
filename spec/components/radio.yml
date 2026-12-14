@@ -9,6 +9,12 @@ elements:
 - tags:
   - label
   - input
+pieces:
+  input:
+    class: lc-radio
+    slot: radio-input
+    attrs:
+      type: radio
 arguments:
 - name: label
   doc: As on lc_checkbox

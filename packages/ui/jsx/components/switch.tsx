@@ -8,22 +8,8 @@ import { bareSwitch, choice } from "./choice.tsx"
 
 /** A checkbox drawn as a switch. bare is the input alone, for a row that is the label. */
 export function LcSwitch({ label, ...props }: LcSwitchProps): Html {
-  const [o, rest] = parse("switch", "LcSwitch", props)
-  const input = {
-    type: "checkbox",
-    role: "switch",
-    name: o.name,
-    value: o.value,
-    checked: o.checked,
-    class: "lc-switch",
-  }
-  if (o.bare)
-    return raw(
-      render(bareSwitch(label, input, rest, o.inputAttributes, o.hint, o.error, o.uncheckedValue)),
-    )
-  return choice("switch", label, input, rest, o.inputAttributes, {
-    hint: o.hint,
-    error: o.error,
-    uncheckedValue: o.uncheckedValue,
-  })
+  const [look, rest] = parse("switch", "LcSwitch", props)
+  return look.bare
+    ? raw(render(bareSwitch(label, look, rest)))
+    : choice("switch", look, label, rest)
 }

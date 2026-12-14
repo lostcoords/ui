@@ -35,21 +35,17 @@ module Lostcoords::Ui
     end
 
     private
-      # The classes alone, for a component whose control is an icon button with its own wiring, such as
+      # The root's attributes alone, for a component whose control is an icon button with its own wiring, such as
       # a menu's icon trigger. quiet: stays out of the way until hovered, focused or open.
-      def lc_icon_button_classes(quiet: false, **look)
-        IconButton.parse(look) => [ { size:, icon_size:, shape:, variant:, tone:, elevated: }, _ ]
-        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if elevated && variant == :glass
+      def lc_icon_button_root(look, quiet: false)
+        IconButton.parse(look.slice(:size, :icon_size, :shape, :variant, :tone, :elevated)) => [ look, _ ]
+        raise ArgumentError, "elevated: lifts a button off what is behind it; a glass one already floats" if look[:elevated] && look[:variant] == :glass
 
-        icon_size ||= size
-        classes = lc_class("lc-icon-button", variant, (tone unless tone == :default), size, ("icon-#{icon_size}" unless icon_size == size),
-          (shape unless shape == :round), (:elevated if elevated), (:quiet if quiet))
-        [ classes, (lc_glass_classes(:bar) if variant == :glass) ].compact.join(" ")
+        lc_root(IconButton, look.merge(quiet: quiet), {}, { class: (lc_glass_classes(:bar) if look[:variant] == :glass) })
       end
 
       def lc_icon_button_attributes(label, look, defaults, attributes)
-        classes = lc_icon_button_classes(**look.slice(:size, :icon_size, :shape, :variant, :tone, :elevated))
-        attributes = lc_attributes(defaults.merge(class: classes, aria: { label: label }, data: { slot: "icon-button" }), attributes)
+        attributes = lc_attributes(lc_icon_button_root(look).merge(defaults, aria: { label: label }), attributes)
         raise ArgumentError, "lc_icon_button requires a nonblank accessible label" if label.blank? || attributes.dig(:aria, :label).blank?
 
         attributes

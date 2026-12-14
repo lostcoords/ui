@@ -4,6 +4,7 @@
 import { attributes, lcClass } from "../attributes.ts"
 import type { LcSearchProps } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { pieceAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { t } from "../translate.ts"
@@ -49,18 +50,23 @@ function history(id: string, items: string): Html {
   const results = items === "results"
   const content = [
     <LcIcon name="clock" />,
-    <span data-slot="search-result-text">
-      <span data-slot="search-result-title" />
-      {results ? <span data-slot="search-result-detail" /> : null}
+    <span {...pieceAttrs("search_result", "text", {}, null)}>
+      <span {...pieceAttrs("search_result", "title", {}, null)} />
+      {results ? <span {...pieceAttrs("search_result", "detail", {}, null)} /> : null}
     </span>,
     <LcIcon name="arrow-turn-down-left" data-slot="search-result-enter" />,
   ]
   const row = results ? (
-    <a href="#" class="lc-search-result" data-slot="search-recent">
+    <a {...pieceAttrs("search", "recent", {}, null, { class: "lc-search-result", href: "#" })}>
       {content}
     </a>
   ) : (
-    <button type="button" class="lc-search-result" data-slot="search-recent">
+    <button
+      {...pieceAttrs("search", "recent", {}, null, {
+        class: "lc-search-result",
+        type: "button",
+      })}
+    >
       {content}
     </button>
   )

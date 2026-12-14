@@ -20,6 +20,16 @@ variables:
 elements:
 - tags:
   - span
+root:
+  class: lc-icon-badge
+  slot: icon-badge
+modifiers:
+- option: size
+- option: shape
+  omit: square
+- option: variant
+  omit: default
+- option: tone
 arguments:
 - name: content
   doc: An emoji or a short text; or pass icon:, or a block

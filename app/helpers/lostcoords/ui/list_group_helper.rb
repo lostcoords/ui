@@ -29,15 +29,15 @@ module Lostcoords::Ui
     # A titled group of list rows: the heading, then the block, then an optional footnote. The block
     # holds lc_list_group and anything that belongs with it, such as the form that wraps the rows.
     def lc_list_section(heading, **options, &block)
-      ListSection.parse(options) => [ { footnote:, level: }, attributes ]
+      ListSection.parse(options) => [ { footnote:, level: } => look, attributes ]
       lc_label!(heading, :heading)
 
       heading_id = "#{attributes[:id]}-heading" if attributes[:id]
-      tag.section(**lc_attributes({ class: "lc-list-section", aria: { labelledby: heading_id }, data: { slot: "list-section" } }, attributes)) do
+      tag.section(**lc_root(ListSection, look, attributes, { aria: { labelledby: heading_id } })) do
         safe_join([
-          content_tag("h#{level}", heading, id: heading_id, data: { slot: "list-section-heading" }),
+          content_tag("h#{level}", heading, **lc_piece(ListSection, :heading, look, nil, { id: heading_id })),
           (capture(&block) if block),
-          (tag.p(footnote, data: { slot: "list-section-footnote" }) if footnote.present?)
+          (tag.p(footnote, **lc_piece(ListSection, :footnote, look)) if footnote.present?)
         ].compact)
       end
     end
@@ -59,34 +59,32 @@ module Lostcoords::Ui
     # With a title, the row lays out icon:, the title and subtitle, then the block as its trailing
     # content. Without one, the block is the whole row.
     def lc_list_row(title = nil, **options, &block)
-      ListRow.parse(options) => [ { subtitle:, icon:, href:, link_attributes:, padding:, tone:, collapsible:, open:, as: }, attributes ]
+      ListRow.parse(options) => [ { subtitle:, icon:, href:, link_attributes:, tone:, collapsible:, open:, as: } => look, attributes ]
       raise ArgumentError, "collapsible: is a titled row's disclosure; give it a title, and no href: or as:" if collapsible && (title.blank? || href || as.to_s != "div")
       raise ArgumentError, "open: is for a collapsible row" if open && !collapsible
       raise ArgumentError, "link_attributes: are for a titled row's link; a row with no title is the link, so pass them on the row" if link_attributes.present? && (title.blank? || !href)
       return lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block) if collapsible
-      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, link_attributes: link_attributes, tone: tone, as: as, **lc_attributes({ class: "lc-list-row", data: { slot: "list-row" } }, row), &block) } if title.present?
+      return lc_list_li(attributes) { |row| lc_list_item(title, subtitle: subtitle, icon: icon, link: href, link_attributes: link_attributes, tone: tone, as: as, **lc_root(ListRow, {}, row), &block) } if title.present?
       raise ArgumentError, "a row with no title is the link itself; drop as:" if href && as.to_s != "div"
 
-      classes = lc_class("lc-list-row", (:"padding-#{padding}" unless padding == :md), (tone unless tone == :default))
       lc_list_li(attributes) do |row|
-        content_tag((href ? :a : as), (lc_list_within(false) { capture(&block) } if block), **lc_attributes({ href: href, class: classes, data: { slot: "list-row" } }, row))
+        content_tag((href ? :a : as), (lc_list_within(false) { capture(&block) } if block), **lc_root(ListRow, look, row, { href: href }))
       end
     end
 
     # A row that is one choice: a label around a hidden radio or checkbox. The row shows title,
     # subtitle: and icon:, or the block, then a check while it is chosen.
     def lc_list_choice(title = nil, **options, &block)
-      ListChoice.parse(options) => [ { name:, value:, checked:, disabled:, type:, subtitle:, icon:, input_attributes: }, attributes ]
+      ListChoice.parse(options) => [ { name:, value:, checked:, disabled:, type:, subtitle:, icon: } => look, attributes ]
       lc_label!(name, :name)
       raise ArgumentError, "a list choice needs value:" if value.nil?
       raise ArgumentError, "a list choice takes a title or a block, not both" if title.present? && block
       raise ArgumentError, "a list choice needs a title or a block" unless title.present? || block
 
       lc_list_li(attributes) do |row|
-        input = { type: type, name: name, value: value, checked: checked, disabled: disabled, class: "lc-sr-only" }
         content = block ? lc_list_within(false) { capture(&block) } : lc_list_item_content(title, subtitle, icon)
-        tag.label(**lc_attributes({ class: "lc-list-row lc-list-choice", data: { slot: "list-row" } }, row)) do
-          safe_join([ tag.input(**lc_attributes(input, input_attributes)), content, lc_icon("check", variant: :mini, data: { slot: "list-choice-check" }) ])
+        tag.label(**lc_root(ListRow, {}, row, { class: "lc-list-choice" })) do
+          safe_join([ tag.input(**lc_piece(ListChoice, :input, look, nil, { type: type, name: name, value: value, checked: checked, disabled: disabled, class: "lc-sr-only" })), content, lc_icon("check", variant: :mini, data: { slot: "list-choice-check" }) ])
         end
       end
     end
@@ -94,16 +92,16 @@ module Lostcoords::Ui
     # A form row: a label column, then the block as the control. The row fills and shows the focus
     # ring while a :plain input inside it has focus.
     def lc_list_field(label, **options, &block)
-      ListField.parse(options) => [ { icon:, id:, variant:, as: }, attributes ]
+      ListField.parse(options) => [ { icon:, id:, variant:, as: } => look, attributes ]
       lc_label!(label, :label)
       raise ArgumentError, "id: labels one control; a fieldset is named by its legend" if id && as == :fieldset
 
       inline = as == :span ? :span : :div
       glyph = (icon.is_a?(ActiveSupport::SafeBuffer) ? icon : lc_icon(icon)) if icon.present?
-      text = safe_join([ glyph, tag.span(label, data: { slot: "list-field-text" }) ].compact)
-      label_tag = id ? tag.label(text, for: id, data: { slot: "list-field-label" }) : tag.span(text, aria: { hidden: (true if as == :fieldset) }, data: { slot: "list-field-label" })
+      text = safe_join([ glyph, tag.span(label, **lc_piece(ListField, :text, look)) ].compact)
+      label_tag = id ? tag.label(text, **lc_piece(ListField, :label, look, nil, { for: id })) : tag.span(text, **lc_piece(ListField, :label, look, nil, { aria: { hidden: (true if as == :fieldset) } }))
       lc_list_li(attributes) do |row|
-        grid = content_tag(inline, safe_join([ label_tag, (lc_list_within(false) { capture(&block) } if block) ].compact), data: { slot: "list-field-grid" })
+        grid = content_tag(inline, safe_join([ label_tag, (lc_list_within(false) { capture(&block) } if block) ].compact), **lc_piece(ListField, :grid, look))
         legend = tag.legend(label, class: "lc-sr-only") if as == :fieldset
         classes = [ ("lc-list-row" if variant == :surface), "lc-list-field" ]
         content_tag(as, safe_join([ legend, grid ].compact), **lc_attributes({ class: classes, data: { slot: "list-field" } }, row))
@@ -126,9 +124,8 @@ module Lostcoords::Ui
       # A row that opens: a <details> on the row's surface whose summary is the row's item.
       def lc_list_disclosure(title, subtitle:, icon:, tone:, open:, attributes:, &block)
         chevron = lc_icon("chevron-down", variant: :mini, data: { slot: "collapsible-indicator" })
-        defaults = { class: "lc-list-row lc-list-row--padding-none lc-collapsible", open: open, data: { slot: "list-row" } }
         lc_list_li(attributes) do |row|
-          tag.details(**lc_attributes(defaults, row)) do
+          tag.details(**lc_root(ListRow, { padding: :none }, row, { class: "lc-collapsible", open: open })) do
             safe_join([
               lc_list_item(title, subtitle: subtitle, icon: icon, tone: tone, as: :summary, data: { slot: "collapsible-summary" }) { chevron },
               tag.div((lc_list_within(false) { capture(&block) } if block), data: { slot: "collapsible-content" })

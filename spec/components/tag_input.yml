@@ -20,6 +20,39 @@ elements:
 - tags:
   - div
   - input
+root:
+  class: lc-tag-input
+  slot: tag-input
+pieces:
+  field:
+    class: lc-tag-input-field
+    slot: tag-input-field
+    attrs:
+      type: text
+      autocomplete: 'off'
+      enterkeyhint: enter
+  fallback:
+    class: lc-tag-input-field
+    slot: tag-input-fallback
+    attrs:
+      type: text
+      autocomplete: 'off'
+  tags:
+    slot: tag-input-tags
+  template:
+    slot: tag-input-template
+  status:
+    slot: tag-input-status
+    attrs:
+      role: status
+  tag:
+    slot: tag-input-tag
+  text:
+    slot: tag-input-text
+  remove:
+    slot: tag-input-remove
+    attrs:
+      type: button
 options:
 - name: name
   doc: 'The name every tag submits under, with [] added: "place[tags]" submits place[tags][]

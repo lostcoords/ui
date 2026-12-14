@@ -16,3 +16,8 @@ events:
   detail:
     source: The panel opening
   bubbles: false
+pieces:
+  panel:
+    class: lc-panel
+  host:
+    class: lc-panel-host

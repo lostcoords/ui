@@ -10,6 +10,14 @@ slots:
 elements:
 - tags:
   - section
+root:
+  class: lc-list-section
+  slot: list-section
+pieces:
+  heading:
+    slot: list-section-heading
+  footnote:
+    slot: list-section-footnote
 arguments:
 - name: heading
   doc: The heading over the group

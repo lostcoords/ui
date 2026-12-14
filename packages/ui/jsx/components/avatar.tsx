@@ -2,9 +2,10 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
-import { attributes, flat, lcClass, merge } from "../attributes.ts"
+import { type Attrs, normalizeAttributes } from "../attributes.ts"
 import type { LcAvatarProps } from "../generated/types.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
+import { pieceAttrs, rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 import { lcSize, present } from "../support.tsx"
 
@@ -29,26 +30,13 @@ const filled = (value: unknown) =>
 
 /** A person's mark: name gives the accessible name and the initials; children render anything else. */
 export function LcAvatar({ children, name, ...given }: LcAvatarProps): Html {
-  const [{ initials, src, color, size: sized, ring, as, imageAttributes }, rest] = parse(
-    "avatar",
-    "LcAvatar",
-    given,
-  )
+  const [options, rest] = parse("avatar", "LcAvatar", given)
+  const { initials, src, color, size: sized, as } = options
   const [size, sizeStyle] = lcSize("--lc-avatar-size", sized)
   const style =
     [sizeStyle, color ? `--lc-avatar-bg: ${color}` : null].filter(Boolean).join("; ") || null
-  const defaults = {
-    class: lcClass(
-      "lc-avatar",
-      size === "md" ? null : size,
-      color ? "color" : null,
-      ring ? "ring" : null,
-    ),
-    style,
-    data: { slot: "avatar" },
-  }
-  const label = (merge(defaults, rest).aria as Record<string, unknown> | undefined)?.label
-  const named = filled(label) || filled(name)
+  const named = filled((normalizeAttributes(rest).aria as Attrs | undefined)?.label) || filled(name)
+  if (as === "button" && !named) throw new TypeError('LcAvatar as="button" needs a name')
   const mark =
     children != null
       ? children
@@ -57,38 +45,27 @@ export function LcAvatar({ children, name, ...given }: LcAvatarProps): Html {
     <>
       {present(mark as Child) ? (
         <span
-          {...flat({ aria: { hidden: named ? true : null }, data: { slot: "avatar-initials" } })}
+          {...pieceAttrs("avatar", "initials", options, null, {
+            aria: { hidden: named ? true : null },
+          })}
         >
           {mark as Child}
         </span>
       ) : null}
       {src ? (
         <img
-          {...flat(
-            merge({ alt: "", decoding: "async", data: { slot: "avatar-image" } }, imageAttributes, {
-              src,
-            }),
-          )}
+          {...pieceAttrs("avatar", "image", options, null, { alt: "", decoding: "async" }, { src })}
         />
       ) : null}
     </>
   )
-  if (as === "button") {
-    if (!named) throw new TypeError('LcAvatar as="button" needs a name')
-    return (
-      <button {...attributes({ ...defaults, type: "button", aria: { label: name } }, rest)}>
-        {body}
-      </button>
-    )
-  }
-  return (
-    <span
-      {...attributes(
-        { ...defaults, role: named ? "img" : null, aria: { label: filled(name) ? name : null } },
-        rest,
-      )}
-    >
-      {body}
-    </span>
+  const root = rootAttrs(
+    "avatar",
+    { ...options, size },
+    rest,
+    as === "button"
+      ? { style, type: "button", aria: { label: name } }
+      : { style, role: named ? "img" : null, aria: { label: filled(name) ? name : null } },
   )
+  return as === "button" ? <button {...root}>{body}</button> : <span {...root}>{body}</span>
 }

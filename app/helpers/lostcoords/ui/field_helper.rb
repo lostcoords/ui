@@ -27,7 +27,7 @@ module Lostcoords::Ui
     # A label, a control, a hint and the control's errors. It yields the control's attributes; splat
     # them into the control with `**field`.
     def lc_field(**options, &block)
-      Field.parse(options) => [ { label:, id:, hint:, error:, required:, optional:, size: } => look, attributes ]
+      Field.parse(options) => [ { label:, id:, hint:, error:, required:, optional: } => look, attributes ]
       lc_label!(label, :label)
       lc_label!(id, :id)
       raise ArgumentError, "a field is required or optional, not both" if required && optional
@@ -35,10 +35,10 @@ module Lostcoords::Ui
       errors = Array(error).compact_blank
       descriptions = [ ("#{id}-hint" if hint.present?), ("#{id}-error" if errors.any?) ].compact
       control = { id: id, required: (true if required), aria: { describedby: descriptions.presence&.join(" "), invalid: (true if errors.any?), required: (true if required) } }
-      note = tag.span(lc_t("lostcoords.ui.field.optional"), data: { slot: "field-optional" }) if optional
+      note = tag.span(lc_t("lostcoords.ui.field.optional"), **lc_piece(Field, :optional, look)) if optional
       tag.div(**lc_root(Field, look, attributes, { data: { invalid: (true if errors.any?) } })) do
         safe_join([
-          tag.label(safe_join([ label, note ].compact, " "), id: "#{id}-label", for: id, class: lc_class("lc-label", (size unless size == :md)), data: { slot: "field-label" }),
+          tag.label(safe_join([ label, note ].compact, " "), **lc_piece(Field, :label, look, nil, { id: "#{id}-label", for: id })),
           (lc_within_field(id: id.to_s, label_id: "#{id}-label") { capture(Parts::Field.new(self, id, control), &block) } if block),
           *lc_field_messages(id, hint, errors)
         ].compact)
@@ -48,15 +48,14 @@ module Lostcoords::Ui
     # Names a group of controls that no single label can: toggles, a picker, several inputs. The
     # legend's slot follows the fieldset's.
     def lc_fieldset(**options, &block)
-      Fieldset.parse(options) => [ { legend:, id:, hint:, error:, size:, skip_if: }, attributes ]
+      Fieldset.parse(options) => [ { legend:, id:, hint:, error:, skip_if: } => look, attributes ]
       lc_label!(legend, :legend)
       errors = Array(error).compact_blank
       described = [ ("#{id}-hint" if id && hint.present?), ("#{id}-error" if id && errors.any?) ].compact.presence&.join(" ")
-      defaults = { id: id, class: lc_class("lc-fieldset", (size unless size == :md)), aria: { describedby: described }, data: { slot: "fieldset", invalid: (true if errors.any?), lc_skip_if: skip_if } }
-      fieldset = lc_attributes(defaults, attributes)
+      fieldset = lc_root(Fieldset, look, attributes, { id: id, aria: { describedby: described }, data: { invalid: (true if errors.any?), lc_skip_if: skip_if } })
       tag.fieldset(**fieldset) do
         safe_join([
-          tag.legend(legend, class: lc_class("lc-label", (size unless size == :md)), data: { slot: "#{fieldset.dig(:data, :slot)}-legend" }),
+          tag.legend(legend, **lc_piece(Field, :label, look, nil, { data: { slot: "#{fieldset.dig(:data, :slot)}-legend" } })),
           (capture(&block) if block),
           *lc_field_messages(id, hint, errors)
         ].compact)
@@ -102,8 +101,8 @@ module Lostcoords::Ui
       # from the hint by more than colour; lc_error_summary is what announces a failed form.
       def lc_field_messages(id, hint, errors, as: :p)
         [
-          (content_tag(as, hint, id: ("#{id}-hint" if id), data: { slot: "field-description" }) if hint.present?),
-          (content_tag(as, safe_join([ tag.span(lc_t("lostcoords.ui.field.error_prefix"), class: "lc-sr-only"), safe_join(errors, tag.br) ]), id: ("#{id}-error" if id), data: { slot: "field-error" }) if errors.any?)
+          (content_tag(as, hint, **lc_piece(Field, :hint, {}, nil, { id: ("#{id}-hint" if id) })) if hint.present?),
+          (content_tag(as, safe_join([ tag.span(lc_t("lostcoords.ui.field.error_prefix"), class: "lc-sr-only"), safe_join(errors, tag.br) ]), **lc_piece(Field, :error, {}, nil, { id: ("#{id}-error" if id) })) if errors.any?)
         ].compact
       end
   end

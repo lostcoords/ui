@@ -16,6 +16,19 @@ variables:
 elements:
 - tags:
   - span
+root:
+  class: lc-avatar-stack
+  slot: avatar-stack
+modifiers:
+- option: size
+  omit: md
+- option: overlap
+  when: sm
+  name: overlap-sm
+pieces:
+  row:
+    slot: avatar-stack-row
+    attributes: row_attributes
 arguments:
 - name: block
   doc: Its avatars

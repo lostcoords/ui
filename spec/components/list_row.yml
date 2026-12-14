@@ -14,6 +14,15 @@ elements:
   - div
   - details
   option: as
+root:
+  class: lc-list-row
+  slot: list-row
+modifiers:
+- option: padding
+  prefix: padding
+  omit: md
+- option: tone
+  omit: default
 arguments:
 - name: title
   doc: The row's main line; without one the block is the whole row

@@ -60,6 +60,9 @@ controllers:
 elements:
 - tags:
   - div
+pieces:
+  recent:
+    slot: search-recent
 arguments:
 - name: block
   doc: The groups and results, when they are rendered with the page instead of requested

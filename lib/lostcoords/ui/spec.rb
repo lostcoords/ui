@@ -68,6 +68,8 @@ module Lostcoords::Ui
       end
       component.root = data["root"]
       component.modifiers = Array(data["modifiers"])
+      component.pieces = (data["pieces"] || {}).transform_keys(&:to_sym)
+      component.derived = Array(data["derived"])
       Array(data["arguments"]).each { component.argument(it.fetch("name").to_sym, it.fetch("doc"), only: symbols(it["only"])) }
       Array(data["options"]).each { declare(component, it) }
       Array(data["removed"]).each { component.removed(it.fetch("name").to_sym, it.fetch("instead"), it.fetch("version"), value: removed_value(it["value"])) }

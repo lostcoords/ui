@@ -11,6 +11,7 @@ import type {
   LcIconButtonToProps,
 } from "../generated/types.ts"
 import { type Child, type Html, h } from "../jsx.ts"
+import { rootDefaults } from "../root.ts"
 import { isAttribute, parse } from "../spec.ts"
 import { formButton, lcLabel, linkTo } from "../support.tsx"
 import { glassClasses } from "./glass.tsx"
@@ -56,36 +57,30 @@ export function tooltipSpan(
   )
 }
 
-/** The classes alone, for a component whose control is an icon button with its own wiring. quiet stays out of the way until hovered, focused or open. */
-export function iconButtonClasses(look: Attrs, quiet = false): string {
-  const [{ size, iconSize, shape, variant, tone, elevated }] = parse(
-    "icon_button",
-    "LcIconButton",
-    look,
-  )
-  if (elevated && variant === "glass")
+/** The root's attributes alone, for a component whose control is an icon button with its own wiring. quiet stays out of the way until hovered, focused or open. */
+export function iconButtonRoot(look: Attrs, quiet = false): Attrs {
+  const [options] = parse("icon_button", "LcIconButton", look)
+  if (options.elevated && options.variant === "glass")
     throw new TypeError(
       "LcIconButton: elevated lifts a button off what is behind it; a glass one already floats",
     )
-  const inner = iconSize ?? size
-  const classes = lcClass(
-    "lc-icon-button",
-    variant,
-    tone === "default" ? null : tone,
-    size,
-    inner === size ? null : `icon-${inner}`,
-    shape === "round" ? null : shape,
-    elevated ? "elevated" : null,
-    quiet ? "quiet" : null,
+  return rootDefaults(
+    "icon_button",
+    { ...options, quiet },
+    {
+      class: options.variant === "glass" ? glassClasses("bar") : null,
+    },
   )
-  return [classes, variant === "glass" ? glassClasses("bar") : null].filter(Boolean).join(" ")
 }
 
 function controlAttributes(label: unknown, look: Attrs, defaults: Attrs, attributes: Attrs): Attrs {
   const { size, iconSize, shape, variant, tone, elevated } = look
-  const classes = iconButtonClasses({ size, iconSize, shape, variant, tone, elevated })
   const merged = merge(
-    { ...defaults, class: classes, aria: { label }, data: { slot: "icon-button" } },
+    {
+      ...iconButtonRoot({ size, iconSize, shape, variant, tone, elevated }),
+      ...defaults,
+      aria: { label },
+    },
     attributes,
   )
   if (!filled(label) || !filled((merged.aria as Attrs | undefined)?.label))

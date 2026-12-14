@@ -13,35 +13,65 @@ const named = (component: string) =>
     throw new TypeError(`No component ${component}`)
   })()
 
-/** The classes the options add to the root's, in the order the rows are written (Component#modifier_names). */
-export function modifierNames(component: string, options: Options): string[] {
+/** The classes the options add to the root's, or to a piece's, in the order the rows are written (Component#modifier_names). */
+export function modifierNames(component: string, options: Options, on?: string): string[] {
   const out: string[] = []
   for (const row of named(component).modifiers ?? []) {
+    if (row.on !== on) continue
     const value = options[row.option]
     if (value == null || value === false || value === "") continue
     if (row.omit !== undefined && String(value) === String(row.omit)) continue
     if (row.when !== undefined && String(value) !== String(row.when)) continue
+    if (row.sameAs && String(value) === String(options[row.sameAs])) continue
     const name = row.name ?? (value === true ? row.option : String(value))
     out.push(row.prefix ? `${row.prefix}-${name}` : name)
   }
   return out
 }
 
-/** The root's own attributes from the component's table: its class (then a `class` of the helper's own), data-slot and the helper's other defaults. */
-export function rootDefaults(component: string, options: Options, defaults: Attrs = {}): Attrs {
-  const spec = named(component).root
-  if (!spec) throw new TypeError(`${component} declares no root`)
+/** The attributes of the root, or of a piece (an element inside it the table names under pieces), from the component's table: its class (then a `class` of the helper's own), data-slot and the helper's other defaults. */
+export function pieceDefaults(
+  component: string,
+  piece: string | undefined,
+  options: Options,
+  defaults: Attrs = {},
+): Attrs {
+  const spec = piece ? named(component).pieces?.[piece] : named(component).root
+  if (!spec) throw new TypeError(`${component} declares no ${piece ?? "root"}`)
   const { class: own, data, ...more } = defaults
+  const classes = [
+    spec.class ? lcClass(spec.class, ...modifierNames(component, options, piece)) : null,
+    own,
+  ].filter(Boolean)
   const base: Attrs = {
-    class: [lcClass(spec.class, ...modifierNames(component, options)), own]
-      .filter(Boolean)
-      .join(" "),
+    ...(classes.length ? { class: classes.join(" ") } : {}),
+    ...spec.attrs,
     ...more,
   }
   if (spec.slot || data)
     base.data = { ...(spec.slot ? { slot: spec.slot } : {}), ...((data as Attrs) ?? {}) }
   return base
 }
+
+/** A piece's attributes, ready to spread: its defaults merged with the caller's, which a piece that declares attributes takes from that option. */
+export function pieceAttrs(
+  component: string,
+  piece: string | undefined,
+  options: Options,
+  given: Attrs | null | undefined,
+  defaults?: Attrs,
+  required?: Attrs,
+): Record<string, string> {
+  const own = piece ? named(component).pieces?.[piece]?.attributes : undefined
+  return attributes(
+    pieceDefaults(component, piece, options, defaults),
+    own ? ((options[own] as Attrs | undefined) ?? {}) : (given ?? {}),
+    required,
+  )
+}
+
+export const rootDefaults = (component: string, options: Options, defaults?: Attrs): Attrs =>
+  pieceDefaults(component, undefined, options, defaults)
 
 /** The root's attributes, ready to spread: its defaults merged with the caller's. */
 export const rootAttrs = (
@@ -50,7 +80,7 @@ export const rootAttrs = (
   given: Attrs,
   defaults?: Attrs,
   required?: Attrs,
-): Record<string, string> => attributes(rootDefaults(component, options, defaults), given, required)
+): Record<string, string> => pieceAttrs(component, undefined, options, given, defaults, required)
 
 /** The root element, written from the table: its tag (the as prop, or the element it declares), the root's attributes and the children. */
 export function element(

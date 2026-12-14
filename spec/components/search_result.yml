@@ -12,6 +12,16 @@ slots:
 elements:
 - tags:
   - a
+root:
+  class: lc-search-result
+  slot: search-result
+pieces:
+  text:
+    slot: search-result-text
+  title:
+    slot: search-result-title
+  detail:
+    slot: search-result-detail
 arguments:
 - name: title
   doc: The result's main line

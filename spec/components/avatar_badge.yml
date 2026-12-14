@@ -12,6 +12,14 @@ elements:
 - tags:
   - span
   option: as
+root:
+  class: lc-avatar-badge
+  slot: avatar-badge
+modifiers:
+- option: size
+- option: control
+derived:
+- control
 arguments:
 - name: icon
   doc: A Heroicon name

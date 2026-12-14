@@ -62,16 +62,20 @@ module Lostcoords::Ui
         [ root, *modifiers.flatten.compact.map { |modifier| "#{root}--#{modifier.to_s.dasherize}" } ].join(" ")
       end
 
-      # The root's attributes from the component's table (its root: and modifiers: in spec/components):
-      # the class, the root class and what its options add, then the data-slot, with extra defaults
-      # (a class: of the helper's own goes after the modifiers) and the caller's attributes merged as in lc_attributes.
-      def lc_root(component, options, attributes, defaults = {}, required = nil)
-        root = component.root
-        classes = [ lc_class(root.fetch("class"), *component.modifier_names(options)), *Array(defaults[:class]).flatten.compact_blank ].join(" ")
-        slot = root["slot"] && { slot: root["slot"] }
-        base = { class: classes }.merge(defaults.except(:class)).merge(slot ? { data: slot.merge(defaults[:data] || {}) } : {})
-        lc_attributes(base, attributes, required)
+      # The attributes of the root, or of a piece (an element inside it the table names under pieces:), from
+      # the component's table: the class, its class and what the options add on it, then the data-slot, with
+      # extra defaults (a class: of the helper's own goes after the modifiers) and the caller's attributes
+      # merged as in lc_attributes. A piece that declares attributes: takes that option's hash as the caller's.
+      def lc_piece(component, piece, options, attributes = nil, defaults = {}, required = nil)
+        row = piece ? component.pieces.fetch(piece) : component.root
+        attributes = options[row["attributes"].to_sym] if row["attributes"]
+        classes = [ (lc_class(row["class"], *component.modifier_names(options, piece)) if row["class"]), *Array(defaults[:class]).flatten.compact_blank ].compact.join(" ")
+        slot = row["slot"] && { slot: row["slot"] }
+        base = { class: classes.presence }.compact.merge(row["attrs"]&.deep_symbolize_keys || {}).merge(defaults.except(:class)).merge(slot ? { data: slot.merge(defaults[:data] || {}) } : {})
+        lc_attributes(base, attributes || {}, required)
       end
+
+      def lc_root(component, options, attributes, defaults = {}, required = nil) = lc_piece(component, nil, options, attributes, defaults, required)
 
       # The component's root element, written from its table: its tag (the as: option, or the element
       # it declares), lc_root's attributes and the content.

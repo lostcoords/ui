@@ -14,7 +14,7 @@ import { collect, lcLabel, part, present, scoped } from "../support.tsx"
 import { t } from "../translate.ts"
 import { LcButton } from "./button.tsx"
 import { LcIcon } from "./icon.tsx"
-import { iconButtonClasses } from "./icon_button.tsx"
+import { iconButtonRoot } from "./icon_button.tsx"
 import { sheetDialog, sheetParts } from "./sheet.tsx"
 
 /** What LcDialog collects: Footer, Close, and Trigger for your own opener. */
@@ -173,19 +173,12 @@ function Dialog({ children, ...props }: LcDialogProps): Html {
       )
     else {
       const glyph = trigger instanceof Html ? trigger : <LcIcon name={icon as string} />
-      const classes = iconButtonClasses(
+      const look = iconButtonRoot(
         { size: triggerSize, variant: triggerVariant },
         triggerVariant == null,
       )
       opener = (
-        <button
-          {...flat(
-            merge(
-              { type: "button", class: classes, aria: { label }, data: { slot: "icon-button" } },
-              wiring,
-            ),
-          )}
-        >
+        <button {...flat(merge({ ...look, type: "button", aria: { label } }, wiring))}>
           {glyph}
         </button>
       )

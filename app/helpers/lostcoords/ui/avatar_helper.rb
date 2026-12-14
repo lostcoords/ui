@@ -20,40 +20,34 @@ module Lostcoords::Ui
     # anything else, such as an emoji. Without color: the fill is --lc-avatar-bg (--primary-soft by
     # default) with its own ink.
     def lc_avatar(name = nil, **options, &block)
-      Avatar.parse(options) => [ { initials:, src:, color:, size:, ring:, as:, image_attributes: }, attributes ]
+      Avatar.parse(options) => [ { initials:, src:, color:, size:, as: } => look, attributes ]
       size, style = lc_size("--lc-avatar-size", size)
       style = [ style, ("--lc-avatar-bg: #{color}" if color) ].compact.join("; ").presence
-      defaults = { class: lc_class("lc-avatar", (size unless size == :md), (:color if color), (:ring if ring)), style: style, data: { slot: "avatar" } }
-      named = lc_attributes(defaults, attributes).dig(:aria, :label).present? || name.present?
+      named = lc_normalize_attributes(attributes).dig(:aria, :label).present? || name.present?
+      raise ArgumentError, "an avatar button needs a name" if as == :button && !named
+
+      root = as == :button ? { type: "button", aria: { label: name } } : { role: ("img" if named), aria: { label: name.presence } }
       mark = block ? capture(&block) : (initials || (lc_avatar_initials(name) unless src.present? && name.blank?))
       content = safe_join([
-        (tag.span(mark, aria: { hidden: (true if named) }, data: { slot: "avatar-initials" }) if mark.present?),
-        (tag.img(**lc_attributes({ alt: "", decoding: "async", data: { slot: "avatar-image" } }, image_attributes, { src: src })) if src)
+        (tag.span(mark, **lc_piece(Avatar, :initials, look, nil, { aria: { hidden: (true if named) } })) if mark.present?),
+        (tag.img(**lc_piece(Avatar, :image, look, nil, { alt: "", decoding: "async" }, { src: src })) if src)
       ].compact)
-      if as == :button
-        raise ArgumentError, "an avatar button needs a name" unless named
-
-        return tag.button(content, **lc_attributes(defaults.merge(type: "button", aria: { label: name }), attributes))
-      end
-      tag.span(content, **lc_attributes(defaults.merge(role: ("img" if named), aria: { label: name.presence }), attributes))
+      content_tag(as == :button ? :button : :span, content, **lc_root(Avatar, look.merge(size: size), attributes, { style: style, **root }))
     end
 
     # Overlapping avatars, pinned to one size, so avatars rendered at another size still line up.
     def lc_avatar_stack(**options, &block)
-      AvatarStack.parse(options) => [ { size:, overlap:, label:, row_attributes: }, attributes ]
+      AvatarStack.parse(options) => [ { size:, label: } => look, attributes ]
       size, style = lc_size("--lc-avatar-size", size)
-      defaults = { class: lc_class("lc-avatar-stack", (size unless size == :md), (:"overlap-sm" if overlap == :sm)), style: style, data: { slot: "avatar-stack" } }
-      attributes = lc_attributes(defaults.merge(aria: { label: label }), attributes)
+      attributes = lc_root(AvatarStack, look.merge(size: size), attributes, { style: style, aria: { label: label } })
       attributes[:role] ||= "group" if attributes.dig(:aria, :label).present?
-      tag.span(**attributes) do
-        tag.span(**lc_attributes({ data: { slot: "avatar-stack-row" } }, row_attributes), &block)
-      end
+      tag.span(**attributes) { tag.span(**lc_piece(AvatarStack, :row, look), &block) }
     end
 
     # A round badge on an avatar's bottom corner. Render it after the avatar inside a `relative` wrapper.
     # Inside menu.trigger, splat the yielded attributes into an as: :button badge.
     def lc_avatar_badge(icon, **options)
-      AvatarBadge.parse(options) => [ { label:, as:, size: }, attributes ]
+      AvatarBadge.parse(options) => [ { label:, as:, size: } => look, attributes ]
       control = as != :span
       size ||= control ? :md : :sm
       raise ArgumentError, "a #{as} badge is a 44px control; use size: :md" if control && size != :md
@@ -61,14 +55,14 @@ module Lostcoords::Ui
       raise ArgumentError, "as: :label needs for:" if as == :label && attributes[:for].blank?
 
       glyph = lc_icon(icon, variant: (size == :sm ? :mini : :outline))
-      defaults = { class: lc_class("lc-avatar-badge", size, (:control if control)), data: { slot: "avatar-badge" } }
+      root = ->(**more) { lc_root(AvatarBadge, look.merge(size: size, control: control), attributes, more) }
       case as
       when :button
-        tag.button(glyph, **lc_attributes(defaults.merge(type: "button", aria: { label: label }), attributes))
+        tag.button(glyph, **root.(type: "button", aria: { label: label }))
       when :label
-        tag.label(safe_join([ glyph, tag.span(label, class: "lc-sr-only") ]), **lc_attributes(defaults.merge(title: label), attributes))
+        tag.label(safe_join([ glyph, tag.span(label, class: "lc-sr-only") ]), **root.(title: label))
       else
-        tag.span(glyph, **lc_attributes(defaults.merge(aria: (label ? { label: label } : { hidden: true }), role: ("img" if label)), attributes))
+        tag.span(glyph, **root.(aria: (label ? { label: label } : { hidden: true }), role: ("img" if label)))
       end
     end
 

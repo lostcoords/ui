@@ -8,6 +8,9 @@ slots:
 elements:
 - tags:
   - label
+pieces:
+  input:
+    attributes: input_attributes
 arguments:
 - name: title
   doc: The row's main line; or pass a block

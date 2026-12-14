@@ -3,7 +3,7 @@
 import { expect, test } from "bun:test"
 import { classNames, flat, lcClass, merge, normalizeAttributes } from "./attributes.ts"
 import { normalize } from "./normalize.ts"
-import { element, modifierNames, rootAttrs, rootDefaults } from "./root.ts"
+import { element, modifierNames, pieceAttrs, rootAttrs, rootDefaults } from "./root.ts"
 import { connectLocale, locale, t } from "./translate.ts"
 
 test("classNames: strings, lists, hashes and blanks, each class once", () => {
@@ -188,6 +188,24 @@ test("root: modifiers, defaults, the element and the refusals", () => {
   expect(modifierNames("separator", { orientation: "horizontal" })).toEqual([])
   expect(modifierNames("card", { padding: "lg" })).toEqual(["padding-lg"])
   expect(modifierNames("card", { padding: "md" })).toEqual([])
+  expect(modifierNames("icon_button", { size: "sm", iconSize: "lg" })).toEqual(["sm", "icon-lg"])
+  expect(modifierNames("icon_button", { size: "sm", iconSize: "sm" })).toEqual(["sm"])
+  expect(modifierNames("table", { padding: "sm", variant: "framed" }, "table")).toEqual([
+    "padding-sm",
+  ])
+  expect(modifierNames("table", { padding: "sm", variant: "framed" }, "scroll")).toEqual(["framed"])
+  expect(modifierNames("table", { padding: "sm", variant: "framed" })).toEqual([])
+  expect(pieceAttrs("tag_input", "field", {}, { id: "x" })).toMatchObject({
+    class: "lc-tag-input-field",
+    type: "text",
+    "data-slot": "tag-input-field",
+    id: "x",
+  })
+  expect(pieceAttrs("meter", "bar", { barAttributes: { id: "b" } }, null)).toMatchObject({
+    "data-slot": "meter-bar",
+    id: "b",
+  })
+  expect(() => pieceAttrs("meter", "nope", {}, null)).toThrow("meter declares no nope")
   expect(() => modifierNames("nope", {})).toThrow("No component nope")
   expect(rootDefaults("button", {}, { class: "own", type: "button" })).toMatchObject({
     class: "lc-button own",

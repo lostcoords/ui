@@ -5,8 +5,8 @@
 import { type Attrs, attributes, merge } from "../attributes.ts"
 import type { LcProgressProps } from "../generated/types.ts"
 import { type Child, type Html, h, render } from "../jsx.ts"
-import { rootDefaults } from "../root.ts"
-import { parse } from "../spec.ts"
+import { pieceAttrs, rootAttrs } from "../root.ts"
+import { type Options, parse } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 
 const blank = (value: unknown) => value == null || value === false || value === ""
@@ -22,36 +22,39 @@ export function gaugeText(valueText: unknown, percent: number | null): string | 
 const strip = (label: unknown) =>
   (label instanceof Object ? render(label as Child) : String(label ?? "")).replace(/<[^>]*>/g, "")
 
-/** The label and the value on one line, and the bar under them, named by the label's text. */
+/** The label and the value on one line, and the bar under them, named by the label's text. The pieces are the table's. */
 export function gauge(
-  kind: string,
+  component: string,
+  options: Options,
   label: Child,
   text: string | null,
   root: Attrs,
-  parts: Record<string, string>,
   bar: Attrs,
-  labelAttributes: Attrs | null,
   wrap?: (control: Html) => Child,
 ): Html {
   const line = [
-    labelAttributes ? (
-      <span {...attributes({ data: { slot: parts.label } }, labelAttributes)}>{label}</span>
-    ) : null,
-    text ? <span data-slot={parts.value}>{text}</span> : null,
+    options.hideLabel ? null : (
+      <span {...pieceAttrs(component, "label", options, null)}>{label}</span>
+    ),
+    text ? <span {...pieceAttrs(component, "value", options, null)}>{text}</span> : null,
   ].filter(Boolean)
   const header = line.length ? (
-    <div aria-hidden="true" data-slot={parts.header}>
+    <div {...pieceAttrs(component, "header", options, null, { aria: { hidden: true } })}>
       {line}
     </div>
   ) : null
-  const control = h(kind, attributes({ aria: { label: strip(label) } }, bar), text)
+  const control = h(
+    component,
+    pieceAttrs(component, "bar", options, null, merge({ aria: { label: strip(label) } }, bar)),
+    text,
+  )
   return <div {...attributes({}, root)}>{[header, wrap ? wrap(control) : control]}</div>
 }
 
 /** A native <progress> under its label; without a value it is indeterminate. */
 export function LcProgress(props: LcProgressProps): Html {
   const [options, rest] = parse("progress", "LcProgress", props)
-  const { label, value, max, valueText, hideLabel, labelAttributes, barAttributes } = options
+  const { label, value, max, valueText } = options
   lcLabel(label, "LcProgress label")
   if (!(max > 0)) throw new TypeError("LcProgress: max must be positive")
   const text = gaugeText(valueText, value == null ? null : (clamp(value, 0, max) * 100) / max)
@@ -59,19 +62,20 @@ export function LcProgress(props: LcProgressProps): Html {
     value: value == null ? null : clamp(value, 0, max),
     max,
     aria: { valuetext: blank(valueText) ? null : text },
-    data: { slot: "progress-bar" },
   }
-  const root = merge(rootDefaults("progress", options), rest)
-  const parts = { header: "progress-header", label: "progress-label", value: "progress-value" }
-  const sweep = value == null ? <span aria-hidden="true" data-slot="progress-sweep" /> : null
+  const sweep =
+    value == null ? (
+      <span {...pieceAttrs("progress", "sweep", options, null, { aria: { hidden: true } })} />
+    ) : null
   return gauge(
     "progress",
+    options,
     label,
     text,
-    root,
-    parts,
-    merge(bar, barAttributes),
-    hideLabel ? null : (labelAttributes ?? {}),
-    (control) => <span data-slot="progress-track">{[control, sweep]}</span>,
+    rootAttrs("progress", options, rest),
+    bar,
+    (control) => (
+      <span {...pieceAttrs("progress", "track", options, null)}>{[control, sweep]}</span>
+    ),
   )
 }

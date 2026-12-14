@@ -9,6 +9,12 @@ slots:
 elements:
 - tags:
   - fieldset
+root:
+  class: lc-fieldset
+  slot: fieldset
+modifiers:
+- option: size
+  omit: md
 arguments:
 - name: block
   doc: The controls it names

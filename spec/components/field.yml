@@ -21,6 +21,19 @@ root:
 modifiers:
 - option: size
   omit: md
+  'on': label
+- option: size
+  omit: md
+pieces:
+  label:
+    class: lc-label
+    slot: field-label
+  optional:
+    slot: field-optional
+  hint:
+    slot: field-description
+  error:
+    slot: field-error
 options:
 - name: label
   doc: The label

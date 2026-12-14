@@ -107,7 +107,7 @@ module Lostcoords::Ui
 
       # A root's slot is written in its component's table (root: in spec/components), the rest in code.
       def slots
-        (Component.all.filter_map { it.root&.dig("slot") } + ruby.scan(/slot: "([a-z][\w-]*)"/) + css.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/) + javascript.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/)).flatten.uniq.sort
+        (Component.all.flat_map { |component| component.marks.filter_map { it["slot"] } } + ruby.scan(/slot: "([a-z][\w-]*)"/) + css.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/) + javascript.scan(/\[data-slot[~^]?="?([a-z][\w-]*)"?\]/)).flatten.uniq.sort
       end
 
       # A family of variables, named in code with ${…} or in prose with <…> after the stem, is the

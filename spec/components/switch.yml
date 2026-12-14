@@ -14,6 +14,13 @@ elements:
 - tags:
   - label
   - input
+pieces:
+  input:
+    class: lc-switch
+    slot: switch-input
+    attrs:
+      type: checkbox
+      role: switch
 arguments:
 - name: label
   doc: 'The label''s text; nil renders the control in a label that is only its hit

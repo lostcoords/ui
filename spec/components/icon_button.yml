@@ -40,6 +40,23 @@ elements:
   - button_to
   only:
   - lc_icon_button_to
+root:
+  class: lc-icon-button
+  slot: icon-button
+modifiers:
+- option: variant
+- option: tone
+  omit: default
+- option: size
+- option: icon_size
+  prefix: icon
+  same_as: size
+- option: shape
+  omit: round
+- option: elevated
+- option: quiet
+derived:
+- quiet
 arguments:
 - name: label
   doc: Its accessible name

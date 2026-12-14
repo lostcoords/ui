@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, flat, lcClass, merge, normalizeAttributes } from "../attributes.ts"
+import { type Attrs, attributes, merge, normalizeAttributes } from "../attributes.ts"
 import type { LcToggleProps, LcToggleToProps } from "../generated/types.ts"
 import { type Child, Html, h } from "../jsx.ts"
+import { rootDefaults } from "../root.ts"
 import { parse } from "../spec.ts"
 import { formButton, linkTo, toJson } from "../support.tsx"
 import { type IconName, LcIcon } from "./icon.tsx"
@@ -55,10 +56,8 @@ export function toggleLink(
 
 /** A chip that is on or off: a button that flips its own aria-pressed, or a link. */
 export function LcToggle({ children, label, ...props }: LcToggleProps): Html {
-  const [
-    { pressed, variant, size, href, current, icon, iconOnly, tooltip, buttonAttributes },
-    rest,
-  ] = parse("toggle", "LcToggle", props)
+  const [options, rest] = parse("toggle", "LcToggle", props)
+  const { pressed, href, current, icon, iconOnly, tooltip, buttonAttributes } = options
   const [outer, own] = outerAndControl("toggle", "LcToggle", tooltip, rest, buttonAttributes)
   if (current != null && !href)
     throw new TypeError("LcToggle: current marks a link; a button toggle takes pressed")
@@ -66,10 +65,7 @@ export function LcToggle({ children, label, ...props }: LcToggleProps): Html {
     throw new TypeError("LcToggle: pressed marks a button; a link toggle takes current")
 
   const content = toggleContent(label, icon, iconOnly, children, children !== undefined)
-  const defaults: Attrs = {
-    class: lcClass("lc-toggle", variant, size, iconOnly ? "icon_only" : null),
-    data: { slot: "toggle" },
-  }
+  const defaults = rootDefaults("toggle", options)
   return wrapped(label, tooltip, outer, (tip) => {
     const attrs = merge(own, tip)
     const aria = (normalizeAttributes(attrs).aria ?? {}) as Attrs
@@ -90,21 +86,15 @@ export function LcToggle({ children, label, ...props }: LcToggleProps): Html {
 
 /** A chip that is on or off on the server: a button_to whose press submits. The chip flips as the form submits and flips back if the request fails. */
 export function LcToggleTo({ children, label, url, ...props }: LcToggleToProps): Html {
-  const [
-    { pressed, variant, size, icon, iconOnly, tooltip, formAttributes, buttonAttributes },
-    rest,
-  ] = parse("toggle", "LcToggleTo", props)
+  const [options, rest] = parse("toggle", "LcToggleTo", props)
+  const { pressed, icon, iconOnly, tooltip, formAttributes, buttonAttributes } = options
   const [outer, own] = outerAndControl("toggle", "LcToggleTo", tooltip, rest, buttonAttributes)
   if (blank(url)) throw new TypeError("LcToggleTo needs a url")
   if ("pressed" in ((normalizeAttributes(rest).aria ?? {}) as Attrs))
     throw new TypeError("LcToggleTo: pressed is the server's state; it sets aria-pressed itself")
 
   const content = toggleContent(label, icon, iconOnly, children, children !== undefined)
-  const defaults: Attrs = {
-    class: lcClass("lc-toggle", variant, size, iconOnly ? "icon_only" : null),
-    aria: { pressed: Boolean(pressed) },
-    data: { slot: "toggle" },
-  }
+  const defaults = rootDefaults("toggle", options, { aria: { pressed: Boolean(pressed) } })
   const flip = { ":scope > button": { "aria-pressed": String(!pressed) } }
   const form = merge({ class: "lc-button-form" }, formAttributes, {
     data: { lc_optimistic: toJson(flip) },

@@ -20,6 +20,26 @@ variables:
 elements:
 - tags:
   - div
+root:
+  class: lc-meter
+  slot: meter
+modifiers:
+- option: graded
+- option: size
+  omit: md
+derived:
+- graded
+pieces:
+  header:
+    slot: meter-header
+  label:
+    slot: meter-label
+    attributes: label_attributes
+  value:
+    slot: meter-value
+  bar:
+    slot: meter-bar
+    attributes: bar_attributes
 options:
 - name: label
   doc: Names the gauge, above it, and to a screen reader

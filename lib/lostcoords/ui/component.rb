@@ -105,9 +105,14 @@ module Lostcoords::Ui
     def cases_required? = needs == "markup" || cases == "required"
     attr_reader :helpers, :options, :arguments, :removals, :keyboard, :elements, :events
 
-    # The root element's class and data-slot, and the modifier classes its options add (spec/components'
-    # root: and modifiers:, read by lc_root; TypeScript reads the same rows).
-    attr_accessor :root, :modifiers
+    # The root element's class and data-slot, the modifier classes its options add, the elements inside it
+    # that carry their own class, slot or attributes option, and the names a helper derives from its
+    # options and passes to the modifiers (spec/components' root:, modifiers:, pieces: and derived:, read
+    # by lc_root and lc_piece; TypeScript reads the same rows).
+    attr_accessor :root, :modifiers, :pieces, :derived
+
+    # The root's table row and each piece's: the elements whose class and slot the table writes.
+    def marks = [ root, *pieces.values ].compact
 
     # Every name the component publishes, by kind; its events are the ones it declares with event.
     def surface = @surface.merge(events: @events.map(&:name).sort)
@@ -117,6 +122,8 @@ module Lostcoords::Ui
       @options, @arguments, @removals, @keyboard, @aria, @elements, @events = Array.new(7) { [] }
       @pattern = @options_for = @element_for = @needs = @cases = @renderers = @root = nil
       @modifiers = []
+      @pieces = {}
+      @derived = []
       component
     end
 
@@ -168,12 +175,16 @@ module Lostcoords::Ui
     # The modifiers the options add to the root's class, in the order the rows are written. A row names
     # an option and, as it needs, omit: (the value that adds nothing), when: (the only value that adds
     # one), prefix: and name: (what the class is called instead of the value). A flag adds its option's name.
-    def modifier_names(options)
+    # A row names an option or a derived: name the helper passes in options, and on: the piece it is for (none: the root).
+    def modifier_names(options, on = nil)
       modifiers.filter_map do |row|
+        next unless row["on"]&.to_sym == on
+
         value = options[row.fetch("option").to_sym]
         next if value.nil? || value == false || value.to_s.empty?
         next if row.key?("omit") && value.to_s == row["omit"].to_s
         next if row.key?("when") && value.to_s != row["when"].to_s
+        next if row["same_as"] && value.to_s == options[row["same_as"].to_sym].to_s
 
         name = row["name"] || (value == true ? row["option"] : value)
         row["prefix"] ? "#{row['prefix']}-#{name}" : name

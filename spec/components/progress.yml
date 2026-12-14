@@ -30,6 +30,21 @@ modifiers:
   omit: default
 - option: size
   omit: md
+pieces:
+  header:
+    slot: progress-header
+  label:
+    slot: progress-label
+    attributes: label_attributes
+  value:
+    slot: progress-value
+  bar:
+    slot: progress-bar
+    attributes: bar_attributes
+  track:
+    slot: progress-track
+  sweep:
+    slot: progress-sweep
 options:
 - name: label
   doc: Names the bar, above it, and to a screen reader

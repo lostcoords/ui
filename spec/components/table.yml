@@ -56,6 +56,38 @@ elements:
   - actions
 host:
 - lc_table
+modifiers:
+- option: padding
+  prefix: padding
+  omit: md
+  'on': table
+- option: variant
+  when: framed
+  'on': scroll
+pieces:
+  table:
+    class: lc-table
+    slot: table
+    attributes: table_attributes
+  scroll:
+    class: lc-table-scroll
+    slot: table-scroll
+    attrs:
+      role: region
+      tabindex: 0
+  bar:
+    class: lc-table-bar
+    slot: table-bar
+    attrs:
+      role: group
+  count:
+    slot: table-count
+  status:
+    slot: table-status
+    attrs:
+      role: status
+  selection:
+    slot: table-selection
 arguments:
 - name: block
   doc: The table's rows, with the parts for sort links, row selection and the actions

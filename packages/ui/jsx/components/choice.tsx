@@ -1,8 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, flat, lcClass, merge } from "../attributes.ts"
+import { type Attrs, flat, merge } from "../attributes.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
+import { pieceAttrs, pieceDefaults, rootAttrs } from "../root.ts"
+import type { Options } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { controlAttributes, fieldMessages, messages } from "./field.tsx"
 import type { IconName } from "./icon.tsx"
@@ -13,51 +15,39 @@ export const hiddenField = (name: unknown, value: unknown, disabled?: unknown): 
   <input {...flat({ type: "hidden", name, value, disabled: disabled ? true : null })} />
 )
 
-type Choice = {
-  hint?: Child
-  error?: unknown
-  variant?: string
-  icon?: string | null
-  uncheckedValue?: unknown
-}
-
 /** The input alone, with its unchecked value's hidden field: a row that is the label names it. */
-export function bareSwitch(
-  label: unknown,
-  input: Attrs,
-  attributes: Attrs,
-  inputAttributes: Attrs,
-  hint: unknown,
-  error: unknown,
-  uncheckedValue: unknown,
-): Child {
-  if (label || hint || messages(error).length)
+export function bareSwitch(label: unknown, look: Options, attributes: Attrs): Child {
+  if (label || look.hint || messages(look.error).length)
     throw new TypeError(
       "bare renders the input alone, which the row around it labels; pass a null label, and no hint or error",
     )
   const merged = merge(
-    { ...input, data: { slot: "switch-input" } },
-    merge(attributes, inputAttributes),
+    pieceDefaults("switch", "input", look, inputDefaults(look)),
+    merge(attributes, look.inputAttributes),
   )
   const hidden =
-    merged.name && uncheckedValue != null
-      ? hiddenField(merged.name, uncheckedValue, merged.disabled)
+    merged.name && look.uncheckedValue != null
+      ? hiddenField(merged.name, look.uncheckedValue, merged.disabled)
       : null
   return [hidden, <input {...flat(merged)} />]
 }
 
-/** A native checkbox, radio or switch in its label, wired to its hint and errors. */
+const inputDefaults = (look: Options): Attrs => ({
+  name: look.name,
+  value: look.value,
+  checked: look.checked,
+})
+
+/** A native checkbox, radio or switch in its label, wired to its hint and errors: the component's input piece is the control. */
 export function choice(
-  slot: string,
+  component: string,
+  look: Options,
   label: Child,
-  input: Attrs,
   attrs: Attrs,
-  inputAttributes: Attrs,
-  options: Choice,
   content?: Child,
 ): Html {
-  const [box, control] = controlAttributes(attrs, "input", inputAttributes)
-  const merged = merge({ ...input, data: { slot: `${slot}-input` } }, control)
+  const [box, control] = controlAttributes(attrs, "input", look.inputAttributes)
+  const merged = merge(pieceDefaults(component, "input", look, inputDefaults(look)), control)
   const aria = (merged.aria ?? {}) as Attrs
   lcLabel(label ?? aria.label ?? aria.labelledby, "label")
   const name = merged.name
@@ -65,20 +55,20 @@ export function choice(
     (merged.id as string | undefined) ||
     (name ? `${name}_${merged.value}`.replace(/[^\w-]+/g, "_").replace(/_$/, "") : null)
   const hidden =
-    name && options.uncheckedValue != null
-      ? hiddenField(name, options.uncheckedValue, merged.disabled)
+    name && look.uncheckedValue != null
+      ? hiddenField(name, look.uncheckedValue, merged.disabled)
       : null
   const present = content != null && content !== false && String(content).trim() !== ""
   return choiceLabel(
-    slot,
+    component,
     label,
     merged,
     base,
     {
-      hint: options.hint,
-      errors: messages(options.error),
-      variant: options.variant ?? "default",
-      icon: options.icon ?? null,
+      hint: look.hint,
+      errors: messages(look.error),
+      variant: look.variant ?? "default",
+      icon: look.icon ?? null,
       content: present ? content : null,
     },
     box,
@@ -120,24 +110,23 @@ export function choiceLabel(
       invalid: errors.length ? true : null,
     },
   }
-  const control = <span data-slot="choice-control">{render(merge(input, wiring))}</span>
-  const classes = lcClass(
-    "lc-choice",
-    variant === "default" ? null : variant,
-    label ? null : "bare",
+  const control = (
+    <span {...pieceAttrs("choice", "control", {}, null)}>{render(merge(input, wiring))}</span>
   )
   return (
-    <label {...attributes({ class: classes, data: { slot } }, attrs)}>
+    <label {...rootAttrs("choice", { variant, bare: !label }, attrs, { data: { slot } })}>
       {label ? (
         <>
           {control}
           {icon ? <LcIconBadge icon={icon as IconName} size={8} aria={{ hidden: true }} /> : null}
-          <span data-slot="choice-body">
-            <span id={base ? `${base}-label` : null} data-slot="choice-label">
+          <span {...pieceAttrs("choice", "body", {}, null)}>
+            <span
+              {...pieceAttrs("choice", "label", {}, null, { id: base ? `${base}-label` : null })}
+            >
               {label}
             </span>
             {fieldMessages(base, hint, errors, "span")}
-            {content ? <span data-slot="choice-content">{content}</span> : null}
+            {content ? <span {...pieceAttrs("choice", "content", {}, null)}>{content}</span> : null}
           </span>
         </>
       ) : (

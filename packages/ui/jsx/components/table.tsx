@@ -1,7 +1,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, lcClass, merge } from "../attributes.ts"
+import { type Attrs, attributes, merge } from "../attributes.ts"
 import type {
   LcTableActionsProps,
   LcTableProps,
@@ -11,6 +11,7 @@ import type {
 } from "../generated/types.ts"
 import { type Host, hostOf, type Query } from "../host.ts"
 import { type Child, Fragment, type Html, h, nothing, raw, render } from "../jsx.ts"
+import { pieceAttrs, pieceDefaults } from "../root.ts"
 import { parse } from "../spec.ts"
 import { formWith, hiddenFieldTag, lcLabel, parameterize, scoped } from "../support.tsx"
 import { locale, t } from "../translate.ts"
@@ -180,28 +181,19 @@ class TableBuilder {
  * links read the page's path and query from the host prop (see host.ts).
  */
 function Table({ children, host, ...props }: LcTableProps & { host?: Host }): Html {
-  const [
-    {
-      label,
-      scroll,
-      variant,
-      padding,
-      tableAttributes: given,
-      sortParam,
-      directionParam,
-      pageParam,
-      selectName,
-    },
-    rest,
-  ] = parse("table", "LcTable", props)
+  const [look, rest] = parse("table", "LcTable", props)
+  const {
+    label,
+    scroll,
+    variant,
+    tableAttributes: given,
+    sortParam,
+    directionParam,
+    pageParam,
+    selectName,
+  } = look
   const attrs = merge({}, rest)
-  const tableAttributes = merge(
-    {
-      class: lcClass("lc-table", padding === "md" ? null : `padding-${padding}`),
-      data: { slot: "table" },
-    },
-    given,
-  )
+  const tableAttributes = merge(pieceDefaults("table", "table", look), given)
   const aria = (attrs.aria ?? {}) as Attrs
   const labelledby = scroll ? aria.labelledby : null
   if (scroll) delete aria.labelledby
@@ -251,13 +243,7 @@ function Table({ children, host, ...props }: LcTableProps & { host?: Host }): Ht
     table = (
       <div
         {...attributes(
-          {
-            class: lcClass("lc-table-scroll", variant === "framed" ? "framed" : null),
-            role: "region",
-            tabindex: 0,
-            aria: { label, labelledby },
-            data: { slot: "table-scroll" },
-          },
+          pieceDefaults("table", "scroll", look, { aria: { label, labelledby } }),
           outer,
         )}
       >
@@ -276,15 +262,13 @@ function selection(table: Html, builder: TableBuilder, given: Attrs): Html {
   const matching = builder.matching
   const bar = (
     <div
-      {...attributes({
+      {...pieceAttrs("table", "bar", {}, null, {
         hidden: count === 0,
-        role: "group",
-        class: `lc-table-bar ${glassClasses("bar")}`,
+        class: glassClasses("bar"),
         aria: { labelledby: `${builder.id}-count` },
-        data: { slot: "table-bar" },
       })}
     >
-      <span id={`${builder.id}-count`} data-slot="table-count">
+      <span {...pieceAttrs("table", "count", {}, null, { id: `${builder.id}-count` })}>
         {t("lostcoords.ui.table.selected", { count })}
       </span>
       {matching == null
@@ -315,12 +299,12 @@ function selection(table: Html, builder: TableBuilder, given: Attrs): Html {
       />
     </div>
   )
-  const status = <span class="lc-sr-only" role="status" data-slot="table-status"></span>
+  const status = <span {...pieceAttrs("table", "status", {}, null, { class: "lc-sr-only" })}></span>
   const all =
     matching == null ? null : t("lostcoords.ui.table.all_selected", { count: delimited(matching) })
   return (
     <div
-      {...attributes({ data: { slot: "table-selection" } }, given, {
+      {...pieceAttrs("table", "selection", {}, given, undefined, {
         data: {
           controller: "lc-table",
           lc_table_one: one,

@@ -5,11 +5,12 @@
 import { type Attrs, attributes, flat, merge } from "../attributes.ts"
 import type { LcButtonProps, LcPopoverTriggerProps } from "../generated/types.ts"
 import { type Child, Html, h, nothing, render } from "../jsx.ts"
+import { pieceAttrs, rootAttrs } from "../root.ts"
 import { collect, lcLabel } from "../support.tsx"
 import { LcButton } from "./button.tsx"
 import { glassClasses } from "./glass.tsx"
 import { LcIcon } from "./icon.tsx"
-import { iconButtonClasses } from "./icon_button.tsx"
+import { iconButtonRoot } from "./icon_button.tsx"
 
 /** How each kind of panel is marked: the host carries the mark. A button whose aria-controls names the panel opens it, so the trigger carries nothing else. */
 export const WIRING = {
@@ -71,11 +72,14 @@ export function panelTrigger(
           {label}
         </LcButton>
       )
-    const classes = iconButtonClasses({ size, variant }, variant == null)
     return (
       <button
         {...attributes(
-          { type: "button", class: classes, aria: { label }, data: { slot: "icon-button" } },
+          {
+            ...iconButtonRoot({ size, variant }, variant == null),
+            type: "button",
+            aria: { label },
+          },
           wiring,
         )}
       >
@@ -134,19 +138,17 @@ export function panel(options: PanelOptions): Html {
     aria: name,
   }
   const defaults = {
-    class: `lc-panel ${marks.class} ${glassClasses("menu")}`,
+    class: `${marks.class} ${glassClasses("menu")}`,
     data: { side, align },
   }
   const heading = title ? (
-    <h2 id={`${id}-title`} class="lc-heading lc-heading--subheading">
-      {title}
-    </h2>
+    <h2 {...rootAttrs("heading", { size: "subheading" }, {}, { id: `${id}-title` })}>{title}</h2>
   ) : null
   const own = standalone
     ? merge(options.panelAttributes, options.attributes)
     : options.panelAttributes
   const box = (
-    <div {...attributes(defaults, own, required)}>
+    <div {...pieceAttrs("panel", "panel", {}, own, defaults, required)}>
       {heading}
       {body}
     </div>
@@ -154,7 +156,7 @@ export function panel(options: PanelOptions): Html {
   if (standalone) return box
   return (
     <div
-      {...attributes({ class: "lc-panel-host" }, options.attributes, {
+      {...pieceAttrs("panel", "host", {}, options.attributes, undefined, {
         data: { ...marks.host, ...(options.hostData ?? {}) },
       })}
     >

@@ -8,13 +8,13 @@ module Lostcoords::Ui
     # opens anything: a control that shows a value and opens a chooser is lc_select_trigger, an
     # action that opens one is lc_button.
     def lc_toggle(label = nil, **options, &block)
-      Toggle.parse(options) => [ { pressed:, variant:, size:, href:, current:, icon:, icon_only:, tooltip:, button_attributes: }, attributes ]
+      Toggle.parse(options) => [ { pressed:, href:, current:, icon:, icon_only:, tooltip:, button_attributes: } => look, attributes ]
       outer, attributes = lc_icon_button_outer(:lc_toggle, tooltip, attributes, button_attributes)
       raise ArgumentError, "current: marks a link; a button toggle takes pressed:" if !current.nil? && !href
       raise ArgumentError, "pressed: marks a button; a link toggle takes current:" if pressed && href
 
       content = lc_toggle_content(label, icon, icon_only, &block)
-      defaults = { class: lc_class("lc-toggle", variant, size, (:icon_only if icon_only)), data: { slot: "toggle" } }
+      defaults = lc_root(Toggle, look, {})
       lc_icon_button_tooltip(label, tooltip, outer) do |tip|
         attributes = lc_attributes(attributes, tip)
         aria = lc_normalize_attributes(attributes).fetch(:aria, {})
@@ -39,14 +39,14 @@ module Lostcoords::Ui
     # request fails (helpers/optimistic.js, which says so in the request toasts); the server's answer
     # renders it again in its new state.
     def lc_toggle_to(label = nil, url = nil, **options, &block)
-      Toggle.parse(options, :lc_toggle_to) => [ { pressed:, variant:, size:, icon:, icon_only:, tooltip:, form_attributes:, button_attributes: }, attributes ]
+      Toggle.parse(options, :lc_toggle_to) => [ { pressed:, icon:, icon_only:, tooltip:, form_attributes:, button_attributes: } => look, attributes ]
       outer, attributes = lc_icon_button_outer(:lc_toggle_to, tooltip, attributes, button_attributes)
       url, label = label, nil if block
       raise ArgumentError, "lc_toggle_to needs a URL" if url.blank?
       raise ArgumentError, "pressed: is the server's state; lc_toggle_to sets aria-pressed itself" if lc_normalize_attributes(attributes).fetch(:aria, {}).key?(:pressed)
 
       content = lc_toggle_content(label, icon, icon_only, &block)
-      defaults = { class: lc_class("lc-toggle", variant, size, (:icon_only if icon_only)), aria: { pressed: pressed }, data: { slot: "toggle" } }
+      defaults = lc_root(Toggle, look, {}, { aria: { pressed: pressed } })
       flip = { ":scope > button" => { "aria-pressed" => (!pressed).to_s } }
       form = lc_attributes({ class: "lc-button-form" }, form_attributes, { data: { lc_optimistic: flip.to_json } })
       lc_icon_button_tooltip(label, tooltip, outer) do |tip|

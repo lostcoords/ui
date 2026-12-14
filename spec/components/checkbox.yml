@@ -10,6 +10,16 @@ elements:
 - tags:
   - label
   - input
+modifiers:
+- option: shape
+  omit: square
+  'on': input
+pieces:
+  input:
+    class: lc-checkbox
+    slot: checkbox-input
+    attrs:
+      type: checkbox
 arguments:
 - name: label
   doc: 'The label''s text; nil renders the control in a label that is only its hit

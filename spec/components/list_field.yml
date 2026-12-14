@@ -12,6 +12,13 @@ elements:
 - tags:
   - div
   option: as
+pieces:
+  text:
+    slot: list-field-text
+  label:
+    slot: list-field-label
+  grid:
+    slot: list-field-grid
 arguments:
 - name: label
   doc: The label column's text, which names the control

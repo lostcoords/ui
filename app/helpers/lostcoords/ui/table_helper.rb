@@ -14,9 +14,9 @@ module Lostcoords::Ui
     # the header and in each row, and table.actions fills the bar that shows while rows are selected.
     # A selectable table sits in a wrapper with the lc-table controller, one per table, never per row.
     def lc_table(**options, &block)
-      Table.parse(options) => [ { label:, scroll:, variant:, padding:, table_attributes:, sort_param:, direction_param:, page_param:, select_name: }, attributes ]
+      Table.parse(options) => [ { label:, scroll:, variant:, sort_param:, direction_param:, page_param:, select_name: } => look, attributes ]
       attributes = lc_attributes({}, attributes)
-      table_attributes = lc_attributes({ class: lc_class("lc-table", (:"padding-#{padding}" unless padding == :md)), data: { slot: "table" } }, table_attributes)
+      table_attributes = lc_piece(Table, :table, look)
       labelledby = attributes[:aria]&.delete(:labelledby) if scroll
       raise ArgumentError, "a scrolling table needs label: or aria: { labelledby: }" if scroll && label.blank? && labelledby.blank?
       raise ArgumentError, "variant: :framed frames the scrolling region; scroll: false has none" if !scroll && variant == :framed
@@ -30,8 +30,7 @@ module Lostcoords::Ui
       outer = builder.selectable ? {} : attributes
       table = scroll ? tag.table(content, **table_attributes) : tag.table(content, **lc_attributes(table_attributes, outer))
       if scroll
-        region = { class: lc_class("lc-table-scroll", (:framed if variant == :framed)), role: "region", tabindex: 0, aria: { label: label, labelledby: labelledby }, data: { slot: "table-scroll" } }
-        table = tag.div(table, **lc_attributes(region, outer))
+        table = tag.div(table, **lc_attributes(lc_piece(Table, :scroll, look, nil, { aria: { label: label, labelledby: labelledby } }), outer))
       end
       builder.selectable ? lc_table_selection(table, builder, attributes) : table
     end
@@ -43,18 +42,17 @@ module Lostcoords::Ui
       def lc_table_selection(table, builder, attributes)
         one, other = %w[one other].map { |form| lc_t("lostcoords.ui.table.selected.#{form}", count: "%{count}") }
         count = builder.checked
-        bar = tag.div(hidden: count.zero?, role: "group", class: "lc-table-bar #{lc_glass_classes(:bar)}", aria: { labelledby: "#{builder.id}-count" },
-          data: { slot: "table-bar" }) do
+        bar = tag.div(**lc_piece(Table, :bar, {}, nil, { hidden: count.zero?, class: lc_glass_classes(:bar), aria: { labelledby: "#{builder.id}-count" } })) do
           safe_join([
-            tag.span(lc_t("lostcoords.ui.table.selected", count: count), id: "#{builder.id}-count", data: { slot: "table-count" }),
+            tag.span(lc_t("lostcoords.ui.table.selected", count: count), **lc_piece(Table, :count, {}, nil, { id: "#{builder.id}-count" })),
             lc_table_matching(builder),
             builder.rendered_actions,
             lc_icon_button(lc_t("lostcoords.ui.table.clear"), icon: "x-mark", size: :sm, data: { slot: "table-clear" })
           ].compact)
         end
-        status = tag.span(class: "lc-sr-only", role: "status", data: { slot: "table-status" })
+        status = tag.span(**lc_piece(Table, :status, {}, nil, { class: "lc-sr-only" }))
         all = (lc_t("lostcoords.ui.table.all_selected", count: number_with_delimiter(builder.matching)) if builder.matching)
-        tag.div(safe_join([ table, bar, status ]), **lc_attributes({ data: { slot: "table-selection" } }, attributes, { data: {
+        tag.div(safe_join([ table, bar, status ]), **lc_piece(Table, :selection, {}, attributes, {}, { data: {
           controller: "lc-table", lc_table_one: one, lc_table_other: other, lc_table_all: all, lc_table_matching: builder.matching
         } }))
       end
