@@ -35,8 +35,9 @@ test.describe("copy button feedback", () => {
             if (window.copyTest.mode === "error")
               throw new DOMException("Denied", "NotAllowedError")
             if (window.copyTest.mode === "pending") {
-              await new Promise((resolve) => {
+              await new Promise((resolve, reject) => {
                 window.copyTest.resolve = resolve
+                window.copyTest.reject = reject
               })
             }
           },
@@ -245,6 +246,16 @@ test.describe("copy button feedback", () => {
     await button.click()
     await expect(root).toHaveAttribute("data-state", "copied")
     await expect(field).toBeHidden()
+  })
+
+  test("a late refusal offers the fallback without taking focus back", async ({ page }) => {
+    const { root, button } = await pressPending(page)
+    await tab(page)
+    await expect(button).not.toBeFocused()
+    const next = await page.evaluateHandle(() => document.activeElement)
+    await page.evaluate(() => window.copyTest.reject(new DOMException("Denied", "NotAllowedError")))
+    await expect(root.getByRole("textbox", { name: "Text to copy" })).toBeVisible()
+    expect(await next.evaluate((element) => document.activeElement === element)).toBe(true)
   })
 
   test("Enter in the fallback field submits no form around it", async ({ page }) => {

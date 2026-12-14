@@ -60,6 +60,7 @@ async function copy(root, button) {
   reset(root)
   const field = root.querySelector(`:scope > ${FALLBACK}`)
   if (field) field.hidden = true
+  const focus = document.activeElement
   const request = Symbol()
   state.request = request
   button.setAttribute("aria-busy", "true")
@@ -98,7 +99,7 @@ async function copy(root, button) {
     if (state.request !== request) return
     show(root, "error")
     announce(root, "error")
-    if (text !== null) offer(root, text)
+    if (text !== null) offer(root, text, document.activeElement === focus)
     dispatch(root, "lc-copy:error", { error })
   } finally {
     if (state.request === request) {
@@ -142,11 +143,12 @@ async function share(data) {
 }
 
 // Leaves the text the clipboard refused where the person can copy it: selected in its source, or in
-// the root's own field.
-function offer(root, text) {
+// the root's own field. A late rejection must not take focus back after Tab.
+function offer(root, text, select) {
   const source = root.hasAttribute("data-lc-copy-source")
     ? document.getElementById(root.dataset.lcCopySource)
     : null
+  if (source && !select) return
   if (source?.matches("input, textarea")) {
     source.focus()
     source.select()
@@ -157,8 +159,7 @@ function offer(root, text) {
     if (!field) return
     field.value = text
     field.hidden = false
-    field.focus()
-    field.select()
+    if (select) field.focus()
   }
 }
 
