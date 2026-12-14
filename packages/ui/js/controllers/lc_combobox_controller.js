@@ -4,7 +4,7 @@ import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_s
 import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 import { dispatchChange, initialOf, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 import { host } from "lostcoords/ui/helpers/host"
-import { matches, showMatches } from "lostcoords/ui/helpers/listbox"
+import { filterRows, showMatches } from "lostcoords/ui/helpers/listbox"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
 import { announceRequestFailure, fetchHtml } from "lostcoords/ui/helpers/request_failure"
 import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/ui/helpers/top_layer"
@@ -330,11 +330,11 @@ export default class extends LcController {
   }
 
   markChosen() {
-    const values = this.multiple
-      ? this.chips().map((chip) => chip.dataset.value)
-      : [this.chosenValue]
+    const values = new Set(
+      this.multiple ? this.chips().map((chip) => chip.dataset.value) : [this.chosenValue],
+    )
     for (const option of this.options) {
-      const selected = String(values.includes(option.dataset.value) && option.dataset.value !== "")
+      const selected = String(values.has(option.dataset.value) && option.dataset.value !== "")
       if (option.getAttribute("aria-selected") !== selected)
         option.setAttribute("aria-selected", selected)
     }
@@ -379,13 +379,11 @@ export default class extends LcController {
   // Shows the rendered options that match the text: all of them for no text.
   filter({ open = true } = {}) {
     const query = this.filterText
-    for (const option of this.options) {
-      const shown = matches(
-        `${option.dataset.lcComboboxKeywords ?? ""} ${this.labelOf(option)}`,
-        query,
-      )
-      if (option.hidden === shown) option.hidden = !shown
-    }
+    filterRows(
+      this.options,
+      query,
+      (option) => `${option.dataset.lcComboboxKeywords ?? ""} ${this.labelOf(option)}`,
+    )
     this.refresh({ searching: Boolean(query), open })
   }
 
@@ -476,7 +474,8 @@ export default class extends LcController {
   // The popup opens for options to show or a note to read, and only while the field has focus.
   // The status says how many match, or the note.
   refresh({ searching = Boolean(this.filterText), open = true } = {}) {
-    const count = this.shownOptions.length
+    const shown = this.shownOptions
+    const count = shown.length
     const none = showMatches(
       { status: this.part("combobox-status"), empty: this.part("combobox-empty") },
       {
@@ -487,7 +486,7 @@ export default class extends LcController {
         note: this.error ? this.errorText : this.empty.replace("%{query}", this.query),
       },
     )
-    if (this.active && !this.shownOptions.includes(this.active)) this.mark(null)
+    if (this.active && !shown.includes(this.active)) this.mark(null)
     if (open && (count > 0 || none) && document.activeElement === this.textField) this.open()
     else if (!open || (count === 0 && !none)) this.close()
   }

@@ -178,9 +178,11 @@ export class CatalogPicker extends LcController {
   // for the first option in view, Enter picks the best match. The options flow in rows across
   // section breaks; choosing one (click, Enter, Space) picks it, so arrows move without choosing.
   onSearchKeydown(event) {
-    fieldKeydown(event, this.allOptions(), {
+    if (event.key !== "ArrowDown" && event.key !== "Enter") return
+    const all = this.allOptions()
+    fieldKeydown(event, all, {
       first: (key) => {
-        const options = this.gridOptions()
+        const options = this.gridOptions(all)
         if (key === "Enter") return options[0]
         const top = this.body.getBoundingClientRect().top
         return options.find((item) => item.getBoundingClientRect().bottom > top)
@@ -207,8 +209,8 @@ export class CatalogPicker extends LcController {
     keepStop(this.allOptions())
   }
 
-  gridOptions() {
-    return navigableItems(this.allOptions())
+  gridOptions(options = this.allOptions()) {
+    return navigableItems(options)
   }
 
   allOptions() {

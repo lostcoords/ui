@@ -4,7 +4,7 @@ import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
 import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
 import { keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
-import { fieldKeydown, matches, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
+import { fieldKeydown, filterRows, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import {
   forgetQueries,
   recentQueries,
@@ -69,23 +69,8 @@ export default class extends LcController {
   get #dialog() {
     return this.part("search-dialog")
   }
-  get #stack() {
-    return this.part("search-stack")
-  }
-  get #bar() {
-    return this.part("search-bar")
-  }
-  get #glyph() {
-    return this.part("search-glyph")
-  }
   get #field() {
     return this.part("search-input")
-  }
-  get #clearButton() {
-    return this.part("search-clear")
-  }
-  get #cancelButton() {
-    return this.part("search-cancel")
   }
   get #panel() {
     return this.part("search-panel")
@@ -93,23 +78,8 @@ export default class extends LcController {
   get #results() {
     return this.part("search-results")
   }
-  get #emptyNote() {
-    return this.part("search-empty")
-  }
-  get #status() {
-    return this.part("search-status")
-  }
-  get #hint() {
-    return this.part("search-shortcut")
-  }
   get #historyBox() {
     return this.part("search-history")
-  }
-  get #historyList() {
-    return this.part("search-history-list")
-  }
-  get #historyRow() {
-    return this.part("search-history-row")
   }
 
   setup() {
@@ -144,7 +114,8 @@ export default class extends LcController {
     if (!this.shortcut) return
     const shortcut = parseShortcut(this.shortcut)
     this.#trigger.setAttribute("aria-keyshortcuts", shortcut.aria)
-    if (this.#hint) this.#hint.textContent = shortcut.hint
+    const hint = this.part("search-shortcut")
+    if (hint) hint.textContent = shortcut.hint
     this.shortcutPressed = (event) => {
       if (event.defaultPrevented || composing(event) || event.repeat) return
       if (!isShortcut(event, shortcut)) return
@@ -304,7 +275,7 @@ export default class extends LcController {
   input(event) {
     this.pendingOpen = null
     if (event?.isComposing) return
-    this.#clearButton.hidden = !this.#field.value
+    this.part("search-clear").hidden = !this.#field.value
     this.showHistory()
     clearTimeout(this.timeout)
     if (!this.src) return this.search()
@@ -329,15 +300,17 @@ export default class extends LcController {
   // The field, the recent queries and the results are one list (helpers/listbox). Enter is the
   // form's: openFirst().
   navigate(event) {
+    const field = this.#field
+    if (event.target === field && event.key !== "ArrowDown") return
     const options = [...this.visibleRecent(), ...this.visibleResults()]
-    if (event.target === this.#field) {
+    if (event.target === field) {
       // With no rows yet the field keeps focus. The same handoff as a replaced row
       // takes ArrowDown to the first result when the answer arrives.
-      if (this.pending && !options.length && event.key === "ArrowDown") {
+      if (this.pending && !options.length) {
         event.preventDefault()
         this.inResults = true
       } else fieldKeydown(event, options, { enter: false })
-    } else if (options.includes(event.target)) optionKeydown(event, options, this.#field)
+    } else if (options.includes(event.target)) optionKeydown(event, options, field)
   }
 
   // A recent query goes back in the field and is searched again. A recent result is a link.
@@ -378,9 +351,9 @@ export default class extends LcController {
       }),
     )
     if (entries.map(key).join("\n") !== shown.join("\n")) {
-      this.#historyList.replaceChildren(
+      this.part("search-history-list").replaceChildren(
         ...entries.map(({ url, title, detail }) => {
-          const row = this.#historyRow.content.firstElementChild.cloneNode(true)
+          const row = this.part("search-history-row").content.firstElementChild.cloneNode(true)
           row.querySelector("[data-slot=search-result-title]").textContent = title
           if (results) {
             row.setAttribute("href", url)
@@ -467,13 +440,9 @@ export default class extends LcController {
   }
 
   filter(query) {
-    for (const result of this.parts("search-result")) {
-      result.hidden = !matches(
-        `${result.dataset.lcSearchKeywords ?? ""} ${result.textContent}`,
-        query,
-      )
-    }
-    this.refresh()
+    const rows = this.parts("search-result")
+    filterRows(rows, query, (row) => `${row.dataset.lcSearchKeywords ?? ""} ${row.textContent}`)
+    this.refresh(rows)
   }
 
   // Enter in the field opens the top result; while the server is still answering a newer
@@ -494,8 +463,9 @@ export default class extends LcController {
 
   // Groups without a visible result hide, the note shows for a query with no results or a search
   // that failed, and the status announces the count or the note.
-  refresh() {
-    for (const group of this.#results.querySelectorAll("[data-slot=search-group]")) {
+  refresh(rows = this.parts("search-result")) {
+    const results = this.#results
+    for (const group of results.querySelectorAll("[data-slot=search-group]")) {
       group.hidden = ![...group.querySelectorAll("[data-slot=search-result]")].some(
         (result) => !result.hidden,
       )
@@ -503,11 +473,9 @@ export default class extends LcController {
     // A result counts unless it, or something between it and the results, is hidden. The panel
     // is outside them: it hides while there is nothing to show, and results that arrive later
     // must still count to show it again.
-    const count = this.parts("search-result").filter(
-      (result) => !this.#results.contains(result.closest("[hidden]")),
-    ).length
+    const count = rows.filter((row) => !results.contains(row.closest("[hidden]"))).length
     const none = showMatches(
-      { status: this.#status, empty: this.#emptyNote },
+      { status: this.part("search-status"), empty: this.part("search-empty") },
       {
         count,
         searching: !this.pending && (this.failed || Boolean(this.query)),
@@ -542,13 +510,15 @@ export default class extends LcController {
       return
     }
     const from = this.#trigger.getBoundingClientRect()
-    const to = this.#bar.getBoundingClientRect()
-    const glyph = this.#glyph.getBoundingClientRect()
+    const bar = this.part("search-bar")
+    const iconSlot = this.part("search-glyph")
+    const to = bar.getBoundingClientRect()
+    const glyph = iconSlot.getBoundingClientRect()
     const icon = this.#trigger.querySelector("svg").getBoundingClientRect()
     const insetY = Math.max((to.height - from.height) / 2, 0)
     const shiftY = from.top + from.height / 2 - (to.top + to.height / 2)
     this.animations = [
-      this.#bar.animate(
+      bar.animate(
         [
           {
             clipPath: `inset(${insetY}px ${Math.max(to.right - from.right, 0)}px ${insetY}px ${Math.max(from.left - to.left, 0)}px round 999px)`,
@@ -558,7 +528,7 @@ export default class extends LcController {
         ],
         timing,
       ),
-      this.#glyph.animate(
+      iconSlot.animate(
         [
           { translate: `${icon.left + (icon.width - glyph.width) / 2 - glyph.left}px 0` },
           { translate: "0 0" },
@@ -567,7 +537,7 @@ export default class extends LcController {
       ),
       this.#field.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 120 }),
       this.#panel.animate(fade, { ...timing, delay: 60 }),
-      this.#cancelButton.animate(fade, timing),
+      this.part("search-cancel").animate(fade, timing),
       this.#dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
         ...timing,
         pseudoElement: "::backdrop",
@@ -586,7 +556,7 @@ export default class extends LcController {
       fill: "both",
     }
     this.animations = [
-      this.#stack.animate([{ opacity: 1 }, { opacity: 0 }], timing),
+      this.part("search-stack").animate([{ opacity: 1 }, { opacity: 0 }], timing),
       this.#dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
         ...timing,
         pseudoElement: "::backdrop",

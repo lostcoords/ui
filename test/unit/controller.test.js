@@ -117,12 +117,19 @@ test("a part in a nested controller of the same kind stays the inner one's", asy
     document.getElementById("b").click()
     document.getElementById("a").click()
     const outer = application.getControllerForElementAndIdentifier(document.getElementById("outer"), "lc-list")
-    return { heard, outerParts: outer.parts("list-item").map((el) => el.id), outerPart: outer.part("list-item").id, none: outer.part("nope") }
+    const outerParts = outer.parts("list-item").map((el) => el.id)
+    const first = outer.part("list-item")
+    outer.element.prepend(document.getElementById("inner"))
+    const after = outer.part("list-item")
+    first.remove()
+    return { heard, outerParts, first: first.id, after: after.id, remaining: outer.parts("list-item").length, none: outer.part("list-item") }
   })
   // b is the inner list's: the inner hears it, and the outer's own entry hears what reaches it.
   assert.deepEqual(result.heard, ["inner:b", "outer:root", "outer:a"])
   assert.deepEqual(result.outerParts, ["a"])
-  assert.equal(result.outerPart, "a")
+  assert.equal(result.first, "a")
+  assert.equal(result.after, "a")
+  assert.equal(result.remaining, 0)
   assert.equal(result.none, null)
 })
 
@@ -296,4 +303,42 @@ test("a keydown an input method owns (isComposing, or Safari's keyCode 229) reac
     return window.heardKeys
   })
   assert.deepEqual(heard, ["keydown", "click"])
+})
+
+test("search looks up slots once per refresh and ordinary typing leaves both lists alone", async () => {
+  const work = await run(async () => {
+    const { default: Search } = await import("lostcoords/ui/controllers/lc_search_controller")
+    const { CatalogPicker } = await import("lostcoords/ui/helpers/catalog_picker")
+    application.register("lc-search", Search)
+    await mount(`<div data-controller="lc-search">
+      <input data-slot="search-input" value="coffee">
+      <section data-slot="search-panel"><div data-slot="search-results"></div></section>
+    </div>`)
+    const root = document.querySelector("[data-controller]")
+    const results = root.querySelector("[data-slot=search-results]")
+    const search = application.getControllerForElementAndIdentifier(root, "lc-search")
+    const field = root.querySelector("input")
+    let reads = 0
+    for (const name of ["querySelector", "querySelectorAll"]) {
+      const read = root[name].bind(root)
+      root[name] = (query) => { reads++; return read(query) }
+    }
+    function refresh(count) {
+      results.innerHTML = '<a data-slot="search-result">Coffee</a>'.repeat(count)
+      reads = 0
+      search.refresh()
+      return reads
+    }
+    const small = refresh(1)
+    const large = refresh(200)
+    let catalogs = 0
+    const event = { key: "e", target: field }
+    reads = 0
+    search.navigate(event)
+    CatalogPicker.prototype.onSearchKeydown.call({ allOptions() { catalogs++; return [] } }, event)
+    return { small, large, reads, catalogs }
+  })
+  assert.equal(work.large, work.small)
+  assert.ok(work.reads <= 1, "only the search field itself may be looked up")
+  assert.equal(work.catalogs, 0)
 })

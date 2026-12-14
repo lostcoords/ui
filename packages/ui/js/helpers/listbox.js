@@ -16,9 +16,20 @@ export { normalize }
 const words = (text) => text.split(/\s+/).filter(Boolean)
 
 // Whether every word of the query is somewhere in the text: a rendered row's filter.
-export function matches(text, query) {
+function contains(text, terms) {
   const haystack = normalize(text)
-  return words(normalize(query)).every((word) => haystack.includes(word))
+  return terms.every((word) => haystack.includes(word))
+}
+
+export const matches = (text, query) => contains(text, words(normalize(query)))
+
+// Normalize the query once. An empty filter needs no row text or label lookups.
+export function filterRows(rows, query, text) {
+  const terms = words(normalize(query))
+  for (const row of rows) {
+    const hidden = terms.length > 0 && !contains(text(row), terms)
+    if (row.hidden !== hidden) row.hidden = hidden
+  }
 }
 
 // An option as rank() compares it. name: what it is called; labels: other names that match whole;
@@ -38,7 +49,7 @@ export function entry({ name, labels = [], search = name, popular = false, ...re
 // 0 for no match; else higher for the closer match: the whole name, a whole label, the start of the
 // name, of a label, of a word, then anywhere. A query of several words that matches nowhere as a
 // phrase matches as matches() does, by every word, and ranks by its weakest one.
-export function score(option, query) {
+export function score(option, query, terms = words(query)) {
   const closeness = (text) => {
     let score = 0
     if (option.name === text || option.labels.includes(text)) score = 100
@@ -48,15 +59,23 @@ export function score(option, query) {
     else if (option.search.includes(text)) score = 20
     return score && score + (option.popular ? 30 : 0)
   }
-  return closeness(query) || Math.min(...words(query).map(closeness))
+  const phrase = closeness(query)
+  if (phrase || terms.length === 1) return phrase
+  let weakest = Infinity
+  for (const term of terms) {
+    weakest = Math.min(weakest, closeness(term))
+    if (!weakest) break
+  }
+  return weakest
 }
 
 // The entries that match, best first; among equals the popular, then the shorter name.
 export function rank(entries, query) {
   query = normalize(query)
   if (!query) return []
+  const terms = words(query)
   return entries
-    .map((option) => ({ option, score: score(option, query) }))
+    .map((option) => ({ option, score: score(option, query, terms) }))
     .filter(({ score }) => score > 0)
     .sort(
       (a, b) =>

@@ -21,8 +21,10 @@ import { host } from "lostcoords/ui/helpers/host"
 //
 // Public actions stay methods, so `data-action="lc-snap-sheet#settle"` keeps working.
 
-// Events that don't bubble reach the element only in the capture phase.
+// Non-bubbling events need capture. Enter and leave also fire separately on descendants.
+const EDGE = new Set(["mouseenter", "mouseleave", "pointerenter", "pointerleave"])
 const CAPTURE = new Set([
+  ...EDGE,
   "focus",
   "blur",
   "scroll",
@@ -44,15 +46,7 @@ const CAPTURE = new Set([
   "timeupdate",
   "progress",
   "volumechange",
-  "mouseenter",
-  "mouseleave",
-  "pointerenter",
-  "pointerleave",
 ])
-
-// These name a crossing of one element's edge: a capture listener hears them for every descendant
-// entered too, so each matches only the element it was fired at, as an action on that element did.
-const EDGE = new Set(["mouseenter", "mouseleave", "pointerenter", "pointerleave"])
 
 const TYPES = new Set([String, Number, Boolean])
 
@@ -105,9 +99,7 @@ export class LcController extends Controller {
   static attrs = {}
   static on = {}
 
-  // Stimulus calls afterLoad once per registration, for an app's subclass too, but after it has
-  // connected the elements already on the page (a lazily loaded controller's own), so connect
-  // prepares the class as well. A class is prepared once.
+  // Lazy registration can connect before afterLoad. Either path prepares the class once.
   static afterLoad(identifier) {
     // biome-ignore lint/complexity/noThisInStatic: this is the registered class, a subclass too
     prepare(this, identifier)
@@ -117,10 +109,7 @@ export class LcController extends Controller {
     prepare(this.constructor, this.identifier)
     this.abort = new AbortController()
     for (const type of Object.keys(this.constructor.events)) {
-      this.element.addEventListener(type, this, {
-        signal: this.abort.signal,
-        capture: CAPTURE.has(type),
-      })
+      this.listen(this.element, type, this, { capture: CAPTURE.has(type) })
     }
     if (this.pageLeaving) {
       this.listen(document, "lc:leave", ({ detail }) => {
@@ -135,30 +124,31 @@ export class LcController extends Controller {
     this.teardown?.()
   }
 
-  // The nearest part the map names. A part inside a nested controller of the same kind is that
-  // controller's, and an event inside one reaches only this element's own entry, which hears
-  // everything that reaches it, as an action on it did.
-  //
-  // The walk follows the event's path as it was dispatched, not the tree as it is now, so a part a
-  // listener below removed or replaced is still heard.
+  // Follow the dispatched path even if a listener removed the target. A nested controller
+  // owns its slots, but our root still hears the event.
   handleEvent(event) {
-    // A key an input method owns is no controller's.
-    if (event.type === "keydown" && composing(event)) return
-    const slots = this.constructor.events[event.type]
-    const path = event.composedPath()
-    const end = path.indexOf(this.element)
-    if (end < 0) return
-    const below = path.slice(0, end).filter((node) => node instanceof Element)
-    const nested = below.some((node) => node.matches(`[data-controller~="${this.identifier}"]`))
-    const edge = EDGE.has(event.type)
-    if (!nested) {
-      for (const node of below) {
-        const slot = node.dataset.slot
-        if (slot && Object.hasOwn(slots, slot) && (!edge || node === event.target))
-          return this[slots[slot]](event, node)
+    const { type, target } = event
+    if (type === "keydown" && composing(event)) return
+    const slots = this.constructor.events[type]
+    const edge = EDGE.has(type)
+    let part
+    for (const node of event.composedPath()) {
+      if (node === this.element) break
+      if (!(node instanceof Element)) continue
+      if (node.matches(`[data-controller~="${this.identifier}"]`)) {
+        part = null
+        break
       }
+      if (
+        !part &&
+        (!edge || node === target) &&
+        node.dataset.slot &&
+        Object.hasOwn(slots, node.dataset.slot)
+      )
+        part = node
     }
-    if (Object.hasOwn(slots, "") && (!edge || event.target === this.element))
+    if (part) return this[slots[part.dataset.slot]](event, part)
+    if (Object.hasOwn(slots, "") && (!edge || target === this.element))
       return this[slots[""]](event, this.element)
   }
 
@@ -166,14 +156,17 @@ export class LcController extends Controller {
     target.addEventListener(type, handler, { ...options, signal: this.abort.signal })
   }
 
+  #owns(part) {
+    return part.closest(`[data-controller~="${this.identifier}"]`) === this.element
+  }
+
   part(name) {
-    return this.parts(name)[0] ?? null
+    const first = this.element.querySelector(`[data-slot="${name}"]`)
+    return first && !this.#owns(first) ? (this.parts(name)[0] ?? null) : first
   }
 
   parts(name) {
-    return [...this.element.querySelectorAll(`[data-slot="${name}"]`)].filter(
-      (part) => part.closest(`[data-controller~="${this.identifier}"]`) === this.element,
-    )
+    return [...this.element.querySelectorAll(`[data-slot="${name}"]`)].filter(this.#owns, this)
   }
 
   // elements: an element, an array or a NodeList; attributeNames: a name or an array of names.
