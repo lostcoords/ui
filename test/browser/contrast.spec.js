@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, installColor, test, visit } from "./support.js"
 
 test.describe("contrast floors", () => {
@@ -169,6 +170,43 @@ test.describe("contrast floors", () => {
 
   test.beforeEach(async ({ page }) => {
     await installColor(page)
+  })
+
+  test("badge icons and labels share their ink and clear 4.5:1 in both themes", async ({
+    page,
+  }) => {
+    const catalog = (name) =>
+      JSON.parse(readFileSync(new URL(`../../packages/ui/icons/${name}.json`, import.meta.url)))
+    const colors = catalog("badge-colors")
+    expect(Object.keys(catalog("brands")).filter((id) => !colors[id])).toEqual([])
+    await visit(page, "components/badge")
+    const badge = page.locator("#main .lc-badge--inline").filter({ hasText: "TypeScript" }).first()
+    const failures = await badge.evaluate((element, palettes) => {
+      const { paint, contrast } = window.lcColor
+      const errors = []
+      const original = element.style.cssText
+      for (const [index, theme] of ["light", "dark"].entries()) {
+        document.documentElement.dataset.theme = theme
+        const css = getComputedStyle(element)
+        const icon = getComputedStyle(element.querySelector("path"))
+        const label = getComputedStyle(element.querySelector("[data-slot=badge-label]"))
+        element.style.cssText = original
+        if (
+          paint(label.color) !== paint(palettes["brand-typescript"][index]) ||
+          icon.fill !== label.color
+        )
+          errors.push(`TypeScript lost its ${theme} colour`)
+        for (const [name, [light, dark, paper = ""]] of Object.entries(palettes)) {
+          element.style.setProperty("--_lc-badge-light", light)
+          element.style.setProperty("--_lc-badge-dark", dark)
+          element.style.setProperty("--_lc-badge-paper", paper)
+          const ratio = contrast(paint(css.backgroundColor), paint(label.color))
+          if (ratio < 4.5) errors.push(`${name} ${theme} ${ratio.toFixed(2)}`)
+        }
+      }
+      return errors
+    }, colors)
+    expect(failures).toEqual([])
   })
 
   for (const [path, kind, floor, sentence, example] of floors) {

@@ -9,9 +9,9 @@ module Lostcoords::Ui
   # are dropped, since the icon is decoration the helper's label: names and the stylesheet sizes.
   module Icons
     def self.fetch(name, variant)
-      app(name) || catalog.fetch(variant.to_s).fetch(name.to_s)
+      app(name) || (name.to_s.start_with?("brand-") ? brands : catalog.fetch(variant.to_s)).fetch(name.to_s)
     rescue KeyError
-      raise ArgumentError, "Unknown icon #{name.inspect} with variant #{variant.inspect}: not a Heroicon, and #{directory.join("#{name}.svg")} does not exist"
+      raise ArgumentError, "Unknown icon #{name.inspect} with variant #{variant.inspect}: not a built-in icon, and #{directory.join("#{name}.svg")} does not exist"
     end
 
     class << self
@@ -43,6 +43,11 @@ module Lostcoords::Ui
       attributes["xmlns"] = "http://www.w3.org/2000/svg"
       body = svg.children.reject { it.name == "title" }.map { it.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML | Nokogiri::XML::Node::SaveOptions::NO_DECLARATION) }.join
       { "attributes" => attributes, "body" => body }.freeze
+    end
+
+    # Brand marks are monochrome and independent of the Heroicons variant.
+    def self.brands
+      @brands ||= JSON.parse(File.read(Lostcoords::Ui::Engine.root.join("packages/ui/icons/brands.json")), freeze: true)
     end
 
     def self.catalog

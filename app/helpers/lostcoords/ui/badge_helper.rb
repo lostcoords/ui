@@ -1,6 +1,23 @@
 module Lostcoords::Ui
   module Badge
     extend Component
+
+    # Light and dark ink, plus a separate tint for bright marks such as JavaScript.
+    def self.colors
+      @colors ||= JSON.parse(File.read(Lostcoords::Ui::Engine.root.join("packages/ui/icons/badge-colors.json")), freeze: true)
+    end
+
+    def self.icon_attributes(icon, tone)
+      return {} unless icon
+
+      attributes = { data: { badge_icon: icon } }
+      return attributes unless tone == :default && (colors = self.colors[icon.to_s])
+
+      light, dark, paper = colors
+      style = "--_lc-badge-light: #{light}; --_lc-badge-dark: #{dark}"
+      style += "; --_lc-badge-paper: #{paper}" if paper
+      attributes.merge(class: "lc-badge--tinted", style: style)
+    end
   end
 
   module BadgeHelper
@@ -15,7 +32,7 @@ module Lostcoords::Ui
         variant = Icons.catalog.fetch("micro").key?(icon.to_s) ? :micro : :mini
         body = safe_join([ lc_icon(icon, variant: variant, aria: { hidden: true }), body ])
       end
-      lc_element(Badge, look, attributes, body)
+      lc_element(Badge, look, attributes, body, Badge.icon_attributes(icon, look[:tone]))
     end
   end
 end

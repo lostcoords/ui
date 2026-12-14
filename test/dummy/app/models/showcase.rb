@@ -45,6 +45,8 @@ module Showcase
       case specimen
       when :button_custom_icon
         'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+      when :badge_brands
+        "Use a brand mark to identify a product by name. The mark and label share the brand colour. Choose a tone to override it. For your own mark, put an SVG in app/assets/icons or call registerIcons in TypeScript. Set --lc-badge-ink and --lc-badge-bg on the badge using its data-badge-icon attribute."
       when :badge_inline
         "Inline badges scale with the text around them. Keep the meaning in the label. The icon is decorative. Use a link or button for an action."
       when :icon_badge_own
@@ -121,7 +123,8 @@ module Showcase
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),
         Example.new(:badge_status, "Pill status", :panel),
-        Example.new(:badge_inline, "In a sentence", :panel)
+        Example.new(:badge_inline, "In a sentence", :panel),
+        Example.new(:badge_brands, "Languages and AI tools", :panel)
       ]),
       Section.new(:toggle, "Toggle", "Pressed controls, filter links and radio choices.", [
         Example.new(:toggle, "Filters", :panel),

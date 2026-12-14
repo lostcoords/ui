@@ -69,3 +69,8 @@ cases:
     data:
       icon: inline-start
     stroke-width: 2
+- name: brand-with-label
+  args: [brand-gemini]
+  props:
+    variant: solid
+    label: Gemini

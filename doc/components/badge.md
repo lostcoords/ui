@@ -20,10 +20,10 @@ TypeScript:
 <LcBadge tone="default" shape? inline={false} icon? {...attributes}>{children}</LcBadge>
 ```
 
-- `icon:` A decorative Heroicon or app icon before the label
+- `icon:` A decorative Heroicon, brand mark or app icon before the label
 - `inline:` Scales the badge to the surrounding text in a sentence
 - `shape:` (:square, :round) Square by default, round in running text unless you choose square
-- `tone:` (:default, :primary, :success, :warning, :destructive) Its colour role
+- `tone:` (:default, :primary, :success, :warning, :destructive) A colour role overrides the default colours of brand marks and familiar symbols
 
 ## Examples
 
@@ -73,8 +73,8 @@ Rails:
 
 ```erb
 <%= lc_stack gap: :inset do %>
-  <%= lc_text do %>We read your <%= lc_badge "reviews", inline: true, icon: "star", tone: :warning %> and added <%= lc_badge "live chat", inline: true, icon: "chat-bubble-left", tone: :success %>.<% end %>
-  <%= lc_text size: :small, lang: "ja" do %>この機能は<%= lc_badge "ベータ版", inline: true, icon: "sparkles", tone: :primary %>です。<% end %>
+  <%= lc_text do %>We read your <%= lc_badge "reviews", inline: true, icon: "star" %> and added <%= lc_badge "live chat", inline: true, icon: "chat-bubble-left" %>.<% end %>
+  <%= lc_text size: :small, lang: "ja" do %>この機能は<%= lc_badge "ベータ版", inline: true, icon: "sparkles" %>です。<% end %>
 <% end %>
 ```
 
@@ -83,10 +83,10 @@ TypeScript:
 ```tsx
 <LcStack gap="inset">
   <LcText>
-    We read your <LcBadge inline icon="star" tone="warning">reviews</LcBadge> and added <LcBadge inline icon="chat-bubble-left" tone="success">live chat</LcBadge>.
+    We read your <LcBadge inline icon="star">reviews</LcBadge> and added <LcBadge inline icon="chat-bubble-left">live chat</LcBadge>.
   </LcText>
   <LcText size="small" lang="ja">
-    この機能は<LcBadge inline icon="sparkles" tone="primary">ベータ版</LcBadge>です。
+    この機能は<LcBadge inline icon="sparkles">ベータ版</LcBadge>です。
   </LcText>
 </LcStack>
 ```

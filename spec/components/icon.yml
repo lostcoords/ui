@@ -8,9 +8,8 @@ elements:
   - svg
 arguments:
 - name: name
-  doc: 'The Heroicon''s name, such as "check", or the name of an icon of the app''s
-    own: a file in app/assets/icons (in TypeScript, one given to registerIcons), which
-    wins over a Heroicon of that name'
+  doc: A Heroicon such as "check", a brand mark such as "brand-codex", or an icon
+    from app/assets/icons (registerIcons in TypeScript). App icons take precedence.
   type: string
   required: true
 options:

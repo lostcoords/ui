@@ -8,6 +8,7 @@ classes:
 - lc-badge--primary
 - lc-badge--round
 - lc-badge--success
+- lc-badge--tinted
 - lc-badge--warning
 slots:
 - badge
@@ -31,7 +32,7 @@ arguments:
   doc: Its text, which truncates; or pass a block
 options:
 - name: tone
-  doc: Its colour role
+  doc: A colour role overrides the default colours of brand marks and familiar symbols
   values:
   - default
   - primary
@@ -48,7 +49,7 @@ options:
   doc: Scales the badge to the surrounding text in a sentence
   flag: true
 - name: icon
-  doc: A decorative Heroicon or app icon before the label
+  doc: A decorative Heroicon, brand mark or app icon before the label
   type: string
 removed:
 - name: shape

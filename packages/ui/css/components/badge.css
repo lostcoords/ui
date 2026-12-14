@@ -56,6 +56,17 @@
     &:has(> .lc-icon:first-child) { padding-inline-start: 0.46em; }
   }
 
+  .lc-badge--tinted {
+    --lc-badge-ink: var(--_lc-badge-light);
+    --_lc-badge-fill: color-mix(in srgb, currentcolor 12%, var(--background));
+    --lc-badge-bg: var(--_lc-badge-paper, var(--_lc-badge-fill));
+
+    @variant dark {
+      --lc-badge-ink: var(--_lc-badge-dark);
+      --lc-badge-bg: var(--_lc-badge-fill);
+    }
+  }
+
   /* The soft fills are mixed from the tone and the page (theme.css), so they follow a scoped tone. */
   .lc-badge--primary {
     --lc-badge-bg: --theme(--color-primary-soft inline);

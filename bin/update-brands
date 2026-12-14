@@ -1,0 +1,92 @@
+#!/usr/bin/env ruby
+
+# Import just the monochrome marks in the shortlist. Pass a directory of npm pack
+# tarballs and individual SVGs to work offline. Review the source and the terms in BRANDS.md on updates.
+require "digest"
+require "json"
+require "net/http"
+require "nokogiri"
+require "rubygems/package"
+require "stringio"
+require "zlib"
+
+def download(url, file, sha)
+  bytes = if ARGV.first
+    File.binread(File.join(ARGV.first, file))
+  else
+    response = Net::HTTP.get_response(URI(url))
+    abort "Icon download failed: #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+    response.body
+  end
+  abort "Checksum mismatch for #{file}" unless Digest::SHA256.hexdigest(bytes) == sha
+
+  bytes
+end
+
+def artwork(package, sha, names)
+  package_name, _, version = package.rpartition("@")
+  filename = "#{File.basename(package_name)}-#{version}.tgz"
+  url = "https://registry.npmjs.org/#{package_name}/-/#{filename}"
+  archive = download(url, "#{package_name.delete_prefix("@").tr("/", "-")}-#{version}.tgz", sha)
+
+  files = {}
+  Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))) do |tar|
+    tar.each do |entry|
+      next unless entry.file? && entry.full_name.start_with?("package/icons/")
+
+      slug = File.basename(entry.full_name, ".svg")
+      files[slug] = entry.read if names.value?(slug)
+    end
+  end
+  names.to_h do |name, slug|
+    [ "brand-#{name}", glyph(files.fetch(slug), name).merge(source: "#{package}/icons/#{slug}.svg") ]
+  end
+end
+
+# Reject anything more complicated than paths. Only geometry reaches the renderer.
+def glyph(source, name)
+  root = Nokogiri::XML(source) { |config| config.strict.nonet }.root
+  abort name unless root.name == "svg" && [ "0 0 24 24", "0 0 128 128" ].include?(root["viewBox"])
+
+  paths = root.element_children.reject { it.name == "title" }
+  abort name if paths.empty?
+  body = paths.map do |path|
+    abort name unless path.name == "path" && (path.keys - %w[d clip-rule fill fill-rule]).empty? && path["d"]&.match?(/\A[Mm][0-9., a-zA-Z+-]+\z/)
+
+    %(<path d="#{path["d"]}"/>)
+  end.join
+  # Full squares need a little more air than open, irregular marks at text sizes.
+  box = %w[javascript typescript].include?(name) ? "-3 -3 30 30" : root["viewBox"]
+  attributes = { "xmlns" => "http://www.w3.org/2000/svg", "viewBox" => box, "fill" => "currentColor" }
+  attributes["fill-rule"] = "evenodd" if root["fill-rule"] == "evenodd" || paths.all? { it["fill-rule"] == "evenodd" }
+  { attributes: attributes, body: body }
+end
+
+lobe = %w[
+  amp anthropic antigravity claude claude-code cline codex cursor deepseek gemini gemini-cli
+  github-copilot grok grok-bot hugging-face kiro mcp mistral ollama openai opencode openrouter perplexity
+  pi qwen windsurf xai
+].to_h { [ it, it.delete("-") ] }.merge("chatgpt" => "openai", "microsoft-copilot" => "copilot")
+
+simple = %w[
+  astro c clojure cloudflare crystal css dart django docker elixir erlang fsharp git github gleam
+  go graphql haskell htmx javascript julia kotlin laravel lua markdown npm ocaml php postgresql
+  python r react ruby rubygems rust scala sqlite svelte swift tailwindcss typescript webassembly zig
+].to_h { [ it, it ] }.merge(
+  "bash" => "gnubash", "cpp" => "cplusplus", "html" => "html5", "rails" => "rubyonrails",
+  "nodejs" => "nodedotjs", "nextjs" => "nextdotjs"
+)
+
+icons = artwork("@lobehub/icons-static-svg@1.107.0", "c3f6dd8001621c8e576f2b718cb0a2cea5ea988118b17b80d6a9fc95ee4ab225", lobe)
+icons.merge!(artwork("simple-icons@16.40.0", "c7293ec016844f821821714be22baf8e081a70f90fb39dab03913dd7850ee2b6", simple))
+{
+  "bun" => "ee9527f42b5a8f32ffba1bdc3e1b19c6e192ff1d79ae74a0aacd180d01f9856e",
+  "csharp" => "ccb93dc80b4fbd7363158d520c948ba798f843eb77ece519d06ae1b92058a8b3",
+  "java" => "7b05ebcc538e747d077ed3c3a2491122923d3ec755cccacb670be9372e4bbbc5",
+  "powershell" => "7ec3ab9c6ce2e8f93b93bc727fa253c409d61a8311cfe85d4374d388bddad2ef"
+}.each do |name, sha|
+  url = name == "bun" ? "https://bun.com/icon.svg" : "https://raw.githubusercontent.com/devicons/devicon/v2.18.0/icons/#{name}/#{name}-plain.svg"
+  icons["brand-#{name}"] = glyph(download(url, "#{name}.svg", sha), name).merge(source: url)
+end
+File.write(File.expand_path("../packages/ui/icons/brands.json", __dir__), JSON.pretty_generate(icons.sort.to_h) + "\n")
+puts "Imported #{icons.size} brand icons"

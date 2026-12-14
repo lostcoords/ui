@@ -91,3 +91,18 @@ cases:
   content: <strong>More</strong>
   props:
     icon: plus-small
+- name: inline-brand
+  args: [Codex]
+  props:
+    inline: true
+    icon: brand-codex
+- name: favorite
+  args: [Favorite]
+  props:
+    icon: star
+    inline: true
+- name: override-brand
+  args: [Rails]
+  props:
+    icon: brand-rails
+    tone: success

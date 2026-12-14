@@ -35,6 +35,7 @@ export const kit = {
       "lc-badge--primary",
       "lc-badge--round",
       "lc-badge--success",
+      "lc-badge--tinted",
       "lc-badge--warning",
       "lc-breadcrumb",
       "lc-button",
@@ -1341,6 +1342,7 @@ export const kit = {
     "lc-badge--primary",
     "lc-badge--round",
     "lc-badge--success",
+    "lc-badge--tinted",
     "lc-badge--warning",
     "lc-breadcrumb",
     "lc-button",
@@ -1863,6 +1865,7 @@ export const kit = {
         "lc-badge--primary",
         "lc-badge--round",
         "lc-badge--success",
+        "lc-badge--tinted",
         "lc-badge--warning"
       ],
       "slots": [

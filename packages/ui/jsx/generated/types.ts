@@ -143,13 +143,13 @@ export type LcAvatarUploadProps = ElementAttributes<"div"> & {
 export type LcBadgeProps = ElementAttributes<"span"> & {
   /** Its text, which truncates; or pass a block */
   children?: Child
-  /** Its colour role */
+  /** A colour role overrides the default colours of brand marks and familiar symbols */
   tone?: "default" | "primary" | "success" | "warning" | "destructive"
   /** Square by default, round in running text unless you choose square */
   shape?: "square" | "round" | null
   /** Scales the badge to the surrounding text in a sentence */
   inline?: boolean
-  /** A decorative Heroicon or app icon before the label */
+  /** A decorative Heroicon, brand mark or app icon before the label */
   icon?: string
 }
 
@@ -883,7 +883,7 @@ export type LcHotkeysDialogProps = ElementAttributes<"dialog"> & {
 
 /** The props of LcIcon. */
 export type LcIconProps = ElementAttributes<"svg"> & {
-  /** The Heroicon's name, such as "check", or the name of an icon of the app's own: a file in app/assets/icons (in TypeScript, one given to registerIcons), which wins over a Heroicon of that name */
+  /** A Heroicon such as "check", a brand mark such as "brand-codex", or an icon from app/assets/icons (registerIcons in TypeScript). App icons take precedence. */
   name: string
   /** The Heroicons set: outline 24px, solid 24px, mini 20px, micro 16px */
   variant?: "outline" | "solid" | "mini" | "micro"

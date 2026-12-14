@@ -2,18 +2,20 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 
+import brands from "../../icons/brands.json" with { type: "json" }
 import icons from "../../icons/icons.json" with { type: "json" }
 import { flat, merge } from "../attributes.ts"
 import type { LcIconProps } from "../generated/types.ts"
 import { type Html, h, raw } from "../jsx.ts"
 import { parse } from "../spec.ts"
 
-/** A vendored Heroicon, in every set. */
-export type IconName = keyof typeof icons.icons.outline
+/** A Heroicon or a monochrome brand mark. */
+export type IconName = keyof typeof icons.icons.outline | keyof typeof brands
 
 type Glyph = { attributes: Record<string, string>; body: string }
 const catalog = icons.icons as unknown as Record<string, Record<string, Glyph>>
-const own: Record<string, Glyph> = {}
+const marks: Record<string, Glyph> = brands
+const own: Record<string, Glyph> = Object.create(null)
 
 /**
  * The app's own icons, as Rails finds them in app/assets/icons: name to the text of a single-<svg> file (import each
@@ -35,17 +37,17 @@ export function registerIcons(files: Record<string, string>): void {
   }
 }
 
-/** An icon's svg attributes and body: the app's own (registerIcons), else a Heroicon; an unknown name raises (Icons.fetch). */
+/** An icon's svg attributes and body: the app's own (registerIcons), else a built-in icon; an unknown name raises (Icons.fetch). */
 export function glyphOf(name: string, variant = "outline"): Glyph {
-  const glyph = own[name] ?? catalog[variant]?.[name]
+  const glyph = own[name] ?? (name.startsWith("brand-") ? marks[name] : catalog[variant]?.[name])
   if (!glyph)
     throw new TypeError(
-      `Unknown icon ${JSON.stringify(name)} with variant ${JSON.stringify(variant)}: not a Heroicon, and not registered with registerIcons`,
+      `Unknown icon ${JSON.stringify(name)} with variant ${JSON.stringify(variant)}: not a built-in icon, and not registered with registerIcons`,
     )
   return glyph
 }
 
-/** A Heroicon, or an icon of the app's own. */
+/** A built-in or app icon. */
 export function LcIcon(props: LcIconProps): Html {
   const { name, ...given } = props
   const [{ variant, label }, rest] = parse("icon", "LcIcon", given)

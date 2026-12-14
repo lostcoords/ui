@@ -113,6 +113,7 @@ class BuildGemTest < ActiveSupport::TestCase
     end
     Boot.initialize!
     puts ActionController::Base.render(inline: %(<%= lc_button "Save", variant: :primary %>))
+    puts ActionController::Base.render(inline: %(<%= lc_badge "Codex", inline: true, icon: "brand-codex" %>))
     require "generators/lostcoords_ui/agents/agents_generator"
     LostcoordsUi::Generators::AgentsGenerator.start([], destination_root: __dir__)
     require "lostcoords/ui/view_check"
@@ -134,6 +135,7 @@ class BuildGemTest < ActiveSupport::TestCase
 
       assert status.success?, error
       assert_includes output, %(<button class="lc-button lc-button--primary lc-button--md")
+      assert_includes output, "lc-badge--inline"
       assert_includes File.read(File.join(directory, "AGENTS.md")), "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
     end
   end

@@ -36,6 +36,7 @@ import { announce } from "@lostcoords/ui/helpers/announce"
 | `./hosts/htmx` | `js/htmx.js`, the htmx host: import `htmx.org` first, then this |
 | `./css`, `./css/*` | The stylesheet, and each of its files |
 | `./controllers/*`, `./helpers/*` | A Stimulus controller, or a module, by name |
+| `./brands` | [Brand marks](icons/BRANDS.md) for languages, frameworks, AI assistants and coding tools |
 | `./icons` | `icons.json`, the Heroicons the kit's `lc_icon` draws |
 | `./check/*` | The page and work budgets for Playwright tests |
 | `./jsx`, `./jsx-runtime` | The TSX components (and the htmx events' server side: `toastEvent`, `opensDialog`, `closesDialog`, `toastOob`); `jsx-runtime` is the automatic runtime for `jsxImportSource: "@lostcoords/ui"` |

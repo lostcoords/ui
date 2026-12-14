@@ -13,7 +13,8 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
-- Badges can include an icon and scale with surrounding text in a sentence (LCUI-122).
+- Icons include [brand marks](packages/ui/icons/BRANDS.md) such as `brand-codex`, `brand-gemini` and `brand-rails` (LCUI-122).
+- Badges can scale with surrounding text and use colours matched to their icons (LCUI-122).
 - Remote comboboxes stop accepting results from the previous query as soon as you edit the field (LCUI-110).
 - After a filter finds no matches, the first arrow press highlights the selected option again (LCUI-113).
 - Editing or dismissing a pending search cancels the earlier Enter press (LCUI-111).

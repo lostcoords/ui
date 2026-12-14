@@ -29,6 +29,7 @@
     "./jsx-runtime": "./jsx/jsx-runtime.ts",
     "./jsx-dev-runtime": "./jsx/jsx-runtime.ts",
     "./locales": "./locales/index.ts",
+    "./brands": "./icons/brands.json",
     "./icons": "./icons/icons.json",
     "./check": "./check/view_check.ts",
     "./check/*": "./check/*",

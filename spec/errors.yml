@@ -1281,9 +1281,9 @@
   props:
     value: a
     icon: not-an-icon
-  error: 'Unknown icon "not-an-icon" with variant :outline: not a Heroicon, and <root>/test/dummy/app/assets/icons/not-an-icon.svg
+  error: 'Unknown icon "not-an-icon" with variant :outline: not a built-in icon, and <root>/test/dummy/app/assets/icons/not-an-icon.svg
     does not exist'
-  tsx: 'Unknown icon "not-an-icon" with variant "outline": not a Heroicon, and not registered
+  tsx: 'Unknown icon "not-an-icon" with variant "outline": not a built-in icon, and not registered
     with registerIcons'
 - helper: lc_copy_button
   args:
