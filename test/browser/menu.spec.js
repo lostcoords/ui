@@ -206,27 +206,32 @@ test.describe("menus", () => {
   })
 
   test.describe("a checkbox option", () => {
+    // Retrying during the menu's entrance can make Playwright scroll a visible item to the
+    // top. The anchored menu can then move under the pointer before the click completes.
     const openPinned = async (page) => {
       await rowTrigger(page).click()
       return page.getByRole("menuitemcheckbox", { name: "Pinned" }).first()
     }
 
-    test("A checkbox option checks on click", async ({ page }) => {
+    test("A checkbox option checks without scrolling the page", async ({ page }) => {
       const pinned = await openPinned(page)
-      await pinned.click()
+      const top = await page.evaluate(() => scrollY)
+      await pinned.click({ scroll: "none" })
       await expect(pinned).toHaveAttribute("aria-checked", "true")
+      expect(await page.evaluate(() => scrollY)).toBe(top)
     })
 
     test("A checkbox option leaves its menu open", async ({ page }) => {
       const pinned = await openPinned(page)
-      await pinned.click()
+      await pinned.click({ scroll: "none" })
       await expect(pinned).toBeVisible()
     })
 
     test("A second click unchecks it", async ({ page }) => {
       const pinned = await openPinned(page)
-      await pinned.click()
-      await pinned.click()
+      await pinned.click({ scroll: "none" })
+      await expect(pinned).toHaveAttribute("aria-checked", "true")
+      await pinned.click({ scroll: "none" })
       await expect(pinned).toHaveAttribute("aria-checked", "false")
     })
   })

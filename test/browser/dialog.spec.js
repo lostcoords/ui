@@ -592,7 +592,7 @@ test.describe("dialogs", () => {
         const membership = page.getByRole("button", { name: "Membership", exact: true })
         await membership.scrollIntoViewIfNeeded()
         await membership.click()
-        await page.getByRole("menuitem", { name: "Leave project" }).click()
+        await page.getByRole("menuitem", { name: "Leave project" }).click({ scroll: "none" })
         await opened(sheet(page))
       })
 
@@ -813,7 +813,7 @@ test.describe("a dialog opened by id", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Note actions" }).click()
-    await page.getByRole("menuitem", { name: "Rename" }).click()
+    await page.getByRole("menuitem", { name: "Rename" }).click({ scroll: "none" })
     await expect.poll(() => rename(page).evaluate((dialog) => dialog.open)).toBe(true)
     await expect(page.getByRole("menuitem", { name: "Rename" })).toBeHidden()
     const [dialog, trigger] = await Promise.all([
