@@ -27,21 +27,12 @@ const TOLERANCE = 8
 // A press on these is the field's own, to place a caret or select, not the row's.
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
 
-// lc_reorder: a list put in order by dragging a row's handle (mouse, touch or pen), or from the
-// keyboard: Space picks the row up, the arrow keys, Home and End move it, Space drops it and
-// Escape puts it back. The arrow keys move between handles while nothing is held, one Tab stop for
-// all of them. A pointer drag reads every row's box once, as it begins, and then only writes
-// transforms; near the edge of what scrolls, the list scrolls from a frame loop, never a scroll
-// listener. The order is the rows' order in the document, so their hidden fields carry it.
+// Space picks up or drops a row, arrows and Home/End move it, Escape restores it.
+// DOM order determines form order. Nested lists handle only their own rows and fields.
 //
-// drag: "row" makes the whole row the thing to drag, beside its handle (which stays for the keyboard
-// and screen readers): a mouse or pen drags after moving a few pixels, a finger after a long press,
-// so the page still scrolls under it.
-//
-// orientation: "horizontal" lays the items along a line that may wrap: the left and right arrows
-// (flipped in right-to-left text) move them, and a drag follows the pointer both ways, the items it
-// passes stepping into each other's places. A list can sit inside another's row: each controller
-// answers only its own handles, and reads only its own items' fields.
+// Pointer drags measure once, transform rows each frame and scroll near an edge.
+// With drag: "row", a long press lifts the row so a tap can still follow a link
+// and a swipe can scroll. Horizontal lists can wrap and reverse their arrows in RTL.
 export default class extends LcController {
   static attrs = {
     orientation: { type: String, default: "vertical" },
@@ -124,8 +115,7 @@ export default class extends LcController {
     if (to !== undefined) {
       event.preventDefault()
       if (to < 0 || to > last || to === index) return
-      this.place(held.item, index, to)
-      handle.scrollIntoView({ block: "nearest", inline: "nearest" })
+      this.moveHeld(index, to)
       this.announce(this.moved, held.item)
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault()
@@ -135,6 +125,17 @@ export default class extends LcController {
       event.stopPropagation()
       this.cancel()
     }
+  }
+
+  moveHeld(from, to) {
+    const { item, handle } = this.held
+    this.place(item, from, to)
+    // Let the browser lay out the new order before asking it to reveal a clipped handle.
+    new IntersectionObserver(([entry], observer) => {
+      observer.disconnect()
+      if (entry.intersectionRatio < 1 && handle.matches(":focus"))
+        handle.scrollIntoView({ block: "nearest", inline: "nearest" })
+    }).observe(handle)
   }
 
   // The keys that move a held item one place, and where to.
@@ -170,9 +171,8 @@ export default class extends LcController {
   }
 
   cancel() {
-    const { item, from, handle } = this.held
-    this.place(item, this.items.indexOf(item), from)
-    handle.scrollIntoView({ block: "nearest", inline: "nearest" })
+    const { item, from } = this.held
+    this.moveHeld(this.items.indexOf(item), from)
     this.release()
     this.announce(this.cancelled, item)
   }
