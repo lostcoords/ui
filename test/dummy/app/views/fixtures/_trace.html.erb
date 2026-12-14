@@ -5,6 +5,7 @@
     scenario, close the sheet, Send with its name. %>
 <div id="trace-panel" style="position: fixed; top: max(env(safe-area-inset-top), 8px); right: 8px; z-index: 10; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgb(0 0 0 / 0.75); color: white; font: 12px/1.2 ui-monospace, monospace">
   <span id="trace-status">trace 0</span>
+  <span id="trace-sent"></span>
   <button type="button" id="trace-clear" style="padding: 4px 8px; border-radius: 6px; background: #444; color: white">Clear</button>
   <button type="button" id="trace-send" style="padding: 4px 8px; border-radius: 6px; background: #2563eb; color: white">Send</button>
 </div>
@@ -82,7 +83,7 @@
   document.getElementById("trace-send").addEventListener("click", async () => {
     const label = prompt("Scenario and browser, e.g. B1-brave")
     if (label === null) return
-    const status = document.getElementById("trace-status")
+    const status = document.getElementById("trace-sent")
     const trace = {
       label,
       userAgent: navigator.userAgent,
@@ -95,6 +96,6 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(trace),
     })
-    status.textContent = response.ok ? `sent ${await response.text()}` : `failed ${response.status}`
+    status.textContent = response.ok ? "sent ✓" : `failed ${response.status}`
   })
 </script>
