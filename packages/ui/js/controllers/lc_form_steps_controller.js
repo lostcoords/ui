@@ -1,5 +1,6 @@
 import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 import { isTextEntry } from "lostcoords/ui/helpers/roving_focus"
 
 // lc_form_steps: one form, a step on screen at a time. Next checks the shown step's fields with
@@ -38,7 +39,17 @@ export default class extends LcController {
     for (const button of buttons) button.hidden = false
     this.index = undefined
     this.skip()
-    this.show(this.start(), { focus: false })
+    this.show(this.start(location.hash), { focus: false })
+    onFormReset(
+      this,
+      () => this.steps[0],
+      () => {
+        // The hash records the discarded answers' progress. Recompute the opening
+        // step from the restored fields, including which ones must validate.
+        this.skip()
+        this.show(this.start(""), { focus: this.element.contains(document.activeElement) })
+      },
+    )
     // A failed submit's response, morphed in, marks its fields invalid; show the first of them.
     this.listen(document, "lc:arrive", ({ detail }) => {
       if (detail.kind !== "morph" || detail.target !== document) return
@@ -251,12 +262,12 @@ export default class extends LcController {
 
   // The first step with a field the server marked invalid; else the server's current:; else the
   // step the hash names, as far as the steps before it are valid; else the first.
-  start() {
+  start(hash) {
     const invalid = this.firstInvalidStep()
     if (invalid >= 0) return invalid
     const last = this.steps.length - 1
     if (this.current >= 0) return this.nearestShown(Math.min(this.current, last))
-    const target = this.indexFor(location.hash)
+    const target = this.indexFor(hash)
     if (target < 0) return this.nearestShown(0)
     for (let index = 0; index < target; index++) if (this.firstInvalidField(index)) return index
     return this.nearestShown(target)

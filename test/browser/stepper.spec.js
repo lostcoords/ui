@@ -153,6 +153,45 @@ test.describe("form steps that skip and echo", () => {
     await visit(page, "components/stepper")
   })
 
+  test("reset at confirmation restores delivery and requires an address again", async ({
+    page,
+  }) => {
+    await order(page).getByLabel("Pick up at the cafe").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    const review = orderStep(page, 3)
+    await review.evaluate((step) => {
+      step.insertAdjacentHTML("beforeend", '<button type="reset">Start over</button>')
+      step.form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+    })
+    const reset = review.getByRole("button", { name: "Start over" })
+    await reset.click()
+    await expect(review).toBeVisible()
+    await expect(order(page).getByLabel("Address")).toBeDisabled()
+    expect(await numbers(page)).toEqual(["1", "2"])
+
+    await reset.press("Enter")
+    await expect(orderStep(page, 1)).toBeFocused()
+    await expect(order(page).getByLabel("Deliver to me")).toBeChecked()
+    await expect(order(page).locator("[aria-current=step]")).toContainText("Delivery")
+    expect(await numbers(page)).toEqual(["1", "2", "3"])
+    await expect(review.locator("[data-lc-echo]").first()).toHaveText("Deliver to me")
+    expect(new URL(page.url()).hash).toBe("#example-2-order-1")
+
+    // Native validation must block submitting the restored delivery without its address.
+    await review.evaluate((step) => step.form.requestSubmit())
+    const address = order(page).getByLabel("Address")
+    await expect(address).toBeFocused()
+    await address.fill("1-2-3 Kanda")
+    await address.press("Enter")
+    await expect(review.locator("[data-lc-echo]")).toHaveText(["Deliver to me", "1-2-3 Kanda"])
+    expect(
+      await review.evaluate((step) => Object.fromEntries(new FormData(step.form))),
+    ).toMatchObject({
+      "order[delivery]": "deliver",
+      "order[address]": "1-2-3 Kanda",
+    })
+  })
+
   test("Skipping a completed step omits its answer but keeps the draft", async ({ page }) => {
     const address = order(page).getByLabel("Address")
     await order(page).getByLabel("Deliver to me").check()
@@ -287,6 +326,22 @@ test.describe("form steps that hold Next", () => {
     await expect(placeStep(page, 2)).toBeVisible()
     await expect(placeStep(page, 2)).toHaveAttribute("data-current", "")
     await expect(placeStep(page, 1)).not.toHaveAttribute("data-current")
+  })
+
+  test("reset restores a skipped fieldset and holds Next for a new choice", async ({ page }) => {
+    await place(page).getByLabel("It is already listed").check()
+    await next(page, 1).click()
+    const kind = place(page).locator("fieldset[data-lc-skip-if]")
+    const cafe = kind.getByLabel("Cafe")
+    await expect(cafe).toBeDisabled()
+    await placeStep(page, 2).evaluate((step) => step.form.reset())
+    await expect(next(page, 1)).toBeDisabled()
+    await expect(cafe).toBeEnabled()
+    await expect(kind).not.toHaveAttribute("hidden")
+    await place(page)
+      .getByRole("link", { name: /Details/ })
+      .click()
+    await expect(placeStep(page, 1)).toBeVisible()
   })
 
   test("the stepper names the step by label: and the legend by its title", async ({ page }) => {
