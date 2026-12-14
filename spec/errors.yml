@@ -1,6 +1,12 @@
 # Each wrong call of a helper, and what each renderer says of it: Ruby's message and TypeScript's (TSX's words).
 # test/conformance_test.rb and packages/ui/jsx/errors.test.ts both read it.
 - helper: lc_badge
+  args: [Sample]
+  props:
+    icon: __proto__
+  error: 'Unknown icon "__proto__" with variant :mini: not a built-in icon, and <root>/test/dummy/app/assets/icons/__proto__.svg does not exist'
+  tsx: 'Unknown icon "__proto__" with variant "mini": not a built-in icon, and not registered with registerIcons'
+- helper: lc_badge
   args:
   - New
   props:
@@ -1630,6 +1636,11 @@
   props: {}
   error: keys must not be blank
   tsx: LcKbd keys must not be blank
+- helper: lc_icon
+  args: [constructor]
+  props: {}
+  error: 'Unknown icon "constructor" with variant :outline: not a built-in icon, and <root>/test/dummy/app/assets/icons/constructor.svg does not exist'
+  tsx: 'Unknown icon "constructor" with variant "outline": not a built-in icon, and not registered with registerIcons'
 - helper: lc_icon
   args:
   - plus

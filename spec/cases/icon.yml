@@ -74,3 +74,5 @@ cases:
   props:
     variant: solid
     label: Gemini
+- name: app-icon-quoted-attributes
+  args: [triangle]

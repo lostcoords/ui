@@ -2,29 +2,13 @@
 // compared in. Elements one per line, indented by depth, attributes sorted and double-quoted, text with
 // its whitespace collapsed, no comments, void elements unclosed, random ids masked. The lists are
 // spec/cases/normalize.yml's, as generated/tables.ts.
+import { decode } from "./entities.ts"
 import { randomIds, voidElements } from "./generated/tables.ts"
 
 const RANDOM = new RegExp(
   `\\b(${randomIds.prefixes.join("|")})-[A-Za-z0-9]{${randomIds.length}}\\b|\\b(${randomIds.counters.join("|")})-\\d+(?!\\d)`,
   "g",
 )
-const NAMED: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-}
-
-const decode = (text: string) =>
-  text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (whole, hex, decimal, name) =>
-    hex
-      ? String.fromCodePoint(Number.parseInt(hex, 16))
-      : decimal
-        ? String.fromCodePoint(Number(decimal))
-        : (NAMED[name.toLowerCase()] ?? whole),
-  )
 const escapeHtml = (text: string, attribute: boolean) => {
   const safe = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   return attribute ? safe.replaceAll('"', "&quot;") : safe.replaceAll(">", "&gt;")
