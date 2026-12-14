@@ -402,12 +402,13 @@ describe("the web rules", () => {
     <img src="/b.png" class="w-48 sm:w-60" alt="Warikun" />
     <img src="/logo.svg" alt="" class="size-10" />
     <img src="/hero.avif" alt="" width="800" height="600" loading="lazy" fetchpriority="high" />
+    <img src="/c.svg" alt="" class="block w-64 h-auto" />
   </>
 )
 `,
     )
     expect(lines(found, "img_alt")).toEqual([3])
-    expect(lines(found, "img_size")).toEqual([3, 5])
+    expect(lines(found, "img_size")).toEqual([3, 5, 8])
     expect(lines(found, "lazy_priority")).toEqual([7])
   })
 

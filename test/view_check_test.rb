@@ -316,11 +316,15 @@ module Lostcoords::Ui
         <%= image_tag "warikun-shadow.png", class: "w-48 sm:w-60", alt: "Warikun" %>
         <%= image_tag "logo.svg", alt: "", class: "size-10" %>
         <img src="/hero.avif" alt="" width="800" height="600" loading="lazy" fetchpriority="high">
+        <%= image_tag "warikun-celebrate.svg", alt: "", class: "block w-64 h-auto" %>
+        <img src="/b.png" alt="" class="w-64 h-auto">
+        <%= image_tag "logo.svg", alt: "", class: "w-10 h-10" %>
       ERB
 
       assert_equal [ 1 ], lines(found, :img_alt)
-      assert_equal [ 1, 3 ], lines(found, :img_size)
+      assert_equal [ 1, 3, 6, 7 ], lines(found, :img_size)
       assert_equal [ 5 ], lines(found, :lazy_priority)
+      assert_match(/lc_image/, found.find { it.rule == :img_size && it.line == 6 }.message)
     end
 
     test "form controls need a label, a type and the autocomplete their data asks for" do

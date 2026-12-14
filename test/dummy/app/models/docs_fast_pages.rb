@@ -51,8 +51,8 @@ module DocsFastPages
             sizes: "(min-width: 64rem) 50vw, 100vw", fetchpriority: "high" %>
     </picture>
 
-    <%# Below the first screen: lazy, and still sized, so nothing moves when it arrives. %>
-    <%= image_tag "/images/cafe-400.webp", alt: "Kohi Kobo", width: 400, height: 300, loading: "lazy" %>
+    <%# Below the first screen: lazy, and still sized (lc_image reads the asset's width and height). %>
+    <%= lc_image "cafe-400.webp", alt: "Kohi Kobo", class: "w-48 h-auto", loading: "lazy" %>
   ERB
 
   FONTS = <<~CSS.strip.freeze

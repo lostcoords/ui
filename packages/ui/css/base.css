@@ -58,10 +58,11 @@
   :where(code):lang(ja), :where(pre):lang(ja), :where(samp):lang(ja) { font-family: "LC Japanese Mono", var(--font-mono); }
 
   /* Kana and kanji have no italic, so an italic is a slant the browser makes (and in a Japanese
-     face it spoils the strokes). Emphasis is a dot over each character (傍点), JLReq's own, and
-     nothing synthesizes a style (font-synthesis-style, below). */
+     face it spoils the strokes): these elements stay upright and nothing synthesizes a style
+     (font-synthesis-style, below). <em> draws no mark either: 傍点 over every <em> landed on
+     headings that use it as a coloured accent, so an app that wants emphasis styles it (a colour,
+     a weight, or text-emphasis on its own selector). */
   :where(em):lang(ja), :where(i):lang(ja), :where(cite):lang(ja), :where(dfn):lang(ja), :where(var):lang(ja), :where(address):lang(ja), :where(blockquote):lang(ja) { font-style: normal; }
-  :where(em):lang(ja) { text-emphasis: filled sesame; text-emphasis-position: over right; }
 
   /* A quarter em between kanji and Latin or digits, which JLReq sets and the browser leaves off
      (Chrome's default is no-autospace). In reading text only: a one-line control's width stays what

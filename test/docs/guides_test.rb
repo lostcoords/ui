@@ -132,7 +132,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select_in pending, "form p.opacity-0.delay-400.in-lc-pending\\:opacity-100.in-lc-pending\\:delay-150", text: "Posting…"
     images = sample(DocsFastPages::IMAGES)
     assert_select_in images, "picture img[fetchpriority=high][width='1600'][height='900'][sizes]:not([loading])"
-    assert_select_in images, "img[loading=lazy][width='400'][height='300']"
+    assert_select_in images, "img[loading=lazy][width='400'][height='300'].w-48.h-auto"
     assert_select_in sample(DocsFastPages::FONT_PRELOAD), "link[rel=preload][as=font][type='font/woff2'][crossorigin=anonymous]"
   end
 

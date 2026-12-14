@@ -478,9 +478,12 @@ export const lazyPriority = (report: Report, line: number) =>
     'loading="lazy" with fetchpriority="high": the image that should load first waits for layout; drop loading="lazy"',
   )
 
-/** Whether classes give an image both dimensions: size-*, w-* with h-* or aspect-*. */
+/**
+ * Whether classes give an image both dimensions: size-*, w-* with h-* or aspect-*. An auto
+ * (h-auto, w-auto) takes its size from the file, so it gives none.
+ */
 export function sized(names: readonly string[]): boolean {
-  const utilities = names.map((name) => split(name)[1])
+  const utilities = names.map((name) => split(name)[1]).filter((name) => !name.endsWith("-auto"))
   return (
     utilities.some((name) => name.startsWith("size-")) ||
     (utilities.some((name) => /^(?:w|min-w|max-w)-/.test(name)) &&

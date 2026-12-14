@@ -407,7 +407,7 @@ export function checkJsx(report: Report, program: Node, source: string) {
         report(
           line,
           "img_size",
-          "<img> without width and height, so the page shifts as it loads; give its dimensions",
+          "<img> without width and height, so the page shifts as it loads; give its dimensions, and CSS still sets the size",
           src,
         )
     }

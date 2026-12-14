@@ -999,6 +999,12 @@ export type LcIconButtonToProps = ElementAttributes<"button", "button_to"> & {
   countLabel?: Child
 }
 
+/** The props of LcImage. */
+export type LcImageProps = ElementAttributes<"img"> & {
+  /** The asset's name, as image_tag takes it (logo.svg); its width and height are read from the file (svg, png, gif, jpg, webp or avif) */
+  source: Child
+}
+
 /** The props of LcReveal. */
 export type LcRevealProps = ElementAttributes<string> & {
   /** Its content */

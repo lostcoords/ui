@@ -64,7 +64,7 @@
       Scripts: <code>lc_module_preload_tags</code> asks for every module <code>application.js</code> imports at once, rather than one round trip after another, and sagyocafe's Stimulus started about 300 ms sooner. A heavy library, such as a map, loads after the first paint with <code>after: :first_paint</code> (<%= lc_link "Load modules at once", performance_path(anchor: "modules") %>).
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Images: give each one its width and height, offer sizes with <code>srcset</code> and <code>sizes</code>, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it <code>fetchpriority="high"</code> and never <code>loading="lazy"</code>. Every image below the first screen gets <code>loading="lazy"</code>.
+      Images: give each one its width and height (<code>lc_image</code> reads them from the asset, and CSS still sets the size), offer sizes with <code>srcset</code> and <code>sizes</code>, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it <code>fetchpriority="high"</code> and never <code>loading="lazy"</code>. Every image below the first screen gets <code>loading="lazy"</code>.
     <% end %>
     <%= render "showcase/source_code", source: DocsFastPages::IMAGES, id: "fast-images", label: "Images" %>
     <%= lc_text size: :small, tone: :muted do %>

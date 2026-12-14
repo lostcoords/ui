@@ -148,10 +148,10 @@ test.describe("Japanese type rules", () => {
     await render(page, { html: "ja" })
   })
 
-  test("emphasis is a dot over each character, not a synthesized slant", async ({ page }) => {
+  test("emphasis is upright with no dots over the characters", async ({ page }) => {
     const em = await style(page, "em", "fontStyle", "textEmphasisStyle")
     expect(em.fontStyle).toBe("normal")
-    expect(em.textEmphasisStyle).toContain("sesame")
+    expect(em.textEmphasisStyle).toBe("none")
   })
 
   test("an italic an app sets on Japanese text is not synthesized either", async ({ page }) => {

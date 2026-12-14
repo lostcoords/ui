@@ -87,6 +87,7 @@ Kit errors and failures name their fix: do it. An `allow:` entry needs a reason.
 |glass
 |hotkeys:lc_hotkeys_dialog
 |icon_badge
+|image
 |infinite_scroll
 |input
 |kbd

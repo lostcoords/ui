@@ -7,11 +7,28 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Upgrade
 
-- Nothing to change. 0.26.0 from RubyGems stopped every app from booting: it read
-  `spec/cases/normalize.yml`, which the gem doesn't ship. Take 0.26.1 instead.
+- Take 0.26.1 instead of 0.26.0 from RubyGems: 0.26.0 stopped every app from booting (it read
+  `spec/cases/normalize.yml`, which the gem doesn't ship).
+- Japanese `<em>` has no dots: find `:where(em):lang(ja) { text-emphasis: none; }` (or any override of the
+  kit's `text-emphasis` on `em`) → delete it. An app that wants a mark on an `<em>` sets `text-emphasis` itself.
+- An `image_tag "x.svg", class: "w-64 h-auto"` is now an `img_size` finding → `lc_image "x.svg", class: "w-64 h-auto"`.
+  An app's own helper that reads a file's size (wariwari's `sized_image_tag`) → delete it and call `lc_image`.
 
 ### Changes
 
+- Japanese `<em>` draws no emphasis dots (LCUI-103). 0.26.0's `text-emphasis: filled sesame` landed on every
+  `<em>`, including the coloured accent in a heading (wariwari's), and there is no setting for it: the kit never
+  draws them. `<em>` stays upright (kana and kanji have no italic) with the browser's weight; colour or
+  weight is the app's to add. The 0.26.0 line that says `<em>` is a dot over each character is history.
+- `lc_image "logo.svg", alt: "", class: "w-64 h-auto"` is `image_tag` with the asset's own `width` and
+  `height` (LCUI-104), so the browser keeps the room before the file arrives and the page doesn't shift; CSS still
+  sets the rendered size, and `width:` or `height:` of your own win. It reads the header of an SVG (viewBox, else
+  width and height), PNG, GIF, JPEG, WebP or AVIF, found through Propshaft or Sprockets (else `public/`), once per
+  file. A missing asset, a URL or a file it can't measure raises an `ArgumentError` naming it. Rails only: a
+  TypeScript host has no asset pipeline to read (LCUI-105 tracks one for tsf).
+- ViewCheck and `bunx lc-check` no longer count `h-auto` or `w-auto` as a dimension: `class: "w-64 h-auto"`
+  with no `width`/`height`/`size` is an `img_size` finding, and its message names `lc_image`. The fast pages guide
+  and the README's web rules name it, and the guide's hero image is `fetchpriority: "high"` and not lazy.
 - The gem boots as RubyGems installs it (LCUI-100). The conformance cases and the TypeScript
   generator (`Lostcoords::Ui::Cases`, `Lostcoords::Ui::Typescript`) are the kit's own tooling and no
   longer load with `require "lostcoords/ui"`. A test installs the built gem away from the

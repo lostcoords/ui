@@ -816,7 +816,7 @@ module Lostcoords::Ui
           src = first_argument(call)
           @findings << finding(line, :img_alt, "image_tag without alt:; describe the image, or alt: \"\" for a decorative one", token: src) unless options.key?("alt")
           sized = options.key?("size") || (options.key?("width") && options.key?("height")) || sized_by_class?(tokens(options["class"]).map(&:first))
-          @findings << finding(line, :img_size, "image_tag without width: and height: (or size:), so the page shifts as it loads; give its dimensions", token: src) unless sized
+          @findings << finding(line, :img_size, "image_tag without width: and height: (or size:), so the page shifts as it loads; lc_image gives its asset's own width and height, and CSS still sets the size", token: src) unless sized
         end
 
         def check_viewport_tag(call, options, line)
@@ -962,9 +962,11 @@ module Lostcoords::Ui
     end
 
     module ClassChecks
-      # Whether classes give an image both dimensions: size-*, w-* with h-* or aspect-*.
+      # Whether classes give an image both dimensions: size-*, w-* with h-* or aspect-*. An auto
+      # (h-auto, w-auto) takes its size from the file, so it gives none: the image is 0px tall
+      # until the file arrives.
       def self.sized?(names)
-        utilities = names.map { |name| Classes.split(name).last }
+        utilities = names.map { |name| Classes.split(name).last }.reject { |name| name.end_with?("-auto") }
         utilities.any? { |name| name.start_with?("size-") } ||
           (utilities.any? { |name| name.match?(/\A(?:w|min-w|max-w)-/) } && utilities.any? { |name| name.match?(/\A(?:h|min-h|max-h|aspect)-/) })
       end
@@ -1135,7 +1137,7 @@ module Lostcoords::Ui
           found << finding(element.line, :img_alt, "<img> without alt; describe the image, or alt=\"\" for a decorative one", token: src) unless element.attributes.key?("alt")
           sized = (element.attributes.key?("width") && element.attributes.key?("height")) || value(element, "style").to_s.match?(/width.*height|height.*width/m) ||
             ClassChecks.sized?(value(element, "class").to_s.split)
-          found << finding(element.line, :img_size, "<img> without width and height, so the page shifts as it loads; give its dimensions", token: src) unless sized
+          found << finding(element.line, :img_size, "<img> without width and height, so the page shifts as it loads; give its dimensions (lc_image does for an asset)", token: src) unless sized
           found
         end
 

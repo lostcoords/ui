@@ -75,7 +75,7 @@ Render the first screen and load the rest when it is needed. sagyocafe's home re
 
 Scripts: `lc_module_preload_tags` asks for every module `application.js` imports at once, rather than one round trip after another, and sagyocafe's Stimulus started about 300 ms sooner. A heavy library, such as a map, loads after the first paint with `after: :first_paint` ([Load modules at once](https://ui.lostcoords.com/performance#modules)).
 
-Images: give each one its width and height, offer sizes with `srcset` and `sizes`, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it `fetchpriority="high"` and never `loading="lazy"`. Every image below the first screen gets `loading="lazy"`.
+Images: give each one its width and height (`lc_image` reads them from the asset, and CSS still sets the size), offer sizes with `srcset` and `sizes`, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it `fetchpriority="high"` and never `loading="lazy"`. Every image below the first screen gets `loading="lazy"`.
 
 ```erb
 <%# The largest image in the first screen: sized, offered in modern formats, fetched first. %>
@@ -86,8 +86,8 @@ Images: give each one its width and height, offer sizes with `srcset` and `sizes
         sizes: "(min-width: 64rem) 50vw, 100vw", fetchpriority: "high" %>
 </picture>
 
-<%# Below the first screen: lazy, and still sized, so nothing moves when it arrives. %>
-<%= image_tag "/images/cafe-400.webp", alt: "Kohi Kobo", width: 400, height: 300, loading: "lazy" %>
+<%# Below the first screen: lazy, and still sized (lc_image reads the asset's width and height). %>
+<%= lc_image "cafe-400.webp", alt: "Kohi Kobo", class: "w-48 h-auto", loading: "lazy" %>
 ```
 
 Fonts: serve your own copy, cut to the characters you use, preload the one the first screen needs, and give the fallback the same size so the swap moves nothing. Before you blame fonts for a slow paint, block them and measure again: with every font blocked, sagyocafe's first paint didn't move, since it waited for the stylesheet and one layout of the page.

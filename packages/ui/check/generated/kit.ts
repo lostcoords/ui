@@ -2693,6 +2693,15 @@ export const kit = {
         "text"
       ]
     },
+    "image": {
+      "helpers": [
+        "lc_image"
+      ],
+      "classes": [],
+      "slots": [],
+      "controllers": [],
+      "looks": []
+    },
     "in_view": {
       "helpers": [
         "lc_reveal"

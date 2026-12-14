@@ -1,0 +1,12 @@
+# image: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: image
+renderers:
+- rails
+elements:
+- tags:
+  - img
+arguments:
+- name: source
+  doc: The asset's name, as image_tag takes it (logo.svg); its width and height are
+    read from the file (svg, png, gif, jpg, webp or avif)
+  required: true
