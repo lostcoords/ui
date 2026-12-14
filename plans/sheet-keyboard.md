@@ -76,16 +76,18 @@ Have:
   shrinks and pans, the layout viewport and `dvh` do not; `focus({preventScroll})` is unreliable on
   iOS; React Aria's `translateY(-2000px)` focus trick to stop Safari's pan).
 
-Missing, to build or ask for first:
+Missing, or to gather first:
 
-1. **A trace tool in the preview** (build it first). `fixtures/sheets?trace` records, per
-   animation frame and on every event, with `performance.now()`: `visualViewport` height,
-   offsetTop, pageTop; `innerHeight`; `scrollY`; the open sheet's `getBoundingClientRect()` (top,
-   height, width) and `scrollTop`; the focused element's rect; the sheet's `data-keyboard` and inline
-   style; and the events `touchstart`, `touchend`, `focusin`, `focusout`, `visualViewport`
-   resize and scroll, and window resize and scroll. A button on the page posts the trace as JSON to
-   a dummy-app endpoint that writes it under `tmp/traces/`. It works in any browser on the phone,
-   Brave included, with no cable. David taps through B1 to B9 once per build and once on main.
+1. **Traces from the phone.** The tool is built (`test/dummy/app/views/fixtures/_trace.html.erb`,
+   `FixturesController#trace`): `fixtures/sheets?trace` shows a panel (Clear, Send). Every frame it
+   records `visualViewport` (height, width, offsetTop, pageTop, scale), `innerHeight`, `scrollY`,
+   the open sheet's box, `scrollTop`, `data-keyboard`, inline style, computed `translate` and
+   `transform` and running animations, and the focused element's box; and every touch, focus,
+   composition, submit, `visualViewport` and window resize and scroll, and `open`/`data-keyboard`
+   change. Send posts it as JSON to `tmp/traces/<UTC time>-<label>.json` in the checkout the
+   preview runs (`../lostcoords-ui-x3-sheets/test/dummy/tmp/traces/`). David: open the link with
+   `?trace`, Clear, do one scenario, close the sheet, Send, name it like `B1-brave`. One per
+   scenario per browser. Replaying a trace in Playwright is still to build.
 2. **Brave cannot be run here.** It is App Store only, so not in the iOS Simulator. The Simulator
    has Safari on iOS 18.2 and 26.5 (`xcrun simctl`). Brave's behaviour comes from the phone's
    traces, and the specs replay them.
