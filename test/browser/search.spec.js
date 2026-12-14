@@ -554,7 +554,9 @@ test.describe("search", () => {
         expect(Math.abs(form.top - from.top)).toBeLessThan(1)
         expect(form.left).toBeGreaterThan(8)
         expect(form.left).toBeLessThan(32)
-        expect(Math.abs(390 - form.right - form.left)).toBeLessThan(1)
+        // Keep both margins equal within the page, excluding any scrollbar gutter.
+        const viewport = await box(page.locator("html"))
+        expect(Math.abs(viewport.right - form.right - (form.left - viewport.left))).toBeLessThan(1)
       })
     })
   })

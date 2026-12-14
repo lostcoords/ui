@@ -64,8 +64,9 @@
 
       position: fixed;
 
-      /* On the bottom edge, across the window: over the gutter the page keeps for its scrollbar
-         (base.css), which Chromium keeps at the right in either direction. */
+      /* Paint across the window, but keep the controls inside the usable viewport.
+         Chromium reserves a non-interactive gutter at the right in either direction,
+         even with scrolling locked. On a phone 100vw and 100% are the same. */
       inset: auto calc(100% - 100vw) 0 0;
       inline-size: auto;
       max-inline-size: none;
@@ -73,7 +74,7 @@
       --_lc-sheet-gap: calc(max(env(safe-area-inset-top), --spacing(3)) + --spacing(2.5));
       max-block-size: calc(var(--_lc-sheet-room, 100dvh) - var(--_lc-sheet-gap));
       margin: 0;
-      padding: 0 0 var(--lc-sheet-padding-block-end, var(--_lc-sheet-safe-bottom));
+      padding: 0 calc(100vw - 100%) var(--lc-sheet-padding-block-end, var(--_lc-sheet-safe-bottom)) 0;
       overflow: hidden auto;
       overscroll-behavior: contain;
       scrollbar-width: none;

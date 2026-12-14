@@ -26,6 +26,8 @@ test.describe("sheets", () => {
       await settled(page)
       const { target, style, alignment } = await sheet.evaluate((element) => {
         const frame = getComputedStyle(element)
+        // A persistent scrollbar reserves space outside the page, even under a modal.
+        const viewport = document.documentElement.getBoundingClientRect()
         const header = element.querySelector("header")
         const handle = element.querySelector(
           '[data-slot="sheet-grabber"], [data-slot="snap-sheet-handle"]',
@@ -40,7 +42,7 @@ test.describe("sheets", () => {
         const alignment = field && {
           end: action.right - field.right,
           start: cancel ? label.getBoundingClientRect().left - field.left : 0,
-          centre: (title.left + title.right) / 2 - innerWidth / 2,
+          centre: (title.left + title.right - viewport.left - viewport.right) / 2,
         }
         return {
           alignment,
