@@ -94,16 +94,19 @@ describe("the htmx events", () => {
 })
 
 const tsf = join(import.meta.dir, "../../../../tsf/src/jsx/runtime.ts")
-describe.skipIf(!existsSync(tsf))("tsf's runtime", async () => {
-  const { jsx, raw: tsfRaw } = (await import(tsf)) as typeof import("tsf/jsx-runtime")
-  test("writes a kit component as it is, and a kit component takes tsf's Html", () => {
-    const page = jsx("main", {
-      children: [LcBadge({ children: tsfRaw("<b>x</b>") as never }), "<i>"],
-    })
-    expect(page.value).toContain('<span class="lc-badge')
-    expect(page.value).toContain("<b>x</b>")
-    expect(page.value).toContain("&lt;i&gt;")
-  })
+describe("tsf's runtime", () => {
+  test.skipIf(!existsSync(tsf))(
+    "writes a kit component as it is, and a kit component takes tsf's Html",
+    async () => {
+      const { jsx, raw: tsfRaw } = (await import(tsf)) as typeof import("tsf/jsx-runtime")
+      const page = jsx("main", {
+        children: [LcBadge({ children: tsfRaw("<b>x</b>") as never }), "<i>"],
+      })
+      expect(page.value).toContain('<span class="lc-badge')
+      expect(page.value).toContain("<b>x</b>")
+      expect(page.value).toContain("&lt;i&gt;")
+    },
+  )
 })
 
 describe("what a render reads at render time", () => {
