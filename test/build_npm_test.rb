@@ -137,9 +137,20 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty missing
   end
 
+  test "source maps point into the tagged package's sources" do
+    root = "https://raw.githubusercontent.com/lostcoords/ui/v#{Lostcoords::Ui::VERSION}/packages/ui/"
+    invalid = Dir[dist / "{jsx,locales}/**/*.map"].reject do |path|
+      map = JSON.parse(File.read(path))
+      map["sourceRoot"] == root && map.fetch("sources").all? do |source|
+        source.start_with?("jsx/", "locales/") && (ROOT / "packages/ui" / source).file?
+      end
+    end
+    assert_empty invalid
+  end
+
   test "the TSX ViewCheck ships its sources and the lc-check bin, each import resolving, with oxc-parser a dependency" do
     package = JSON.parse((dist / "package.json").read)
-    assert_equal "./check/lc-check.ts", package.dig("bin", "lc-check")
+    assert_equal "check/lc-check.ts", package.dig("bin", "lc-check")
     assert_equal "./check/view_check.ts", package.dig("exports", "./check")
     assert package.dig("dependencies", "oxc-parser")
     assert_nil package.dig("peerDependencies", "oxc-parser")

@@ -14,7 +14,7 @@
     "provenance": true
   },
   "bin": {
-    "lc-check": "./check/lc-check.ts"
+    "lc-check": "check/lc-check.ts"
   },
   "exports": {
     ".": "./js/index.js",

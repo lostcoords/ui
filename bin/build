@@ -221,7 +221,10 @@ module BuildNpm
     # strip types inside node_modules. A source file beside its declaration would be read by tsc in place of it.
     def compile_jsx(output)
       built = Dir.mktmpdir("lc-jsx")
-      ok = system(File.join(ROOT, "node_modules/.bin/tsc"), "-p", File.join(PACKAGE, "tsconfig.build.json"), "--outDir", built)
+      # Without a source root, tsc writes paths from the temporary build directory back to the developer's checkout.
+      source = "https://raw.githubusercontent.com/lostcoords/ui/v#{Lostcoords::Ui::VERSION}/packages/ui/"
+      ok = system(File.join(ROOT, "node_modules/.bin/tsc"), "-p", File.join(PACKAGE, "tsconfig.build.json"),
+        "--outDir", built, "--sourceRoot", source)
       abort "tsc failed to build @lostcoords/ui/jsx" unless ok
       Dir[File.join(built, "{jsx,locales}/**/*.{js,d.ts,js.map,d.ts.map}")].each do |path|
         target = File.join(output, path.delete_prefix("#{built}/"))
