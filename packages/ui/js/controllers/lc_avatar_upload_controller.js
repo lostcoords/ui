@@ -13,6 +13,7 @@ import {
 } from "lostcoords/ui/helpers/crop"
 import { closeDialog, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 import { accepts, carriesFiles, encodeCanvas } from "lostcoords/ui/helpers/files"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
@@ -64,7 +65,15 @@ export default class extends LcController {
     wheel: { "avatar-upload-stage": "wheel" },
   }
 
+  // A reset or another pick retires both a pending decode and a crop being encoded.
+  revision = 0
+
   setup() {
+    onFormReset(
+      this,
+      () => this.input,
+      () => this.reset(),
+    )
     if (!this.initialsFrom) return
     // What a blank name field goes back to: the initials and name the avatar was rendered with.
     const avatar = this.avatarElement
@@ -78,6 +87,7 @@ export default class extends LcController {
   }
 
   teardown() {
+    this.revision++
     this.stopPress()
     this.unregister?.()
     for (const url of [this.pickedUrl, this.previewUrl]) if (url) URL.revokeObjectURL(url)
@@ -157,13 +167,19 @@ export default class extends LcController {
   }
 
   async load(file) {
+    const revision = ++this.revision
     this.message.textContent = ""
     const url = URL.createObjectURL(file)
     const image = new Image()
     image.src = url
+    let readable = true
     try {
       await image.decode()
     } catch {
+      readable = false
+    }
+    if (revision !== this.revision || !this.element.isConnected) return URL.revokeObjectURL(url)
+    if (!readable) {
       // A photo this browser can't draw, such as HEIC outside Safari, goes up as it was picked and
       // the server decides what to do with it.
       URL.revokeObjectURL(url)
@@ -173,7 +189,6 @@ export default class extends LcController {
       this.announce()
       return
     }
-    if (!this.element.isConnected) return URL.revokeObjectURL(url)
 
     if (this.pickedUrl) URL.revokeObjectURL(this.pickedUrl)
     this.pickedUrl = url
@@ -375,8 +390,9 @@ export default class extends LcController {
     context.drawImage(this.picked.image, 0, 0)
     context.resetTransform()
     // Safari encodes no WebP: an opaque crop goes up as a JPEG, a transparent one as a PNG.
+    const revision = this.revision
     const blob = await encodeCanvas(canvas)
-    if (!blob || !this.dialog.open) return
+    if (!blob || revision !== this.revision || !isDialogOpen(this.dialog)) return
 
     const extension = { "image/webp": "webp", "image/png": "png" }[blob.type] ?? "jpg"
     const name = `${this.picked.name.replace(/\.[^.]*$/, "") || "avatar"}.${extension}`
@@ -401,6 +417,7 @@ export default class extends LcController {
   close() {
     this.stopPress()
     this.photo = null
+    this.picked = null
     closeDialog(this.dialog).then(() => {
       this.refocus()
       if (this.photo) return
@@ -410,18 +427,28 @@ export default class extends LcController {
     })
   }
 
-  // Remove photo: the stylesheet hides the photo while it is checked. A cropped photo not yet sent
-  // goes, and the avatar shows the photo the server has, if any, should the box be unchecked.
-  remove() {
-    if (!this.removeBox.checked) return
+  // Native reset empties the input. Forget the crop too, so Cancel on the next
+  // pick cannot put it back. Removing a photo also discards the unsent crop.
+  reset() {
+    this.revision++
+    if (this.photo) this.close()
     this.applied = null
-    this.setFile(null)
+    this.input.value = ""
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
+    this.previewUrl = null
+    this.message.textContent = ""
     if (this.original) this.showPhoto(this.original)
     else {
       this.dropPhoto()
       this.element.dataset.state = "empty"
-      this.removeBox.checked = false
     }
+  }
+
+  // The stylesheet hides the original while Remove photo is checked.
+  remove() {
+    if (!this.removeBox.checked) return
+    this.reset()
+    if (!this.original) this.removeBox.checked = false
     this.dispatch("change", { cancelable: false, detail: { file: null } })
   }
 
@@ -429,14 +456,13 @@ export default class extends LcController {
   // picks a new one. The checkbox's change tells the form.
   async discard(_event, option) {
     if (this.removeConfirm) {
+      const revision = this.revision
       const accept = option.textContent.trim()
       const options = { destructive: true, accept, anchor: this.part("avatar-upload-avatar") }
-      if (!(await ask(this.removeConfirm, options))) return
+      if (!(await ask(this.removeConfirm, options)) || revision !== this.revision) return
     }
-    this.applied = null
-    this.setFile(null)
+    this.reset()
     this.removeBox.checked = Boolean(this.original)
-    if (!this.original) this.dropPhoto()
     this.element.dataset.state = "empty"
     // A confirm dialog still sliding out hands focus back as it closes: move it after that.
     const leaving = document.querySelector("dialog[open][role=alertdialog]")

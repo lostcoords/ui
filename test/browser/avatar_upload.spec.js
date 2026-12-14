@@ -209,6 +209,83 @@ test.describe("avatar upload", () => {
     expect((await uploaded(page)).width).toBe(512)
   })
 
+  test.describe("form reset", () => {
+    const wrap = (page, example) =>
+      upload(page, example).evaluate((node) => {
+        const form = document.createElement("form")
+        node.before(form)
+        form.append(node)
+      })
+    const reset = (page, example) => input(page, example).evaluate((field) => field.form.reset())
+
+    test("restores the saved photo and Cancel never brings a discarded file back", async ({
+      page,
+    }) => {
+      await wrap(page, 1)
+      const preview = upload(page, 1).locator("[data-slot=avatar-image]")
+      const original = await preview.getAttribute("src")
+      await input(page, 1).setInputFiles(await photo(page))
+      await dialog(page, 1).getByRole("button", { name: "Use photo" }).click()
+      await expect(dialog(page, 1)).toBeHidden()
+      await input(page, 1).evaluate((field) => {
+        field.form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+        field.form.reset()
+      })
+      await expect(preview).toHaveAttribute("src", /^blob:/)
+      expect((await uploaded(page, 1)).width).toBe(512)
+
+      await reset(page, 1)
+      await expect(preview).toHaveAttribute("src", original)
+      await input(page, 1).setInputFiles(await photo(page))
+      await dialog(page, 1).getByRole("button", { name: "Cancel" }).click()
+      await expect(dialog(page, 1)).toBeHidden()
+      expect(await uploaded(page, 1)).toBeNull()
+    })
+
+    test("a decode finishing after reset cannot open the crop", async ({ page }) => {
+      await wrap(page, 0)
+      await input(page).setInputFiles(await photo(page))
+      await dialog(page).getByRole("button", { name: "Use photo" }).click()
+      await expect(dialog(page)).toBeHidden()
+      await page.evaluate(() => {
+        const decode = HTMLImageElement.prototype.decode
+        HTMLImageElement.prototype.decode = async function () {
+          await decode.call(this)
+          await new Promise((resolve) => {
+            window.finishDecode = resolve
+          })
+        }
+      })
+      await input(page).setInputFiles(await photo(page))
+      await page.waitForFunction(() => window.finishDecode)
+      await reset(page, 0)
+      await expect(upload(page)).toHaveAttribute("data-state", "empty")
+      await expect(upload(page).locator("[data-slot=avatar-image]")).toHaveCount(0)
+      await page.evaluate(() => window.finishDecode())
+      await expect(dialog(page)).toBeHidden()
+      expect(await uploaded(page)).toBeNull()
+    })
+
+    test("a crop encoding at reset cannot replace a new pick", async ({ page }) => {
+      await wrap(page, 1)
+      await input(page, 1).setInputFiles(await photo(page))
+      await page.evaluate(() => {
+        HTMLCanvasElement.prototype.toBlob = (done) => {
+          window.finishEncode = () => done(new Blob(["old crop"], { type: "image/webp" }))
+        }
+      })
+      await dialog(page, 1).getByRole("button", { name: "Use photo" }).click()
+      await page.waitForFunction(() => window.finishEncode)
+      await reset(page, 1)
+      await expect(dialog(page, 1)).toBeHidden()
+      await input(page, 1).setInputFiles({ ...(await photo(page)), name: "new.png" })
+      await expect(dialog(page, 1)).toBeVisible()
+      await page.evaluate(() => window.finishEncode())
+      await expect(dialog(page, 1)).toBeVisible()
+      expect(await input(page, 1).evaluate((field) => field.files[0]?.name)).toBe("new.png")
+    })
+  })
+
   test("a photo dropped on the control opens the crop", async ({ page }) => {
     const file = await photo(page)
     await upload(page).evaluate(

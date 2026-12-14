@@ -75,7 +75,8 @@ js:
   # 0.26 B48: the htmx halves of modal_frame and stream_sync, the Turbo half of stream_sync and poll's host-free
   # redirect (about 14 KB with their comments): bytes to 680000, gzip to 245000.
   # LCUI-94 adds the shared sheet gestures and keyboard handling measured below.
-  modules: { bytes: 697000, gzip: 251000 }
+  # 0.26.3: form reset and cancellation of queued image work in both upload controls.
+  modules: { bytes: 721900, gzip: 259900 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 30800 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports
@@ -124,4 +125,5 @@ js:
     lc-scroll-keeper: { bytes: 14200, gzip: 5800 }
     lc-toggle: { bytes: 13500, gzip: 5700 }
     # 0.23 X4: the badge menu's Remove asks through helpers/confirm, and the crop turns and straightens.
-    lc-avatar-upload: { bytes: 98000, gzip: 36000 }
+    # 0.26.3: cancel in-flight crops and release discarded previews on reset.
+    lc-avatar-upload: { bytes: 102600, gzip: 37700 }
