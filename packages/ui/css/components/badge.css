@@ -57,12 +57,12 @@
   }
 
   .lc-badge--tinted {
-    --lc-badge-ink: var(--_lc-badge-light);
+    --lc-badge-ink: var(--_lc-badge-light, var(--muted-foreground));
     --_lc-badge-fill: color-mix(in srgb, currentcolor 12%, var(--background));
     --lc-badge-bg: var(--_lc-badge-paper, var(--_lc-badge-fill));
 
     @variant dark {
-      --lc-badge-ink: var(--_lc-badge-dark);
+      --lc-badge-ink: var(--_lc-badge-dark, var(--muted-foreground));
       --lc-badge-bg: var(--_lc-badge-fill);
     }
   }
