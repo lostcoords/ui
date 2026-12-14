@@ -15,8 +15,8 @@ import { askToLeave, showing, submitEnd, submitStart, warning } from "lostcoords
 const on = (type, handler) => document.addEventListener(type, handler)
 
 onSubmission({
-  start: ({ form, safe }) => submitStart(form, safe),
-  end: ({ form, safe, success }) => submitEnd(form, safe, success === true),
+  start: (request) => submitStart(request.form, request.safe, request),
+  end: (request) => submitEnd(request.form, request.safe, request.success === true, request),
 })
 
 on("htmx:config:request", (event) => {

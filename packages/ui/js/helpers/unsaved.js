@@ -38,7 +38,7 @@ const SECRET = new Set(["password", "file"])
 const QUESTION = "Leave this page?"
 
 // Forms with a request in flight, and the forms the server rendered dirty.
-const submitting = new WeakSet()
+const submitting = new WeakMap()
 const unsaved = new WeakMap()
 // The person said to leave: nothing asks again until the next page loads.
 let leaving = false
@@ -49,15 +49,16 @@ let shown = null
 
 // What the host reports of its submissions, which hosts/turbo/unsaved wires: a form with a request
 // in flight doesn't ask, and one the server took is saved. A GET submit saves nothing.
-export function submitStart(form, safe) {
-  if (form.matches(TRACKED) && !safe) submitting.add(form)
+export function submitStart(form, safe, request) {
+  if (form.matches(TRACKED) && !safe) submitting.set(form, { request, commit: snapshot(form) })
   guardUnload()
 }
 
-export function submitEnd(form, safe, success) {
-  if (!form.matches(TRACKED) || safe) return
+export function submitEnd(form, safe, success, request) {
+  const pending = submitting.get(form)
+  if (safe || !pending || pending.request !== request) return
   submitting.delete(form)
-  if (success) saved(form)
+  if (success && form.matches(TRACKED)) pending.commit()
   guardUnload()
 }
 
@@ -83,7 +84,7 @@ export function guardUnsaved() {
   // A submit the host doesn't handle leaves the page with the values: the next page is the answer.
   window.addEventListener("submit", ({ target, submitter, defaultPrevented }) => {
     if (defaultPrevented || !target.matches(TRACKED)) return
-    submitting.add(target)
+    submitting.set(target, null)
     const method = submitter?.hasAttribute("formmethod") ? submitter.formMethod : target.method
     if (method !== "get") forget(target)
     guardUnload()
@@ -197,21 +198,46 @@ function initiallySelected(select) {
   return options.map((option, index) => option.defaultSelected || (!first && index === 0)).join()
 }
 
-// The form saved: what it shows now is what the server has, and a file it sent is saved.
-function saved(form) {
+// A response acknowledges the values at submission, even if the person has moved on.
+// Update defaults only on the original controls. A replacement file is still unsent.
+function snapshot(form) {
+  const updates = []
   for (const control of fields(form)) {
-    if (control.type === "checkbox" || control.type === "radio")
-      control.defaultChecked = control.checked
-    else if (control.tagName === "SELECT")
-      for (const option of control.options) option.defaultSelected = option.selected
-    // A file the form sent is on the server: the input starts over empty.
-    else if (control.type === "file") control.value = ""
-    else control.defaultValue = control.value
+    if (control.type === "checkbox" || control.type === "radio") {
+      const checked = control.checked
+      updates.push(() => {
+        control.defaultChecked = checked
+      })
+    } else if (control.tagName === "SELECT") {
+      for (const option of control.options) {
+        const selected = option.selected
+        updates.push(() => {
+          option.defaultSelected = selected
+        })
+      }
+    } else if (control.type === "file") {
+      const files = control.files
+      updates.push(() => {
+        if (control.files === files) control.value = ""
+      })
+    } else {
+      const value = control.value
+      updates.push(() => {
+        control.defaultValue = value
+      })
+    }
   }
-  for (const { root } of ownedValues(form)) root.dataset.lcValue = valuesOf(root)
-  unsaved.set(form, false)
-  forget(form)
-  track(form)
+  for (const { root } of ownedValues(form)) {
+    const values = valuesOf(root)
+    updates.push(() => {
+      root.dataset.lcValue = values
+    })
+  }
+  return () => {
+    for (const update of updates) update()
+    unsaved.set(form, false)
+    track(form)
+  }
 }
 
 // --- Leaving ----------------------------------------------------------------------------------

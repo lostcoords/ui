@@ -234,6 +234,41 @@ const attach = (form) =>
     buffer: Buffer.from("photo"),
   })
 
+test("a late save keeps edits, a replacement file and the draft made while waiting", async ({
+  page,
+}) => {
+  await visit(page, "components/field")
+  const form = page.locator(FORM)
+  await withFile(form)
+  const name = form.getByLabel("Name")
+  await name.fill("First")
+  await attach(form)
+  let release
+  const held = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route("**/projects", async (route) => {
+    await held
+    await route.fulfill({ contentType: "text/vnd.turbo-stream.html", body: "" })
+  })
+  const sent = page.waitForRequest("**/projects")
+  await form.getByRole("button", { name: "Save project" }).click()
+  expect((await sent).postData()).toContain("First")
+  await name.fill("Second")
+  const input = form.locator("input[type=file]")
+  await input.setInputFiles({
+    name: "photo.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("other"),
+  })
+  release()
+  await expect(name).toHaveJSProperty("defaultValue", "First")
+  await expect(name).toHaveValue("Second")
+  expect(await input.evaluate((el) => el.files[0]?.text())).toBe("other")
+  await expect(form).toHaveAttribute("data-lc-dirty")
+  expect(JSON.stringify(await drafts(page))).toContain("Second")
+})
+
 test("A file the form sent counts as saved: its redirect doesn't ask", async ({
   page,
   browserName,

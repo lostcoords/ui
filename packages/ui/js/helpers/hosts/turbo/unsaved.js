@@ -5,10 +5,10 @@ import { host } from "lostcoords/ui/helpers/host"
 import { askToLeave, showing, submitEnd, submitStart, warning } from "lostcoords/ui/helpers/unsaved"
 
 document.addEventListener("turbo:submit-start", ({ target, detail: { formSubmission } }) =>
-  submitStart(target, formSubmission.isSafe),
+  submitStart(target, formSubmission.isSafe, formSubmission),
 )
 document.addEventListener("turbo:submit-end", ({ target, detail }) =>
-  submitEnd(target, detail.formSubmission.isSafe, detail.success),
+  submitEnd(target, detail.formSubmission.isSafe, detail.success, detail.formSubmission),
 )
 document.addEventListener("turbo:before-stream-render", noteRefresh)
 document.addEventListener("turbo:click", () => {

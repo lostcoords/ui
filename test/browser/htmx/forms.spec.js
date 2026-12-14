@@ -196,6 +196,28 @@ test.describe("unsaved changes", () => {
     await expect(page).toHaveURL(/\/next\.html$/)
   })
 
+  test("a successful request leaves a newer edit dirty", async ({ page }) => {
+    let release
+    const held = new Promise((resolve) => {
+      release = resolve
+    })
+    await page.route("**/fx/save", async (route) => {
+      await held
+      await route.continue()
+    })
+    await dirty(page)
+    const sent = page.waitForRequest("**/fx/save")
+    await save(page, "dirty").click()
+    await sent
+    const title = page.locator("#dirty [name=title]")
+    await title.fill("new edit")
+    release()
+    await expect(result(page)).toHaveText("Saved")
+    await expect(page.locator("#dirty")).toHaveAttribute("data-lc-dirty")
+    await title.fill("changed")
+    await expect(page.locator("#dirty")).not.toHaveAttribute("data-lc-dirty")
+  })
+
   test("Back asks too: Stay returns to the page, Leave goes back", async ({ page }) => {
     await page.locator("#out").click()
     await expect(page.locator("#arrived")).toBeVisible()
