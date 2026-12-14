@@ -177,6 +177,27 @@ describe("the kit's rules", () => {
     expect(messages[2]).toMatch(/`lc-dialog#open`.*data-lc-dialog-open="<id>"/)
   })
 
+  test('a popover that is a FloatingPanel\'s panel (data-slot="panel") passes; any other popover is a hand-built widget', () => {
+    const found = one(
+      "app/views/calculator.tsx",
+      `export const a = (
+  <>
+    <div popover data-slot="panel"></div>
+    <div popover="manual"></div>
+  </>
+)
+`,
+    )
+    expect(lines(found, "hand_built_widget")).toEqual([4])
+  })
+
+  test("a hand-rolled stack's message says LcStack is flex, so a child's justify-self needs self", () => {
+    const found = one("app/views/a.tsx", `export const a = <div class="grid gap-3"></div>\n`)
+    expect(found.find((each) => each.rule === "hand_rolled_stack")?.message).toContain(
+      "a child's justify-self-* needs self-*",
+    )
+  })
+
   test("hide with the hidden attribute, except at a breakpoint", () => {
     const found = run({
       "app/views/feedback.tsx": `export const a = (

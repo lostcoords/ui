@@ -24,7 +24,7 @@ modifiers:
   omit: content
 arguments:
 - name: block
-  doc: Its content
+  doc: Its content, in a flex column; a child aligns with self-*, not justify-self-*
 options:
 - name: gap
   doc: The space between its children

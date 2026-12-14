@@ -355,7 +355,14 @@ export function checkJsx(report: Report, program: Node, source: string) {
       lazyPriority(report, line)
     const style = element.attrs.get("style")?.value
     if (style) checkInlineHiding(report, slice(style), lineOf(element, "style"))
-    checkWidget(report, tag, value(element, "role"), element.attrs.has("popover"), line)
+    checkWidget(
+      report,
+      tag,
+      value(element, "role"),
+      element.attrs.has("popover"),
+      line,
+      value(element, "data-slot"),
+    )
     if (style && /transition(?:-?[pP]roperty)?["']?\s*:\s*["']?all\b/.test(slice(style)))
       report(
         lineOf(element, "style"),

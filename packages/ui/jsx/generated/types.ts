@@ -1951,7 +1951,7 @@ export type LcSplitButtonProps = ElementAttributes<"div"> & {
 
 /** The props of LcStack. */
 export type LcStackProps = ElementAttributes<string> & {
-  /** Its content */
+  /** Its content, in a flex column; a child aligns with self-*, not justify-self-* */
   children?: Child
   /** The space between its children */
   gap?: "tight" | "related" | "heading" | "content" | "group" | "inset" | "section" | "region"

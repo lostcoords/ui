@@ -133,7 +133,7 @@ The host import is all most apps need: `import "lostcoords/ui"` on Rails, `impor
 | `lostcoords/ui/helpers/disabled` | guardDisabled() |
 | `lostcoords/ui/helpers/dismiss_stack` | registerDismissable({ element, close }): Escape, Back and a press outside close it; returns the release |
 | `lostcoords/ui/helpers/drag` | trackDrag(element, options) and project, nearest, rubberBand, pace, sheetDuration for a sheet of your own |
-| `lostcoords/ui/helpers/floating_panel` | FloatingPanel: a controller to extend for a trigger and a panel beside it |
+| `lostcoords/ui/helpers/floating_panel` | FloatingPanel: a controller to extend for a trigger and a panel beside it; mark its panel `<div popover data-slot="panel">` and ViewCheck lets it pass |
 | `lostcoords/ui/helpers/focus` | currentOpener, returnFocus and settleFocus, for an overlay of your own |
 | `lostcoords/ui/helpers/host` | host: keep(element, names) keeps attributes through a render and returns the release; visit(url) goes through the page's host; lc:leave and lc:arrive on document carry detail.target |
 | `lostcoords/ui/helpers/in_view` | delegateInView() |

@@ -46,6 +46,8 @@ module Lostcoords::Ui
 
     SOURCES = "app/**/*.{erb,rb,js,css}".freeze
 
+    attr_reader :root
+
     # root: the app. allow: as above. rules: the rules to check, all by default. own: the app's own
     # names that start lc- (as assert_lc_contract's allow:). exclude: globs of paths under root to
     # leave unread, such as "app/views/admin/**/*" while another change rewrites them.
@@ -473,7 +475,7 @@ module Lostcoords::Ui
         use = gaps.include?(step) ? "lc_stack gap: :#{step}" : "lc_stack gap: (#{gaps.join(", ")})"
         line = split.find { |_, _, _, utility| utility == gap }[1]
         shape = utilities.include?("grid") ? "grid" : "flex flex-col"
-        [ finding(line, :hand_rolled_stack, "`#{shape} #{gap}` is a stack written by hand; render it with #{use} (as: :section, :ul or :form for the element), and class: places it", token: gap) ]
+        [ finding(line, :hand_rolled_stack, "`#{shape} #{gap}` is a stack written by hand; render it with #{use} (as: :section, :ul or :form for the element), and class: places it. lc_stack is flex, so a child's justify-self-* needs self-*", token: gap) ]
       end
 
       # What a component renders, which markup of the same shape is written by hand.
@@ -484,7 +486,10 @@ module Lostcoords::Ui
         popover: "a hand-built popover; use lc_popover, lc_menu or lc_panel, which place and dismiss it"
       }.freeze
 
-      def check_widget(element, role, popover, line)
+      # A popover that is a FloatingPanel's panel (data-slot="panel") is the kit's documented base for an app's own
+      # panel, so it passes: a view can't see which controller extends FloatingPanel, so the slot is the marker.
+      def check_widget(element, role, popover, line, slot: nil)
+        popover &&= slot != "panel"
         kinds = [ (element.to_sym if %w[details dialog].include?(element)), (:tablist if role == "tablist"), (:popover if popover) ].compact
         kinds.map { |kind| finding(line, :hand_built_widget, WIDGETS.fetch(kind), token: kind == :tablist ? "tablist" : kind.to_s) }
       end
@@ -744,7 +749,7 @@ module Lostcoords::Ui
             end
           end
           @findings.concat(@file.check_inline_hiding(string(options["style"]), line)) if options["style"] && !@file.mailer?
-          @findings.concat(@file.check_widget(element(call), string(options["role"]), options.key?("popover"), line)) unless component
+          @findings.concat(@file.check_widget(element(call), string(options["role"]), options.key?("popover"), line, slot: string(options["data-slot"] || pairs(options["data"])["slot"]))) unless component
           check_data(options, line)
           check_wrapper_data(call, options, component, line)
           check_builder_wrapper_data(call, options, line) if kit_builder
@@ -1089,7 +1094,7 @@ module Lostcoords::Ui
           found << finding(element.line, :unload, "an unload listener keeps the page out of the back-forward cache; listen for pagehide") if element.attributes["onunload"]
           found << finding(attribute_line(element, "style"), :transition_all, "transition: all animates every property, layout ones too; name the properties") if value(element, "style").to_s.match?(/transition(?:-property)?\s*:\s*all\b/)
           found.concat(check_inline_hiding(value(element, "style"), attribute_line(element, "style"))) unless mailer?
-          found.concat(check_widget(element.name, value(element, "role"), element.attributes.key?("popover"), element.line))
+          found.concat(check_widget(element.name, value(element, "role"), element.attributes.key?("popover"), element.line, slot: value(element, "data-slot")))
           found << html_lang(element.line) if element.name == "html" && !element.dynamic && !element.attributes.key?("lang")
           found << lazy_priority(element.line) if value(element, "loading") == "lazy" && value(element, "fetchpriority") == "high"
           found << finding(element.line, :rebuilt, "a hand-made <progress>; use lc_progress, or lc_meter for a measure", token: "progress") if element.name == "progress"

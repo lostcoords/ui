@@ -59,6 +59,10 @@
       </tbody>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
+      <code>spacing_step</code> prints its replacement, so <code>lostcoords_ui:fix</code> applies it: <code>gap-3</code> becomes <code>gap-heading</code> on the line the finding names. It lists the changes and writes nothing until <code>WRITE=1</code>. Your allowlist applies. A class built from parts is left for you. <code>hand_rolled_stack</code> has no fixer, as its replacement changes the element's tags. <code>lc_stack</code> is flex, so a grid child's <code>justify-self-*</code> becomes <code>self-*</code>. The TypeScript check has no fixer.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::FIX, language: :shell, id: "testing-fix", label: "Apply spacing_step" %>
+    <%= lc_text size: :small, tone: :muted do %>
       The allowlist's <code>"views:"</code> keys are <code>"views:path:rule"</code>, <code>"views:path:rule:token"</code> (the class, attribute or name the finding quotes in backticks, such as <code>"views:app/views/a.html.erb:wrapped_data:unit_target"</code>, which an edit above it doesn't move), <code>"views:path:line:rule"</code> (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. <code>own:</code> names your app's own classes that start with <code>lc-</code>, with the <code>"contract:"</code> entries, <code>rules:</code> picks the rules to check, and <code>exclude:</code> takes globs of files to leave out. A rebuilt behaviour (<code>rebuilt</code>: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or <code>warnings: false</code> hides them all. A plain Ruby script reads the same findings from <code>Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings</code>.
     <% end %>
     <% end %>

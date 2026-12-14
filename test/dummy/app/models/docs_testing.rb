@@ -23,6 +23,11 @@ module DocsTesting
     }
   RUBY
 
+  FIX = <<~SHELL.strip.freeze
+    bin/rails "lostcoords_ui:fix[spacing_step]"          # lists each change, writes nothing
+    WRITE=1 bin/rails "lostcoords_ui:fix[spacing_step]"  # saves them
+  SHELL
+
   COMPONENTS = <<~RUBY.strip.freeze
     # test/lib/ui_stylesheet_test.rb, with Lostcoords::Ui::Test::StylesheetAssertions included
     test("the stylesheet holds every component the app renders") { assert_lc_components(root: Rails.root) }

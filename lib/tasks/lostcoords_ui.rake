@@ -13,6 +13,13 @@ namespace :lostcoords_ui do
     puts "config.lostcoords_ui.components = %i[#{Lostcoords::Ui::Stylesheets.used_helpers(Rails.root).join(' ')}]"
   end
 
+  desc "Apply what a ViewCheck finding prints as its replacement (rule: spacing_step); a dry run unless WRITE=1"
+  task :fix, [ :rule ] => :environment do |_task, args|
+    require "lostcoords/ui/view_fix"
+
+    abort Lostcoords::Ui::ViewFix::USAGE unless Lostcoords::Ui::ViewFix.run(Rails.root, args[:rule], write: ENV["WRITE"] == "1")
+  end
+
   desc "Find the rules in the app's stylesheet that make Chromium restyle the page (STYLESHEET=path reads a built one)"
   task check_stylesheet: :environment do
     require "lostcoords/ui/stylesheet_check"

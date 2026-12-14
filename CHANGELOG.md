@@ -20,6 +20,19 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
   rebuilt keyboard helper dropped the shared watch they called, so a page with a dock threw on every
   resize, and the dock stayed over the keyboard.
 - Panels (menu, popover, select, combobox, emoji picker, tooltip) and lc_search's anchored results are bounded by what a phone's on-screen keyboard leaves, not by the window: a list no longer opens behind the keys, and is placed again when the keyboard rises or leaves (LCUI-95).
+- 0.26.0's Upgrade checklist said `FloatingPanel` was unchanged under the `CatalogPicker` entry and changed
+  (its parts are the slots `panel-trigger` and `panel`) under its own. The second is true; the 0.26.0 entry
+  now says only that, and the tsf (B22, B21) bullets it listed twice stand once (LCUI-102).
+- ViewCheck and `bunx lc-check` let a popover through that is a `FloatingPanel`'s panel: write
+  `data-slot="panel"` on the `[popover]` element, as the base's markup does, and `hand_built_widget` no longer
+  flags it. A view can't tell which controller extends `FloatingPanel`, so the slot is the marker.
+- `hand_rolled_stack` says that `lc_stack` (`LcStack`) is flex: a hand-rolled stack is mostly a grid, and a
+  child's `justify-self-*` needs `self-*` once it is a stack. The component's `block` doc says it too.
+- `bin/rails "lostcoords_ui:fix[spacing_step]"` applies the replacement the `spacing_step` finding prints
+  (`gap-3` to `gap-heading`) in an app's views. It lists the changes and writes nothing until `WRITE=1`; the
+  app's allowlist applies, and a class built from parts is listed as left for you. `hand_rolled_stack` has no
+  fixer, as its replacement changes the element's tags and takes its other classes into `class:`. Rails only:
+  `bunx lc-check` has no fix path.
 
 ## 0.26.0
 
@@ -66,7 +79,7 @@ shirabe. The npm package for this version isn't published yet.
 
 - `lc_search`, `lc_emoji_picker` and `CatalogPicker` write no `data-action` and no `data-lc-<name>-target`, and their options lose `-value`. Find `data-lc-search-<name>-value` (`src`, `param`, `shortcut`, `empty`, `one`, `other`, `history`, `history-limit`, `history-items`, `anchored`) and `data-lc-emoji-picker-<name>-value` (`auto-submit`, `catalog-url`, `recent-scope`) in a test or a view → the same without `-value`, and `-error-value` → `-error-text`; find `data-lc-search-target=bar` (and the other targets) → `[data-slot=search-bar]` (new slots: `search-bar`, `search-clear`, `search-dialog`, `search-glyph`, `search-history-row`, `search-input`, `search-stack`, `search-status`); the emoji picker's `emoji-picker-trigger`, `emoji-picker-loading`, `emoji-picker-error` and `emoji-picker-empty` slots are the `CatalogPicker` slots `picker-panel-trigger`, `picker-panel-loading`, `picker-panel-error` and `picker-panel-empty` (new, with `picker-panel-search-input` and `picker-panel-status`). sagyocafe `test/system/map_shell_test.rb:168`.
 
-- A controller that extends `CatalogPicker` reads its parts as getters and its options as attributes. Find `this.panelTarget`, `this.triggerTarget`, `this.bodyTarget`, `this.searchInputTarget`, `this.resultsGridTarget` → `this.panel`, `this.trigger`, `this.body`, `this.searchInput`, `this.resultsGrid` (also `tabs`, `results`, `resultsCount`, `empty`, `loading`, `error`, `status`); `this.catalogUrlValue` → `this.catalogUrl`; `static previewTargets = [...]` → `static previewSlots = [...]` (slot names, named after your controller: `currency-picker-preview-*`); `data-<identifier>-catalog-url-value` → `data-<identifier>-catalog-url`. `this.panel` was the open panel, now it is the panel part: `closed()` returns whether one was open, so `const wasOpen = Boolean(this.panel); super.closed(); if (wasOpen) …` → `if (super.closed()) …`. The picker hears its parts by slot, so the markup gives each its slot and drops the base's actions: `data-slot="picker-panel-trigger"` on the trigger (drop `click->…#toggle`), `picker-panel-search-input` on the field (drop `input->…#filter keydown->…#onSearchKeydown`), `picker-panel-results`, `picker-panel-results-grid`, `picker-panel-results-count` and `picker-panel-empty` on those parts; drop `keydown->…#navigateGrid focusin->…#trackGridFocus` from `panel.body`, `pointerover->…#preview focusin->…#preview` from the panel and `click->…#jumpTo` from each tab (its own `click->…#select` stays). Your own `data-<identifier>-target` attributes may stay. wariwari: `app/javascript/controllers/currency_picker_controller.js:8-9,70,110-114` and `app/views/shared/_currency_picker.html.erb:9-80`. `FloatingPanel` is unchanged (wariwari's `amount_calculator_controller.js` keeps its trigger and popover targets).
+- A controller that extends `CatalogPicker` reads its parts as getters and its options as attributes. Find `this.panelTarget`, `this.triggerTarget`, `this.bodyTarget`, `this.searchInputTarget`, `this.resultsGridTarget` → `this.panel`, `this.trigger`, `this.body`, `this.searchInput`, `this.resultsGrid` (also `tabs`, `results`, `resultsCount`, `empty`, `loading`, `error`, `status`); `this.catalogUrlValue` → `this.catalogUrl`; `static previewTargets = [...]` → `static previewSlots = [...]` (slot names, named after your controller: `currency-picker-preview-*`); `data-<identifier>-catalog-url-value` → `data-<identifier>-catalog-url`. `this.panel` was the open panel, now it is the panel part: `closed()` returns whether one was open, so `const wasOpen = Boolean(this.panel); super.closed(); if (wasOpen) …` → `if (super.closed()) …`. The picker hears its parts by slot, so the markup gives each its slot and drops the base's actions: `data-slot="picker-panel-trigger"` on the trigger (drop `click->…#toggle`), `picker-panel-search-input` on the field (drop `input->…#filter keydown->…#onSearchKeydown`), `picker-panel-results`, `picker-panel-results-grid`, `picker-panel-results-count` and `picker-panel-empty` on those parts; drop `keydown->…#navigateGrid focusin->…#trackGridFocus` from `panel.body`, `pointerover->…#preview focusin->…#preview` from the panel and `click->…#jumpTo` from each tab (its own `click->…#select` stays). Your own `data-<identifier>-target` attributes may stay. wariwari: `app/javascript/controllers/currency_picker_controller.js:8-9,70,110-114` and `app/views/shared/_currency_picker.html.erb:9-80`.
 
 - An outlet onto `lc-emoji-picker` that reads `picker.customTarget` → `picker.custom`. wariwari `app/javascript/controllers/group_icon_controller.js:27`.
 
@@ -201,16 +214,6 @@ shirabe. The npm package for this version isn't published yet.
   came after an element no longer moves it before: each run of text is a message paragraph where it stands.
   An app tests a local kit build with `bin/build npm --output tmp/npm-ui`, then `bun link` (the README's Development
   section), as a `file:` copy is not refreshed.
-- tsf (B22): `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
-  the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
-- tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a
-  component doesn't have is an error with TypeScript's own "did you mean" (`iconPostion` →
-  `iconPosition`); `icon` is an `IconName` (a string variable → `as IconName`, or a literal); a
-  time is a `Date`; `url` of `LcButtonLinkTo` and `label` of `LcIconButton` are required.
-  `lcMenuTriggerAttributes` and `lcPopoverTriggerAttributes` are plain functions to spread, not
-  components, so `<LcMenuTriggerAttributes>` → `lcMenuTriggerAttributes({ ... })`. Run `bin/typecheck`
-  or your own `tsc` over your views.
-
 - tsf (B22): `bunx lc-check` (or `checkViews({ root })` in a test) holds the app's views to
   the kit's rules; kimeyo's old `tsf/ui` names are not read until they are `Lc*`.
 - tsf (B21): props are checked by the compiler, so `tsc` finds what was a run-time error. A prop a

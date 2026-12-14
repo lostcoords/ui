@@ -139,6 +139,25 @@ module Lostcoords::Ui
       assert_match(/`lc-popover#toggleFromRow`.*mark the row data-lc-popover-row/, messages.last)
     end
 
+    test "a popover that is a FloatingPanel's panel (data-slot=\"panel\") passes; any other popover is a hand-built widget" do
+      found = run_check(
+        "app/views/shared/_calculator.html.erb" => <<~ERB
+          <div popover data-slot="panel"></div>
+          <%= tag.div popover: true, data: { slot: "panel" } %>
+          <div popover="manual"></div>
+          <%= tag.div popover: true %>
+        ERB
+      )
+
+      assert_equal [ 3, 4 ], lines(found, :hand_built_widget)
+    end
+
+    test "a hand-rolled stack's message says lc_stack is flex, so a child's justify-self needs self" do
+      found = run_check("app/views/a.html.erb" => %(<div class="grid gap-3"></div>\n))
+
+      assert_match(/lc_stack is flex, so a child's justify-self-\* needs self-\*/, found.find { it.rule == :hand_rolled_stack }.message)
+    end
+
     test "hide with the hidden attribute, except at a breakpoint" do
       found = run_check(
         # shirabe's Feedback button stayed hidden: the class fought the button's own display.

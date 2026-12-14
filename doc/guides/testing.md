@@ -126,6 +126,13 @@ config.lostcoords_ui.allow = {
 | `unload` | An unload listener |
 | `no_store` | Cache-Control: no-store on a page |
 
+`spacing_step` prints its replacement, so `lostcoords_ui:fix` applies it: `gap-3` becomes `gap-heading` on the line the finding names. It lists the changes and writes nothing until `WRITE=1`. Your allowlist applies. A class built from parts is left for you. `hand_rolled_stack` has no fixer, as its replacement changes the element's tags. `lc_stack` is flex, so a grid child's `justify-self-*` becomes `self-*`. The TypeScript check has no fixer.
+
+```shell
+bin/rails "lostcoords_ui:fix[spacing_step]"          # lists each change, writes nothing
+WRITE=1 bin/rails "lostcoords_ui:fix[spacing_step]"  # saves them
+```
+
 The allowlist's `"views:"` keys are `"views:path:rule"`, `"views:path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"views:app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"views:path:line:rule"` (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, with the `"contract:"` entries, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or `warnings: false` hides them all. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
 
 TypeScript:

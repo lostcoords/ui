@@ -158,7 +158,7 @@ function checkStack(report: Report, tokens: readonly Token[]) {
   report(
     parsed.find(({ parts }) => parts[1] === gap)?.line as number,
     "hand_rolled_stack",
-    `\`${utilities.includes("grid") ? "grid" : "flex flex-col"} ${gap}\` is a stack written by hand; render it with ${use} (as="section", "ul" or "form" for the element), and class places it`,
+    `\`${utilities.includes("grid") ? "grid" : "flex flex-col"} ${gap}\` is a stack written by hand; render it with ${use} (as="section", "ul" or "form" for the element), and class places it. LcStack is flex, so a child's justify-self-* needs self-*`,
     gap,
   )
 }
@@ -179,11 +179,13 @@ export function checkWidget(
   role: string | undefined,
   popover: boolean,
   line: number,
+  slot?: string,
 ) {
   const kinds: (keyof typeof WIDGETS)[] = []
   if (element === "details" || element === "dialog") kinds.push(element)
   if (role === "tablist") kinds.push("tablist")
-  if (popover) kinds.push("popover")
+  // A FloatingPanel's panel (data-slot="panel") is the kit's base for an app's own panel: a view can't see its controller, so the slot is the marker.
+  if (popover && slot !== "panel") kinds.push("popover")
   for (const kind of kinds) report(line, "hand_built_widget", WIDGETS[kind], kind)
 }
 
