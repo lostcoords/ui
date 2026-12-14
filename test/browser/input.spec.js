@@ -108,7 +108,14 @@ test("char_count writes the count out of maxlength as the text changes, and desc
   await expect(input).toHaveAttribute("aria-describedby", /-count$/)
   await input.fill("Tea and books")
   await expect(count).toHaveText("13 / 40")
-  await input.fill("")
+  await input.evaluate((field) => {
+    const form = document.createElement("form")
+    form.id = "title-form"
+    document.body.append(form)
+    field.setAttribute("form", form.id)
+    form.reset()
+  })
+  await expect(input).toHaveValue("")
   await expect(count).toHaveText("0 / 40")
 
   await visit(page, "components/textarea")

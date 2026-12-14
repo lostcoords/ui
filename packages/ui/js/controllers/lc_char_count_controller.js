@@ -1,5 +1,7 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
+
 // lc_input and lc_textarea with char_count: writes how many characters the field holds under it,
 // out of its maxlength when it has one ("12 / 80"). The server renders it where the value is known;
 // this renders on connect, on input and change, and after a morph, which puts the server's count
@@ -23,6 +25,11 @@ export default class extends LcController {
   }
 
   setup() {
+    onFormReset(
+      this,
+      () => this.part("input") ?? this.part("textarea"),
+      () => this.render(),
+    )
     this.listen(document, "lc:arrive", ({ detail }) => detail.kind === "morph" && this.render())
     this.render()
   }

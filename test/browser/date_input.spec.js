@@ -55,6 +55,25 @@ test.describe("date inputs", () => {
     )
   })
 
+  test("a native reset button restores the localized date after the field resets", async ({
+    page,
+  }) => {
+    const date = page.getByLabel("予約日")
+    const output = page.locator(`#${await date.getAttribute("aria-describedby")}`)
+    await date.evaluate((input) => {
+      const form = document.createElement("form")
+      form.id = "date-form"
+      form.innerHTML = '<button type="reset">Reset date</button>'
+      input.closest("main").append(form)
+      input.setAttribute("form", form.id)
+    })
+    await date.fill("2027-01-05")
+    await expect(output).toHaveText(/2027年/)
+    await page.getByRole("button", { name: "Reset date" }).click()
+    await expect(date).toHaveValue("2026-12-10")
+    await expect(output).toHaveText(/^2026年12月10日\s?木曜日$/)
+  })
+
   test("a morph that puts the server's empty text back is written out again", async ({ page }) => {
     const output = page.locator("[data-slot=input-format-output]").first()
     await expect(output).toHaveText(/^2026年12月10日\s?木曜日$/)
