@@ -30,7 +30,35 @@ const cafe = (page) => page.getByRole("combobox", { name: "Cafe", exact: true })
 const listbox = (page, name) => page.getByRole("listbox", { name, exact: true })
 const options = (page, name) => listbox(page, name).getByRole("option")
 
+// The standalone examples have no form of their own.
+const wrapInForm = (field) =>
+  field.evaluate((input) => {
+    const root = input.closest(".lc-combobox")
+    const form = document.createElement("form")
+    root.before(form)
+    form.append(root)
+  })
+
 test.describe("combobox", () => {
+  test("a native reset button clears the unsaved warning after a choice", async ({ page }) => {
+    await visit(page, "components/field")
+    const form = page.locator("form[data-lc-warn-unsaved][data-lc-draft]")
+    const owner = form.getByRole("combobox", { name: "Owner" })
+    await form.evaluate((element) => {
+      const button = document.createElement("button")
+      button.type = "reset"
+      button.textContent = "Reset owner"
+      element.append(button)
+    })
+    await owner.fill("yuki")
+    await owner.press("ArrowDown")
+    await owner.press("Enter")
+    await expect(form).toHaveAttribute("data-lc-dirty")
+    await form.getByRole("button", { name: "Reset owner" }).click()
+    await expect(owner).toHaveValue("")
+    await expect(form).not.toHaveAttribute("data-lc-dirty")
+  })
+
   test.describe("with choices", () => {
     test.beforeEach(async ({ page }) => {
       await visit(page, "components/combobox")
@@ -44,6 +72,39 @@ test.describe("combobox", () => {
       await expect(page.locator("select[name='expense[payer_id]']")).toBeHidden()
       await expect(page.locator("select[name='expense[payer_id]']")).toBeDisabled()
       await expect(payer(page)).toHaveAttribute("aria-expanded", "false")
+    })
+
+    test("reset restores the payer the form shows and submits without announcing a change", async ({
+      page,
+    }) => {
+      const field = payer(page)
+      await wrapInForm(field)
+      await field.fill("yu")
+      await field.press("ArrowDown")
+      await field.press("Enter")
+      await expect(payerValue(page)).toHaveValue("3")
+      await field.fill("al")
+      await field.press("ArrowDown")
+      await field.evaluate(({ form }) => {
+        window.changes = []
+        for (const type of ["input", "change", "lc-combobox:change"])
+          form.addEventListener(type, () => window.changes.push(type))
+        form.reset()
+      })
+      await expect(field).toHaveValue("Sam Kim")
+      expect(await field.evaluate(({ form }) => new FormData(form).get("expense[payer_id]"))).toBe(
+        "2",
+      )
+      await expect(payerValue(page)).toHaveAttribute("data-lc-label", "Sam Kim")
+      expect(await page.evaluate(() => window.changes)).toEqual([])
+      await expect(page.locator("main [data-slot=combobox-status]").first()).toBeEmpty()
+      await expect(field).toHaveAttribute("aria-expanded", "false")
+      await expect(field).not.toHaveAttribute("aria-activedescendant")
+      await field.press("ArrowDown")
+      await expect(options(page, "Paid by")).toHaveCount(4)
+      await expect(
+        listbox(page, "Paid by").locator("[aria-selected=true][data-highlighted]"),
+      ).toContainText("Sam Kim")
     })
 
     test("Typing filters the options, the arrows mark one and Enter chooses it", async ({
@@ -286,9 +347,39 @@ test.describe("combobox", () => {
       expect(await sent()).toEqual(["2", ""])
     })
 
+    test("reset puts back the original chips even after a draft replaces them", async ({
+      page,
+    }) => {
+      const field = page.getByRole("combobox", { name: "Split between" })
+      const sent = () =>
+        field.evaluate(({ form }) => new FormData(form).getAll("expense[member_ids][]"))
+      await wrapInForm(field)
+      await field.evaluate(async (input) => {
+        const { restoreDraft } = await import("lostcoords/ui/helpers/hidden_value")
+        restoreDraft(input.closest(".lc-combobox"), [["3", "Yuki Tanaka"]])
+      })
+      expect(await sent()).toEqual(["3", ""])
+      await field.evaluate(({ form }) => {
+        form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+        form.reset()
+      })
+      expect(await sent()).toEqual(["3", ""])
+      await field.evaluate(({ form }) => form.reset())
+      expect(await sent()).toEqual(["1", "2", ""])
+      await expect(page.locator("main [data-slot=combobox-chip]")).toHaveText([
+        "Alex Lee",
+        "Sam Kim",
+      ])
+      await field.press("ArrowDown")
+      await expect(
+        listbox(page, "Split between").getByRole("option", { selected: true }),
+      ).toHaveText(["Alex Lee", "Sam Kim"])
+    })
+
     test("Free text is kept and sent as the value", async ({ page }) => {
       const category = page.getByRole("combobox", { name: "Category" })
       const value = page.locator("input[type=hidden][name='expense[category]']")
+      await wrapInForm(category)
       await category.fill("Snacks")
       await category.press("Tab")
       await expect(category).toHaveValue("Snacks")
@@ -297,6 +388,9 @@ test.describe("combobox", () => {
       await category.press("ArrowDown")
       await category.press("Enter")
       await expect(value).toHaveValue("Travel")
+      await category.evaluate(({ form }) => form.reset())
+      await expect(value).toHaveValue("")
+      await expect(category).toHaveValue("")
     })
 
     test("The open list has no axe violations", async ({ page }) => {
@@ -309,6 +403,42 @@ test.describe("combobox", () => {
   })
 
   test.describe("with src", () => {
+    test("reset forgets a cafe search and cancels its replacement while the field has focus", async ({
+      page,
+    }) => {
+      await visit(page, "components/combobox")
+      const field = cafe(page)
+      await wrapInForm(field)
+      await field.fill("ko")
+      await expect(options(page, "Cafe").first()).toContainText("Kohi Kobo")
+      await field.press("ArrowDown")
+      await field.press("Enter")
+      await expect(field).toHaveValue("Kohi Kobo")
+      await field.evaluate(({ form }) => form.reset())
+      await expect(field).toHaveValue("")
+      await expect(page.locator("input[type=hidden][name='visit[cafe_id]']")).toHaveValue("")
+      await field.press("ArrowDown")
+      await expect(field).toHaveAttribute("aria-expanded", "false")
+      await expect(page.locator("#cafe-results")).toBeEmpty()
+
+      // Let a response through even after cancellation, as if it had already arrived.
+      await page.evaluate(() => {
+        window.fetch = (_url, { signal }) =>
+          new Promise((resolve) => {
+            window.signal = signal
+            window.answer = (html) => resolve(new Response(html))
+          })
+      })
+      await field.fill("glitch")
+      await page.waitForFunction(() => window.answer)
+      await field.evaluate(({ form }) => form.reset())
+      expect(await page.evaluate(() => window.signal.aborted)).toBe(true)
+      await page.evaluate((html) => window.answer(html), frame(CAFES))
+      await expect(page.locator("#cafe-listbox")).not.toHaveAttribute("aria-busy")
+      await expect(page.locator("#cafe-results")).toBeEmpty()
+      await expect(field).toHaveAttribute("aria-expanded", "false")
+    })
+
     test("Typing loads the options from the server into the list", async ({ page }) => {
       await visit(page, "components/combobox")
       await cafe(page).pressSequentially("ko")
@@ -393,7 +523,7 @@ test.describe("combobox", () => {
       })
       const panel = page.locator("#cafe-panel")
       await field.pressSequentially("ko")
-      await expect(options(page, "Cafe")).toHaveCount(4)
+      await expect(options(page, "Cafe").first()).toContainText("Kohi Kobo")
       const placed = await panel.getAttribute("data-placed")
       await field.fill("")
       await field.pressSequentially("f")

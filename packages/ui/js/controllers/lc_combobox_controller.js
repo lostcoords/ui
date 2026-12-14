@@ -1,7 +1,8 @@
 import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
-import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
+import { dispatchChange, initialOf, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 import { host } from "lostcoords/ui/helpers/host"
 import { matches, showMatches } from "lostcoords/ui/helpers/listbox"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
@@ -53,6 +54,21 @@ export default class extends LcController {
     // The label the chosen value shows, which the field returns to when the person leaves it.
     this.chosenLabel = this.multiple ? "" : this.textField.value
     this.chosenValue = this.part("combobox-value")?.value ?? ""
+    // Writing a hidden input changes its default too. Keep the server's choices before a
+    // draft replaces them, including labels that may never appear in a remote search.
+    const [initial = ""] = initialOf(this.element) ?? [this.chosenValue]
+    const defaults = this.multiple
+      ? this.hiddenInputs().map((input) => [input.value, input.dataset.lcLabel])
+      : [[initial, this.textField.defaultValue]]
+    onFormReset(
+      this,
+      () => this.textField,
+      () => {
+        this.restore(defaults, { silent: true })
+        if (this.src) this.clearResults()
+        else this.filter({ open: false })
+      },
+    )
     this.releaseDrafts = takeDrafts(this.element, (_root, entries) => this.restore(entries))
   }
 
@@ -271,6 +287,11 @@ export default class extends LcController {
   setValue(value, label, option = null) {
     if (label !== null) this.chosenLabel = label
     if (value === this.chosenValue) return
+    this.writeValue(value, label)
+    this.changed({ value, label }, option)
+  }
+
+  writeValue(value, label) {
     this.chosenValue = value
     const field = this.part("combobox-value")
     if (field) {
@@ -278,7 +299,6 @@ export default class extends LcController {
       field.dataset.lcLabel = label ?? value
     }
     this.markChosen()
-    this.changed({ value, label }, option)
   }
 
   changed(detail, option = null) {
@@ -289,22 +309,24 @@ export default class extends LcController {
     this.dispatch("change", { cancelable: false, detail: { ...detail, option, data } })
   }
 
-  // A draft's [[value, label], …], put back as the person left them.
-  restore(entries) {
+  // Drafts and resets both restore [[value, label], …]. Only a draft announces a change.
+  restore(entries, { silent = false } = {}) {
+    this.typed = false
     if (!this.multiple) {
       const [value, label] = entries[0] ?? ["", ""]
       this.textField.value = label
-      this.typed = false
-      // Firefox and Safari put a reloaded page's hidden value back themselves, without its label.
-      this.chosenValue = null
-      return this.setValue(value, label)
+      this.chosenLabel = label
+      // Firefox and Safari may already have restored the hidden value without its label.
+      this.writeValue(value, label)
+      if (!silent) this.changed({ value, label })
+      return
     }
+    this.textField.value = ""
     const list = this.part("combobox-chips")
     if (!list) return
-    for (const chip of this.chips()) chip.remove()
-    list.append(...entries.map(([value, label]) => this.chip(label, value)))
+    list.replaceChildren(...entries.map(([value, label]) => this.chip(label, value)))
     this.markChosen()
-    this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
+    if (!silent) this.changed({ values: this.chips().map((chip) => chip.dataset.value) })
   }
 
   markChosen() {
@@ -367,13 +389,17 @@ export default class extends LcController {
     this.refresh({ searching: Boolean(query), open })
   }
 
-  queue() {
-    const query = this.query
+  clearResults() {
     // Retire the previous choices immediately. Only the next request waits for typing to stop.
     this.results.replaceChildren()
     this.loadedQuery = null
     this.error = false
     this.refresh({ searching: false, open: false })
+  }
+
+  queue() {
+    const query = this.query
+    this.clearResults()
     if (!query) return
     this.busy(true)
     this.timeout = setTimeout(() => this.load(query), PAUSE)

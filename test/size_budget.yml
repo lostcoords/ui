@@ -118,7 +118,9 @@ js:
     # 0.23 X6: the chosen option's data in lc-combobox:change; hidden_value puts a draft back into
     # an app's own control.
     # 0.26 B11: LcController and host come with the base class, and the field fetches its own results.
-    lc-combobox: { bytes: 85200, gzip: 31600 }
+    # 0.26.3: native form resets restore chips and labels and cancel pending searches
+    # through the shared form reset listener (87137 B, 32382 B gzip).
+    lc-combobox: { bytes: 89800, gzip: 33400 }
     # 0.26.3: discard queued files and in-flight images on form reset.
     lc-file-drop: { bytes: 24500, gzip: 9700 }
     lc-reorder: { bytes: 63300, gzip: 22200 }

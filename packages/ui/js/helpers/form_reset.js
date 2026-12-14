@@ -2,7 +2,7 @@
 // can run microtasks between listeners, before cancellation and the browser's reset.
 export function onFormReset(controller, field, reset) {
   const { signal } = controller.abort
-  controller.listen(document, "reset", (event) => {
+  const beforeReset = (event) => {
     if (field()?.form !== event.target) return
     const finish = () => {
       if (!signal.aborted && !event.defaultPrevented) reset()
@@ -11,5 +11,7 @@ export function onFormReset(controller, field, reset) {
       if (event.eventPhase === Event.NONE) finish()
       else setTimeout(finish)
     })
-  })
+  }
+  // Queue the field's restore before the unsaved-changes guard checks the form on bubble.
+  controller.listen(document, "reset", beforeReset, { capture: true })
 }
