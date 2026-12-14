@@ -1,3 +1,4 @@
+import { fieldComposition } from "./ime.js"
 import { expect, ready, test, visit } from "./support.js"
 
 // Japanese text in the kit's fields: what is typed, counted and searched for.
@@ -41,19 +42,17 @@ test.describe("a number field", () => {
     await expect(page.locator("#t")).toHaveValue("３．５")
   })
 
-  test("waits for a composition to end", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "CDP input methods are Chromium's")
+  test("folds full-width digits after conversion @LCUI-155-numerals", async ({
+    page,
+    browserName,
+  }) => {
     await fixture(page, '<input id="n" inputmode="numeric" aria-label="Count">')
-    const client = await page.context().newCDPSession(page)
-    await page.locator("#n").focus()
-    await client.send("Input.imeSetComposition", {
-      text: "１２",
-      selectionStart: 2,
-      selectionEnd: 2,
-    })
-    await expect(page.locator("#n")).toHaveValue("１２")
-    await client.send("Input.insertText", { text: "１２" })
-    await expect(page.locator("#n")).toHaveValue("12")
+    const field = page.locator("#n")
+    const ime = await fieldComposition(page, browserName, field)
+    await ime.compose("１２")
+    await expect(field).toHaveValue("１２")
+    await ime.commit("１２")
+    await expect(field).toHaveValue("12")
   })
 })
 

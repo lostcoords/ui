@@ -4,6 +4,7 @@
 // lib/lostcoords/ui/cases.rb.
 import { existsSync, readFileSync } from "node:fs"
 import { test as base, expect } from "@playwright/test"
+import { checkImeKey } from "./ime.js"
 
 const test = base.extend({
   host: ["turbo", { option: true }],
@@ -135,10 +136,12 @@ async function run(page, step) {
       return locate(page, argument).click()
     case "hover":
       return locate(page, argument).hover()
-    case "press":
-      return typeof argument === "string"
-        ? page.keyboard.press(argument)
-        : locate(page, argument.on).press(argument.key)
+    case "press": {
+      const key = typeof argument === "string" ? argument : argument.key
+      if (argument.on) await locate(page, argument.on).focus()
+      await checkImeKey(page, key)
+      return page.keyboard.press(key)
+    }
     case "fill":
       return locate(page, argument.on).fill(argument.value)
     case "expect":

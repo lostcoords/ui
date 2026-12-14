@@ -101,6 +101,14 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
   in the owning browser spec. For phone sheets, preserve B1–B9 with reduced viewport and event
   sequences in `test/browser/sheet_keyboard_traces.json`. Keep personal recordings out of the repo.
   Use a real device when behavior depends on the native keyboard or compositor.
+- Route keyboard actions through the controller's `static on` map. A listener outside it checks
+  `composing(event)` before it handles a key. Every shared `press:` step tries both `isComposing`
+  and Safari's key code 229 before the real key, on both hosts.
+- For text that triggers work, use `fieldComposition(page, browserName, field)` from
+  `test/browser/ime.js`. It drives Chromium's IME and replays editing events elsewhere. Start
+  conversion while work is pending. Advance the test clock past the delay, check that candidates
+  stay local, then commit or cancel. Check the resulting value, focus and requests. A form sends
+  all its fields, so exercise a timer started by another field too. Use `formEdits` for that gate.
 - Protect a high-risk regression by appending a stable `@LCUI-<number>-<scenario>` tag to its test
   title or interaction name. Add the same tag to `test/interaction_benchmark.json` under `kit` for
   the three engines, `htmx` for that host, or both for a shared case. Keep one tag per scenario per

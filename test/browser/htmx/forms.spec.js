@@ -1,3 +1,4 @@
+import { composition } from "../ime.js"
 import { expect, test, toasts, visit } from "./support.js"
 
 // The kit's form behaviours under htmx: the host's halves hear a form's requests as the Turbo host
@@ -120,6 +121,23 @@ test.describe("optimistic", () => {
 })
 
 test.describe("autosubmit", () => {
+  test("autosave sends the confirmed text once @LCUI-155-autosave", async ({ page, request }) => {
+    const field = page.locator("#auto [name=q]")
+    const ime = await composition(page)
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    await field.fill("a")
+    const first = page.waitForRequest("**/fx/save")
+    await ime.compose("じょ")
+    await page.clock.runFor(500)
+    await ime.commit("城")
+    await page.clock.runFor(500)
+    await page.clock.resume()
+    expect(new URLSearchParams((await first).postData()).get("q")).toBe("a城")
+    await expect(result(page)).toHaveText("Saved")
+    expect((await seen(request))["/fx/save"]).toHaveLength(1)
+  })
+
   test("a checkbox sends at once, and typing waits for a pause", async ({ page, request }) => {
     await page.locator("#auto [name=done]").check()
     await expect(result(page)).toHaveText("Saved")

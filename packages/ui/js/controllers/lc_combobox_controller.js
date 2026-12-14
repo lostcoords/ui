@@ -1,4 +1,3 @@
-import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import { onFormReset } from "lostcoords/ui/helpers/form_reset"
@@ -42,6 +41,7 @@ export default class extends LcController {
 
   static on = {
     focusout: { "": "leave" },
+    compositionstart: { input: "interrupt" },
     input: { input: "input" },
     compositionend: { input: "input" },
     keydown: { input: "keydown" },
@@ -155,6 +155,10 @@ export default class extends LcController {
     return Boolean(this.release) && isPopoverOpen(this.panel)
   }
 
+  interrupt() {
+    if (this.src) this.clearResults()
+  }
+
   // Chrome's last input event of a composition still reports isComposing, so the field also
   // sends compositionend here.
   input(event) {
@@ -179,7 +183,6 @@ export default class extends LcController {
   }
 
   keydown(event) {
-    if (composing(event)) return
     switch (event.key) {
       case "ArrowDown":
       case "ArrowUp": {

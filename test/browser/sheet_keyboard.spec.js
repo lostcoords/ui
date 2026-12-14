@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { composition } from "./ime.js"
 import { expect, ready, settled, test, visit } from "./support.js"
 
 // Phone inputs from fixtures/sheets, reduced by sheet_trace.js. Keep regressions
@@ -580,12 +581,8 @@ test.describe("a sheet over the on-screen keyboard", () => {
       // Android Chrome ended composition 0.9 ms before focusin, in the
       // same tap. The keyboard then lost its 64px candidate row.
       if (browserName === "chromium") {
-        const ime = await page.context().newCDPSession(page)
-        await ime.send("Input.imeSetComposition", {
-          text: "じょ",
-          selectionStart: 2,
-          selectionEnd: 2,
-        })
+        const ime = await composition(page)
+        await ime.compose("じょ")
       } else {
         await title.fill("じょ")
         await title.dispatchEvent("compositionstart")

@@ -4,6 +4,7 @@
 // a script. While a helper is on its way, the first press or keystroke on its markup waits for it
 // rather than being lost. The button page has no tooltip, hotkey, autosubmit form or in-view
 // marker, so those helpers start there only once such markup arrives.
+import { fieldComposition } from "./ime.js"
 import { expect, ready, test, visit } from "./support.js"
 
 // The kit helpers the page has fetched (or preloaded), by name.
@@ -105,7 +106,7 @@ test("a helper starts when a frame loads its markup", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.pressed)).toEqual(["framed"])
 })
 
-test("a hotkey pressed while its helper is still on its way presses its button once it arrives", async ({
+test("a hotkey pressed while its helper is still on its way presses its button once it arrives @LCUI-155-hotkey", async ({
   page,
 }) => {
   await visitButtonPage(page)
@@ -116,6 +117,17 @@ test("a hotkey pressed while its helper is still on its way presses its button o
   })
   await append(page, '<button type="button" id="hot" data-lc-hotkey="x">Hot</button>')
   await expect(page.locator("#hot")).toBeAttached()
+  // A loader must not cancel a candidate key or later replay it as a shortcut.
+  for (const flags of [{ isComposing: true }, { keyCode: 229 }]) {
+    const delivered = await page.evaluate(
+      (flags) =>
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "x", bubbles: true, cancelable: true, ...flags }),
+        ),
+      flags,
+    )
+    expect(delivered).toBe(true)
+  }
   await page.keyboard.press("x")
   expect(await page.evaluate(() => window.pressed)).toEqual([])
 
@@ -124,9 +136,7 @@ test("a hotkey pressed while its helper is still on its way presses its button o
   await expect(page.locator("#hot")).toHaveAttribute("aria-keyshortcuts", "X")
 })
 
-test("typing in an autosubmit form whose helper is on its way sends the form once it arrives", async ({
-  page,
-}) => {
+test("a lazy form sends only the committed text @LCUI-155-lazy", async ({ page, browserName }) => {
   await visitButtonPage(page)
   const release = await holdBack(page, ["autosubmit"])
   await page.evaluate(() => {
@@ -144,11 +154,14 @@ test("typing in an autosubmit form whose helper is on its way sends the form onc
     page,
     '<form id="auto" action="/components/button" data-lc-autosubmit><input name="q" aria-label="Query"></form>',
   )
-  await page.getByLabel("Query").pressSequentially("ab")
-  await expect(page.getByLabel("Query")).toHaveValue("ab")
-
+  const field = page.getByLabel("Query")
+  await field.pressSequentially("ab")
+  const ime = await fieldComposition(page, browserName, field)
+  await ime.compose("じょ")
+  await ime.commit("城")
+  await expect(field).toHaveValue("ab城")
   release()
-  await expect.poll(() => page.evaluate(() => window.sent)).toEqual(["ab"])
+  await expect.poll(() => page.evaluate(() => window.sent)).toEqual(["ab城"])
 })
 
 test("a copy button a stream appends copies on its first click, whatever else is still loading", async ({

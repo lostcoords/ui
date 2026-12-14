@@ -21,6 +21,8 @@ export async function composition(page) {
         selectionStart: text.length,
         selectionEnd: text.length,
       }),
+    cancel: () =>
+      client.send("Input.imeSetComposition", { text: "", selectionStart: 0, selectionEnd: 0 }),
     commit: (text) => client.send("Input.insertText", { text }),
     // A key as an input method sends it: the key down and up, with no character event. Playwright's
     // press adds one, and the page takes it for a keypress that submits a form, as no IME sends.
@@ -70,5 +72,43 @@ export async function fieldComposition(page, browserName, field) {
     )
     start = commit
   }
-  return { compose: (text) => edit(text, false), commit: (text) => edit(text, true) }
+  return {
+    compose: (text) => edit(text, false),
+    commit: (text) => edit(text, true),
+    cancel: () => edit("", true),
+  }
+}
+
+// Try both signals before the real key. The same target and state must
+// remain for the ordinary key. Escape may suppress a native dialog close.
+export async function checkImeKey(page, key) {
+  await page.evaluate((key) => {
+    const target = document.activeElement
+    const state = () => [
+      document.querySelectorAll("dialog[open], :popover-open").length,
+      window.lcEvents?.length,
+      target.value,
+      target.checked,
+      target.getAttribute("aria-expanded"),
+      target.getAttribute("aria-activedescendant"),
+    ]
+    const before = state()
+    for (const flags of [{ isComposing: true }, { keyCode: 229 }]) {
+      const event = new KeyboardEvent("keydown", {
+        key: key === "Space" ? " " : key,
+        bubbles: true,
+        cancelable: true,
+        ...flags,
+      })
+      target.dispatchEvent(event)
+      if (
+        (event.defaultPrevented && key !== "Escape") ||
+        target !== document.activeElement ||
+        state().some((value, i) => value !== before[i])
+      )
+        throw new Error(
+          `The IME's ${key} (${Object.keys(flags)[0]}) changed the widget or was consumed`,
+        )
+    }
+  }, key)
 }

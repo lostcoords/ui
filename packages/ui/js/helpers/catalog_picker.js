@@ -37,6 +37,7 @@ export class CatalogPicker extends LcController {
       "picker-panel-error": "retry",
     },
     input: { "picker-panel-search-input": "filter" },
+    compositionend: { "picker-panel-search-input": "filter" },
     keydown: {
       "picker-panel-search-input": "onSearchKeydown",
       "picker-panel-body": "navigateGrid",
@@ -170,8 +171,8 @@ export class CatalogPicker extends LcController {
     return true
   }
 
-  filter() {
-    this.applyFilter(this.searchQuery)
+  filter(event) {
+    if (!event.isComposing) this.applyFilter(event.target.value)
   }
 
   // The search field and the options are one list (helpers/listbox): Arrow Down leaves the field
@@ -218,7 +219,8 @@ export class CatalogPicker extends LcController {
   }
 
   applyFilter(query) {
-    // activateCatalog applies the current query once there are results to search.
+    // A catalog can arrive mid-conversion. Remember only committed text.
+    this.searchQuery = query
     if (!this.catalogElement) return
     const searching = Boolean(query.trim())
     this.panel.toggleAttribute("data-searching", searching)
@@ -285,7 +287,7 @@ export class CatalogPicker extends LcController {
     this.linkSections()
     this.syncOptions()
     this.observeSections()
-    this.applyFilter(this.searchQuery)
+    this.applyFilter(this.searchQuery ?? "")
   }
 
   // The index is built once per catalog as it arrives; each picker adds its own buttons.
@@ -477,9 +479,5 @@ export class CatalogPicker extends LcController {
 
   get previewFields() {
     return this.constructor.previewSlots.map((slot) => this.part(slot))
-  }
-
-  get searchQuery() {
-    return this.searchInput?.value ?? ""
   }
 }

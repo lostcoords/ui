@@ -55,6 +55,7 @@ export default class extends LcController {
       "search-recent": "recall",
       "search-dialog": "dismiss",
     },
+    compositionstart: { "search-input": "interrupt" },
     input: { "search-input": "input" },
     compositionend: { "search-input": "input" },
     submit: { "search-form": "submit" },
@@ -270,24 +271,26 @@ export default class extends LcController {
     this.input()
   }
 
-  // Chrome's last input event of a composition still reports isComposing, so the field also sends
-  // compositionend here.
-  input(event) {
+  // The previous timer would read the live field, including a candidate
+  // the person hasn't accepted. Retire the old results and intent too.
+  interrupt() {
     this.pendingOpen = null
-    if (event?.isComposing) return
-    this.part("search-clear").hidden = !this.#field.value
-    this.showHistory()
+    if (!this.src) return
     clearTimeout(this.timeout)
-    if (!this.src) return this.search()
-
-    // Only the next request waits for a pause. Retire the old links and request now,
-    // before either a press or an answer can act on the previous query.
     this.inResults = false
     this.request?.abort()
     this.request = null
     this.searched = null
     this.loaded = null
     this.#results.replaceChildren()
+  }
+
+  input(event) {
+    if (event?.isComposing) return
+    this.interrupt()
+    this.part("search-clear").hidden = !this.#field.value
+    this.showHistory()
+    if (!this.src) return this.search()
     this.busy(true)
     this.timeout = setTimeout(() => this.search(), 150)
   }

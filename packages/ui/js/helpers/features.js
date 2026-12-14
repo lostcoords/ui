@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { host } from "lostcoords/ui/helpers/host"
 
 // The document-level helpers `import "lostcoords/ui"` loads only once the page has their markup,
@@ -221,6 +222,12 @@ function stay() {
 const eventOf = (type) => (type === "request" ? host.requestEvent : type)
 
 function hold(type, change) {
+  // A held input must keep its composition boundaries. Otherwise the
+  // helper can start with an unfinished edit whose commit already went by.
+  if (type === "input") {
+    hold("compositionstart", change)
+    hold("compositionend", change)
+  }
   type = eventOf(type)
   if (!type) return
   const count = (holding.get(type) ?? 0) + change
@@ -232,10 +239,11 @@ function hold(type, change) {
 // Before any other listener: the window's capture phase. Held until every feature that claims it
 // has started.
 function intercept(event) {
-  if (replaying) return
+  if (replaying || (event.type === "keydown" && composing(event))) return
+  const type = event.type.startsWith("composition") ? "input" : event.type
   const features = [...loading.keys(), ...waiting.keys()].filter(
     (feature) =>
-      feature.hold?.some((type) => eventOf(type) === event.type) &&
+      feature.hold?.some((held) => eventOf(held) === type) &&
       (feature.claims ? feature.claims(event) : claims(feature, event)),
   )
   if (!features.length) return

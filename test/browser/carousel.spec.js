@@ -1,3 +1,4 @@
+import { checkImeKey } from "./ime.js"
 import { example, expect, test, visit } from "./support.js"
 
 const carousel = (page) => page.getByRole("region", { name: "Photos of Sagyo Cafe" })
@@ -228,10 +229,13 @@ test.describe("a photo viewer opened at a photo", () => {
     await expect(photos(page).locator("[data-slot=carousel-viewport]")).toBeFocused()
   })
 
-  test("The arrow keys work as the dialog opens, with focus on the dialog", async ({ page }) => {
+  test("The arrow keys work as the dialog opens, with focus on the dialog @LCUI-155-arrows", async ({
+    page,
+  }) => {
     await example(page, VIEWER).getByRole("button", { name: "Pour-over at the bar" }).click()
     await expect(counter(page)).toHaveText("3 / 5")
     await expect(viewer(page)).toBeFocused()
+    await checkImeKey(page, "ArrowRight")
     await page.keyboard.press("ArrowRight")
     await expect(counter(page)).toHaveText("4 / 5")
     await page.keyboard.press("ArrowLeft")

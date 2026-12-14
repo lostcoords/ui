@@ -75,9 +75,19 @@
     "@LCUI-146-focus",
     "@LCUI-147-dialog",
     "@LCUI-149-files",
-    "@LCUI-149-avatar"
+    "@LCUI-149-avatar",
+    "@LCUI-155-autosave",
+    "@LCUI-155-validation",
+    "@LCUI-155-search",
+    "@LCUI-155-combobox",
+    "@LCUI-155-picker",
+    "@LCUI-155-lazy",
+    "@LCUI-155-numerals",
+    "@LCUI-155-arrows",
+    "@LCUI-155-hotkey"
   ],
   "htmx": [
-    "@LCUI-138-save"
+    "@LCUI-138-save",
+    "@LCUI-155-autosave"
   ]
 }

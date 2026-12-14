@@ -51,7 +51,7 @@ export default class extends LcController {
     this.index = this.start
     this.dialog = this.element.closest("dialog")
     if (this.dialog) {
-      this.listen(this.dialog, "keydown", (event) => this.key(event))
+      this.listen(this.dialog, "keydown", this)
       this.listen(this.dialog, "lc-dialog:open", () => this.announce())
     }
     // A refresh's morph writes the server's counter back, and the reader's slide goes in again.
