@@ -138,17 +138,25 @@ module DocsTsx
       .gsub(/(?<![\w:]):([a-z][a-z_]*)\b/) { %("#{$1}") }
   end
 
+  # The docs classes reload together. Read each component once, preserving spec order
+  # for parts shared between builders.
+  def self.arguments
+    @arguments ||= Lostcoords::Ui::Spec.names.to_h { |name| [ name, Array(Lostcoords::Ui::Spec.read(name)["arguments"]) ] }
+  end
+
+  def self.arguments_for(owner) = arguments.fetch(owner.name.demodulize.underscore)
+
   # Whether the component's children are a function of a builder (its spec's block argument says so); lc_form_with's
   # block gets Rails' form builder, which TSX has no use for.
   def self.yields?(helper)
     owner = Lostcoords::Ui::Component.for(helper) or return false
-    Array(Lostcoords::Ui::Spec.read(owner.name)["arguments"]).any? { it["type"].to_s.include?("=>") && (Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s)) }
+    arguments_for(owner).any? { it["type"].to_s.include?("=>") && (Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s)) }
   end
 
   # The argument of a helper that is its content: the TSX writes it as the children.
   def self.child_argument(helper)
     owner = Lostcoords::Ui::Component.for(helper) or return
-    Array(Lostcoords::Ui::Spec.read(owner.name)["arguments"]).find do
+    arguments_for(owner).find do
       (Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s)) && (it["name"] == "content" || it["as"] == "children")
     end&.dig("name")
   end
@@ -156,7 +164,7 @@ module DocsTsx
   # The component a part's block holds the parts of, when it is another's (a dock's nav holds LcNavList's links).
   def self.parts_of(owner_name, part)
     owner = Lostcoords::Ui::Component.all.find { |component| component.helpers.any? { pascal(it) == owner_name } } or return
-    argument = Array(Lostcoords::Ui::Spec.read(owner.name)["arguments"]).find { it["parts"] && Array(it["only"]).include?(part.to_s) }
+    argument = arguments_for(owner).find { it["parts"] && Array(it["only"]).include?(part.to_s) }
     argument && pascal(argument["parts"])
   end
 
@@ -589,9 +597,10 @@ module DocsTsx
       # The names the TSX props go by: the component's spec lists a part's positional arguments (a link's `content` is
       # its children), where Ruby's builder names them as it likes. The owner's own spec first, then any that has the part.
       def spec_names(owner, part, ruby_names)
-        specs = [ Lostcoords::Ui::Component.for(owner)&.then { Lostcoords::Ui::Spec.read(it.name) }, *Lostcoords::Ui::Spec.names.map { Lostcoords::Ui::Spec.read(it) } ].compact
-        specs.each do |data|
-          arguments = Array(data["arguments"]).select { Array(it["only"]).include?(part) }
+        component = Lostcoords::Ui::Component.for(owner)
+        own = DocsTsx.arguments_for(component) if component
+        [ own, *DocsTsx.arguments.values ].compact.each do |declarations|
+          arguments = declarations.select { Array(it["only"]).include?(part) }
           declared = arguments.map { it["name"] } - [ "block" ]
           child = arguments.find { it["name"] == "content" || it["as"] == "children" }&.dig("name")
           return [ declared, arguments.find { it["replaces"] }&.dig("replaces"), child ] if declared.size == ruby_names.size

@@ -61,16 +61,21 @@ module Lostcoords::Ui
       end
     end
 
-    # Whether a start tag holding name matches the element selector.
+    # Candidates are ASCII. Byte offsets avoid counting every multibyte character before
+    # every occurrence. The tag itself keeps its original encoding for the HTML parser.
     def tagged?(html, selector, name)
+      # Attributes like data-slot occur on thousands of unrelated elements.
+      element_name = selector[/\A[\w-]+/]
       position = 0
-      while (found = html.index(name, position))
-        position = found + name.size
-        start = html.rindex("<", found) or next
-        tag = html.match(START_TAG, start) or next
-        next if start + tag[0].size <= found
+      while (found = html.byteindex(name, position))
+        position = found + name.bytesize
+        start = html.byterindex("<", found) or next
+        next if element_name && !html.byteslice(start + 1, element_name.bytesize).casecmp?(element_name)
+        next unless html.byteindex(START_TAG, start)
+        tag = Regexp.last_match(0)
+        next if start + tag.bytesize <= found
 
-        element = Nokogiri::HTML5.fragment(tag[0]).element_children.first
+        element = Nokogiri::HTML5.fragment(tag).element_children.first
         return true if element&.matches?(selector)
       end
       false

@@ -27,7 +27,7 @@ module KitBuilders
   end
 
   def self.definitions
-    Dir["#{HELPERS}/*_helper.rb"].sort.flat_map { |path| public_instance_methods_in(path) }
+    @definitions ||= Dir["#{HELPERS}/*_helper.rb"].flat_map { |path| public_instance_methods_in(path) }
   end
 
   # A helper's or a part's own positional arguments, then the options its component declares for

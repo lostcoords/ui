@@ -33,6 +33,15 @@ module Lostcoords::Ui
       assert_equal %w[lostcoords/ui/helpers/tooltip lostcoords/ui/helpers/optimistic lostcoords/ui/helpers/hosts/turbo/optimistic], Features.modules(html)
     end
 
+    test "preload scanning preserves multibyte attributes and skips unrelated slots" do
+      html = '<p data-slot="avatar-image">写真</p>' * 100
+      html << '<IMG alt="📷 新しい写真" data-slot="avatar-image"><form title="東京 > 京都" data-lc-validate>'
+      original = html.dup.freeze
+
+      assert_equal %w[lostcoords/ui/helpers/validate lostcoords/ui/helpers/avatar_photo], Features.modules(html.freeze)
+      assert_equal original, html
+    end
+
     test "a selector without a class, attribute or id is refused, as the server can't find its tag" do
       error = assert_raises(ArgumentError) { Features.parse(%(export const FEATURES = [\n  { "selector": "form", "module": "x" }\n]\n)) }
       assert_match "names no class, attribute or id", error.message
