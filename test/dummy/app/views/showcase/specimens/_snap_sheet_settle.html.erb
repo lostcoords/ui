@@ -3,7 +3,7 @@
   <%= lc_snap_sheet id: "EXAMPLE_ID-sheet", until: false, snap: :half, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
     <div class="flex shrink-0 flex-col gap-related px-inset pb-related">
       <%= lc_heading "Komorebi Coffee", size: :title, level: 3 %>
-      <div class="flex gap-related">
+      <div class="flex flex-wrap gap-related">
         <%= lc_button "Read more", variant: :secondary, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "full" } %>
         <%= lc_button "Back to the map", variant: :ghost, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "peek", lc_snap_sheet_from_param: "half full" } %>
       </div>
