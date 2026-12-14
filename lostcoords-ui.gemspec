@@ -22,8 +22,10 @@ Gem::Specification.new do |spec|
       "doc/**/*.md",
       "lib/**/*",
       "packages/ui/{css,js,icons}/**/*",
+      "packages/ui/rules.json",
       "spec/attributes.yml",
       "spec/components/*.yml",
+      "spec/view_check.yml",
       "LICENSE",
       "README.md"
     ]

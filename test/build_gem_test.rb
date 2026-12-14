@@ -113,9 +113,13 @@ class BuildGemTest < ActiveSupport::TestCase
     end
     Boot.initialize!
     puts ActionController::Base.render(inline: %(<%= lc_button "Save", variant: :primary %>))
+    require "generators/lostcoords_ui/agents/agents_generator"
+    LostcoordsUi::Generators::AgentsGenerator.start([], destination_root: __dir__)
+    require "lostcoords/ui/view_check"
+    abort "ViewCheck rules missing" unless Lostcoords::Ui::ViewCheck::RULES.key?(:img_size)
   RUBY
 
-  test "the installed gem boots a Rails app, eager loaded, and renders a component" do
+  test "the installed gem boots, renders, generates AGENTS.md and loads ViewCheck" do
     Dir.mktmpdir do |directory|
       gem = Gem::DefaultUserInteraction.use_ui(Gem::SilentUI.new) { BuildGem.run([ "--output", File.join(directory, "kit.gem") ]) }
       gems = File.join(directory, "gems")
@@ -130,6 +134,7 @@ class BuildGemTest < ActiveSupport::TestCase
 
       assert status.success?, error
       assert_includes output, %(<button class="lc-button lc-button--primary lc-button--md")
+      assert_includes File.read(File.join(directory, "AGENTS.md")), "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
     end
   end
 end

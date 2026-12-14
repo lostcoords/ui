@@ -33,6 +33,8 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
   generator (`Lostcoords::Ui::Cases`, `Lostcoords::Ui::Typescript`) are the kit's own tooling and no
   longer load with `require "lostcoords/ui"`. A test installs the built gem away from the
   repository, boots an eager-loaded Rails app on it and renders a component.
+- The gem ships the rules and findings tables used by the Rails AGENTS generator and ViewCheck.
+  The installed-gem test exercises both alongside the app boot.
 - The dock and a docked nav list hide again while the on-screen keyboard is open (LCUI-101). 0.26.0's
   rebuilt keyboard helper dropped the shared watch they called, so a page with a dock threw on every
   resize, and the dock stayed over the keyboard.
