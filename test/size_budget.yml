@@ -111,7 +111,9 @@ js:
     lc-nav: { bytes: 35500, gzip: 14500 }
     lc-dock: { bytes: 26400, gzip: 10800 }
     lc-selection: { bytes: 24300, gzip: 10000 }
-    lc-tabs: { bytes: 23000, gzip: 9300 }
+    # 0.26.3: restore selection and focus when a stream removes a tab or panel
+    # (23982 B, 9611 B gzip).
+    lc-tabs: { bytes: 24800, gzip: 9900 }
     # 0.23 X7: root: (sections in any scroller, with its own end line), the stuck mark, links
     # added later and focus on a link's section (15576 B, 5257 B gzip). 0.25 B6: a horizontal row
     # (the underline, the row scrolling to the current link) and settleFocus after a link's focus

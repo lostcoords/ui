@@ -16,6 +16,54 @@ export default class extends LcController {
   setup() {
     this.keepAttributes(this.tabs, ["aria-selected", "tabindex"])
     this.keepAttributes(this.panels, ["hidden"])
+    this.index = this.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true")
+    this.listen(this.element, "focusin", (event) => {
+      this.focused = event.target
+    })
+    this.watch = new MutationObserver((records) => {
+      // Changes inside a panel don't change the list.
+      if (
+        records.some(
+          ({ target }) =>
+            target === this.element ||
+            target.matches('[data-slot="tabs-list"], [data-slot="tabs-trigger"]'),
+        )
+      )
+        this.repair()
+    })
+    this.watch.observe(this.element, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["disabled", "aria-disabled"],
+    })
+  }
+
+  teardown() {
+    this.watch.disconnect()
+  }
+
+  // A stream can remove the tab and its panel in either order. Choose the next
+  // complete pair, or the nearest one before it if there is no successor.
+  repair() {
+    const tabs = this.tabs
+    const panels = new Set(this.panels.map((panel) => panel.id))
+    const available = (tab) =>
+      !tab.matches(':disabled, [aria-disabled="true"], [hidden]') &&
+      panels.has(tab.getAttribute("aria-controls"))
+    const selected = tabs.findIndex(
+      (tab) => tab.getAttribute("aria-selected") === "true" && available(tab),
+    )
+    if (selected >= 0) {
+      this.index = selected
+      return
+    }
+    const next =
+      tabs.slice(this.index).find(available) ?? tabs.slice(0, this.index).findLast(available)
+    if (!next) return
+    this.show(next)
+    const lost =
+      this.focused && (!this.focused.isConnected || this.focused.closest("[hidden], :disabled"))
+    if (lost && document.activeElement === document.body) next.focus({ preventScroll: true })
   }
 
   get tabs() {
@@ -37,6 +85,7 @@ export default class extends LcController {
 
   show(tab) {
     const tabs = this.tabs
+    this.index = tabs.indexOf(tab)
     for (const candidate of tabs) candidate.setAttribute("aria-selected", String(candidate === tab))
     rove(tabs, tab)
     // A tab is selected, so the tab list draws its sliding fill (lc_tabs renders it so too).

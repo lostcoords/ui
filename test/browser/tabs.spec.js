@@ -31,6 +31,70 @@ test.describe("tabs keyboard", () => {
     await expect(horizontal(page).last()).toBeFocused()
   })
 
+  const removePair = (tab, { panelFirst = false } = {}) =>
+    tab.evaluate((element, panelFirst) => {
+      const ids = [element.id, element.getAttribute("aria-controls")]
+      if (panelFirst) ids.reverse()
+      window.Turbo.renderStreamMessage(
+        ids.map((id) => `<turbo-stream action="remove" target="${id}"></turbo-stream>`).join(""),
+      )
+    }, panelFirst)
+
+  test("a stream removing the focused tab selects its successor and keeps one Tab stop", async ({
+    page,
+  }) => {
+    const tabs = horizontal(page)
+    await tabs.first().focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(tabs.nth(1)).toBeFocused()
+    await removePair(tabs.nth(1))
+    await expect(tabs).toHaveCount(2)
+    await expect(tabs.last()).toBeFocused()
+    await expect(tabs.last()).toHaveAttribute("aria-selected", "true")
+    await expect(tabs.last()).toHaveAttribute("tabindex", "0")
+    await expect(tabs.first()).toHaveAttribute("tabindex", "-1")
+    await expect(
+      page.locator("#example-0 [data-example-preview] [role=tabpanel]:visible"),
+    ).toHaveAttribute("id", await tabs.last().getAttribute("aria-controls"))
+    await page.keyboard.press("ArrowRight")
+    await expect(tabs.first()).toBeFocused()
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+  })
+
+  test("a stream skips a disabled successor without stealing focus from elsewhere", async ({
+    page,
+  }) => {
+    const tabs = horizontal(page)
+    await tabs.nth(1).click()
+    await tabs.last().evaluate((tab) => {
+      tab.disabled = true
+    })
+    const outside = page.locator("#example-1 [data-example-preview] [role=tab]").first()
+    await outside.focus()
+    await removePair(tabs.nth(1))
+    await expect(tabs).toHaveCount(2)
+    await expect(tabs.first()).toHaveAttribute("tabindex", "0")
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+    await expect(tabs.last()).toHaveAttribute("tabindex", "-1")
+    await expect(outside).toBeFocused()
+  })
+
+  test("removing the panel first updates the address and announces the fallback once", async ({
+    page,
+  }) => {
+    const tabs = page.locator("#example-1 [data-example-preview] [role=tab]")
+    await tabs.last().click()
+    await page.evaluate(() => {
+      window.changes = []
+      document.addEventListener("lc-tabs:change", ({ detail }) => window.changes.push(detail.value))
+    })
+    await removePair(tabs.last(), { panelFirst: true })
+    await expect(tabs).toHaveCount(1)
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+    expect(new URL(page.url()).searchParams.get("section")).toBe("profile")
+    expect(await page.evaluate(() => window.changes)).toEqual(["profile"])
+  })
+
   // LAYOUT-8: the server renders its own selected tab; a refresh keeps the reader's.
   test("a morph leaves the selected tab alone", async ({ page }) => {
     await horizontal(page).nth(1).click()
@@ -61,7 +125,7 @@ test.describe("tabs keyboard", () => {
 test.describe("tabs that keep the open tab in the address", () => {
   test("Choosing a tab sets the parameter without adding a history entry", async ({ page }) => {
     await visit(page, "components/tabs")
-    const tabs = page.locator("#example-1 [role=tab]")
+    const tabs = page.locator("#example-1 [data-example-preview] [role=tab]")
     const entries = await page.evaluate(() => history.length)
     await tabs.nth(1).click()
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
