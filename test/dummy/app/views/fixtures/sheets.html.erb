@@ -1,6 +1,7 @@
 <%# A phone's sheets as an app has them, for the browser specs and for a hand on a real phone: the
     modal sheets with a form in each (the on-screen keyboard), and the tri-state snap sheet over a
     full-screen view, as a map's results are. %>
+<%= render "fixtures/trace" if params.key?(:trace) %>
 <div class="fixed inset-0 overflow-hidden bg-muted" data-fixture="map">
   <div class="flex flex-wrap gap-related p-gutter pt-[max(env(safe-area-inset-top),--spacing(4))]">
     <%= lc_dialog id: "short-form", title: "Create project", label: "Short form", description: "Projects group pages and members." do |dialog| %>

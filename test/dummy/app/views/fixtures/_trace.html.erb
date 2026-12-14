@@ -1,0 +1,100 @@
+<%# fixtures/sheets?trace: records what a phone's browser reports while a sheet meets the on-screen
+    keyboard, every frame and every event, and sends it to fixtures/traces (tmp/traces/*.json). No
+    test browser has an on-screen keyboard, and a screen recording shows that a sheet moved, not why:
+    this is the data the sheet's keyboard work reads (plans/sheet-keyboard.md). Clear, do one
+    scenario, close the sheet, Send with its name. %>
+<div id="trace-panel" style="position: fixed; top: max(env(safe-area-inset-top), 8px); right: 8px; z-index: 10; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgb(0 0 0 / 0.75); color: white; font: 12px/1.2 ui-monospace, monospace">
+  <span id="trace-status">trace 0</span>
+  <button type="button" id="trace-clear" style="padding: 4px 8px; border-radius: 6px; background: #444; color: white">Clear</button>
+  <button type="button" id="trace-send" style="padding: 4px 8px; border-radius: 6px; background: #2563eb; color: white">Send</button>
+</div>
+<script type="module">
+  const started = performance.now()
+  let samples = []
+  let events = []
+  const now = () => Math.round((performance.now() - started) * 10) / 10
+  const round = (value) => Math.round(value * 10) / 10
+  const box = (element) => {
+    if (!element) return null
+    const { top, bottom, height, width, left } = element.getBoundingClientRect()
+    return { top: round(top), bottom: round(bottom), height: round(height), width: round(width), left: round(left) }
+  }
+  const describe = (element) =>
+    element?.nodeType === 1
+      ? `${element.localName}${element.id ? `#${element.id}` : ""}${element.name ? `[name=${element.name}]` : ""}`
+      : String(element)
+  const viewport = () => {
+    const v = window.visualViewport
+    return v ? { height: round(v.height), width: round(v.width), offsetTop: round(v.offsetTop), pageTop: round(v.pageTop), scale: v.scale } : null
+  }
+
+  // One sample a frame: the screen's numbers, the open sheet and the focused field.
+  const sample = () => {
+    const sheet = document.querySelector("dialog[open]")
+    const focused = document.activeElement !== document.body ? document.activeElement : null
+    samples.push({
+      t: now(),
+      viewport: viewport(),
+      innerHeight: window.innerHeight,
+      scrollY: round(window.scrollY),
+      sheet: sheet && {
+        id: sheet.id,
+        box: box(sheet),
+        scrollTop: round(sheet.scrollTop),
+        keyboard: sheet.dataset.keyboard ?? null,
+        style: sheet.getAttribute("style"),
+        translate: getComputedStyle(sheet).translate,
+        transform: getComputedStyle(sheet).transform,
+        animations: sheet.getAnimations().length,
+      },
+      focused: focused && { element: describe(focused), box: box(focused) },
+    })
+    document.getElementById("trace-status").textContent = `trace ${samples.length}`
+    requestAnimationFrame(sample)
+  }
+  requestAnimationFrame(sample)
+
+  const record = (type, extra = {}) => events.push({ t: now(), type, viewport: viewport(), innerHeight: window.innerHeight, ...extra })
+  for (const type of ["touchstart", "touchend", "touchcancel"]) {
+    document.addEventListener(type, (event) => record(type, { target: describe(event.target), y: round(event.changedTouches[0]?.clientY ?? 0) }), { capture: true, passive: true })
+  }
+  for (const type of ["focusin", "focusout"]) {
+    document.addEventListener(type, (event) => record(type, { target: describe(event.target), related: describe(event.relatedTarget) }), true)
+  }
+  for (const type of ["compositionstart", "compositionend", "submit"]) {
+    document.addEventListener(type, (event) => record(type, { target: describe(event.target) }), true)
+  }
+  window.visualViewport?.addEventListener("resize", () => record("viewport-resize"))
+  window.visualViewport?.addEventListener("scroll", () => record("viewport-scroll"))
+  window.addEventListener("resize", () => record("window-resize"))
+  window.addEventListener("scroll", () => record("window-scroll"), { passive: true })
+  new MutationObserver((changes) => {
+    for (const { target, attributeName } of changes) {
+      record("attribute", { target: describe(target), name: attributeName, value: target.getAttribute(attributeName) })
+    }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open", "data-keyboard"] })
+
+  document.getElementById("trace-clear").addEventListener("click", () => {
+    samples = []
+    events = []
+    record("clear")
+  })
+  document.getElementById("trace-send").addEventListener("click", async () => {
+    const label = prompt("Scenario and browser, e.g. B1-brave")
+    if (label === null) return
+    const status = document.getElementById("trace-status")
+    const trace = {
+      label,
+      userAgent: navigator.userAgent,
+      screen: { width: screen.width, height: screen.height, devicePixelRatio: window.devicePixelRatio },
+      samples,
+      events,
+    }
+    const response = await fetch(`/fixtures/traces?label=${encodeURIComponent(label)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(trace),
+    })
+    status.textContent = response.ok ? `sent ${await response.text()}` : `failed ${response.status}`
+  })
+</script>
