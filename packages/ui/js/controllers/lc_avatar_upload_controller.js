@@ -12,8 +12,7 @@ import {
   zoomAt,
 } from "lostcoords/ui/helpers/crop"
 import { closeDialog, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
-import { accepts, carriesFiles, encodeCanvas } from "lostcoords/ui/helpers/files"
-import { onFormReset } from "lostcoords/ui/helpers/form_reset"
+import { accepts, carriesFiles, encodeCanvas, onPickerReset } from "lostcoords/ui/helpers/files"
 
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
@@ -69,11 +68,7 @@ export default class extends LcController {
   revision = 0
 
   setup() {
-    onFormReset(
-      this,
-      () => this.input,
-      () => this.reset(),
-    )
+    onPickerReset(this, () => this.reset())
     if (!this.initialsFrom) return
     // What a blank name field goes back to: the initials and name the avatar was rendered with.
     const avatar = this.avatarElement
@@ -433,7 +428,6 @@ export default class extends LcController {
     this.revision++
     if (this.photo) this.close()
     this.applied = null
-    this.input.value = ""
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
     this.previewUrl = null
     this.message.textContent = ""
@@ -447,6 +441,7 @@ export default class extends LcController {
   // The stylesheet hides the original while Remove photo is checked.
   remove() {
     if (!this.removeBox.checked) return
+    this.input.value = ""
     this.reset()
     if (!this.original) this.removeBox.checked = false
     this.dispatch("change", { cancelable: false, detail: { file: null } })
@@ -461,6 +456,7 @@ export default class extends LcController {
       const options = { destructive: true, accept, anchor: this.part("avatar-upload-avatar") }
       if (!(await ask(this.removeConfirm, options)) || revision !== this.revision) return
     }
+    this.input.value = ""
     this.reset()
     this.removeBox.checked = Boolean(this.original)
     this.element.dataset.state = "empty"

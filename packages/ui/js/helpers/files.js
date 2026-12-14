@@ -1,3 +1,20 @@
+import { onFormReset } from "lostcoords/ui/helpers/form_reset"
+
+// A stream may replace the picker without disconnecting its controller.
+export function onPickerReset(controller, reset) {
+  onFormReset(controller, () => controller.input, reset)
+  let input = controller.input
+  if (input === controller.element) return
+  const observer = new MutationObserver(() => {
+    const next = controller.input
+    if (next === input) return
+    input = next
+    reset()
+  })
+  observer.observe(controller.element, { childList: true, subtree: true })
+  controller.abort.signal.addEventListener("abort", () => observer.disconnect(), { once: true })
+}
+
 // Whether a file input's accept list takes the file: an extension, a type or a type family.
 // lc-file-drop and lc-avatar-upload filter what is dropped on them with it, as the file dialog does.
 export function accepts(accept, file) {

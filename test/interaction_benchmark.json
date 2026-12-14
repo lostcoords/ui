@@ -68,7 +68,9 @@
     "@LCUI-145-hold",
     "@LCUI-145-remove",
     "@LCUI-146-focus",
-    "@LCUI-147-dialog"
+    "@LCUI-147-dialog",
+    "@LCUI-149-files",
+    "@LCUI-149-avatar"
   ],
   "htmx": [
     "@LCUI-138-save"

@@ -1,16 +1,17 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
-import { accepts, carriesFiles, formatSize, shrink } from "lostcoords/ui/helpers/files"
-import { onFormReset } from "lostcoords/ui/helpers/form_reset"
+import {
+  accepts,
+  carriesFiles,
+  formatSize,
+  onPickerReset,
+  shrink,
+} from "lostcoords/ui/helpers/files"
 
-// A drop zone around a file input, or the input itself (form.file_field with limits). A dropped file
-// goes to the input as a picked one would, so a form and other controllers need no drop code.
-//
-// Whatever arrives, picked or dropped, passes the same checks before it is the input's: the input's
-// accept list, then max-edge, which shrinks an image (and so leaves out its EXIF), then max-bytes
-// and max-total on what is left, and for a multiple input the same file twice is one. A file that
-// fails is left out with a message; the others stay. A multiple input collects what arrives, and
-// each row of the list takes one file out again. The input's own input and change events stop at
-// the zone and fire again, once, when the files are settled, so a form hears the files it sends.
+// A file input with limits or the drop zone around it. Picks and drops share one
+// pipeline: check accept, shrink to max-edge (stripping EXIF), enforce max-bytes
+// and max-total, then keep each accepted file once. A multiple input accumulates
+// files until their rows are removed. Relay input and change once the final list
+// is in the native field, so a form that saves on change sends what it shows.
 export default class extends LcController {
   static attrs = {
     maxBytes: Number,
@@ -31,20 +32,17 @@ export default class extends LcController {
   }
 
   setup() {
-    this.chosen = [...this.input.files]
     this.urls = []
+    this.readPicker()
+    onPickerReset(this, () => {
+      this.report([])
+      this.readPicker()
+    })
+  }
+
+  readPicker() {
     this.batch = { queue: Promise.resolve() }
-    onFormReset(
-      this,
-      () => this.input,
-      () => {
-        this.batch = { queue: Promise.resolve() }
-        this.chosen = []
-        this.input.value = ""
-        this.report([])
-        this.render()
-      },
-    )
+    this.chosen = [...(this.input?.files ?? [])]
     this.render()
   }
 

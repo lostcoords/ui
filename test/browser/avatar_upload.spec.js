@@ -298,6 +298,35 @@ test.describe("avatar upload", () => {
     })
   })
 
+  test("replacing the picker discards a photo still decoding @LCUI-149-avatar", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const decode = HTMLImageElement.prototype.decode
+      HTMLImageElement.prototype.decode = async function () {
+        HTMLImageElement.prototype.decode = decode
+        await decode.call(this)
+        await new Promise((resolve) => {
+          window.finishDecode = resolve
+        })
+      }
+    })
+    await input(page).setInputFiles(await photo(page))
+    await page.waitForFunction(() => window.finishDecode)
+    await input(page).evaluate((field) => {
+      const fresh = field.cloneNode()
+      fresh.value = ""
+      field.replaceWith(fresh)
+    })
+    await page.evaluate(() => window.finishDecode())
+    expect(await dialog(page).isVisible()).toBe(false)
+    expect(await uploaded(page)).toBeNull()
+    await input(page).setInputFiles({ ...(await photo(page)), name: "new.png" })
+    await dialog(page).getByRole("button", { name: "Use photo" }).click()
+    await expect(dialog(page)).toBeHidden()
+    expect((await uploaded(page)).name).toMatch(/^new\./)
+  })
+
   test("a photo dropped on the control opens the crop", async ({ page }) => {
     const file = await photo(page)
     await upload(page).evaluate(

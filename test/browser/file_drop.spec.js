@@ -98,6 +98,30 @@ test.describe("file drop", () => {
     await expect(names(page)).toHaveText(["second.gif"])
   })
 
+  test("a replaced picker cannot inherit a pending resize @LCUI-149-files", async ({ page }) => {
+    await wrapInForm(page)
+    await input(page).setInputFiles(bytes("original.gif", 10))
+    await expect(names(page)).toHaveText(["original.gif"])
+    await page.evaluate(() => {
+      window.createImageBitmap = () =>
+        new Promise((_, reject) => {
+          window.failDecode = reject
+        })
+    })
+    await input(page).setInputFiles(await image(page, "pending.png", 20, 10))
+    await page.waitForFunction(() => window.failDecode !== undefined)
+    await input(page).evaluate((field) => {
+      const fresh = field.cloneNode()
+      fresh.value = ""
+      field.replaceWith(fresh)
+    })
+    await input(page).setInputFiles(bytes("new.gif", 10))
+    await page.evaluate(() => window.failDecode())
+    await names(page).filter({ hasText: "new.gif" }).waitFor()
+    expect(await submitted(page)).toEqual(["new.gif"])
+    await expect(names(page)).toHaveText(["new.gif"])
+  })
+
   // A long name truncates inside the zone (LCUI-91): its row and the remove button stay within the dashed edge.
   for (const width of [390, 1440]) {
     test(`a long file name stays inside the zone at ${width}px`, async ({ page }) => {
