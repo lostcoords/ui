@@ -11,6 +11,14 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Input states and scrolling pill groups share the `lc-field-states` and `lc-scroll-pills` utilities.
+- Rails detects which modules to preload without rescanning multibyte text for every match (LCUI-151).
+- Search and combobox filters reuse the query across rows. Typing in a picker avoids a full keyboard navigation scan (LCUI-153).
+- Replacing a file or avatar input discards work still in progress for the old field (LCUI-149).
+- The avatar cropper responds to wheel zoom in Linux Chromium (LCUI-134).
+- Sheet controls stay clear of the scrollbar gutter on desktops with persistent scrollbars (LCUI-132).
+- Lazy menu items reserve the icon column from their first frame in WebKit (LCUI-137).
+- TSX rejects whitespace-only tab labels consistently with Rails (LCUI-93).
 - A successful save keeps later edits, replacement files and drafts intact on Turbo and htmx (LCUI-138).
 - Changing a remote search query immediately removes the previous results from keyboard and pointer selection (LCUI-139).
 - Canceling a reset preserves emoji, toggle and tag selections (LCUI-140).
