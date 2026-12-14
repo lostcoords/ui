@@ -28,7 +28,7 @@ if grep -qx 'spec/cases/normalize.yml' <<< "$changed"; then
   tests+=(packages/ui/jsx/normalize.test.ts)
 fi
 while IFS= read -r file; do
-  [[ " ${tests[*]} " == *" $file "* ]] && continue
+  [[ " ${tests[*]-} " == *" $file "* ]] && continue
   case "$file" in
     test/*_test.rb | test/*/*_test.rb) [[ -f "$file" ]] && tests+=("$file") ;;
     packages/ui/*.test.ts | packages/ui/*.test.tsx) [[ -f "$file" ]] && tests+=("$file") ;;
