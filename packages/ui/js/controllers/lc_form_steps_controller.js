@@ -303,7 +303,7 @@ export default class extends LcController {
 function describe(field) {
   if (!field) return ""
   const fields = (field instanceof RadioNodeList ? [...field] : [field]).filter(
-    (each) => !each.disabled,
+    (each) => !each.matches(":disabled"),
   )
   const choices = fields.filter((each) => each.type === "checkbox" || each.type === "radio")
   // A choice's own hidden field (a checkbox's "0") says nothing; a component's hidden values

@@ -77,10 +77,8 @@ export default class extends LcController {
   remove(_event, button) {
     const row = button.closest("[data-slot=file-drop-file]")
     const at = [...this.part("file-drop-files").children].indexOf(row)
-    this.adopt(
-      null,
-      this.chosen.filter((_, index) => index !== at),
-    )
+    // An earlier pick can still be resizing. Remove by identity when the pick settles.
+    this.adopt(null, this.chosen[at])
     this.input.focus({ preventScroll: true })
   }
 
@@ -92,7 +90,7 @@ export default class extends LcController {
 
   async settle(incoming, removed) {
     const refused = []
-    let kept = removed ?? [...this.chosen]
+    let kept = this.chosen.filter((file) => file !== removed)
     if (incoming) {
       const multiple = this.input.multiple
       if (!multiple) kept = []

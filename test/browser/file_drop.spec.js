@@ -77,6 +77,24 @@ test.describe("file drop", () => {
     await expect(zone(page)).not.toHaveAttribute("data-filled", "")
   })
 
+  test("removing a row while a new file is queued keeps the new file", async ({ page }) => {
+    await input(page).setInputFiles([bytes("old.gif", 10)])
+    await expect(names(page)).toHaveText(["old.gif"])
+    // Queue both edits in the same turn so removal always precedes the new row rendering.
+    await zone(page).evaluate((zone) => {
+      const input = zone.querySelector("input[type=file]")
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(["gif"], "new.gif", { type: "image/gif" }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event("change", { bubbles: true }))
+      zone.querySelector("[data-slot=file-drop-remove]").click()
+    })
+    await expect(names(page)).toHaveText(["new.gif"])
+    expect(await input(page).evaluate((el) => [...el.files].map((file) => file.name))).toEqual([
+      "new.gif",
+    ])
+  })
+
   test("a file over max-bytes, and one past max-total, are left out with a message", async ({
     page,
   }) => {

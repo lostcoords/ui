@@ -77,7 +77,7 @@ test.describe("auto_submit: :change", () => {
     expect(save.body(0)).toContain("public=1")
   })
 
-  test("A file picked in a field outside the form sends it, into the form's frame", async ({
+  test("Replacing an external file with one of the same name and size sends the new content", async ({
     page,
   }) => {
     const save = await server(page, "/lc-test/upload")
@@ -86,11 +86,23 @@ test.describe("auto_submit: :change", () => {
       `<form id="fixture-form" action="/lc-test/upload" method="post" enctype="multipart/form-data" data-turbo-frame="_top" data-lc-autosubmit="change"></form>
       <input type="file" name="photo" form="fixture-form" aria-label="Photo">`,
     )
-    await page
-      .getByLabel("Photo")
-      .setInputFiles({ name: "cafe.png", mimeType: "image/png", buffer: Buffer.from("png") })
+    // WebKit omits the file bytes from intercepted requests. Read the outgoing FormData.
+    await form(page).evaluate((form) => {
+      window.photos = []
+      form.addEventListener("turbo:before-fetch-request", ({ detail }) => {
+        window.photos.push(detail.fetchOptions.body.get("photo").text())
+      })
+    })
+    const photo = page.getByLabel("Photo")
+    const pick = (content) =>
+      photo.setInputFiles({ name: "cafe.png", mimeType: "image/png", buffer: Buffer.from(content) })
+    await pick("old")
     await expect.poll(() => save.count()).toBe(1)
     expect(save.body(0)).toContain('filename="cafe.png"')
+    await expect(form(page)).not.toHaveAttribute("aria-busy")
+    await pick("new")
+    await expect.poll(() => save.count()).toBe(2)
+    expect(await page.evaluate(() => Promise.all(window.photos))).toEqual(["old", "new"])
   })
 })
 

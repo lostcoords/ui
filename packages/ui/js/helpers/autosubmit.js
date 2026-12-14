@@ -127,7 +127,11 @@ function schedule(form, delay) {
 function send(form) {
   if (!form.isConnected || !form.hasAttribute(ROOT)) return
   if (form.getAttribute("aria-busy") === "true" && !isGet(form)) return waiting.add(form)
-  if (fields(form) === sentFields.get(form)) return
+  const sent = sentFields.get(form)
+  if (sent) {
+    const current = fields(form)
+    if (current.length === sent.length && current.every((value, i) => value === sent[i])) return
+  }
   form.requestSubmit()
 }
 
@@ -147,12 +151,13 @@ function isGet(form) {
   return (form.getAttribute("method") || "get").toLowerCase() === "get"
 }
 
+// FormData keeps the selected File object until the selection changes, even when the next
+// file has the same name and size. An empty picker creates a fresh placeholder each time.
 function fields(form) {
-  const entries = [...new FormData(form)].map(([name, value]) => [
+  return [...new FormData(form)].flatMap(([name, value]) => [
     name,
-    typeof value === "string" ? value : `${value.name}:${value.size}`,
+    value instanceof File && !value.name ? null : value,
   ])
-  return new URLSearchParams(entries).toString()
 }
 
 // A morph leaves alone the focused field of a form that autosubmits, and each field changed since

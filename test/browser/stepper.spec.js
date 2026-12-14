@@ -153,6 +153,26 @@ test.describe("form steps that skip and echo", () => {
     await visit(page, "components/stepper")
   })
 
+  test("Skipping a completed step omits its answer but keeps the draft", async ({ page }) => {
+    const address = order(page).getByLabel("Address")
+    await order(page).getByLabel("Deliver to me").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await address.fill("1-2-3 Kanda")
+    await address.press("Enter")
+    await orderStep(page, 3).getByRole("button", { name: "Back" }).click()
+    await orderStep(page, 2).getByRole("button", { name: "Back" }).click()
+    await order(page).getByLabel("Pick up at the cafe").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await expect(orderStep(page, 3).locator("[data-lc-echo]")).toHaveText([
+      "Pick up at the cafe",
+      "None: you pick it up",
+    ])
+    await orderStep(page, 3).getByRole("button", { name: "Back" }).click()
+    await order(page).getByLabel("Deliver to me").check()
+    await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
+    await expect(address).toHaveValue("1-2-3 Kanda")
+  })
+
   test("Next and Back pass over a step while its skip_if: matches", async ({ page }) => {
     await order(page).getByLabel("Pick up at the cafe").check()
     await orderStep(page, 1).getByRole("button", { name: "Next" }).click()
