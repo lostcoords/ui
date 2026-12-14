@@ -74,7 +74,9 @@ export function scrollClear(
   }
   const delta = below > 0 ? Math.min(below, Math.max(0, above)) : Math.min(0, above)
   if (!delta) return
-  if (smooth) scroller.scrollBy({ top: delta, behavior: "smooth" })
+  // A new keyboard frame replaces the target. WebKit adds scrollBy to
+  // the pending smooth destination even though delta is measured from here.
+  if (smooth) scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: "smooth" })
   else scroller.scrollTop += delta
 }
 
