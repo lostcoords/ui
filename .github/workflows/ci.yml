@@ -49,6 +49,9 @@ jobs:
       - run: npm ci
       - uses: oven-sh/setup-bun@v2
       - run: bin/lint
+      # Node's DOM tests launch Chromium. The Rails tests render the styled docs.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: bin/rails tailwindcss:build
       # Ruby, bun and node tests; the interop test also runs against tsf's Html when a checkout is beside the repository.
       - run: bin/test
       - run: bin/contract-check${{ github.ref_type == 'tag' && ' --release' || '' }}
@@ -83,6 +86,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # bin/browser-test bundles the Turbo and htmx fixtures with Bun.
+      - uses: oven-sh/setup-bun@v2
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: bin/rails tailwindcss:build
       - run: bin/browser-test

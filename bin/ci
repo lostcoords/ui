@@ -74,11 +74,11 @@ ActiveSupport::ContinuousIntegration.run do
   end
 
   check.("Style: Lint", "bin/lint")
+  step "Assets: Build styles", "bin/rails tailwindcss:build"
   check.("Tests: Ruby, bun and node, the renderers fuzzed with a random seed, coverage held to its floor", "COVERAGE=1 COVERAGE_FLOOR=1 FUZZ_SEED=random FUZZ_RUNS=200 bin/test")
   release = `jj tag list v#{Lostcoords::Ui::VERSION}`.strip.empty?
   check.("Contract: nothing published gone without a breaking version", "bin/contract-check#{" --release" if release}")
   check.("Size: the kit's CSS and JavaScript within test/size_budget.yml", "bin/size-budget")
-  step "Assets: Build styles", "bin/rails tailwindcss:build"
   # The browser step builds the docs export for this tree; the docs step reuses it while its inputs are unchanged,
   # and builds it when that step was skipped and the export on disk is another tree's.
   check.("Tests: Browser", "FORCE_BUILD=1 RERUN_FAILED=1 bin/browser-test")
