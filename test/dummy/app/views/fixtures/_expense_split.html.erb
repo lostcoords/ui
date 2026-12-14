@@ -1,0 +1,23 @@
+<%# Keep the decimal fields inside the disclosure and the selected panel. Only
+    the form scrolls. The first tap comes before any editor has had focus. %>
+<%= lc_collapsible title: "Split", variant: :plain, indicator: :chevron, class: "min-w-0 bg-muted" do %>
+  <%= lc_tabs id: "#{id}-split", label: "Split method", value: "Amounts", class: "min-w-0",
+              list_attributes: { class: "w-full" } do |tabs| %>
+    <% %w[Equal Percent Amounts Shares].each do |method| %>
+      <% tabs.panel method do %>
+        <% %w[Aki Mina Kai].each do |person| %>
+          <div class="flex h-16 items-center justify-between gap-related">
+            <% if method == "Equal" %>
+              <label class="flex items-center gap-related"><input type="checkbox" checked><%= person %></label>
+            <% else %>
+              <% field = "#{id}-#{method.downcase}-#{person.downcase}" %>
+              <label for="<%= field %>"><%= person %></label>
+              <%= lc_input name: "#{method.downcase}[#{person}]", id: field, inputmode: method == "Shares" ? :numeric : :decimal,
+                           class: "h-9 max-w-32 text-end", placeholder: method == "Percent" ? "%" : "0" %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

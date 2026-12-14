@@ -88,8 +88,10 @@
   const results = document.getElementById("results")
   const expenseGuide = "Tap Amount, type 1200, then tap Description. Scroll to Hana and enter a share. Tap Notes, then Save while typing. If hidden, dismiss the keyboard first."
   const scenarios = [
+    ["W2-first", "expense-split", "Split · first tap", "Open Split. With the keyboard closed, tap Kai’s amount first. Wait a second, type 75, then Save."],
+    ["W2-switch", "expense-split", "Split · switch", "Open Split. Tap Aki, type 20 and keep the keyboard up. Scroll just enough to see Mina. Tap Mina, wait a second, then Save."],
+    ["W2", "expense-header", "Expense · simple header", expenseGuide],
     ["W1", "expense-footer", "Expense · sticky Save", expenseGuide],
-    ["W2", "expense-header", "Expense · header Save", expenseGuide],
     ["B1", "long-form", "Name", "Tap Name and type a few letters."],
     ["B2", "long-form", "Phone", "Tap Phone first and type a few digits."],
     ["B3", "notes", "Half to full", "Tap Title, type, then tap Note and type again."],
@@ -120,7 +122,7 @@
     : import.meta.resolve("controllers/lc_sheet_controller")
   // Use the stable URL and reload the import map. Only available between recordings.
   panel.querySelector("#trace-latest").addEventListener("click", () => {
-    history.replaceState(history.state, "", location.pathname + "#" + select.value)
+    history.replaceState(history.state, "", location.pathname + location.search + "#" + select.value)
     location.reload()
   })
   const scenario = () => scenarios[select.selectedIndex]
@@ -153,11 +155,11 @@
   }
 
   // One sample a frame: the screen's numbers, the open sheet and the focused field.
-  const sample = () => {
+  const snapshot = () => {
     const sheet = snapDemo.matches(":popover-open") ? results : document.querySelector("dialog[open]")
     const body = sheet?.querySelector('[data-trace-body], :scope > [data-slot="sheet-header"] + form, [data-slot="snap-sheet-body"]')
     const focused = document.activeElement !== document.body ? document.activeElement : null
-    samples.push({
+    return {
       t: now(),
       viewport: viewport(),
       innerHeight: window.innerHeight,
@@ -180,7 +182,10 @@
         animations: sheet.getAnimations().length,
       },
       focused: focused && { element: describe(focused), box: box(focused), label: box(focused.labels?.[0]) },
-    })
+    }
+  }
+  const sample = () => {
+    samples.push(snapshot())
     frame = requestAnimationFrame(sample)
   }
 
@@ -200,7 +205,12 @@
   for (const type of ["compositionstart", "compositionend", "submit"]) {
     document.addEventListener(type, (event) => record(type, { target: describe(event.target) }), true)
   }
-  window.visualViewport?.addEventListener("resize", () => record("viewport-resize"))
+  // A frame can contain several resizes. Keep the geometry at dispatch as
+  // well as the uninterrupted animation frames through the end of scrolling.
+  window.visualViewport?.addEventListener("resize", () => {
+    if (recording && scenario()[1] === "expense-split") events.push({ type: "viewport-resize", ...snapshot() })
+    else record("viewport-resize")
+  })
   window.visualViewport?.addEventListener("scroll", () => record("viewport-scroll"))
   window.addEventListener("resize", () => record("window-resize"))
   window.addEventListener("scroll", () => record("window-scroll"), { passive: true })
@@ -236,6 +246,11 @@
     const sheet = document.getElementById(scenario()[1])
     if (sheet === results) return document.getElementById("snap-open").click()
     sheet.querySelector("form")?.reset()
+    const split = sheet.querySelector("#expense-split details")
+    if (split) {
+      split.open = false
+      split.querySelector('[role="tab"][data-value="Amounts"]')?.click()
+    }
     document.querySelector(`[data-lc-dialog-open="${sheet.id}"]`).click()
     sheet.querySelector("form").scrollTop = 0
   })
@@ -284,6 +299,7 @@
     const label = select.value + "-" + browser.toLowerCase()
     const trace = {
       label,
+      fixture: new URLSearchParams(location.search).get("kit"),
       browser,
       feedback: result || null,
       controller: controller(),

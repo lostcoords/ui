@@ -4,6 +4,7 @@
 <div class="min-h-dvh bg-muted p-gutter pt-[max(env(safe-area-inset-top),--spacing(4))]" data-fixture="map">
   <%= render "fixtures/trace" if Rails.env.development? %>
   <div class="mx-auto flex max-w-md flex-wrap gap-related">
+    <%= render "fixtures/transaction_sheet", placement: :split %>
     <% if Rails.env.development? %>
       <%= render "fixtures/transaction_sheet", placement: :footer %>
       <%= render "fixtures/transaction_sheet", placement: :header %>

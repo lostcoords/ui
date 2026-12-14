@@ -37,20 +37,24 @@
             <% end %>
           <% end %>
         <% end %>
-        <%= lc_list_field "Split", icon: "users", as: :fieldset do %>
-          <%= lc_toggle_group label: "Split", name: "split", value: "Amounts" do %>
-            <% %w[Equal Amounts Shares].each do |choice| %>
-              <%= lc_toggle_group_item choice, value: choice %>
+        <% if placement == :split %>
+          <%= render "fixtures/expense_split", id: %>
+        <% else %>
+          <%= lc_list_field "Split", icon: "users", as: :fieldset do %>
+            <%= lc_toggle_group label: "Split", name: "split", value: "Amounts" do %>
+              <% %w[Equal Amounts Shares].each do |choice| %>
+                <%= lc_toggle_group_item choice, value: choice %>
+              <% end %>
             <% end %>
           <% end %>
-        <% end %>
-        <% people.each do |person| %>
-          <div class="flex items-center justify-between gap-related">
-            <label class="flex items-center gap-related"><input type="checkbox" checked><%= person %></label>
-            <div class="w-32">
-              <%= lc_input name: "share[#{person}]", id: "#{id}-#{person}", inputmode: :decimal, placeholder: "0", aria: { label: "#{person} share" } %>
+          <% people.each do |person| %>
+            <div class="flex items-center justify-between gap-related">
+              <label class="flex items-center gap-related"><input type="checkbox" checked><%= person %></label>
+              <div class="w-32">
+                <%= lc_input name: "share[#{person}]", id: "#{id}-#{person}", inputmode: :decimal, placeholder: "0", aria: { label: "#{person} share" } %>
+              </div>
             </div>
-          </div>
+          <% end %>
         <% end %>
         <div class="grid grid-cols-2 gap-related">
           <% %w[date time].each do |kind| %>
