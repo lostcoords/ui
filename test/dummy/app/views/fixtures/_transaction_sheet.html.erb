@@ -1,0 +1,82 @@
+<%# Phone layout only. Reproduce the extra flex pane and grid around the app's scrollable form,
+    then compare the kit's direct header + form with exactly the same controls. %>
+<% wrapped = placement == :footer %>
+<% id = "expense-#{placement}" %>
+<% people = %w[Aki Mina Kai Leo Hana] %>
+<%= lc_button "Expense · #{placement}", variant: :secondary, data: { lc_dialog_open: id } %>
+<%= lc_sheet id:, size: :lg, detents: :large, aria: { label: "Add expense" },
+             class: ("open:flex open:flex-col max-sm:pb-0 max-sm:overflow-clip" if wrapped) do |sheet| %>
+  <% content = capture do %>
+    <%= sheet.header class: "col-span-full" do %>
+      <%= sheet.close "Close", size: :lg %>
+      <%= lc_heading "Add expense", size: :subheading %>
+      <% unless wrapped %>
+        <%= lc_button "Save", type: :submit, form: "#{id}-fields" %>
+      <% end %>
+    <% end %>
+    <form id="<%= id %>-fields" method="dialog" autocomplete="off" data-trace-body
+          class="px-inset <%= wrapped ? 'col-start-1 row-start-2 min-h-0 overflow-y-auto overscroll-none [scrollbar-width:none] scroll-pb-[calc(5rem+env(safe-area-inset-bottom))]' : 'pb-10' %>">
+      <div class="grid min-w-0 gap-inset py-related">
+        <div class="grid justify-items-center gap-related py-related">
+          <label for="<%= id %>-amount" class="sr-only">Amount</label>
+          <input id="<%= id %>-amount" inputmode="decimal" name="amount" placeholder="0"
+                 class="min-w-0 w-full bg-transparent text-center text-4xl font-semibold">
+          <select aria-label="Currency" name="currency" class="rounded-full bg-muted px-3 py-1">
+            <option>🇯🇵 JPY</option><option>🇺🇸 USD</option><option>🇪🇺 EUR</option>
+          </select>
+        </div>
+        <%= lc_list_field "Description", icon: "pencil", id: "#{id}-description" do %>
+          <%= lc_input variant: :plain, name: "description", id: "#{id}-description", placeholder: "What was it for?" %>
+        <% end %>
+        <% [["Category", "tag", %w[Food Travel Home Fun Other]], ["Paid by", "user", people]].each do |label, icon, choices| %>
+          <%= lc_list_field label, icon:, as: :fieldset do %>
+            <%= lc_toggle_group label:, name: label.parameterize, value: choices.first, variant: :pills, size: :sm, scroll: :narrow do %>
+              <% choices.each do |choice| %>
+                <%= lc_toggle_group_item choice, value: choice %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= lc_list_field "Split", icon: "users", as: :fieldset do %>
+          <%= lc_toggle_group label: "Split", name: "split", value: "Amounts" do %>
+            <% %w[Equal Amounts Shares].each do |choice| %>
+              <%= lc_toggle_group_item choice, value: choice %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% people.each do |person| %>
+          <div class="flex items-center justify-between gap-related">
+            <label class="flex items-center gap-related"><input type="checkbox" checked><%= person %></label>
+            <div class="w-32">
+              <%= lc_input name: "share[#{person}]", id: "#{id}-#{person}", inputmode: :decimal, placeholder: "0", aria: { label: "#{person} share" } %>
+            </div>
+          </div>
+        <% end %>
+        <div class="grid grid-cols-2 gap-related">
+          <% %w[date time].each do |kind| %>
+            <%= lc_field label: kind.capitalize, id: "#{id}-#{kind}" do |field| %>
+              <%= lc_input type: kind, name: kind, **field %>
+            <% end %>
+          <% end %>
+        </div>
+        <%= lc_field label: "Notes", id: "#{id}-notes" do |field| %>
+          <%= lc_textarea name: "notes", rows: 2, placeholder: "Optional", **field %>
+        <% end %>
+      </div>
+      <% if wrapped %>
+        <%= sheet.footer class: "mt-2" do %>
+          <%= lc_button "Save", type: :submit, class: "max-sm:flex-1" %>
+        <% end %>
+      <% end %>
+    </form>
+  <% end %>
+  <% if wrapped %>
+    <div class="flex min-h-0 flex-1 flex-col">
+      <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_0] grid-rows-[auto_minmax(0,1fr)]">
+        <%= content %>
+      </div>
+    </div>
+  <% else %>
+    <%= content %>
+  <% end %>
+<% end %>

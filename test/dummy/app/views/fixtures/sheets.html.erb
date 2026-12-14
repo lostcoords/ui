@@ -4,6 +4,10 @@
 <div class="min-h-dvh bg-muted p-gutter pt-[max(env(safe-area-inset-top),--spacing(4))]" data-fixture="map">
   <%= render "fixtures/trace" if Rails.env.development? %>
   <div class="mx-auto flex max-w-md flex-wrap gap-related">
+    <% if Rails.env.development? %>
+      <%= render "fixtures/transaction_sheet", placement: :footer %>
+      <%= render "fixtures/transaction_sheet", placement: :header %>
+    <% end %>
     <%= render "fixtures/sheet_form", id: "short-form", title: "Create project", label: "Short form", detents: :fit, submit: "Create" do %>
       <%= lc_text "Projects group pages and members.", size: :small, tone: :muted %>
       <%= lc_field label: "Project name", id: "short-form-name" do |field| %>

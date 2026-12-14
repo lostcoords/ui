@@ -86,7 +86,10 @@
 
   const snapDemo = document.getElementById("snap-demo")
   const results = document.getElementById("results")
+  const expenseGuide = "Tap Amount, type 1200, then tap Description. Scroll to Hana and enter a share. Tap Notes, then Save while typing. If hidden, dismiss the keyboard first."
   const scenarios = [
+    ["W1", "expense-footer", "Expense · sticky Save", expenseGuide],
+    ["W2", "expense-header", "Expense · header Save", expenseGuide],
     ["B1", "long-form", "Name", "Tap Name and type a few letters."],
     ["B2", "long-form", "Phone", "Tap Phone first and type a few digits."],
     ["B3", "notes", "Half to full", "Tap Title, type, then tap Note and type again."],
@@ -124,7 +127,7 @@
   const instruct = () => {
     panel.querySelector("#trace-build").textContent = controller().match(/-([0-9a-f]+)\.js$/)?.[1] ?? "local"
     const [id, , , instruction] = scenario()
-    guide.textContent = id === "snap" || id.startsWith("B3-")
+    guide.textContent = id === "snap" || id.startsWith("B3-") || id.startsWith("W")
       ? instruction
       : instruction + " Dismiss the keyboard, then close the sheet."
   }
@@ -152,7 +155,7 @@
   // One sample a frame: the screen's numbers, the open sheet and the focused field.
   const sample = () => {
     const sheet = snapDemo.matches(":popover-open") ? results : document.querySelector("dialog[open]")
-    const body = sheet?.querySelector(':scope > [data-slot="sheet-header"] + form, [data-slot="snap-sheet-body"]')
+    const body = sheet?.querySelector('[data-trace-body], :scope > [data-slot="sheet-header"] + form, [data-slot="snap-sheet-body"]')
     const focused = document.activeElement !== document.body ? document.activeElement : null
     samples.push({
       t: now(),
@@ -163,10 +166,13 @@
         id: sheet.id,
         box: box(sheet),
         header: box(sheet.querySelector('header')),
-        action: box(sheet.querySelector('[data-slot="sheet-header"] button[type="submit"]')),
+        action: box(sheet.querySelector('[data-slot="sheet-header"] button[type="submit"], [data-slot="sheet-footer"] button[type="submit"]')),
         footer: box(sheet.querySelector('[data-slot$="-footer"]')),
         snap: sheet.dataset.snap,
         scrollTop: round((body || sheet).scrollTop),
+        outerScroll: round(sheet.scrollTop),
+        body: box(body),
+        scrollLimit: body && round(body.scrollHeight - body.clientHeight),
         keyboard: sheet.dataset.keyboard ?? null,
         style: sheet.getAttribute("style"),
         translate: getComputedStyle(sheet).translate,
