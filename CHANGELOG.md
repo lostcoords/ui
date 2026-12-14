@@ -11,6 +11,16 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- A successful save keeps later edits, replacement files and drafts intact on Turbo and htmx (LCUI-138).
+- Changing a remote search query immediately removes the previous results from keyboard and pointer selection (LCUI-139).
+- Canceling a reset preserves emoji, toggle and tag selections (LCUI-140).
+- Resetting a stepped form recalculates which fields are required and what the review shows (LCUI-141).
+- Unfinished tags stay editable in drafts and during background saves. Enter or an explicit Save commits them (LCUI-142).
+- A table keeps its selection range across row replacements and releases Shift selection when focus moves (LCUI-143).
+- Removing a selected tab restores a visible panel and a keyboard stop without taking focus from elsewhere (LCUI-144).
+- Holding Space keeps a reorder item picked up. Removing a row leaves a handle reachable by Tab (LCUI-145).
+- If copying fails after you move focus, the manual fallback leaves focus where you put it (LCUI-146).
+- Showcase examples use unique IDs, and the currency trigger opens the dialog it names (LCUI-147).
 - Resetting a file drop clears the list and prevents a pending resize or the next selection from restoring discarded files (LCUI-127).
 - Resetting an avatar upload restores the original preview and discards pending crops (LCUI-130).
 - A form reset restores combobox labels, selected options and submitted values together (LCUI-128).
