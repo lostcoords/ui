@@ -3,6 +3,20 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.1
+
+### Upgrade
+
+- Nothing to change. 0.26.0 from RubyGems stopped every app from booting: it read
+  `spec/cases/normalize.yml`, which the gem doesn't ship. Take 0.26.1 instead.
+
+### Changes
+
+- The gem boots as RubyGems installs it (LCUI-100). The conformance cases and the TypeScript
+  generator (`Lostcoords::Ui::Cases`, `Lostcoords::Ui::Typescript`) are the kit's own tooling and no
+  longer load with `require "lostcoords/ui"`. A test installs the built gem away from the
+  repository, boots an eager-loaded Rails app on it and renders a component.
+
 ## 0.26.0
 
 0.26 makes TypeScript a host beside Rails. The same components render from ERB helpers or from JSX

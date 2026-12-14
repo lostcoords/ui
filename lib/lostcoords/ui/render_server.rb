@@ -1,4 +1,5 @@
 require "json"
+require "lostcoords/ui/cases"
 
 module Lostcoords::Ui
   # bin/spec --serve: Ruby, the reference renderer, as a long-lived process for the fuzzer

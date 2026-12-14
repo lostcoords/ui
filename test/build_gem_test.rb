@@ -94,4 +94,42 @@ class BuildGemTest < ActiveSupport::TestCase
       assert_equal ROOT.join("config/importmap.rb").read, File.read(File.join(directory, "config/importmap.rb"))
     end
   end
+
+  # An app boots the gem as RubyGems installs it, away from this repository: a file the runtime reads
+  # but the gemspec leaves out (0.26.0 read spec/cases/normalize.yml at load) stops every app.
+  BOOT = <<~'RUBY'
+    require "rails"
+    require "action_controller/railtie"
+    require "action_view/railtie"
+    gem "lostcoords-ui"
+    require "lostcoords/ui"
+    loaded = $LOADED_FEATURES.grep(%r{/lostcoords/ui\.rb\z})
+    abort "lostcoords/ui came from #{loaded.inspect}" if loaded.empty? || !loaded.all? { it.start_with?(File.realpath(ENV.fetch("KIT_GEMS"))) }
+    class Boot < Rails::Application
+      config.root = __dir__
+      config.eager_load = true
+      config.secret_key_base = "boot"
+      config.logger = Logger.new(nil)
+    end
+    Boot.initialize!
+    puts ActionController::Base.render(inline: %(<%= lc_button "Save", variant: :primary %>))
+  RUBY
+
+  test "the installed gem boots a Rails app, eager loaded, and renders a component" do
+    Dir.mktmpdir do |directory|
+      gem = Gem::DefaultUserInteraction.use_ui(Gem::SilentUI.new) { BuildGem.run([ "--output", File.join(directory, "kit.gem") ]) }
+      gems = File.join(directory, "gems")
+      _, error, status = Open3.capture3("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", gems, gem)
+      assert status.success?, error
+      File.write(File.join(directory, "boot.rb"), BOOT)
+
+      output, error, status = Bundler.with_unbundled_env do
+        env = { "KIT_GEMS" => gems, "GEM_PATH" => [ gems, *Gem.path ].join(File::PATH_SEPARATOR), "RUBYOPT" => nil, "RUBYLIB" => nil }
+        Open3.capture3(env, "ruby", "boot.rb", chdir: directory)
+      end
+
+      assert status.success?, error
+      assert_includes output, %(<button class="lc-button lc-button--primary lc-button--md")
+    end
+  end
 end

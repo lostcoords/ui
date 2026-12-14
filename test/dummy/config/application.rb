@@ -7,6 +7,9 @@ require "action_view/railtie"
 require "rails/test_unit/railtie"
 
 Bundler.require(*Rails.groups)
+# The kit's own tooling, which the gem leaves out of an app's boot: the conformance cases and the
+# TypeScript generator read spec/cases, which only this repository has.
+require "lostcoords/ui/typescript"
 
 # Live reload for the docs server only. kiln:build and tests never load it, so docs/ stays clean.
 # bin/browser-test sets LIVE_RELOAD=0: every page a suite loads opens Spark's socket, and a few dozen

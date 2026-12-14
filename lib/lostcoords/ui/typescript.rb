@@ -1,4 +1,5 @@
 require "json"
+require "lostcoords/ui/cases"
 
 module Lostcoords::Ui
   # The TypeScript core's generated modules (packages/ui/jsx/generated), written by `bin/spec`
