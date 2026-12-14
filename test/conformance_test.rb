@@ -112,7 +112,7 @@ module Lostcoords::Ui
     ERRORS = YAML.safe_load_file(File.expand_path("../spec/errors.yml", __dir__), aliases: false)
 
     ERRORS.each do |row|
-      test "#{row['helper']} #{row['props'].inspect} says #{row['error']}" do
+      test "#{row['helper']} #{row.fetch('args', []).inspect} #{row['props'].inspect} says #{row['error']}" do
         error = assert_raises(ArgumentError) { Cases.render(view, row, nil) }
 
         # <root> is the checkout the test runs in, so the row holds on any machine.

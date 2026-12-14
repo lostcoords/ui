@@ -2746,3 +2746,22 @@
     value: 3
   error: label must not be blank
   tsx: LcRating label must not be blank
+
+- helper: lc_icon_button
+  args: ['  ']
+  props: { icon: plus }
+  error: lc_icon_button requires a nonblank accessible label
+  tsx: LcIconButton requires a nonblank accessible label
+- helper: lc_icon_button
+  args: [Add]
+  props: { icon: plus, aria: { label: '' } }
+  error: lc_icon_button requires a nonblank accessible label
+  tsx: LcIconButton requires a nonblank accessible label
+- helper: lc_sheet
+  props: { aria: { label: '' } }
+  error: 'a sheet needs a name: aria: { label: } or aria: { labelledby: }'
+  tsx: 'a sheet needs a name: aria-label or aria-labelledby'
+- helper: lc_sheet
+  props: { aria: { label: false } }
+  error: 'a sheet needs a name: aria: { label: } or aria: { labelledby: }'
+  tsx: 'a sheet needs a name: aria-label or aria-labelledby'

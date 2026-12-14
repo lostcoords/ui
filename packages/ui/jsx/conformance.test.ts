@@ -49,7 +49,7 @@ describe("errors", () => {
     readFileSync(join(import.meta.dir, "../../../spec/errors.yml"), "utf8"),
   ) as { helper: string; args?: unknown[]; props: Record<string, unknown>; tsx: string }[]
   for (const row of rows) {
-    test(`${row.helper} ${JSON.stringify(row.props)} says ${row.tsx}`, () => {
+    test(`${row.helper} ${JSON.stringify([row.args ?? [], row.props])} says ${row.tsx}`, () => {
       const name = pascal(row.helper)
       const owner = Object.keys(specs).find((component) => specs[component]?.takers[name]) as string
       expect(() =>

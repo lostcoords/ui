@@ -145,3 +145,5 @@ cases:
   props: { name: q, variant: filled }
 - name: type-otp-with-icon
   props: { type: otp, name: code, icon: key }
+- name: blank-affixes
+  props: { name: price, leading: '  ', trailing: false }
