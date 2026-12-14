@@ -625,8 +625,10 @@ test.describe("a stacked toast region", () => {
         .tap({ position: { x: 20, y: 10 } })
       await expect(region(page)).toHaveAttribute("data-lc-toast-open", "")
       await expect(toasts(page)).toHaveCount(3)
-      await page.touchscreen.tap(20, 20)
+      // A tap near the top left can activate the home link on touch browsers.
+      await page.locator("main h1").tap()
       await expect(region(page)).not.toHaveAttribute("data-lc-toast-open")
+      await expect(toasts(page)).toHaveCount(3)
     })
   })
 })
