@@ -17,7 +17,8 @@ const SLOP = 6
 const EASE_START = 0.72 / 0.32
 const FASTEST_MS = 240
 
-// Follows vertical drags on element and returns a function that stops.
+// Follows vertical drags on element. stop() detaches the tracker. stop.cancel() drops only
+// the current gesture, including any move waiting for the next paint.
 //   enabled(event)             whether a drag may start from this touch or press
 //   owns(event)                whether a touch here is the surface's from the start, with no scroller
 //                              to hand it to: the element's touch-action is none there, so pointer
@@ -222,7 +223,7 @@ export function trackDrag(
   element.addEventListener("touchend", touchEnd)
   element.addEventListener("touchcancel", touchEnd)
   element.addEventListener("pointerdown", pointerDown)
-  return () => {
+  const stop = () => {
     element.removeEventListener("touchstart", touchStart)
     element.removeEventListener("touchmove", touchMove)
     element.removeEventListener("touchend", touchEnd)
@@ -230,6 +231,8 @@ export function trackDrag(
     element.removeEventListener("pointerdown", pointerDown)
     cancelPointer()
   }
+  stop.cancel = cancelPointer
+  return stop
 }
 
 // A surface dragged up to its highest rest hands the rest of the push to its content, as a native

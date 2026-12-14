@@ -42,6 +42,14 @@ function noteRefresh(event) {
   }
 }
 
+// A snapshot would restore the discarded field values and dirty flag even after the draft
+// is gone. Skip this page's snapshot only when the visitor confirms leaving.
+async function discardBeforeLeaving(form) {
+  if (!(await askToLeave(form))) return false
+  Turbo.cache.exemptPageFromCache()
+  return true
+}
+
 function beforeVisit(event) {
   const { url } = event.detail
   const refresh = url === refreshTo
@@ -49,7 +57,7 @@ function beforeVisit(event) {
   const form = warning()
   if (!form || refresh) return
   event.preventDefault()
-  askToLeave(form).then((leave) => {
+  discardBeforeLeaving(form).then((leave) => {
     if (leave) host.visit(url)
   })
 }
@@ -81,7 +89,7 @@ function beforeTraverse(event) {
   history.go(at - to)
   if (asking) return
   asking = true
-  askToLeave(form)
+  discardBeforeLeaving(form)
     .then((leave) => {
       if (leave) history.go(to - at)
     })

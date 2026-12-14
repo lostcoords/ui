@@ -129,6 +129,22 @@ test.describe("sheets", () => {
         expect(await sheet.evaluate((dialog) => dialog.open)).toBe(true)
       })
 
+      test("Escape during a drag cancels it before the pointer lifts", async ({ page }) => {
+        const errors = []
+        page.on("pageerror", (error) => errors.push(error.message))
+        const sheet = await openSheet(page)
+        const { x, y, width } = await sheet.boundingBox()
+        await page.mouse.move(x + width / 2, y + 10)
+        await page.mouse.down()
+        await page.mouse.move(x + width / 2, y - 90, { steps: 5 })
+        await page.keyboard.press("Escape")
+        await page.mouse.up()
+        await expect(sheet).toBeHidden()
+        await dragToTop(page)
+        expect((await placement(sheet)).top).toBeLessThan(40)
+        expect(errors).toEqual([])
+      })
+
       test("dragging the sheet up reaches the large detent", async ({ page }) => {
         const { sheet, box } = await dragToTop(page)
         const { top } = await placement(sheet)

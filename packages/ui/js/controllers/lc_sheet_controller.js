@@ -63,7 +63,8 @@ export default class extends LcController {
 
   setup() {
     this.stopDrag = trackDrag(this.element, {
-      enabled: (event) => this.isSheet && this.element.open && !event.target.closest(NO_DRAG),
+      enabled: (event) =>
+        this.isSheet && this.element.open && !this.exiting && !event.target.closest(NO_DRAG),
       // A full sheet stays put. Let the native click pick the field before
       // preventPan runs, or the click can land on the form behind it.
       tap: (event) => {
@@ -133,7 +134,7 @@ export default class extends LcController {
   // The inline height stays while the sheet slides away.
   closed() {
     this.stopKeyboard?.()
-    this.drag = null
+    this.cancelDrag()
     this.keyboard = 0
     finished(this.element).then(() => {
       if (!this.element.open) this.resetSurface()
@@ -558,6 +559,12 @@ export default class extends LcController {
     }
   }
 
+  // Escape or a programmatic close can beat pointerup and its last queued move.
+  cancelDrag() {
+    this.stopDrag.cancel()
+    this.drag = null
+  }
+
   // A swipe down asks to close, as Escape does. The cancel may keep the dialog open (a listener
   // asking whether to discard changes): then the sheet settles back.
   dismiss() {
@@ -623,7 +630,7 @@ export default class extends LcController {
 
     if (value !== undefined) dialog.returnValue = value
     this.dispatch("exit", { cancelable: false, bubbles: false })
-    this.drag = null
+    this.cancelDrag()
     // WebKit can skip the transform transition when a submit blurs the input
     // and dismisses the keyboard in the same task. Start from the painted pose
     // before afterExit changes the dialog's state and waits for its animations.

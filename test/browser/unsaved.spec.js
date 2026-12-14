@@ -128,9 +128,14 @@ test("Back and Forward ask too: Cancel stays, Leave goes", async ({ page }) => {
   await expect(page).toHaveURL(/\/theming/)
   await expect(page.locator(FORM)).toHaveCount(0)
   expect(await drafts(page)).toEqual([])
-  // The page left is where Forward goes.
+  // Forward must not bring back the discarded edit from Turbo's snapshot.
   await page.evaluate(() => history.forward())
   await expect(page).toHaveURL(/\/components\/field/)
+  await expect(form.getByLabel("Name")).toHaveValue("")
+  await expect(form).not.toHaveAttribute("data-lc-dirty")
+  await page.evaluate(() => history.back())
+  await expect(page).toHaveURL(/\/theming/)
+  await expect(form).toHaveCount(0)
 })
 
 test("The browser asks before the page unloads with changes", async ({ page }) => {
