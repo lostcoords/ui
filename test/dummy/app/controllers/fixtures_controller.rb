@@ -8,10 +8,11 @@ class FixturesController < ApplicationController
   def show
     raise ActionController::RoutingError, "Not found" unless PAGES.include?(params[:page])
 
+    expires_now if Rails.env.development? && params[:page] == "sheets"
     render params[:page]
   end
 
-  # Keeps what a phone recorded on fixtures/sheets?trace, for reading the keyboard and the sheet frame
+  # Keeps what a phone recorded on fixtures/sheets, for reading the keyboard and the sheet frame
   # by frame. Only in development, where the phone reaches it through the preview.
   skip_forgery_protection only: :trace
 

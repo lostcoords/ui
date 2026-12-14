@@ -50,6 +50,22 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
   app's allowlist applies, and a class built from parts is listed as left for you. `hand_rolled_stack` has no
   fixer, as its replacement changes the element's tags and takes its other classes into `class:`. Rails only:
   `bunx lc-check` has no fix path.
+- A phone sheet's scroll and its drag share one touch (LCUI-94). Content pulled down to its top
+  takes the sheet with it as the finger goes on, where a second pull was needed, and a sheet pushed
+  up from medium, or a snap sheet from a lower rest, scrolls its content once it is fully open. No
+  app code changes: `trackDrag` asks `claims` again while a scroller has the touch, and takes a
+  `scroller(target)` whose bounce at the top it turns off for such a pull.
+- Use a full phone sheet for forms and a half sheet for buttons, lists and choices (LCUI-94).
+  Focusing a text field expands a half sheet to full height. A full sheet scrolls the field
+  and its label clear of the keyboard, or the tapped line in a tall text area. A short sheet
+  sized to its content rises with the keyboard. Put Cancel and Save in the header so they
+  stay in reach when the keyboard covers the bottom of a full sheet. A snap sheet expands
+  for a text field and returns to its previous height when the keyboard closes. A form directly
+  after the header scrolls independently, so bouncing at the top keeps the actions in place.
+  Both sheet types share the same surface (`lc-sheet-frame`), centred grip (`lc-sheet-grip`),
+  resize button (`lc-sheet-handle`) and title bar (`lc-sheet-titlebar`). A heading between
+  buttons aligns the outer actions with the content inset. Tap the grip to change height on
+  sheets with more than one height.
 
 ## 0.26.0
 

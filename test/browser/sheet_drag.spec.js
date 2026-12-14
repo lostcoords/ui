@@ -72,25 +72,36 @@ test.describe("a sheet by touch", () => {
     await page.waitForFunction(([since, ms]) => performance.now() - since >= ms, [since, ms])
   }
 
-  // One finger: down at (x, y), a move a frame to y + by in `steps`, still for `hold` ms.
-  // `held` runs with the finger still down, after the hold.
+  // One finger: down at (x, y), a move a frame to y + by in `steps`, then on by `back` in as many,
+  // still for `hold` ms. `held` runs with the finger still down, after the hold, and `turned`
+  // between the two legs.
   const swipe = async (
     page,
-    { x = 195, y, by, steps = 20, hold = 0, wait = 2, paced = true, held },
+    { x = 195, y, by, back = 0, steps = 20, hold = 0, wait = 2, flick = false, held, turned },
   ) => {
     const client = await page.context().newCDPSession(page)
+    // A flick has a specific velocity. Supply its event times so the time
+    // spent waiting for a busy test worker cannot turn it into a slow drag.
+    const start = Date.now() / 1000
+    let frame = 0
     const touch = (type, at) =>
       client.send("Input.dispatchTouchEvent", {
         type,
+        timestamp: flick ? start + frame++ / 60 : undefined,
         touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(at), id: 1 }],
       })
     await touch("touchStart", y)
     if (wait) await frames(page, wait)
     for (let step = 1; step <= steps; step++) {
       await touch("touchMove", y + (by * step) / steps)
-      if (paced) await frames(page)
+      if (!flick) await frames(page)
     }
-    await still(page, hold)
+    await turned?.()
+    for (let step = 1; back && step <= steps; step++) {
+      await touch("touchMove", y + by + (back * step) / steps)
+      if (!flick) await frames(page)
+    }
+    if (hold) await still(page, hold)
     await held?.()
     await touch("touchEnd")
   }
@@ -284,6 +295,158 @@ test.describe("a sheet by touch", () => {
     })
   })
 
+  // A touch the content's scroll took is the sheet's once the content is at its top and the finger
+  // pulls on, and a sheet pushed up to its highest rest hands the rest of the push to its content.
+  // Checked by hand too, in the iOS Simulator (18.2 and 26.5), where the browser's own bounce at
+  // the top would move the content twice: the sheet turns it off for such a pull.
+  test.describe("between the content's scroll and the sheet's drag, in one touch", () => {
+    const scrollTop = (locator) => locator.evaluate((element) => element.scrollTop)
+    const overscroll = (locator) => locator.evaluate((element) => element.style.overscrollBehaviorY)
+
+    const open = async (page, id) => {
+      await visit(page, "fixtures/sheets")
+      const dialog = page.locator(`#${id}`)
+      await dialog.evaluate((element) => element.showModal())
+      await settled(page)
+      await still(page, 100)
+      return dialog
+    }
+
+    test("a dialog sheet's content pulled down to its top takes the sheet with it, and pushed back up scrolls again", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "long-form")
+      const form = dialog.locator("form")
+      const rest = await top(dialog)
+      await form.evaluate((element) => (element.scrollTop = 80))
+      let pulled
+      await swipe(page, {
+        y: 300,
+        by: 260,
+        back: -260,
+        steps: 30,
+        hold: 200,
+        turned: async () => {
+          await frames(page, 3)
+          pulled = { top: await top(dialog), scrolled: await scrollTop(form) }
+          // The scroller's own bounce is off while the touch pulls down.
+          expect(await overscroll(form)).toBe("none")
+        },
+        held: async () => {
+          // Back where the finger began: the sheet at its rest, never above it, and the content
+          // scrolling under the same finger.
+          expect(await top(dialog)).toBeCloseTo(rest, 0)
+          expect(await scrollTop(form)).toBeGreaterThan(30)
+        },
+      })
+      expect(pulled.scrolled).toBe(0)
+      // 260px of finger: 80 of them the content's, less what the browser holds back as slop.
+      expect(pulled.top - rest).toBeGreaterThan(120)
+      expect(pulled.top - rest).toBeLessThanOrEqual(180)
+      expect(await overscroll(form)).toBe("")
+      expect(await dialog.evaluate((element) => element.open)).toBe(true)
+    })
+
+    test("a pull that only scrolls leaves the sheet where it is", async ({ page }) => {
+      const dialog = await open(page, "long-form")
+      const form = dialog.locator("form")
+      const rest = await top(dialog)
+      const end = await form.evaluate((element) => (element.scrollTop = element.scrollHeight))
+      await swipe(page, { y: 300, by: 60, hold: 300 })
+      expect(await top(dialog)).toBe(rest)
+      const scrolled = await scrollTop(form)
+      expect(scrolled).toBeLessThan(end)
+      expect(scrolled).toBeGreaterThan(0)
+    })
+
+    test("a dialog sheet pushed up from medium grows to large, then scrolls its content, and glides on", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "list")
+      const medium = await top(dialog)
+      const large = await dialog.evaluate(
+        (element) => innerHeight - Number.parseFloat(getComputedStyle(element).maxBlockSize),
+      )
+      await watch(page, "#list")
+      const push = medium - large + 120
+      // Lifted on the move: the content carries on from where the finger left it.
+      await swipe(page, { y: medium + 40, by: -push, steps: 30 })
+      await expect.poll(() => scrollTop(dialog)).toBeGreaterThan(140)
+      await settled(page)
+      // At its large detent and no higher: the push went on into the content.
+      expect(await top(dialog)).toBeCloseTo(large, 0)
+      const { frames: seen } = await trace(page)
+      expect(Math.min(...seen.map((frame) => frame.edge))).toBeGreaterThanOrEqual(
+        large - medium - 0.5,
+      )
+    })
+
+    test("a dialog sheet held past large has scrolled by the rest of the push, and stays there", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "list")
+      const medium = await top(dialog)
+      const large = await dialog.evaluate(
+        (element) => innerHeight - Number.parseFloat(getComputedStyle(element).maxBlockSize),
+      )
+      await swipe(page, { y: medium + 40, by: -(medium - large) - 120, steps: 30, hold: 300 })
+      await settled(page)
+      expect(await top(dialog)).toBeCloseTo(large, 0)
+      const scrolled = await scrollTop(dialog)
+      expect(scrolled).toBeGreaterThan(90)
+      expect(scrolled).toBeLessThanOrEqual(120)
+    })
+
+    test("a snap sheet's body pulled down to its top takes the sheet with it", async ({ page }) => {
+      await visit(page, "fixtures/sheets")
+      await page.getByRole("button", { name: "Three heights" }).click()
+      const sheet = page.locator("#results")
+      const body = sheet.locator(".lc-snap-sheet-body")
+      await sheet.evaluate((element) => (element.dataset.snap = "full"))
+      await settled(page)
+      await still(page, 100)
+      const full = await top(sheet)
+      await body.evaluate((element) => (element.scrollTop = 60))
+      await swipe(page, {
+        y: 400,
+        by: 240,
+        steps: 30,
+        hold: 200,
+        held: async () => {
+          expect(await scrollTop(body)).toBe(0)
+          expect((await top(sheet)) - full).toBeGreaterThan(120)
+          expect(await overscroll(body)).toBe("none")
+        },
+      })
+      expect(await overscroll(body)).toBe("")
+    })
+
+    test("a snap sheet pushed up from half opens fully, then scrolls its body", async ({
+      page,
+    }) => {
+      await visit(page, "fixtures/sheets")
+      await page.getByRole("button", { name: "Three heights" }).click()
+      const sheet = page.locator("#results")
+      const body = sheet.locator(".lc-snap-sheet-body")
+      await settled(page)
+      const half = await top(sheet)
+      const full = await sheet.evaluate(
+        (element) => innerHeight - element.getBoundingClientRect().height,
+      )
+      await swipe(page, {
+        y: half + 200,
+        by: -(half - full) - 100,
+        steps: 30,
+        hold: 200,
+        held: async () => {
+          expect(await top(sheet)).toBeCloseTo(full, 0)
+          expect(await scrollTop(body)).toBeGreaterThan(70)
+        },
+      })
+      await expect(sheet).toHaveAttribute("data-snap", "full")
+    })
+  })
+
   test.describe("a dialog sheet", () => {
     const open = async (page, selector) => {
       await visit(page, "components/dialog")
@@ -363,16 +526,19 @@ test.describe("a sheet by touch", () => {
       await settled(page)
       expect(Math.abs((await top(dialog)) - large)).toBeLessThan(1)
       await swipe(page, { y: large + 40, by: 200, steps: 6 })
-      await expect
-        .poll(() => dialog.evaluate((element) => element.getBoundingClientRect().top))
-        .toBeCloseTo(medium, -1)
+      // At the first landing the height takes over from the drag transform.
+      // Don't let a second transition slide the sheet back in from below.
+      await expect.poll(() => top(dialog)).toBeCloseTo(medium, -1)
+      await frames(page, 4)
+      expect(await top(dialog)).toBeCloseTo(medium, -1)
+      await settled(page)
+      expect(await top(dialog)).toBeCloseTo(medium, 0)
     })
 
     test("a short flick up from medium goes to large", async ({ page }) => {
       const dialog = await open(page, '[data-lc-sheet-detents="medium large"]')
       const medium = await top(dialog)
-      // In one move: three took over 75ms between them on a busy machine, which is no flick.
-      await swipe(page, { y: medium + 40, by: -30, steps: 1, wait: 0, paced: false })
+      await swipe(page, { y: medium + 40, by: -30, steps: 2, wait: 0, flick: true })
       await expect.poll(() => top(dialog)).toBeLessThan(medium - 100)
     })
 

@@ -42,6 +42,98 @@
    the other way round (test/house_rules.rb). JS reads the same --breakpoint-sm
    (helpers/viewport.js). Components whose layout depends on their width ask their container. */
 
+/* Modal and snap sheets share one surface and grip. The grip alone also marks
+   a draggable header on a sheet with a single height, where there is no button. */
+/* stylelint-disable no-invalid-position-declaration -- an @utility body nests like a rule */
+@utility lc-sheet-frame {
+  /* Its edge is its top's alone, drawn inside it: a line down each side of a sheet as wide as
+     the screen reads as a panel short of the edges. */
+  border: 0;
+  border-radius: var(--lc-sheet-radius, --spacing(9)) var(--lc-sheet-radius, --spacing(9)) 0 0;
+  background: var(--lc-sheet-bg, var(--background));
+  box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge), var(--lc-shadow-sheet);
+
+  /* The surface goes on for a screen's height under the sheet's bottom edge, off the screen at
+     rest. A drag that stretches the sheet past its top, the keyboard rising or leaving under
+     it, and a browser's own toolbar folding away then show more sheet, never the page. It is
+     a border image and not a pseudo-element because the sheet scrolls, which would clip one;
+     it is painted only, so nothing is laid out. */
+  border-image: linear-gradient(var(--lc-sheet-bg, var(--background)), var(--lc-sheet-bg, var(--background))) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
+
+  /* Forced colours repaint the surface and not an image: the edge returns as a border. */
+  @media (forced-colors: active) {
+    border-block-start: thin solid;
+    border-image: none;
+  }
+}
+
+@utility lc-sheet-grip {
+  content: "";
+  inline-size: --spacing(9);
+  block-size: calc(var(--spacing) * 1.25);
+  border-radius: --theme(--radius-pill inline);
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+
+  @media (forced-colors: active) { background: CanvasText; }
+}
+/* stylelint-enable no-invalid-position-declaration */
+
+/* A heading flanked by optional actions. Align filled controls by the pill
+   and ghost controls by the label, keeping their full hit area. */
+@utility lc-sheet-titlebar {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: --theme(--spacing-related inline);
+  min-block-size: --spacing(14);
+  padding: --theme(--spacing-related inline) var(--spacing-inset);
+
+  & > .lc-heading {
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+    padding-block: --spacing(1.5);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* The transparent border would still indent a ghost label by a pixel. */
+  & > .lc-button--ghost { border-inline-width: 0; }
+
+  & > .lc-button:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+
+    &.lc-button--ghost { margin-inline-start: calc(-1 * var(--_lc-button-padding)); }
+  }
+
+  & > .lc-button:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+
+    &.lc-button--ghost { margin-inline-end: calc(-1 * var(--_lc-button-padding)); }
+  }
+}
+
+@utility lc-sheet-handle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: start center;
+  inline-size: --spacing(16);
+  block-size: --spacing(11);
+  margin-inline: auto;
+  padding: --spacing(1.5) 0 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+
+  &::before { @apply lc-sheet-grip; }
+}
+
 /* The interaction states, named once; a component @applies the one it needs.
 
    Both answer a press everywhere and a hover only where the pointer can hover (Tailwind's hover

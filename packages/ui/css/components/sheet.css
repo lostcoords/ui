@@ -25,6 +25,10 @@
     align-items: center;
     min-block-size: --spacing(14);
     background: var(--_lc-modal-bg);
+
+    &:has(> .lc-heading):has(> .lc-button) {
+      @apply lc-sheet-titlebar;
+    }
   }
 
   [data-slot="sheet-footer"] {
@@ -50,7 +54,8 @@
   /* exception: a dialog is a sheet below sm; its own frame, the wide one, is what a host restyles. */
   @variant max-sm {
     .lc-sheet {
-      --lc-sheet-radius: 2.25rem;
+      @apply lc-sheet-frame;
+
       --lc-sheet-bg: var(--background);
 
       /* The bottom inset its own padding and its footer keep clear: the home indicator's, and
@@ -60,43 +65,92 @@
       position: fixed;
 
       /* On the bottom edge, across the window: over the gutter the page keeps for its scrollbar
-         (base.css), which Chromium keeps at the right in either direction. The on-screen keyboard
-         lies over the page on iOS and Android, so lc-sheet lifts the sheet by what the keyboard
-         covers (--_lc-sheet-keyboard) and holds it to the height left to see
-         (--_lc-sheet-viewport); without a keyboard that is the screen's. */
+         (base.css), which Chromium keeps at the right in either direction. */
       inset: auto calc(100% - 100vw) 0 0;
-      translate: 0 calc(var(--_lc-sheet-keyboard, --spacing(0)) * -1);
       inline-size: auto;
       max-inline-size: none;
       block-size: auto;
-      max-block-size: calc(var(--_lc-sheet-viewport, 100dvh) - max(env(safe-area-inset-top), --spacing(3)) - --spacing(2.5));
+      --_lc-sheet-gap: calc(max(env(safe-area-inset-top), --spacing(3)) + --spacing(2.5));
+      max-block-size: calc(var(--_lc-sheet-room, 100dvh) - var(--_lc-sheet-gap));
       margin: 0;
       padding: 0 0 var(--lc-sheet-padding-block-end, var(--_lc-sheet-safe-bottom));
       overflow: hidden auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
 
-      /* Its edge is its top's alone, drawn inside it: a line down each side of a sheet as wide as
-         the screen reads as a panel short of the edges. */
-      border: 0;
-      border-radius: var(--lc-sheet-radius) var(--lc-sheet-radius) 0 0;
-      background: var(--lc-sheet-bg);
-      box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge), var(--lc-shadow-sheet);
+      /* WebKit takes even a sticky header along when a scroller bounces.
+         Give a form following the header its own scrollport so the sheet
+         and its controls move only when the sheet itself is dragged. */
+      &:not(.lc-sheet--start, .lc-sheet--end) {
+        &:has(> [data-slot="sheet-header"] + form) {
+          overflow: clip;
 
-      /* The surface goes on for a screen's height under the sheet's bottom edge, off the screen at
-         rest. A drag that stretches the sheet past its top, the keyboard rising or leaving under
-         it, and a browser's own toolbar folding away then show more sheet, never the page. It is
-         a border image and not a pseudo-element because the sheet scrolls, which would clip one;
-         it is painted only, so nothing is laid out. */
-      border-image: linear-gradient(var(--lc-sheet-bg), var(--lc-sheet-bg)) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
+          &[open] {
+            display: flex;
+            flex-direction: column;
+          }
+        }
 
-      /* Forced colours repaint the surface and not an image: the edge returns as a border. */
-      @media (forced-colors: active) {
-        border-block-start: thin solid;
-        border-image: none;
+        & > [data-slot="sheet-header"] + form {
+          flex: 1 1 auto;
+          min-block-size: 0;
+          overflow: hidden auto;
+          overscroll-behavior: contain;
+          scrollbar-width: none;
+        }
+
+        /* A sticky header paints over the surface, including its top edge. */
+        & > [data-slot="sheet-header"],
+        & > [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+          border-radius: var(--lc-sheet-radius, --spacing(9)) var(--lc-sheet-radius, --spacing(9)) 0 0;
+          box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge);
+        }
+
+        & > [data-slot="sheet-header"]::before,
+        & > [data-slot="dialog-content"] > [data-slot="dialog-header"]::before {
+          @apply lc-sheet-grip;
+
+          position: absolute;
+          inset-block-start: --spacing(1.5);
+          inset-inline: 0;
+          margin-inline: auto;
+          pointer-events: none;
+        }
+
+        /* A resize button paints its own grip. */
+        & > [data-slot="sheet-grabber"]:not([hidden]) + [data-slot="sheet-header"]::before,
+        & > [data-slot="sheet-grabber"]:not([hidden]) + [data-slot="dialog-content"] > [data-slot="dialog-header"]::before {
+          content: none;
+        }
+      }
+
+      /* Anchor the full sheet at the top even before focus. A bottom inset
+         computed from 100% gives the same DOM rect but lets the browser move the
+         layer with the bottom edge while the keyboard is appearing. */
+      &[data-sheet-full] {
+        inset-block: calc(var(--_lc-sheet-gap) + var(--_lc-sheet-pan, --spacing(0))) auto;
       }
 
       &[data-keyboard] { --_lc-sheet-safe-bottom: --spacing(0); }
+
+      /* Anchor a short form at the top while the keyboard moves. Its own
+         height can change without losing the edge it stands on. */
+      &[data-sheet-lifted] {
+        inset-block: 0 auto;
+        translate: 0 calc(var(--_lc-sheet-floor) - 100%);
+      }
+
+      /* Extend the scroll range past the keyboard without moving the sticky
+         footer to the keyboard edge. Actions needed while typing go in the header. */
+      &:is([data-keyboard="cover"], [data-scroll-room]) {
+        &:not(:has(> [data-slot="sheet-header"] + form))::after,
+        & > [data-slot="sheet-header"] + form::after {
+          content: "";
+          display: block;
+          flex-shrink: 0;
+          block-size: calc(var(--_lc-sheet-keyboard, --spacing(0)) + var(--_lc-sheet-tail, --spacing(0)));
+        }
+      }
 
       opacity: 1;
       transform: translateY(var(--_lc-sheet-offscreen));
@@ -106,7 +160,6 @@
          modal for its exit, the page ignores taps until the exit ends. */
       transition:
         transform var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
-        translate var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
         display var(--lc-duration-sheet-exit) allow-discrete,
         overlay var(--lc-duration-sheet-exit) allow-discrete;
 
@@ -165,32 +218,14 @@
         text-align: center;
       }
 
-      /* A sheet with two detents steps between them from the grabber: a bar at its top centre,
-         in a 44px target. */
+      /* Keep the grip above the title even while the content scrolls. */
       & > [data-slot="sheet-grabber"]:not([hidden]) {
-        position: absolute;
+        @apply lc-sheet-handle;
+
+        position: sticky;
         inset-block-start: 0;
-        inset-inline-start: 50%;
         z-index: calc(var(--z-index-sticky) + 1);
-        display: grid;
-        place-items: start center;
-        inline-size: --spacing(16);
-        block-size: --spacing(11);
-        padding: --spacing(1.5) 0 0;
-        border: 0;
-        background: none;
-        translate: -50% 0;
-        cursor: pointer;
-
-        &::before {
-          content: "";
-          inline-size: --spacing(9);
-          block-size: calc(var(--spacing) * 1.25);
-          border-radius: --theme(--radius-pill inline);
-          background: color-mix(in oklab, var(--foreground) 22%, transparent);
-        }
-
-        &:dir(rtl) { translate: 50% 0; }
+        margin-block-end: --spacing(-11);
       }
     }
   }

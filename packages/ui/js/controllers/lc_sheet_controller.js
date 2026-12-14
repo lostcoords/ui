@@ -1,13 +1,25 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import {
+  glide,
   landing,
   pace,
   project,
   rubberBand,
+  SMOOTH,
+  scrollPast,
+  sheetDuration,
+  slideSheet,
   trackDrag,
   unrubberBand,
 } from "lostcoords/ui/helpers/drag"
-import { keyboardInset, scrollClear, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
+import {
+  focusTappedField,
+  layoutBottom,
+  scrollClear,
+  TYPED,
+  visibleMiddle,
+} from "lostcoords/ui/helpers/field_reveal"
+import { fixedBox, keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { afterExit, finished } from "lostcoords/ui/helpers/top_layer"
 import { isSheetViewport, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
@@ -19,13 +31,16 @@ const DRAG_ZONE = 28
 // sheet gives about this much. The surface goes on under its bottom edge (sheet.css), so the
 // stretch shows more sheet and never the page.
 const STRETCH = 56
-const TIMING = "var(--lc-duration-sheet) var(--lc-ease-sheet)"
+// Animate between the two visible positions. Chasing the page's resize frames
+// makes a sheet jump when the browser skips a frame or updates late.
+const KEYBOARD_DURATION = 280
+
 const DRAWER = ".lc-sheet--start, .lc-sheet--end"
 
 // A modal <dialog> that is a sheet on phones: it sits on the bottom edge at one of its detents,
-// follows a drag between them, and a swipe down dismisses it. The on-screen keyboard lifts it: its
-// bottom edge sits on the keyboard, it is no taller than what the keyboard leaves, and the focused
-// field scrolls clear of its bars (keyboardChanged). At every width it holds a close for
+// follows a drag between them, and a swipe down dismisses it. Over the on-screen keyboard a large
+// sheet stays where it is and its content scrolls the focused field clear; a short one rides up
+// onto the keyboard (keyboardChanged). At every width it holds a close for
 // its exit, so the dialog leaves the top layer only once it has slid or faded away. One rendered
 // with open: opens as it arrives (see arrive). A drawer (edge:, lc-sheet--start, lc-sheet--end) is
 // never a bottom sheet: it has no detents and no drag.
@@ -38,20 +53,36 @@ export default class extends LcController {
   }
   static on = {
     click: { "sheet-grabber": "toggleDetent" },
-    focusin: { "": "reveal" },
+    compositionstart: { "": "composition" },
+    compositionend: { "": "composition" },
+    focusin: { "": "focused" },
+    focusout: { "": "handOn" },
+    mousedown: { "": "pressed" },
     submit: { "": "submitted" },
   }
 
   setup() {
     this.stopDrag = trackDrag(this.element, {
       enabled: (event) => this.isSheet && this.element.open && !event.target.closest(NO_DRAG),
+      // A full sheet stays put. Let the native click pick the field before
+      // preventPan runs, or the click can land on the form behind it.
+      tap: (event) => {
+        if (this.composing) {
+          this.composing.tap = event.target.closest("label")?.control ?? event.target
+          this.composing.next = null
+        } else if (!this.detent?.large) focusTappedField(event, (press) => this.pressed(press))
+      },
       owns: ({ target }) => this.owns(target),
       claims: (move) => this.claims(move),
+      scroller: (target) => this.scrollerFor(target),
       grip: (event) => event.clientY - this.element.getBoundingClientRect().top <= DRAG_ZONE,
       start: () => this.startDrag(),
       move: (dy) => this.follow(dy),
       end: (velocity) => this.release(velocity),
     })
+    // exception: Safari can restore the page hundreds of milliseconds before
+    // visualViewport changes. Only window scroll reports the new fixed origin.
+    this.listen(window, "scroll", () => this.alignTop(), { passive: true })
     this.holdClose()
     this.shown = false
     this.observer = new MutationObserver(() => this.sync())
@@ -95,7 +126,8 @@ export default class extends LcController {
     this.resetSurface()
     this.large = null
     this.stopKeyboard = watchKeyboard((inset) => this.keyboardChanged(inset))
-    if (this.isSheet) this.keyboardChanged(keyboardInset())
+    if (!this.isSheet) return
+    this.keyboardChanged(keyboardInset())
   }
 
   // The inline height stays while the sheet slides away.
@@ -108,30 +140,122 @@ export default class extends LcController {
     })
   }
 
-  // The room the sheet has changed: as it opens, when the keyboard rises or leaves, and on a
-  // rotation, split view or window resize. iOS and Android lay the keyboard over the page, so a
-  // sheet on the bottom edge would sit under it, or with its top out of sight once the browser
-  // has panned the screen to show the field. The stylesheet lifts the sheet by what the keyboard
-  // covers of it (--_lc-sheet-keyboard) and holds it to the height left to see
-  // (--_lc-sheet-viewport), and the sheet takes its detent again in that room. Where the browser
-  // resizes the page for the keyboard instead (interactive-widget=resizes-content, some webviews),
-  // there is no keyboard to read and dvh has already said it.
-  keyboardChanged({ keyboard, covered, height }) {
-    const style = this.element.style
-    this.keyboard = this.isSheet ? keyboard : 0
-    if (this.keyboard) {
-      style.setProperty("--_lc-sheet-keyboard", `${covered}px`)
-      style.setProperty("--_lc-sheet-viewport", `${height}px`)
-    } else {
-      style.removeProperty("--_lc-sheet-keyboard")
-      style.removeProperty("--_lc-sheet-viewport")
-    }
-    this.element.toggleAttribute("data-keyboard", this.keyboard > 0)
+  // Correct the pan in the same paint. Read the fixed origin, since scrollY
+  // also includes any page scroll from before the dialog opened.
+  alignTop() {
+    if (!this.shown || !this.detent?.large || !(this.pan || window.visualViewport?.offsetTop))
+      return
+    this.element.style.setProperty("--_lc-sheet-pan", `${-fixedBox().top}px`)
+  }
+
+  // Brave reports the final visible height first, then resizes the layout over many
+  // frames. Safari leaves the layout alone. Give the sheet a floor measured from the
+  // top in both cases. Only a change to the visible area can move that floor.
+  keyboardChanged({ keyboard, height }) {
     if (!this.isSheet) return this.resetSurface()
     if (this.drag || this.exiting) return
+    const sheet = this.element
+    const style = sheet.style
+    const was = this.keyboard
+    const pan = keyboard ? window.visualViewport.offsetTop : 0
+    const width = window.innerWidth
+    if (width !== this.width) {
+      this.width = width
+      this.releaseFloor()
+      this.room = window.innerHeight
+      this.clearKeyboard()
+      this.fit()
+    } else if (keyboard && was && this.visible === height && this.pan === pan) return
+    else if (!keyboard && !was && !this.large) this.fit()
+    const full = this.detent.large
+    const previous = this.visible ?? this.room
+    // Keep the short sheet on its own floor until the page finishes growing.
+    // A browser can restore half the missing height in a single frame.
+    const floor = keyboard ? height + pan : this.room
+    this.keyboard = keyboard
+    this.visible = height
+    this.pan = pan
+    this.covered = full && keyboard ? Math.max(0, this.room - height) : 0
 
-    this.fit()
-    this.reveal()
+    if (keyboard) {
+      const room = full ? this.room : height
+      style.setProperty("--_lc-sheet-room", `${room}px`)
+      if (full) style.setProperty("--_lc-sheet-pan", `${pan}px`)
+      style.setProperty("--_lc-sheet-keyboard", `${this.covered}px`)
+      sheet.dataset.keyboard = full ? "cover" : "lift"
+      if (full) style.touchAction = ""
+    } else {
+      const scroll = was && full ? this.body.scrollTop : 0
+      this.clearKeyboard()
+      if (was && full) this.keepScroll(scroll, Math.max(0, this.room - height))
+      if (full || (!was && !this.ride)) this.room = height
+    }
+    if (!full && (keyboard || was)) this.moveFloor(previous, floor, !keyboard)
+    if (keyboard) this.reveal()
+  }
+
+  // The page's bottom edge can lag innerHeight by two paints, then catch up in
+  // a single jump. Animate once between the two visible edges, measured from
+  // the top, regardless of how the browser resizes the page between them.
+  moveFloor(previous, floor, returning) {
+    const sheet = this.element
+    const from = sheet.hasAttribute("data-sheet-lifted") ? layoutBottom(sheet) : previous
+    this.ride?.cancel()
+    sheet.setAttribute("data-sheet-lifted", "")
+    sheet.style.setProperty("--_lc-sheet-floor", `${floor}px`)
+    const ride = sheet.animate(
+      { translate: [from, floor].map((y) => `0 calc(${y}px - 100%)`) },
+      { duration: prefersReducedMotion() ? 0 : KEYBOARD_DURATION, easing: SMOOTH },
+    )
+    this.ride = ride
+    ride.onfinish = () => {
+      if (this.ride !== ride) return
+      this.ride = null
+      if (returning) {
+        this.releaseFloor()
+        this.room = window.innerHeight
+      }
+    }
+  }
+
+  releaseFloor() {
+    this.ride?.cancel()
+    this.ride = null
+    this.element.removeAttribute("data-sheet-lifted")
+    this.element.style.removeProperty("--_lc-sheet-floor")
+  }
+
+  clearKeyboard() {
+    const sheet = this.element
+    delete sheet.dataset.keyboard
+    for (const name of ["room", "pan", "keyboard"])
+      sheet.style.removeProperty(`--_lc-sheet-${name}`)
+  }
+
+  // The form scrolls independently of its header on a phone (sheet.css).
+  // Other sheet layouts keep the dialog itself as their scroll container.
+  get body() {
+    return this.element.querySelector(':scope > [data-slot="sheet-header"] + form') ?? this.element
+  }
+
+  scrollRoom(pixels) {
+    const sheet = this.element
+    sheet.toggleAttribute("data-scroll-room", pixels > 0)
+    if (pixels > 0) sheet.style.setProperty("--_lc-sheet-tail", `${pixels}px`)
+    else sheet.style.removeProperty("--_lc-sheet-tail")
+  }
+
+  // Keep just enough scroll range after dismissal. Measure with a full screen of
+  // space so scrollHeight includes even a form shorter than the sheet. Brave may
+  // still have most of its layout growth ahead of it at blur.
+  keepScroll(scroll, growth) {
+    const sheet = this.body
+    if (!scroll) return this.scrollRoom(0)
+    const height = sheet.clientHeight
+    this.scrollRoom(height)
+    const contentHeight = sheet.scrollHeight - height
+    this.scrollRoom(scroll + growth + height - contentHeight)
+    sheet.scrollTop = scroll
   }
 
   // Sits the sheet at the detent the visitor last chose, or its first, measured in the room it has now.
@@ -142,31 +266,157 @@ export default class extends LcController {
     this.rest(detents.find((detent) => detent.large === this.large) ?? detents.at(-1), detents)
   }
 
-  // Scrolls the focused field clear of the sheet's edges and of the bars that stick to them: as
-  // the keyboard rises, and as its arrows or Tab move focus to a field the browser has scrolled
-  // only as far as the sheet's edge, under a bar.
-  reveal() {
-    const field = this.isSheet && this.element.querySelector(":focus")
-    if (!field || field.closest('[data-slot$="-header"], [data-slot$="-footer"]')) return
+  // A press focuses what is under it before its task ends: focus that moves otherwise is a
+  // script's, Tab's or the keyboard's own arrows'. Where in a field it fell is the line a field
+  // too tall to show whole keeps in sight (reveal).
+  pressed({ target, clientY }) {
+    this.pressedAt = target.matches(TYPED)
+      ? { target, line: clientY - target.getBoundingClientRect().top }
+      : null
+    this.pressing = true
+    setTimeout(() => {
+      this.pressing = false
+    })
+  }
+
+  // WebKit may focus the tapped field, return to the original field to
+  // commit its text, then leave focus there. Only finish a switch the user
+  // actually tapped and the browser accepted. Never interrupt conversion.
+  composition({ type, target }) {
+    if (type === "compositionstart") {
+      this.composing = { field: target }
+      return
+    }
+    const edit = this.composing
+    if (!edit) return
+    edit.committed = true
+    // Let the native focus events finish and preventPan restore the fields
+    // before measuring. A blur, another edit or a close cancels the switch.
+    requestAnimationFrame(() => {
+      if (this.composing !== edit) return
+      const { field, next } = edit
+      if (next && this.element.contains(next) && !this.exiting && field.matches(":focus"))
+        next.focus({ preventScroll: true })
+      this.composing = null
+      if (this.shown && !this.exiting) this.reveal()
+    })
+  }
+
+  // Over the keyboard, focus that moves on to another field of the sheet with no press finds that
+  // field already in the middle of what is left to see. Safari's previous and next arrows offer
+  // only the fields in sight as focus lands, which it settles before the field hears of its focus,
+  // and then pan the screen until the field is in that middle, taking the sheet with it. From
+  // there the fields before and after it are in sight, and the screen has nowhere to pan.
+  handOn({ relatedTarget }) {
+    if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
+      return
+    if (!relatedTarget.matches(TYPED)) return
+    if (this.detent.large) this.scrollRoom(Math.ceil(this.visible / 2))
+    this.reveal(relatedTarget, Math.floor(visibleMiddle()))
+  }
+
+  // Expand a half sheet once on focus. The keyboard can then cover its bottom
+  // without moving the header or restarting the expansion.
+  focused({ target }) {
+    const typed = this.isSheet && target.matches?.(TYPED)
+    if (this.composing) {
+      const edit = this.composing
+      if (edit.committed || !typed) return
+      if (target === edit.tap && target !== edit.field) edit.next = target
+      if (this.detent?.large) this.preventPan(target)
+      return
+    }
+    const tapped = typed && this.pressing && this.detent?.large
+    if (typed && !this.drag && !this.detent?.large) {
+      const detents = this.measureDetents()
+      const large = detents.find((detent) => detent.large)
+      if (large && detents.length > 1) {
+        this.expand(large, detents)
+      }
+    }
+    this.reveal()
+    if (tapped) this.preventPan(target)
+  }
+
+  // Safari can pan the entire page to a tapped field even with preventScroll.
+  // Its compositor animates that pan after the DOM has reported the final
+  // offset. Keep the field out of the pan target area until the next paint.
+  // During conversion WebKit also scrolls the caret into view. An offscreen
+  // caret would pull a scrolled form to the top, so give it the same visible
+  // middle as an arrow switch, without moving the rest of the form.
+  preventPan(field) {
+    const { style } = field
+    const previous = style.translate
+    if (this.composing && this.keyboard) {
+      const { top, bottom } = field.getBoundingClientRect()
+      style.translate = `0 ${visibleMiddle() - (top + bottom) / 2}px`
+    } else style.translate = "0 calc(-100lvh - 100%)"
+    requestAnimationFrame(() => {
+      style.translate = previous
+    })
+  }
+
+  expand(large, detents) {
+    const sheet = this.element
+    const before = this.visibleHeight()
+    this.large = true
+    this.rest(large, detents)
+    const distance = sheet.offsetHeight - before
+    this.animateSlide(`translateY(${distance}px)`, "none")
+  }
+
+  // A single transform owns a change of detent or a keyboard-open exit. A new
+  // gesture can interrupt it at the position visible on screen.
+  animateSlide(from, to, timing = {}) {
+    this.cancelSlide()
+    this.motion = slideSheet(this.element, from, to, timing)
+    return this.motion
+  }
+
+  // Scrolls a field, the focused one unless another is named, clear of the sheet's edges and of
+  // the bars that stick to them, with its label: as the keyboard rises, and as focus moves to a
+  // field the browser has scrolled only as far as the sheet's edge, under a bar. With a `middle`,
+  // the field goes there (scrollClear).
+  reveal(field = this.element.querySelector(":focus"), middle = undefined) {
+    if (!this.isSheet || !field) return
+    if (field.closest('[data-slot$="-header"], [data-slot$="-footer"]')) return
     const scroller = this.scrollerFor(field.parentElement)
     if (!scroller) return
 
     const bar = (name) => {
-      const part =
-        scroller === this.element && this.element.querySelector(`[data-slot$="-${name}"]`)
+      const part = scroller.querySelector(`:scope > [data-slot$="-${name}"]`)
       return part && getComputedStyle(part).position === "sticky" ? part.offsetHeight : 0
     }
-    scrollClear(scroller, field, { top: bar("header"), bottom: bar("footer") })
+    const line = this.pressedAt?.target === field ? this.pressedAt.line : undefined
+    // A large sheet's content scrolls under the keyboard, which covers its bottom.
+    const under = this.element.dataset.keyboard === "cover" ? this.covered : 0
+    scrollClear(scroller, field, {
+      top: bar("header"),
+      // Leave a line of breathing room for keyboard controls that can overlap
+      // the reported viewport, including the browser's previous/next bar.
+      bottom: under ? under + 24 : bar("footer"),
+      smooth: under > 0 && middle === undefined && !prefersReducedMotion(),
+      middle,
+      line,
+    })
   }
 
   // Sits the sheet at a detent, with no motion: its own height, and no transform.
   rest(detent, detents) {
     this.detent = detent
     this.unlift()
+    this.element.toggleAttribute("data-sheet-full", detent.large)
     const resizes = detents.length > 1 || detent.large
-    this.element.style.blockSize = resizes ? `${detent.height}px` : ""
-    this.element.style.touchAction = this.scrollsAt(detent, detents) ? "" : "none"
+    // Large is all its max-block-size allows, in the stylesheet's own words: the sheet keeps to it
+    // in the frame the page's height changes (a toolbar, a browser that resizes for the keyboard).
+    this.element.style.blockSize = detent.large
+      ? "var(--_lc-sheet-room, 100lvh)"
+      : resizes
+        ? `${detent.height}px`
+        : ""
     this.markGrabber(detents)
+    if (!detent.large) this.scrollRoom(0)
+    this.element.style.touchAction = this.scrollsAt(detent, detents) ? "" : "none"
   }
 
   // The grabber says whether the sheet is at its large detent, and is no use to a sheet with one.
@@ -190,7 +440,7 @@ export default class extends LcController {
 
     this.element.style.removeProperty("--lc-duration-sheet")
     this.lift(detents)
-    this.choose(
+    this.settle(
       detents.find((detent) => detent.large !== this.detent?.large),
       detents,
     )
@@ -200,7 +450,7 @@ export default class extends LcController {
   // else the sheet owns the touch, and touch-action: none lets pointer events follow it from the
   // first pixel (see trackDrag's owns). A scroller inside the content keeps its own scrolling.
   scrollsAt(detent, detents) {
-    const element = this.element
+    const element = this.body
     return (
       detent.height === detents.at(-1).height && element.scrollHeight > element.clientHeight + 1
     )
@@ -209,16 +459,17 @@ export default class extends LcController {
   owns(target) {
     if (this.element.style.touchAction !== "none") return false
     const scroller = this.scrollerFor(target)
-    return !scroller || scroller === this.element
+    return !scroller || scroller === this.body
   }
 
   // A drag over a scroller is the sheet's when the scroller can't use it: a pull down with the
-  // scroller at its top, or a push up while the sheet can still grow.
-  claims({ dy, target }) {
+  // scroller at its top, from a touch's first move or once its scrolling has brought it there, or
+  // a first push up while the sheet can still grow.
+  claims({ dy, target, joining }) {
     const scroller = this.scrollerFor(target)
     if (!scroller) return true
     if (dy > 0) return scroller.scrollTop <= 0
-    return this.visibleHeight() < this.measureDetents().at(-1).height - 1
+    return !joining && this.visibleHeight() < this.measureDetents().at(-1).height - 1
   }
 
   // A sheet moves by its transform alone, so a drag never makes the page lay out: it is laid out
@@ -228,24 +479,37 @@ export default class extends LcController {
     const detents = this.measureDetents()
     const largest = detents.at(-1).height
     const visible = this.visibleHeight()
-    this.settling = null
     this.lift(detents, visible)
     this.element.style.willChange = "transform"
-    this.drag = { detents, largest, shown: visible, room: STRETCH }
+    const body = this.body
+    this.drag = {
+      body,
+      detents,
+      largest,
+      shown: visible,
+      room: STRETCH,
+      scrollTop: body.scrollTop,
+    }
     // The finger moves a sheet already stretched past its top from where it is, not from where
     // the stretch's own resistance would put it.
     this.drag.start = unrubberBand(visible, { max: largest, room: STRETCH })
   }
 
+  // Pushed up to its largest detent and on, the sheet scrolls its content with the finger, and
+  // stretches only once that has no further to go. One that began there only stretches.
   follow(dy) {
-    const { start, largest, room } = this.drag
-    this.drag.shown = rubberBand(start - dy, { max: largest, room })
+    const { start, largest, room, scrollTop, body } = this.drag
+    const over = start - dy - largest
+    if (start < largest && (over > 0 || this.drag.scrolled))
+      this.drag.scrolled = scrollPast(body, scrollTop, over)
+    this.drag.shown = rubberBand(start - dy - (this.drag.scrolled ?? 0), { max: largest, room })
     this.slide(this.drag.shown)
   }
 
   release(velocity) {
-    const { detents, shown } = this.drag
+    const { detents, shown, scrolled, body } = this.drag
     this.drag = null
+    if (scrolled) glide(body, -velocity)
     const projected = project(shown, velocity)
     if (velocity >= 0 && projected < detents[0].height * 0.6) return this.dismiss()
 
@@ -253,17 +517,17 @@ export default class extends LcController {
     // A fling away from the target, or a lift in place, gets the full beat.
     const toward = Math.sign(shown - target.height) === Math.sign(velocity)
     pace(this.element, shown - target.height, toward ? velocity : 0)
-    this.choose(target, detents)
-  }
-
-  // The detent a drag or the grabber picked is the one the sheet returns to when its room changes.
-  choose(detent, detents) {
-    this.large = detent.large
-    this.settle(detent, detents)
+    // A fling keeps the curve used to calculate its duration in pace().
+    const easing =
+      toward && velocity
+        ? getComputedStyle(this.element).getPropertyValue("--lc-ease-sheet").trim()
+        : SMOOTH
+    this.settle(target, detents, easing)
   }
 
   // Lays the sheet out at its largest detent, slid down to where it shows now.
   lift(detents, visible = this.visibleHeight()) {
+    this.cancelSlide()
     const style = this.element.style
     this.span = detents.at(-1).height
     style.transition = "none"
@@ -277,18 +541,21 @@ export default class extends LcController {
     this.element.style.transform = `translateY(${this.span - shown}px)`
   }
 
-  // Eases the lifted sheet to a detent, then lays it out there and hands it back to the stylesheet.
-  settle(detent, detents = this.measureDetents()) {
+  // Keep the large layout while sliding. Remove the drag transform while CSS
+  // transitions are still off. Otherwise restoring the half-height layout
+  // applies the same offset a second time and slides the sheet in again.
+  settle(detent, detents = this.measureDetents(), easing = SMOOTH) {
+    this.large = detent.large
     this.detent = detent
     this.markGrabber(detents)
-    const style = this.element.style
-    style.transition = `transform ${prefersReducedMotion() ? "0s" : TIMING}`
-    this.slide(detent.height)
-    const settling = (this.settling = finished(this.element).then(() => {
-      if (this.settling !== settling) return
-      style.removeProperty("--lc-duration-sheet")
-      this.rest(detent, detents)
-    }))
+    const sheet = this.element
+    const from = getComputedStyle(sheet).transform
+    const to = `translateY(${this.span - detent.height}px)`
+    sheet.style.transform = ""
+    const motion = this.animateSlide(from, to, { fill: "forwards", easing })
+    motion.onfinish = () => {
+      if (this.motion === motion) this.rest(detent, detents)
+    }
   }
 
   // A swipe down asks to close, as Escape does. The cancel may keep the dialog open (a listener
@@ -307,8 +574,12 @@ export default class extends LcController {
     const { close, showModal } = HTMLDialogElement.prototype
     this.closeNow = (value) => close.call(dialog, value)
     dialog.close = (value) => this.exit(value)
-    dialog.showModal = () =>
-      this.exiting ? dialog.removeAttribute("data-closing") : showModal.call(dialog)
+    dialog.showModal = () => {
+      if (this.exiting) {
+        this.cancelSlide()
+        dialog.removeAttribute("data-closing")
+      } else showModal.call(dialog)
+    }
     dialog.requestClose = (value) => {
       const cancel = new Event("cancel", { cancelable: true })
       dialog.dispatchEvent(cancel)
@@ -352,8 +623,20 @@ export default class extends LcController {
 
     if (value !== undefined) dialog.returnValue = value
     this.dispatch("exit", { cancelable: false, bubbles: false })
-    this.settling = null
     this.drag = null
+    // WebKit can skip the transform transition when a submit blurs the input
+    // and dismisses the keyboard in the same task. Start from the painted pose
+    // before afterExit changes the dialog's state and waits for its animations.
+    if (this.keyboard || this.motion?.playState === "running") {
+      this.animateSlide(
+        getComputedStyle(dialog).transform,
+        "translateY(var(--_lc-sheet-offscreen))",
+        {
+          duration: sheetDuration(dialog, "--lc-duration-sheet-exit"),
+          easing: getComputedStyle(dialog).getPropertyValue("--lc-ease-standard").trim(),
+        },
+      )
+    }
     dialog.style.transition = ""
     dialog.style.transform = ""
     afterExit(dialog, () => this.closeNow(value))
@@ -400,11 +683,16 @@ export default class extends LcController {
   // Hands the sheet's placement back to the stylesheet.
   unlift() {
     const style = this.element.style
-    this.settling = null
+    this.cancelSlide()
     style.transition = ""
     style.transform = ""
     style.willChange = ""
     style.removeProperty("--lc-duration-sheet")
+  }
+
+  cancelSlide() {
+    this.motion?.cancel()
+    this.motion = null
   }
 
   resetSurface() {
@@ -412,10 +700,14 @@ export default class extends LcController {
     this.unlift()
     style.touchAction = ""
     style.blockSize = ""
-    style.removeProperty("--_lc-sheet-keyboard")
-    style.removeProperty("--_lc-sheet-viewport")
-    this.element.removeAttribute("data-keyboard")
-    style.removeProperty("--lc-duration-sheet")
+    this.element.removeAttribute("data-sheet-full")
+    this.releaseFloor()
+    this.composing = null
+    this.visible = undefined
+    this.width = undefined
+    this.keyboard = 0
+    this.clearKeyboard()
+    this.scrollRoom(0)
   }
 
   scrollerFor(target) {

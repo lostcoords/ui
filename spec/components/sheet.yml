@@ -5,6 +5,11 @@ classes:
 - lc-sheet--end
 - lc-sheet--start
 - lc-sheet-close
+utilities:
+- lc-sheet-frame
+- lc-sheet-grip
+- lc-sheet-handle
+- lc-sheet-titlebar
 slots:
 - sheet
 - sheet-close
@@ -63,9 +68,12 @@ arguments:
 options:
 - name: detents
   doc: 'Where a phone sheet rests: fit is its content''s height, large fills the screen,
-    %i[medium large] rests at half and drags, or steps with its grabber, to all of
-    it. Over the on-screen keyboard a sheet stands on the keyboard, no taller than
-    what it leaves, and one with a large detent takes all of that'
+    %i[medium large] opens at half height and expands with a drag or a tap on the
+    grabber. Use a full sheet (:large) for forms. Keep half sheets for buttons, lists
+    and choices. Focusing a text field in a half sheet expands it to full height.
+    Put actions needed while typing in the header. The keyboard can cover the footer.
+    A heading between two buttons centres the title and aligns the actions with the
+    content inset. A form directly after the header scrolls independently.'
   values:
   - fit
   - large

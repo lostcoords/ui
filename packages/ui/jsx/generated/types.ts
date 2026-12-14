@@ -1833,7 +1833,7 @@ export type LcSeparatorProps = ElementAttributes<"div" | "hr"> & {
 export type LcSheetProps = ElementAttributes<"dialog"> & {
   /** Its content, or a block that gets the builder and adds its parts */
   children?: Child
-  /** Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] rests at half and drags, or steps with its grabber, to all of it. Over the on-screen keyboard a sheet stands on the keyboard, no taller than what it leaves, and one with a large detent takes all of that */
+  /** Where a phone sheet rests: fit is its content's height, large fills the screen, %i[medium large] opens at half height and expands with a drag or a tap on the grabber. Use a full sheet (:large) for forms. Keep half sheets for buttons, lists and choices. Focusing a text field in a half sheet expands it to full height. Put actions needed while typing in the header. The keyboard can cover the footer. A heading between two buttons centres the title and aligns the actions with the content inset. A form directly after the header scrolls independently. */
   detents?: "fit" | "large" | readonly ["medium", "large"]
   /** Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours */
   size?: "sm" | "md" | "lg" | "xl" | null
@@ -1887,7 +1887,7 @@ export type LcSnapSheetProps = ElementAttributes<"div"> & {
   children?: Child
   /** The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width */
   until?: "sm" | "md" | "lg" | false
-  /** The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. While a field in the sheet has the on-screen keyboard, the sheet stands on the keyboard, no taller than what it leaves */
+  /** The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet. */
   rests?: readonly ["peek", "half", "full"] | readonly ["peek", "full"] | readonly ["half", "full"]
   /** The rest it shows as the page loads; the lowest by default */
   snap?: "peek" | "half" | "full" | null

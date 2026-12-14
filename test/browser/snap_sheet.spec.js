@@ -390,7 +390,8 @@ test.describe("a snap sheet by touch", () => {
     await handle(page).click()
     await expect(sheet(page)).toHaveAttribute("data-snap", "half")
     const box = await body(page).boundingBox()
-    await swipe(page, { x: box.x + box.width / 2, y: box.y + 30 }, -200)
+    // Short of full: a push that goes on past it scrolls the body from there (sheet_drag.spec.js).
+    await swipe(page, { x: box.x + box.width / 2, y: box.y + 30 }, -90)
     await expect(sheet(page)).toHaveAttribute("data-snap", "full")
     expect(await body(page).evaluate((element) => element.scrollTop)).toBe(0)
   })

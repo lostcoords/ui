@@ -43,7 +43,7 @@ Rails.application.routes.draw do
   # 60 copies of one example in a bare page, for the performance spec; in no navigation or search.
   # Whole pages for the dock and app header specs; in no navigation or search.
   get "fixtures/:page", to: "fixtures#show", as: :fixture
-  # A trace a phone sends from fixtures/sheets?trace (fixtures/_trace.html.erb), kept under tmp/traces.
+  # A trace a phone sends from fixtures/sheets (fixtures/_trace.html.erb), kept under tmp/traces.
   post "fixtures/traces", to: "fixtures#trace"
   get "stress/:unit", to: "stress#show", as: :stress
 end

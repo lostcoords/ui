@@ -398,6 +398,10 @@ export const kit = {
       "lc-scroll-fade-x",
       "lc-selected-fill",
       "lc-selected-mark",
+      "lc-sheet-frame",
+      "lc-sheet-grip",
+      "lc-sheet-handle",
+      "lc-sheet-titlebar",
       "lc-squircle",
       "lc-target",
       "lc-target-room"

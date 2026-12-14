@@ -1,0 +1,11 @@
+<%= lc_button label, variant: :secondary, data: { lc_dialog_open: id } %>
+<%= lc_sheet id:, size: :sm, detents:, aria: { labelledby: "#{id}-title" } do |sheet| %>
+  <%= sheet.header do %>
+    <%= lc_button "Cancel", variant: :ghost, data: { lc_dialog_close: true } %>
+    <%= lc_heading title, size: :subheading, id: "#{id}-title" %>
+    <%= lc_button submit, type: :submit, form: "#{id}-fields" %>
+  <% end %>
+  <form id="<%= id %>-fields" method="dialog" class="flex flex-col gap-inset px-inset pt-related pb-10">
+    <%= yield %>
+  </form>
+<% end %>

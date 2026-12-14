@@ -1,10 +1,405 @@
-import { expect, settled, test, visit } from "./support.js"
+import { readFileSync } from "node:fs"
+import { expect, ready, settled, test, visit } from "./support.js"
 
-// A phone's on-screen keyboard under a sheet. iOS and Android lay the keyboard over the page and
-// say so only through visualViewport, and no test browser has a keyboard to raise: here the
-// visible part is made to report what a phone's does (the numbers are the Simulator's), which
-// holds what the sheets do with it. That a real keyboard reports this is checked by hand, in the
-// iOS Simulator (18.2 and 26.5) and on a phone, on this same page: fixtures/sheets.
+// iPhone inputs from fixtures/sheets, reduced by sheet_trace.js. Keep regressions
+// alongside the signed-off Brave B5 forward and Safari B3 submit and B9 Kana
+// runs. Simulator B5 covers the full return trip through all eight fields.
+// Brave B3 uses the repeat run through blur and the original dismissal,
+// since the repeat recording stopped 3px before the viewport finished growing.
+const recordings = JSON.parse(
+  readFileSync(new URL("./sheet_keyboard_traces.json", import.meta.url)),
+)
+
+// Brave shrinks the fixed containing block, so change the real size of the document.
+// Safari only pans the visible part. Reproduce its DOM rects relative to the
+// visible area so the controller and the assertions see the same coordinates.
+async function openPhone(page, id, height, width = 440) {
+  await page.route("**/phone.html", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<iframe name="phone" src="/fixtures/sheets.html" width="${width}" height="${height}" style="border:0"></iframe>`,
+    }),
+  )
+  await page.goto("/phone.html")
+  const phone = page.frame({ name: "phone" })
+  await ready(phone)
+  await phone.locator(id === "results" ? "#snap-open" : `[data-lc-dialog-open="${id}"]`).click()
+  const sheet = phone.locator(`#${id}`)
+  await expect(sheet).toBeVisible()
+  await settled(phone)
+  return sheet
+}
+
+// Run on the page's animation clock so a busy test runner cannot put a measurement
+// between a resize and the frame that consumes it. Observe for 300ms after settling.
+async function replay(sheet, { browser, steps }) {
+  const viewport = window.visualViewport
+  if (browser === "Safari") {
+    const rect = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function () {
+      const { x, y, width, height } = rect.call(this)
+      return new DOMRect(x, y - window.scrollY, width, height)
+    }
+  }
+  const frames = []
+  const note = sheet.querySelector("#notes-body")
+  let composing = false
+  let submitted = false
+  sheet.addEventListener("submit", () => {
+    submitted = true
+  })
+
+  function apply([, action, value, extra = 0, scrollY = extra]) {
+    if (typeof action === "number") {
+      const pan = viewport.offsetTop !== extra
+      const resized = viewport.height !== action
+      const layout = window.innerHeight !== value
+      const scrolled = window.scrollY !== scrollY
+      if (browser === "Safari")
+        Object.defineProperty(window, "scrollY", { configurable: true, value: scrollY })
+      if (browser === "Brave") window.frameElement.height = value
+      Object.defineProperty(window, "innerHeight", { configurable: true, value })
+      for (const [key, n] of Object.entries({ height: action, offsetTop: extra, pageTop: extra })) {
+        Object.defineProperty(viewport, key, { configurable: true, value: n })
+      }
+      if (resized) viewport.dispatchEvent(new Event("resize"))
+      if (scrolled) window.dispatchEvent(new Event("scroll"))
+      if (pan) viewport.dispatchEvent(new Event("scroll"))
+      if (layout && browser !== "Safari") window.dispatchEvent(new Event("resize"))
+    } else if (action === "tap") {
+      const target = document.getElementById(value)
+      const finger = { identifier: 1, target, clientY: extra, clientX: 150 }
+      for (const type of ["touchstart", "touchend"]) {
+        const touches = type === "touchstart" ? [finger] : []
+        const event = new Event(type, { bubbles: true, cancelable: true })
+        target.dispatchEvent(
+          Object.assign(event, { touches, targetTouches: touches, changedTouches: [finger] }),
+        )
+      }
+      // Synthetic touch events do not produce the browser's native click.
+      if (document.activeElement !== target) {
+        target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientY: extra }))
+        target.focus({ preventScroll: true })
+      }
+    } else if (action === "focus") {
+      document.getElementById(value).focus({ preventScroll: true })
+    } else if (action === "submit") {
+      sheet.querySelector('[type="submit"]').click()
+    } else if (action === "blur") {
+      document.activeElement.blur()
+    } else {
+      composing = action === "compositionstart"
+      if (!composing)
+        document.activeElement.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
+        )
+      document.activeElement.dispatchEvent(new CompositionEvent(action, { bubbles: true }))
+    }
+  }
+
+  function sample(ms) {
+    const { top, bottom, width } = sheet.getBoundingClientRect()
+    const field = sheet.querySelector("input:focus, textarea:focus")
+    const y = browser === "Safari" ? 0 : viewport.offsetTop
+    if (sheet.dataset.snap) {
+      frames.push({
+        ms,
+        top: top - y,
+        bottom: bottom - y,
+        width,
+        field: field?.id,
+        keyboard: viewport.height,
+        snap: sheet.dataset.snap,
+        fieldBottom: field?.getBoundingClientRect().bottom - y,
+      })
+      return
+    }
+    const toolbar = sheet.querySelector('[data-slot="sheet-header"]')
+    const header = toolbar.getBoundingClientRect()
+    const button = toolbar.querySelector('[type="submit"]')
+    const action = button.getBoundingClientRect()
+    frames.push({
+      ms,
+      top: top - y,
+      bottom: bottom - y,
+      width,
+      scroll: sheet.querySelector("form").scrollTop,
+      keyboard: viewport.height,
+      field: field?.id,
+      label: field?.labels[0].getBoundingClientRect().top - y,
+      fieldTop: field?.getBoundingClientRect().top - y,
+      noteTop: note?.getBoundingClientRect().top - y,
+      fieldBottom: field?.getBoundingClientRect().bottom - y,
+      header: header.bottom - y,
+      action: action.top - y,
+      actionInset: button.offsetTop,
+      actionBottom: action.bottom - y,
+      open: sheet.open,
+      composing,
+      submitted,
+    })
+  }
+  const start = await new Promise(requestAnimationFrame)
+  sample(0)
+  let ms = 0
+  let index = 0
+  do {
+    while (index < steps.length && steps[index][0] <= ms) apply(steps[index++])
+    ms = (await new Promise(requestAnimationFrame)) - start
+    sample(ms)
+  } while (index < steps.length || ms < steps.at(-1)[0] + 300)
+  return frames
+}
+
+function oneWay(values) {
+  const reversal = values.findIndex((value, i) => i > 0 && value < values[i - 1] - 0.1)
+  expect(reversal, `Direction changed at frame ${reversal} in ${values.join(", ")}`).toBe(-1)
+}
+
+const checks = {
+  snap: "Search expands once and returns to the chosen height",
+  B1: "a high field needs no scrolling",
+  B2: "a covered field clears the keyboard in one scroll with Save pinned",
+  B3: "Title expands the sheet once before Note",
+  B4: "a short form rides up and back without overshooting",
+  B5: "the keyboard arrows keep every field and label in view",
+  B6: "the tapped line of a tall Note just clears the keyboard",
+  B9: "Japanese composition and confirmation keep the form still and open",
+}
+
+for (const [browser, scenarios] of Object.entries(recordings)) {
+  test.describe(`phone sheets, ${browser} (B7 dismissal and B8 width throughout)`, () => {
+    for (const [scenario, steps] of Object.entries(scenarios)) {
+      const [check] = scenario.split(" ")
+      const title =
+        scenario === "B3 submit" ? "Save slides out with the keyboard up" : checks[check]
+      test(`${scenario} ${title}`, async ({ page }) => {
+        const id =
+          check === "snap"
+            ? "results"
+            : check === "B4"
+              ? "short-form"
+              : check === "B3" || check === "B6"
+                ? "notes"
+                : "long-form"
+        const sheet = await openPhone(page, id, steps[0][2])
+        if (check === "B6") {
+          await sheet.locator('[data-slot="sheet-grabber"]').click()
+          await settled(page.frame({ name: "phone" }))
+        }
+        // The original phone B5 runs began on Reading with the form scrolled.
+        if (scenario === "B5" && browser !== "Simulator")
+          await sheet.locator("form").evaluate((element) => {
+            element.scrollTop = element.scrollHeight
+          })
+        const rows = await sheet.evaluate(replay, { browser, steps })
+        const pathLog = rows.map((r) => [Math.round(r.ms), Math.round(r.top)]).join(" ")
+        const start = rows[0]
+        const end = rows.at(-1)
+        const high = rows.filter((r) => r.field && r.keyboard < start.keyboard)
+        const up = high.at(-1)
+        expect(up).toBeDefined()
+        // B8 applies to every visible frame, including snap and submit animations.
+        expect(rows.find((r) => r.width > 0 && r.width !== start.width)).toBeUndefined()
+        if (check === "snap") {
+          expect(start.snap).toBe("half")
+          expect(up.snap).toBe("full")
+          expect(up.top).toBeCloseTo(22, 0)
+          expect(up.bottom).toBeCloseTo(up.keyboard, 0)
+          expect(up.fieldBottom).toBeLessThan(up.keyboard)
+          const rise = rows.slice(0, rows.indexOf(up) + 1)
+          const fall = rows.slice(rows.indexOf(up))
+          oneWay(rise.map((r) => -r.top))
+          oneWay(fall.map((r) => r.top))
+          for (const path of [rise, fall])
+            expect(
+              path.some((r) => r.top > up.top + 80 && r.top < start.top - 80),
+              pathLog,
+            ).toBeTruthy()
+          expect(end.snap).toBe(start.snap)
+          expect(end.top).toBeCloseTo(start.top, 0)
+          return
+        }
+        if (scenario === "B3 submit") {
+          // Save with the keyboard still up. Chromium may close immediately
+          // while keeping the exit on screen. Measure the painted box.
+          const exit = rows.filter((r) => r.submitted && r.width > 0)
+          const halfway = (up.top + start.keyboard) / 2
+          expect(exit.some((r) => r.top > up.top + 1 && r.top < halfway)).toBeTruthy()
+          expect(exit.some((r) => r.top > halfway && r.top < start.keyboard)).toBeTruthy()
+          oneWay(exit.map((r) => r.top))
+          expect(end.open).toBeFalsy()
+          return
+        }
+        expect(rows.find((r) => !r.open || r.submitted || r.width !== start.width)).toBeUndefined()
+        // Stop each IME switch before the workaround the user needed on
+        // the broken build (a second tap on the same field). The keyboard
+        // is still open. The very first tap must have survived conversion.
+        const switching = scenario.startsWith("B9 retap")
+        if (!switching) expect(end.keyboard).toBe(start.keyboard)
+        // WebKit can advance the compositor between two rect reads. Check
+        // the inset within the sticky header in its own coordinate system.
+        expect(
+          rows.find(
+            (r) =>
+              r.actionInset !== start.actionInset || r.action < r.top || r.actionBottom > r.header,
+          ),
+        ).toBeUndefined()
+        expect(up.actionBottom).toBeLessThan(up.keyboard)
+        expect(up.header - up.top).toBeCloseTo(start.header - start.top, 0)
+        if (check === "B4") {
+          // Safari changes keyboard layout after a second (447px to 474px).
+          const highest = Math.min(...high.map((r) => r.keyboard))
+          const peak = high.findLast((r) => r.keyboard === highest)
+          expect(Math.abs(peak.bottom - highest)).toBeLessThanOrEqual(2)
+          // A single browser resize can account for half the travel. Both
+          // directions must visit the middle of the path instead of jumping it.
+          const middle = (r) => {
+            const progress = (r.bottom - highest) / (start.bottom - highest)
+            return progress > 0.2 && progress < 0.45
+          }
+          // Safari itself animates the pan. The trace reports it in one frame.
+          if (scenario !== "B4 panned") {
+            expect(rows.slice(0, rows.indexOf(peak)).some(middle)).toBeTruthy()
+            expect(rows.slice(rows.indexOf(peak)).some(middle), pathLog).toBeTruthy()
+          } else {
+            const change = high.filter((r) => r.keyboard > highest)
+            expect(
+              change.some((r) => r.bottom > highest + 2 && r.bottom < r.keyboard - 2),
+            ).toBeTruthy()
+          }
+          // Frames are sampled before dispatching the next recorded event.
+          // Include the final focused frame even if its clock just crossed blur.
+          const blur = steps.find((step) => step[1] === "blur")[0]
+          const beforeBlur = rows.find((r) => r.ms >= blur)
+          expect(beforeBlur.field).toBe("short-form-name")
+          expect(Math.abs(beforeBlur.bottom - beforeBlur.keyboard)).toBeLessThanOrEqual(2)
+          oneWay(rows.slice(0, rows.indexOf(peak) + 1).map((r) => -r.top))
+          oneWay(rows.slice(rows.indexOf(peak)).map((r) => r.top))
+          expect(end.top).toBeCloseTo(start.top, 0)
+          return
+        }
+        expect(rows.slice(rows.indexOf(up)).find((r) => r.scroll !== up.scroll)).toBeUndefined()
+        if (check === "B3") {
+          expect(start.top).toBeGreaterThan(300)
+          oneWay(rows.map((r) => -r.top))
+          // Starting the keyboard left 85ms between paints on the phone. A
+          // front-loaded curve spent two thirds of the expansion in that gap.
+          const halfway = (start.top + up.top) / 2
+          expect(rows.find((r) => r.top < halfway).ms).toBeGreaterThan(100)
+          // The Note box must travel with the header until a scroll brings it closer.
+          const gap = start.noteTop - start.header
+          expect(
+            rows.find((r) => r.bottom < r.keyboard - 1 || r.noteTop - r.header > gap + 1),
+          ).toBeUndefined()
+          const title = high.findLast((r) => r.field === "notes-subject")
+          expect(title.label).toBeGreaterThanOrEqual(title.header)
+          expect(title.fieldBottom).toBeLessThanOrEqual(title.keyboard - 12)
+          expect(up.top).toBeCloseTo(22, 0)
+          expect(up.field).toBe("notes-body")
+          return
+        }
+        expect(rows.find((r) => Math.abs(r.top - start.top) > 1)).toBeUndefined()
+        if (check === "B1") {
+          expect(rows.find((r) => r.scroll !== start.scroll)).toBeUndefined()
+          // WebKit may move a bottom-anchored layer even while the DOM reports
+          // a constant top. Vary the height to verify which edge is anchored.
+          const top = await sheet.evaluate((element) => {
+            element.style.blockSize = `${element.offsetHeight - 32}px`
+            return element.getBoundingClientRect().top
+          })
+          expect(top).toBe(start.top)
+        }
+        if (check === "B2") {
+          oneWay(rows.map((r) => r.scroll))
+          expect(up.scroll).toBeGreaterThan(start.scroll)
+          expect(up.fieldBottom).toBeLessThanOrEqual(up.keyboard - 36)
+        }
+        if (check === "B5") {
+          const fields = high.filter((r, i) => r.field !== high[i + 1]?.field)
+          expect(fields.map((r) => r.field)).toEqual(
+            steps.filter((s) => ["focus", "tap"].includes(s[1])).map((s) => s[2]),
+          )
+          if (browser === "Simulator" || scenario === "B5 forward") {
+            const all = ["name", "reading", "email", "team", "role", "phone", "city", "notes"]
+            expect(fields.map((r) => r.field)).toEqual(
+              (browser === "Simulator" ? [...all, ...all.slice(0, -1).reverse()] : all).map(
+                (name) => `long-form-${name}`,
+              ),
+            )
+          }
+          expect(
+            fields.find((r) => r.label < r.header || r.fieldBottom > r.keyboard - 12),
+          ).toBeUndefined()
+        }
+        if (check === "B6") {
+          // The Brave tap was low, before the keyboard, Safari's was after Title.
+          // Keep a 48px line with 36px clear below it and don't scroll beyond that.
+          const tap = steps.find((s) => s[2] === "notes-body")[3]
+          const line = tap - (up.scroll - start.scroll)
+          expect(up.field).toBe("notes-body")
+          expect(line).toBeGreaterThanOrEqual(up.header + 24)
+          expect(line).toBeCloseTo(Math.min(tap, up.keyboard - 60), 0)
+        }
+        if (switching) {
+          const tapped = steps.findLast((step) => step[1] === "tap")[2]
+          const commit = steps.findLast((step) => step[1] === "compositionend")[0]
+          expect(end.keyboard).toBeLessThan(start.keyboard)
+          expect(end.field).toBe(tapped)
+          expect(end.fieldTop).toBeGreaterThan(end.header)
+          expect(end.fieldBottom).toBeLessThan(end.keyboard)
+          expect(rows.find((r) => r.scroll !== start.scroll)).toBeUndefined()
+          expect(rows.find((r) => r.ms > commit + 100 && r.field !== tapped)).toBeUndefined()
+          return
+        }
+        if (scenario === "B9 focus") {
+          // The IME focuses Team for 51ms, returns to Email, then commits.
+          // Only the later, deliberate switch to Team should move the content.
+          const commit = steps.find((step) => step[1] === "compositionend")[0]
+          const next = steps.find((step) => step[0] > commit && step[1] === "focus")[0]
+          expect(rows.find((r) => r.ms < next && r.scroll !== start.scroll)).toBeUndefined()
+          expect(up.scroll).toBeGreaterThan(start.scroll)
+          oneWay(rows.map((r) => r.scroll))
+          return
+        }
+        if (check === "B9") {
+          expect(rows.some((r) => r.composing)).toBeTruthy()
+          expect(
+            rows.find(
+              (r, i) =>
+                r.composing &&
+                (r.scroll !== rows[i - 1].scroll ||
+                  r.field !== rows[i - 1].field ||
+                  r.fieldTop !== rows[i - 1].fieldTop),
+            ),
+          ).toBeUndefined()
+        }
+      })
+    }
+  })
+}
+
+// Stress the hand-off independently of the recorded phone. The browser starts
+// resizing late, backs up one frame, then stops partway through the keyboard rise.
+test("a delayed or partial layout resize never pulls the form down again", async ({ page }) => {
+  const sheet = await openPhone(page, "short-form", 720, 360)
+  const rows = await sheet.evaluate(replay, {
+    browser: "Brave",
+    steps: [
+      [0, 720, 720],
+      [0, "focus", "short-form-name"],
+      [100, 395, 720],
+      [245, 395, 698],
+      [270, 395, 630],
+      [305, 395, 489],
+      [340, 395, 510],
+      [400, 395, 460],
+    ],
+  })
+  oneWay(rows.map((row) => -row.bottom))
+  expect(rows.at(-1).bottom).toBeCloseTo(395, 0)
+})
+
 test.describe("a sheet over the on-screen keyboard", () => {
   test.use({ viewport: { width: 390, height: 760 } })
 
@@ -47,83 +442,204 @@ test.describe("a sheet over the on-screen keyboard", () => {
     await visit(page, "fixtures/sheets")
   })
 
-  test("a short sheet stands on the keyboard with its footer, and returns when the keyboard goes", async ({
+  test("returning to half height after typing stops at half height on the first pass", async ({
     page,
   }) => {
-    const dialog = await open(page, "short-form")
-    const rest = await box(dialog)
-    expect(rest.bottom).toBe(SCREEN)
-
-    await dialog.getByLabel("Project name").focus()
+    const sheet = await open(page, "notes")
+    const half = await box(sheet)
+    await sheet.getByLabel("Title").focus()
     await raise(page)
-    await expect.poll(async () => (await box(dialog)).bottom).toBe(SCREEN - KEYBOARD)
-    await expect(dialog).toHaveAttribute("data-keyboard", "")
-    const footer = await box(dialog.locator("[data-slot=dialog-footer]"))
-    expect(footer.bottom).toBeLessThanOrEqual(SCREEN - KEYBOARD)
-    // The keyboard covers the home indicator's inset, so the sheet gives it no room.
-    expect((await box(dialog)).height).toBeLessThanOrEqual(rest.height)
-
+    await expect(sheet).toHaveAttribute("data-keyboard", "cover")
+    await settled(page)
+    await sheet.getByLabel("Title").blur()
     await lower(page)
-    await expect.poll(async () => (await box(dialog)).bottom).toBe(SCREEN)
-    await expect(dialog).not.toHaveAttribute("data-keyboard")
+    await expect(sheet).not.toHaveAttribute("data-keyboard")
+    const full = await box(sheet)
+    expect(full.top).toBe(TOP)
+
+    // The phone reached half, jumped down by the full drag offset, then opened
+    // again. Sampling just the final position would miss the second slide.
+    const frames = await sheet.evaluate(async (dialog) => {
+      const tops = []
+      dialog.querySelector('[data-slot="sheet-grabber"]').click()
+      let quiet = 0
+      while (quiet < 3) {
+        await new Promise(requestAnimationFrame)
+        tops.push(dialog.getBoundingClientRect().top)
+        quiet = dialog.getAnimations().some((a) => a.playState === "running") ? 0 : quiet + 1
+      }
+      return tops
+    })
+    expect(frames.some((y) => y > full.top + 1 && y < half.top - 1)).toBeTruthy()
+    expect(Math.max(...frames)).toBeLessThanOrEqual(half.top + 1)
+    oneWay(frames)
+    expect(await box(sheet)).toEqual(half)
   })
 
-  test("a long sheet is no taller than what the keyboard leaves, and its focused field is clear of its bars", async ({
+  test("a second grabber tap reverses the slide from the current position", async ({ page }) => {
+    const sheet = await open(page, "notes")
+    const half = await box(sheet)
+    const turn = await sheet.evaluate(async (dialog) => {
+      const grabber = dialog.querySelector('[data-slot="sheet-grabber"]')
+      const top = () => dialog.getBoundingClientRect().top
+      grabber.click()
+      // Pause mid-slide so WebKit cannot advance between the two reads.
+      const opening = dialog.getAnimations().find((a) => a.effect.target === dialog)
+      opening.pause()
+      opening.currentTime = opening.effect.getTiming().duration / 3
+      await new Promise(requestAnimationFrame)
+      const before = top()
+      grabber.click()
+      return { before, after: top() }
+    })
+    expect(turn.before).toBeGreaterThan(TOP + 1)
+    expect(turn.before).toBeLessThan(half.top - 1)
+    expect(Math.abs(turn.after - turn.before)).toBeLessThanOrEqual(1)
+    await settled(page)
+    expect(await box(sheet)).toEqual(half)
+    await expect(sheet.locator('[data-slot="sheet-grabber"]')).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    )
+  })
+
+  test("the keyboard covers a full sheet's footer and leaves its header usable", async ({
     page,
   }) => {
     const dialog = await open(page, "long-form")
-    const field = dialog.getByLabel("Notes")
-    await field.focus()
+    await dialog.locator("form").evaluate((form) => {
+      form.append(document.querySelector('#plain [data-slot="sheet-footer"]').cloneNode(true))
+    })
+    const footer = dialog.locator("footer")
+    const before = await box(footer)
+    await dialog.getByLabel("Name", { exact: true }).focus()
     await raise(page)
-    await expect.poll(async () => (await box(dialog)).bottom).toBe(SCREEN - KEYBOARD)
-    const sheet = await box(dialog)
-    expect(sheet.top).toBeGreaterThanOrEqual(TOP)
-    expect(sheet.height).toBe(SCREEN - KEYBOARD - TOP)
-
-    const [header, footer, focused] = [
-      await box(dialog.locator("[data-slot=dialog-header]")),
-      await box(dialog.locator("[data-slot=dialog-footer]")),
-      await box(field),
-    ]
-    expect(footer.bottom).toBe(SCREEN - KEYBOARD)
-    expect(focused.bottom).toBeLessThanOrEqual(footer.top)
-    expect(focused.top).toBeGreaterThanOrEqual(header.bottom)
-
-    // The keyboard's own arrows, or Tab, move focus to a field under a bar: it comes clear too.
-    const first = dialog.getByLabel("Name", { exact: true })
-    await first.focus()
-    await expect.poll(async () => (await box(first)).top).toBeGreaterThanOrEqual(header.bottom)
-    await field.focus()
-    await expect.poll(async () => (await box(field)).bottom).toBeLessThanOrEqual(footer.top)
+    await expect(dialog).toHaveAttribute("data-keyboard", "cover")
+    await settled(page)
+    expect(await box(footer)).toEqual(before)
+    expect(before.top).toBeGreaterThan(SCREEN - KEYBOARD)
+    await dialog.getByRole("button", { name: "Cancel" }).click()
+    await expect(dialog).toHaveJSProperty("open", false)
   })
 
-  // iOS pans the screen until its bottom edge is on the keyboard: nothing of the sheet is covered,
-  // and its top would be out of sight above the visible part.
-  test("where the browser has panned the screen down to the keyboard, the sheet stays and is only held to the room", async ({
-    page,
-  }) => {
-    const dialog = await open(page, "long-form")
-    await dialog.getByLabel("Notes").focus()
-    await raise(page, { panned: KEYBOARD })
-    await expect.poll(async () => (await box(dialog)).height).toBe(SCREEN - KEYBOARD - TOP)
-    expect((await box(dialog)).bottom).toBe(SCREEN)
+  test.describe("real taps", () => {
+    test.use({ hasTouch: true })
+    test("a commit returns focus to the tapped field only if the IME took it back", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "long-form")
+      const first = dialog.getByLabel("Name", { exact: true })
+      const second = dialog.getByLabel("Reading")
+      await first.tap()
+      await raise(page)
+      await settled(page)
+      for (const cancel of [false, true]) {
+        await first.focus()
+        await first.dispatchEvent("compositionstart")
+        await second.tap()
+        await expect(second).toBeFocused()
+        // WebKit briefly refocuses the composition owner to commit its text.
+        await first.evaluate((input, cancel) => {
+          input.focus({ preventScroll: true })
+          input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }))
+          if (cancel) input.blur()
+        }, cancel)
+        await page.evaluate(() => new Promise(requestAnimationFrame))
+        if (cancel) await expect(second).not.toBeFocused()
+        else await expect(second).toBeFocused({ timeout: 500 })
+        expect((await box(dialog)).top).toBe(TOP)
+      }
+    })
+
+    test("composition in a scrolled form does not pull the body back to the top", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "long-form")
+      const form = dialog.locator("form")
+      const role = dialog.getByLabel("Role")
+      const phone = dialog.getByLabel("Phone")
+      await role.tap()
+      await raise(page)
+      // Wait for the first smooth scroll before setting the recorded position.
+      await expect.poll(async () => (await box(role)).bottom).toBe(SCREEN - KEYBOARD - 36)
+      // The Safari recording starts this switch 257px into the form. WebKit
+      // brings the old caret into view as it commits the Japanese text.
+      await form.evaluate((sheet) => {
+        sheet.scrollTop = 257
+      })
+      expect(await form.evaluate((sheet) => sheet.scrollTop)).toBe(257)
+      await role.dispatchEvent("compositionstart")
+      await phone.tap()
+      const atCommit = await role.evaluate((input) => {
+        input.focus({ preventScroll: true })
+        input.scrollIntoView({ block: "nearest", behavior: "instant" })
+        input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }))
+        return input.form.scrollTop
+      })
+      expect(atCommit).toBe(257)
+      await expect(phone).toBeFocused()
+      await settled(page)
+      expect(await form.evaluate((sheet) => sheet.scrollTop)).toBe(257)
+    })
+
+    test("a tap that reopens the keyboard leaves Safari no page pan target", async ({ page }) => {
+      const sheet = await open(page, "long-form")
+      for (const name of ["Role", "Phone", "City"]) {
+        const field = sheet.getByLabel(name, { exact: true })
+        // Desktop viewport replay cannot observe a native compositor pan.
+        // Inspect the geometry WebKit gets at focus and after the click.
+        await field.evaluate((input) => {
+          input.style.translate = "0 1px"
+          input.value = "An existing value"
+          input.setSelectionRange(input.value.length, input.value.length)
+          window.addEventListener(
+            "focusin",
+            () => {
+              input.dataset.bottom = input.getBoundingClientRect().bottom
+            },
+            { once: true },
+          )
+        })
+        await field.tap({ position: { x: 20, y: 20 } })
+        await expect(field).toBeFocused()
+        expect(await field.evaluate((input) => input.selectionStart)).toBeLessThan(5)
+        expect(Number(await field.getAttribute("data-bottom"))).toBeLessThan(0)
+        await expect.poll(() => field.evaluate((input) => input.style.translate)).toBe("0px 1px")
+        await raise(page)
+        await expect
+          .poll(async () => (await box(field)).bottom)
+          .toBeLessThanOrEqual(SCREEN - KEYBOARD - 12)
+        await field.blur()
+        await lower(page)
+        await expect(sheet).not.toHaveAttribute("data-keyboard")
+        await settled(page)
+        expect((await box(sheet)).top).toBe(TOP)
+      }
+    })
   })
 
-  test("a sheet at its medium detent takes the room over the keyboard and returns to medium", async ({
-    page,
-  }) => {
+  test("Return adds a line in Note and submits from Title", async ({ page }) => {
     const dialog = await open(page, "notes")
-    const medium = await box(dialog)
-    expect(medium.height).toBe(SCREEN / 2)
-
-    await dialog.getByLabel("Note", { exact: true }).focus()
+    const note = dialog.getByLabel("Note", { exact: true })
+    await note.focus()
     await raise(page)
-    await expect.poll(async () => (await box(dialog)).height).toBe(SCREEN - KEYBOARD - TOP)
-    await expect.poll(async () => (await box(dialog)).bottom).toBe(SCREEN - KEYBOARD)
+    await settled(page)
+    await note.press("Enter")
+    await expect(note).toHaveValue("\n")
+    const title = dialog.getByLabel("Title")
+    await title.fill("日本")
+    await title.press("Enter")
+    await expect(dialog).toHaveJSProperty("open", false)
+  })
 
-    await lower(page)
-    await expect.poll(async () => (await box(dialog)).height).toBe(medium.height)
-    await expect.poll(async () => (await box(dialog)).bottom).toBe(SCREEN)
+  test("Save submits the form from the header with the keyboard up", async ({ page }) => {
+    const dialog = await open(page, "long-form")
+    await dialog.getByLabel("Phone").fill("123")
+    await raise(page)
+    await expect(dialog).toHaveAttribute("data-keyboard", "cover")
+    await settled(page)
+    await dialog.getByRole("button", { name: "Save" }).click()
+    await expect(dialog).toHaveJSProperty("open", false)
   })
 
   test("a few pixels missing from the visible part are no keyboard", async ({ page }) => {
@@ -136,23 +652,25 @@ test.describe("a sheet over the on-screen keyboard", () => {
   })
 
   test.describe("the snap sheet", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.getByRole("button", { name: "Three heights" }).click()
+    })
     const sheet = (page) => page.locator("#results")
-    const lifted = (page) =>
-      sheet(page).evaluate((element) => element.style.getPropertyValue("--_lc-snap-sheet-keyboard"))
+    const top = async (page) => (await box(sheet(page))).top
 
     test("stands on the keyboard while a field in it has it, no taller than the room, and goes back", async ({
       page,
     }) => {
       await sheet(page).getByLabel("Search cafés").focus()
       await raise(page)
-      await expect.poll(() => lifted(page)).toBe(`${KEYBOARD}px`)
+      await expect.poll(() => top(page)).toBe(TOP)
       await settled(page)
       const at = await box(sheet(page))
       expect(at.top).toBeGreaterThanOrEqual(TOP)
       expect(at.height).toBe(SCREEN - KEYBOARD - TOP)
 
       await lower(page)
-      await expect.poll(() => lifted(page)).toBe("")
+      await expect.poll(() => top(page)).toBe(SCREEN / 2)
     })
 
     test("a field in its body opens it fully and is scrolled clear of the keyboard", async ({
@@ -162,7 +680,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
       await field.focus()
       await expect(sheet(page)).toHaveAttribute("data-snap", "full")
       await raise(page)
-      await expect.poll(() => lifted(page)).toBe(`${KEYBOARD}px`)
+      await expect.poll(() => top(page)).toBe(TOP)
       await settled(page)
       await expect
         .poll(async () => (await box(field)).bottom)
@@ -172,14 +690,23 @@ test.describe("a sheet over the on-screen keyboard", () => {
     test("a keyboard for a field elsewhere leaves it where it is, and so does focus leaving it", async ({
       page,
     }) => {
+      // Keep a real field outside the sheet. The phone recorder hides its
+      // launcher buttons during a run, so focusing one can silently do nothing.
+      await page.evaluate(() => {
+        const input = document.createElement("input")
+        input.id = "outside"
+        document.body.append(input)
+        input.focus()
+      })
       await raise(page)
       await settled(page)
-      expect(await lifted(page)).toBe("")
+      expect(await top(page)).toBe(SCREEN / 2)
 
       await sheet(page).getByLabel("Search cafés").focus()
-      await expect.poll(() => lifted(page)).toBe(`${KEYBOARD}px`)
-      await page.locator('[data-lc-dialog-open="plain"]').focus()
-      await expect.poll(() => lifted(page)).toBe("")
+      await expect.poll(() => top(page)).toBe(TOP)
+      await page.locator("#outside").focus()
+      await expect(page.locator("#outside")).toBeFocused()
+      await expect.poll(() => top(page)).toBe(SCREEN / 2)
     })
   })
 })

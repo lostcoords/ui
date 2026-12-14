@@ -1,16 +1,135 @@
-<%# fixtures/sheets?trace: records what a phone's browser reports while a sheet meets the on-screen
-    keyboard, every frame and every event, and sends it to fixtures/traces (tmp/traces/*.json). No
-    test browser has an on-screen keyboard, and a screen recording shows that a sheet moved, not why:
-    this is the data the sheet's keyboard work reads (plans/sheet-keyboard.md). Clear, do one
-    scenario, close the sheet, Send with its name. %>
-<div id="trace-panel" style="position: fixed; top: max(env(safe-area-inset-top), 8px); right: 8px; z-index: 10; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgb(0 0 0 / 0.75); color: white; font: 12px/1.2 ui-monospace, monospace">
-  <span id="trace-status">trace 0</span>
-  <span id="trace-sent"></span>
-  <button type="button" id="trace-clear" style="padding: 4px 8px; border-radius: 6px; background: #444; color: white">Clear</button>
-  <button type="button" id="trace-send" style="padding: 4px 8px; border-radius: 6px; background: #2563eb; color: white">Send</button>
-</div>
+<%# fixtures/sheets records a run from the opener to the close. Keep the recorder out of the
+    sheet and its focus order. A completed trace stays available for a retry until Send succeeds. %>
+<style>
+  /* Screen recordings can show compositor movement missing from DOM rects.
+     Cyan travels with the header. Yellow is fixed to the viewport. */
+  body:has(#trace-markers:checked) dialog[open] [data-slot="sheet-header"]::after, body:has(#trace-markers:checked) dialog[open][data-sheet-full]::before {
+    content: "";
+    pointer-events: none;
+    z-index: 100;
+    width: 6px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  body:has(#trace-markers:checked) dialog[open] [data-slot="sheet-header"]::after {
+    position: absolute;
+    right: 25%;
+    top: 0;
+    background: #00e5ff;
+  }
+  body:has(#trace-markers:checked) dialog[open][data-sheet-full]::before {
+    position: fixed;
+    right: calc(25% - 9px);
+    top: 0;
+    background: #ffd400;
+  }
+  #trace-panel {
+    margin: 0 auto 20px;
+    max-width: 28rem;
+    padding: 16px;
+    border-radius: 16px;
+    color-scheme: dark;
+    background: #18181b;
+    color: white;
+    font: 14px/1.35 system-ui, sans-serif;
+  }
+  body:has(dialog[open], #snap-demo:popover-open) #trace-panel { visibility: hidden; }
+  /* Keep an unsent run from being mistaken for a new recording. */
+  #trace-panel:has(#trace-ready[hidden]) ~ div > button,
+  body:has(#snap-demo:popover-open) #trace-panel ~ div > button { visibility: hidden; }
+  #trace-panel h1 { margin: 0 0 14px; color: inherit; font-size: 20px; font-weight: 650; }
+  #trace-build { color: #d4d4d8; background: transparent; }
+  #trace-panel div:not([hidden]) { display: flex; align-items: center; gap: 6px; }
+  #trace-panel :is(select, button) {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px;
+    background: #3f3f46;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+    color: white;
+  }
+  #trace-panel select { flex: 1; font-size: 16px; }
+  #trace-panel button { flex: 1; }
+  #trace-panel :disabled { opacity: 0.5; }
+  #trace-panel #trace-start, #trace-panel #trace-send { background: #1d4ed8; }
+  #trace-panel #trace-worked { background: #047857; }
+  #trace-panel #trace-bug { background: #be123c; }
+  #trace-panel p { margin-block: 12px; }
+  #trace-panel #trace-review { flex-wrap: wrap; }
+  #trace-panel #trace-review button { flex-basis: 42%; }
+  #trace-panel output { font-size: 13px; }
+</style>
+<section id="trace-panel" aria-label="Sheet trace recorder">
+  <h1>Sheet tester</h1>
+  <div>
+    <select id="trace-case" aria-label="Scenario"><option>Loading scenarios…</option></select>
+    <output id="trace-status"></output>
+  </div>
+  <p id="trace-guide"></p>
+  <div id="trace-ready">
+    <button type="button" id="trace-start">Start</button>
+    <button type="button" id="trace-latest">Load latest</button>
+    <code id="trace-build" aria-label="Loaded build"></code>
+  </div>
+  <label><input type="checkbox" id="trace-markers"> Show motion markers</label>
+  <div id="trace-review" hidden>
+    <button type="button" id="trace-worked" data-result="worked">Worked</button>
+    <button type="button" id="trace-bug" data-result="bug">Saw a bug</button>
+    <button type="button" id="trace-send" data-result="">Send</button>
+    <button type="button" id="trace-clear">Discard</button>
+  </div>
+</section>
 <script type="module">
-  const started = performance.now()
+  import { settleSheet } from "lostcoords/ui/helpers/snap_sheet"
+
+  const snapDemo = document.getElementById("snap-demo")
+  const results = document.getElementById("results")
+  const scenarios = [
+    ["B1", "long-form", "Name", "Tap Name and type a few letters."],
+    ["B2", "long-form", "Phone", "Tap Phone first and type a few digits."],
+    ["B3", "notes", "Half to full", "Tap Title, type, then tap Note and type again."],
+    ["B4", "short-form", "Short form", "Tap Project name and type a few letters."],
+    ["B5", "long-form", "Arrows", "Tap Name. Use ↓ to reach Notes, then ↑ back to Name."],
+    ["B6", "notes", "Tall Note", "Expand with the grabber. Tap near the bottom of Note."],
+    ["B3-return", "notes", "Back to half", "Tap Title, dismiss the keyboard, then pull down to half height. Check it stops there. Close the sheet."],
+    ["B3-save", "notes", "Save while typing", "Tap Title and type. Tap Save while the keyboard is still open."],
+    ["snap", "results", "Three heights", "Tap Search cafés. Check it expands to full, then dismiss the keyboard to return to half. Try the handle and tap Done."],
+    ["B9-switch", "long-form", "Japanese field switch", "Type Japanese in Name. With conversion still open, tap Reading once and type. Repeat from Reading to Email. Check where the text goes."],
+    ["B9-kana", "long-form", "Kana", "Tap Name. Use Kana to convert にほん to 日本 and confirm with 確定."],
+    ["B9-romaji", "long-form", "Romaji", "Tap Name. Use Romaji to convert にほん to 日本 and confirm with 確定."],
+  ]
+  const browser = /Brave/.test(navigator.userAgent) ? "Brave"
+    : /CriOS|Chrome/.test(navigator.userAgent) ? "Chrome"
+    : /FxiOS|Firefox/.test(navigator.userAgent) ? "Firefox" : "Safari"
+  const panel = document.getElementById("trace-panel")
+  const select = panel.querySelector("#trace-case")
+  const status = panel.querySelector("#trace-status")
+  const guide = panel.querySelector("#trace-guide")
+  const review = panel.querySelector("#trace-review")
+  const ready = panel.querySelector("#trace-ready")
+  select.replaceChildren()
+  for (const [id, , name] of scenarios) select.add(new Option(id + " · " + name, id))
+  const controller = () => select.value === "snap"
+    ? import.meta.resolve("controllers/lc_snap_sheet_controller")
+    : import.meta.resolve("controllers/lc_sheet_controller")
+  // Use the stable URL and reload the import map. Only available between recordings.
+  panel.querySelector("#trace-latest").addEventListener("click", () => {
+    history.replaceState(history.state, "", location.pathname + "#" + select.value)
+    location.reload()
+  })
+  const scenario = () => scenarios[select.selectedIndex]
+  const instruct = () => {
+    panel.querySelector("#trace-build").textContent = controller().match(/-([0-9a-f]+)\.js$/)?.[1] ?? "local"
+    const [id, , , instruction] = scenario()
+    guide.textContent = id === "snap" || id.startsWith("B3-")
+      ? instruction
+      : instruction + " Dismiss the keyboard, then close the sheet."
+  }
+  let started
+  let recording = false
+  let frame
   let samples = []
   let events = []
   const now = () => Math.round((performance.now() - started) * 10) / 10
@@ -31,7 +150,8 @@
 
   // One sample a frame: the screen's numbers, the open sheet and the focused field.
   const sample = () => {
-    const sheet = document.querySelector("dialog[open]")
+    const sheet = snapDemo.matches(":popover-open") ? results : document.querySelector("dialog[open]")
+    const body = sheet?.querySelector(':scope > [data-slot="sheet-header"] + form, [data-slot="snap-sheet-body"]')
     const focused = document.activeElement !== document.body ? document.activeElement : null
     samples.push({
       t: now(),
@@ -41,27 +161,35 @@
       sheet: sheet && {
         id: sheet.id,
         box: box(sheet),
-        scrollTop: round(sheet.scrollTop),
+        header: box(sheet.querySelector('header')),
+        action: box(sheet.querySelector('[data-slot="sheet-header"] button[type="submit"]')),
+        footer: box(sheet.querySelector('[data-slot$="-footer"]')),
+        snap: sheet.dataset.snap,
+        scrollTop: round((body || sheet).scrollTop),
         keyboard: sheet.dataset.keyboard ?? null,
         style: sheet.getAttribute("style"),
         translate: getComputedStyle(sheet).translate,
         transform: getComputedStyle(sheet).transform,
         animations: sheet.getAnimations().length,
       },
-      focused: focused && { element: describe(focused), box: box(focused) },
+      focused: focused && { element: describe(focused), box: box(focused), label: box(focused.labels?.[0]) },
     })
-    document.getElementById("trace-status").textContent = `trace ${samples.length}`
-    requestAnimationFrame(sample)
+    frame = requestAnimationFrame(sample)
   }
-  requestAnimationFrame(sample)
 
-  const record = (type, extra = {}) => events.push({ t: now(), type, viewport: viewport(), innerHeight: window.innerHeight, ...extra })
+  const record = (type, extra = {}) => {
+    if (recording) events.push({ t: now(), type, viewport: viewport(), innerHeight: window.innerHeight, scrollY: round(window.scrollY), ...extra })
+  }
   for (const type of ["touchstart", "touchend", "touchcancel"]) {
     document.addEventListener(type, (event) => record(type, { target: describe(event.target), y: round(event.changedTouches[0]?.clientY ?? 0) }), { capture: true, passive: true })
   }
   for (const type of ["focusin", "focusout"]) {
     document.addEventListener(type, (event) => record(type, { target: describe(event.target), related: describe(event.relatedTarget) }), true)
   }
+  // Record Return and IME confirmation only. Never collect typed text.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") record("return", { target: describe(event.target), composing: event.isComposing || event.keyCode === 229 })
+  }, true)
   for (const type of ["compositionstart", "compositionend", "submit"]) {
     document.addEventListener(type, (event) => record(type, { target: describe(event.target) }), true)
   }
@@ -73,29 +201,109 @@
     for (const { target, attributeName } of changes) {
       record("attribute", { target: describe(target), name: attributeName, value: target.getAttribute(attributeName) })
     }
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open", "data-keyboard"] })
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open", "data-keyboard", "data-snap"] })
 
-  document.getElementById("trace-clear").addEventListener("click", () => {
+  const reset = (message = browser) => {
     samples = []
     events = []
-    record("clear")
+    status.textContent = message
+    ready.hidden = false
+    select.disabled = false
+    review.hidden = true
+    instruct()
+  }
+  const chooseFromLink = () => {
+    if (recording || !review.hidden) return
+    const chosen = location.hash.slice(1)
+    if (scenarios.some(([id]) => id === chosen)) select.value = chosen
+    instruct()
+  }
+  reset()
+  chooseFromLink()
+  window.addEventListener("hashchange", chooseFromLink)
+  select.addEventListener("change", () => {
+    if (review.hidden) instruct()
   })
-  document.getElementById("trace-send").addEventListener("click", async () => {
-    const label = prompt("Scenario and browser, e.g. B1-brave")
-    if (label === null) return
-    const status = document.getElementById("trace-sent")
+  panel.querySelector("#trace-clear").addEventListener("click", () => reset())
+  panel.querySelector("#trace-start").addEventListener("click", () => {
+    const sheet = document.getElementById(scenario()[1])
+    if (sheet === results) return document.getElementById("snap-open").click()
+    sheet.querySelector("form")?.reset()
+    document.querySelector(`[data-lc-dialog-open="${sheet.id}"]`).click()
+    sheet.querySelector("form").scrollTop = 0
+  })
+
+  // Also accept the fixture's own openers. An accidental reopen must not replace an unsent run.
+  document.addEventListener("click", (event) => {
+    const id = event.target.closest("#snap-open") ? results.id : event.target.closest("[data-lc-dialog-open]")?.dataset.lcDialogOpen
+    if (!id || recording || !review.hidden) return
+    const index = scenarios.findIndex(([, sheet]) => sheet === id)
+    if (index < 0) return
+    if (scenario()[1] !== id) select.selectedIndex = index
+    started = performance.now()
+    recording = true
+    record("clear")
+    sample()
+  }, true)
+  snapDemo.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "closed") return finish(results.id)
+    settleSheet(results, "half")
+    for (const input of results.querySelectorAll("input")) input.value = ""
+    results.querySelector('[data-slot="snap-sheet-body"]').scrollTop = 0
+  })
+  document.addEventListener("close", (event) => finish(event.target.id), true)
+  function finish(id) {
+    if (!recording || id !== scenario()[1]) return
+    // A submit closes the dialog before Brave finishes restoring the window.
+    // Keep the last part of that resize in the replay, even on a quick Send.
+    ready.hidden = true
+    select.disabled = true
+    status.textContent = "Finishing…"
+    setTimeout(() => {
+      cancelAnimationFrame(frame)
+      recording = false
+      showReview()
+    }, 500)
+  }
+  function showReview() {
+    review.hidden = false
+    status.textContent = browser + " · " + samples.length + " frames"
+    guide.textContent = "Send this run or discard it to start another."
+  }
+
+  review.addEventListener("click", async (event) => {
+    const result = event.target.dataset.result
+    if (result === undefined) return
+    const label = select.value + "-" + browser.toLowerCase()
     const trace = {
       label,
+      browser,
+      feedback: result || null,
+      controller: controller(),
       userAgent: navigator.userAgent,
       screen: { width: screen.width, height: screen.height, devicePixelRatio: window.devicePixelRatio },
       samples,
       events,
     }
-    const response = await fetch(`/fixtures/traces?label=${encodeURIComponent(label)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(trace),
-    })
-    status.textContent = response.ok ? "sent ✓" : `failed ${response.status}`
+    const controls = panel.querySelectorAll("select, button")
+    for (const control of controls) control.disabled = true
+    status.textContent = "Sending…"
+    try {
+      const response = await fetch(`/fixtures/traces?label=${encodeURIComponent(label)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(trace),
+      })
+      if (!response.ok) throw new Error(response.status)
+      const sent = select.value
+      select.selectedIndex = (select.selectedIndex + 1) % scenarios.length
+      reset(sent + " sent ✓ · " + browser)
+    } catch {
+      status.textContent = "Send failed"
+      guide.textContent = "Recording kept. Tap your choice again to retry."
+    } finally {
+      for (const control of controls) control.disabled = false
+      select.disabled = !review.hidden
+    }
   })
 </script>

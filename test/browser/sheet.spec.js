@@ -13,6 +13,60 @@ test.describe("sheets", () => {
     await page.mouse.up()
   }
 
+  test("phone sheets share a frame and grip, with a button only for multiple heights", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    let reference
+    for (const id of ["notes", "long-form", "short-form", "plain", "list", "results"]) {
+      await visit(page, "fixtures/sheets")
+      await page.locator(id === "results" ? "#snap-open" : `[data-lc-dialog-open="${id}"]`).click()
+      const sheet = page.locator(`#${id}`)
+      await expect(sheet).toBeVisible()
+      await settled(page)
+      const { target, style, alignment } = await sheet.evaluate((element) => {
+        const frame = getComputedStyle(element)
+        const header = element.querySelector("header")
+        const handle = element.querySelector(
+          '[data-slot="sheet-grabber"], [data-slot="snap-sheet-handle"]',
+        )
+        const grip = getComputedStyle(handle ?? header, "::before")
+        const field = element.querySelector("input")?.getBoundingClientRect()
+        const action = header.querySelector(".lc-button:last-child")?.getBoundingClientRect()
+        const cancel = header.querySelector(".lc-button--ghost")
+        const title = header.querySelector(".lc-heading").getBoundingClientRect()
+        const label = document.createRange()
+        if (cancel) label.selectNodeContents(cancel)
+        const alignment = field && {
+          end: action.right - field.right,
+          start: cancel ? label.getBoundingClientRect().left - field.left : 0,
+          centre: (title.left + title.right) / 2 - innerWidth / 2,
+        }
+        return {
+          alignment,
+          target: handle?.offsetHeight ?? 0,
+          style: {
+            fill: frame.backgroundColor,
+            corners: frame.borderRadius,
+            edge: frame.boxShadow,
+            title: header.offsetHeight,
+            grip: [grip.width, grip.height, grip.backgroundColor],
+            offset: handle ? getComputedStyle(handle).paddingTop : grip.top,
+          },
+        }
+      })
+      expect(target, id).toBe(["notes", "list", "results"].includes(id) ? 44 : 0)
+      expect(style.grip.slice(0, 2)).toEqual(["36px", "5px"])
+      if (alignment) {
+        expect(alignment.end, id).toBe(0)
+        expect(alignment.start, id).toBeCloseTo(0, 0)
+        expect(alignment.centre, id).toBeCloseTo(0, 0)
+      }
+      reference ??= style
+      expect(style, id).toEqual(reference)
+    }
+  })
+
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
@@ -67,13 +121,6 @@ test.describe("sheets", () => {
       test("a medium sheet takes half the screen", async ({ page }) => {
         const sheet = await openSheet(page)
         expect((await placement(sheet)).height).toBeLessThan(844 * 0.6)
-      })
-
-      test("a sheet draws no grabber", async ({ page }) => {
-        const sheet = await openSheet(page)
-        expect(await sheet.evaluate((dialog) => getComputedStyle(dialog, "::before").content)).toBe(
-          "none",
-        )
       })
 
       test("a mouse drag that ends above the sheet keeps it open", async ({ page }) => {

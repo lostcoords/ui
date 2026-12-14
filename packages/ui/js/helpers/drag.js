@@ -23,8 +23,12 @@ const FASTEST_MS = 240
 //                              to hand it to: the element's touch-action is none there, so pointer
 //                              events follow the finger from its first pixel. Chromium holds back a
 //                              touch's first ~15px of touchmoves, and that delay is the sheet lagging.
-//   claims({ dx, dy, target }) on a touch's first move, where owns() is false: is the drag the
-//                              surface's, not a scroller's?
+//   claims({ dx, dy, target }) where owns() is false: is this move the surface's, not a scroller's?
+//                              Asked on a touch's first move, and of each later one while the
+//                              scroller has the touch (dy is then that move's own, and
+//                              `joining` is true).
+//   scroller(target)           the scroller a touch there scrolls, if any: while a touch it took
+//                              pulls its content down, its own bounce at the top is off
 //   grip(event)                whether a mouse press is on the part a mouse drags by
 //   start()                    the drag has begun
 //   move(dy)                   how far the finger is from where it went down, down being positive;
@@ -33,13 +37,21 @@ const FASTEST_MS = 240
 //   tap(event)                 a touch ended without becoming a drag
 // Where a scroller may take the touch, the first touchmove decides whether the gesture is the
 // surface's or the scroller's: a touchmove that isn't cancelled at once lets native scrolling
-// start, and that can't be taken back.
+// start, and that can't be taken back. It can be joined, though: the browser goes on sending the
+// touch's moves while it scrolls, and a scroller at its end has nothing left to do with them. So a
+// touch the scroller took is the surface's from the move claims() says so (the content pulled down
+// to its top, and pulled on), from where the finger then is. The surface follows it down and back
+// up to there, where the scroller scrolls again: it is never stretched past its rest by a touch
+// the scroller shares. The scroller would bounce at its top under the same pull (iOS's rubber band,
+// Android's stretch), and the content would move twice: so its overscroll is off while such a
+// touch pulls down, and its own again for a push up and for the momentum after the finger lifts.
 export function trackDrag(
   element,
   {
     enabled = () => true,
     owns = () => false,
     claims = () => true,
+    scroller = () => null,
     grip = () => true,
     start,
     move,
@@ -55,6 +67,24 @@ export function trackDrag(
 
   const begin = (x, y, time, target) => {
     gesture = { startX: x, startY: y, lastY: y, samples: [{ y, time }], target, dragging: false }
+  }
+  // Turns the bounce at the top of the scroller sharing this touch off, or gives it back.
+  const hold = (held) => {
+    if (held === Boolean(gesture.held)) return
+    gesture.sharer ??= scroller(gesture.target)
+    if (!gesture.sharer) return
+    const style = gesture.sharer.style
+    if (held) {
+      gesture.held = { value: style.overscrollBehaviorY }
+      style.overscrollBehaviorY = "none"
+    } else {
+      style.overscrollBehaviorY = gesture.held.value
+      gesture.held = null
+    }
+  }
+  const drop = () => {
+    if (gesture?.held) hold(false)
+    gesture = null
   }
   const drag = () => {
     gesture.dragging = true
@@ -77,7 +107,9 @@ export function trackDrag(
   }
   const flush = () => {
     frame = 0
-    if (gesture?.dragging) move(gesture.lastY - gesture.startY)
+    if (!gesture?.dragging) return
+    const dy = gesture.lastY - gesture.startY
+    move(gesture.shared ? Math.max(0, dy) : dy)
   }
   const release = (time) => {
     cancelAnimationFrame(frame)
@@ -92,7 +124,7 @@ export function trackDrag(
   const touchStart = (event) => {
     if (event.touches.length > 1) cancelPointer()
     if (pointerTouch) return
-    gesture = null
+    drop()
     if (event.touches.length !== 1 || !enabled(event)) return
     const touch = event.touches[0]
     begin(touch.clientX, touch.clientY, event.timeStamp, event.target)
@@ -101,15 +133,27 @@ export function trackDrag(
     if (!gesture || pointerTouch) return
     const touch = event.touches[0]
     if (!gesture.dragging) {
-      const [dx, dy] = [touch.clientX - gesture.startX, touch.clientY - gesture.startY]
+      const [dx, dy] = [touch.clientX - gesture.startX, touch.clientY - gesture.lastY]
       if (dx === 0 && dy === 0) return
-      if (Math.abs(dx) > Math.abs(dy) || !claims({ dx, dy, target: gesture.target })) {
+      if (!gesture.shared && Math.abs(dx) > Math.abs(dy)) {
         gesture = null
         return
       }
+      if (!claims({ dx, dy, target: gesture.target, joining: Boolean(gesture.shared) })) {
+        gesture.shared = true
+        hold(dy > 0)
+        sample(touch.clientY, event.timeStamp)
+        return
+      }
+      // A touch joined part-way starts where the scroller left off.
+      if (gesture.shared) {
+        gesture.startY = gesture.lastY
+        gesture.samples = gesture.samples.slice(-1)
+      }
       drag()
     }
-    event.preventDefault()
+    // A move the browser is scrolling with can't be cancelled, and at the scroller's end needn't be.
+    if (event.cancelable) event.preventDefault()
     track(touch.clientY, event.timeStamp)
   }
   const touchEnd = (event) => {
@@ -119,10 +163,10 @@ export function trackDrag(
       return
     }
     if (gesture?.dragging) release(event.timeStamp)
-    else if (gesture && event.type === "touchend") tap?.(event)
+    else if (gesture && !gesture.shared && event.type === "touchend") tap?.(event)
     cancelAnimationFrame(frame)
     frame = 0
-    gesture = null
+    drop()
   }
 
   // A mouse drags from the grip at once, and a touch the surface owns once it has travelled SLOP:
@@ -156,7 +200,7 @@ export function trackDrag(
     stopPointer()
     cancelAnimationFrame(frame)
     frame = 0
-    gesture = null
+    drop()
     pointerTouch = false
   }
   const pointerDown = (event) => {
@@ -186,6 +230,39 @@ export function trackDrag(
     element.removeEventListener("pointerdown", pointerDown)
     cancelPointer()
   }
+}
+
+// A surface dragged up to its highest rest hands the rest of the push to its content, as a native
+// sheet does: the scroller goes `over` pixels on from where the drag found it (`from`), and what
+// comes back is how many of them it took. What it couldn't take stretches the surface.
+export function scrollPast(scroller, from, over) {
+  scroller.scrollTop = from + Math.max(0, over)
+  return scroller.scrollTop - from
+}
+
+// A native fling loses this much of its speed each millisecond (UIScrollView's normal rate).
+const GLIDE = 0.998
+const GLIDE_STOP = 0.02
+
+// Carries a scroll on from a release at `velocity` pixels a millisecond (down the content is
+// positive), slowing as a native fling does, until it stops, meets an end or is touched.
+export function glide(scroller, velocity) {
+  let [frame, last, at] = [0, performance.now(), scroller.scrollTop]
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    scroller.removeEventListener("pointerdown", stop)
+  }
+  const step = (now) => {
+    const elapsed = now - last
+    last = now
+    velocity *= GLIDE ** elapsed
+    at += velocity * elapsed
+    scroller.scrollTop = at
+    if (Math.abs(velocity) < GLIDE_STOP || Math.abs(scroller.scrollTop - at) > 1) return stop()
+    frame = requestAnimationFrame(step)
+  }
+  scroller.addEventListener("pointerdown", stop)
+  frame = requestAnimationFrame(step)
 }
 
 // The click that follows a drag's release is not a click on what is under the pointer. A mouse's
@@ -245,10 +322,26 @@ export function rubberBand(wanted, { min = -Infinity, max = Infinity, room }) {
 
 // The sheet beat, --lc-duration-sheet, in milliseconds. A released sheet sets its own; pass it to
 // read that beat.
-export function sheetDuration(element = document.documentElement) {
+export function sheetDuration(
+  element = document.documentElement,
+  property = "--lc-duration-sheet",
+) {
   if (prefersReducedMotion()) return 0
-  const value = getComputedStyle(element).getPropertyValue("--lc-duration-sheet").trim()
+  const value = getComputedStyle(element).getPropertyValue(property).trim()
   return value.endsWith("ms") ? Number.parseFloat(value) : Number.parseFloat(value) * 1000
+}
+
+// Use the same gradual start for an expansion and a return, even if the
+// keyboard costs the browser the first few paints of a gesture.
+export const SMOOTH = "ease-in-out"
+
+// A resize can cancel WebKit's CSS transition between rests. Animate a
+// single transform between measured positions for both kinds of sheet.
+export function slideSheet(sheet, from, to, timing = {}) {
+  return sheet.animate(
+    { transform: [from, to] },
+    { duration: sheetDuration(sheet), easing: SMOOTH, ...timing },
+  )
 }
 
 // UIKit hands a released sheet on at the finger's speed. The sheet curve opens at EASE_START times
