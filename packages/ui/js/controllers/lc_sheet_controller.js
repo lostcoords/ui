@@ -234,7 +234,7 @@ export default class extends LcController {
   }
 
   clearKeyboard() {
-    cancelAnimationFrame(this.revealing)
+    this.revealing = null
     delete this.element.dataset.keyboard
     for (const name of ["room", "pan", "keyboard", "editor"]) this.setLength(`--_lc-sheet-${name}`)
   }
@@ -310,7 +310,7 @@ export default class extends LcController {
   // Centre the next field before Safari chooses which fields its arrows
   // can reach and pans the page. A tap keeps the field under the finger.
   handOn({ relatedTarget }) {
-    cancelAnimationFrame(this.revealing)
+    this.revealing = null
     this.setLength("--_lc-sheet-editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
       return
@@ -417,20 +417,41 @@ export default class extends LcController {
     })
   }
 
-  // Chrome interrupts native smooth scrolling when the viewport pans.
-  // Retarget from the painted position and yield if the user scrolls.
+  // Native smooth scroll can stop during a viewport pan. A critically
+  // damped spring keeps its velocity when the keyboard changes height.
   scrollField(body, to) {
-    cancelAnimationFrame(this.revealing)
-    const from = body.scrollTop
-    const start = performance.now()
-    let last = from
-    const tick = (now) => {
-      if (Math.abs(body.scrollTop - last) > 1) return
-      const t = Math.min(1, Math.max(0, now - start) / KEYBOARD_DURATION)
-      last = body.scrollTop = to + (from - to) * (1 - t) ** 3
-      if (t < 1) this.revealing = requestAnimationFrame(tick)
+    if (this.revealing?.body === body) {
+      this.revealing.to = to
+      return
     }
-    this.revealing = requestAnimationFrame(tick)
+    const motion = { body, to }
+    this.revealing = motion
+    let last = body.scrollTop
+    let velocity = 0
+    let time = performance.now()
+    const tick = (now) => {
+      if (motion !== this.revealing) return
+      // Yield to an independent scroll, including a finger on the form.
+      if (Math.abs(body.scrollTop - last) > 1) {
+        this.revealing = null
+        return
+      }
+      const dt = (Math.max(0, now - time) * 3) / KEYBOARD_DURATION
+      time = now
+      const decay = Math.exp(-dt)
+      const distance = last - motion.to
+      const step = (velocity + distance) * dt
+      velocity = (velocity - step) * decay
+      last = motion.to + (distance + step) * decay
+      if (Math.abs(last - motion.to) < 0.5) {
+        body.scrollTop = motion.to
+        this.revealing = null
+      } else {
+        body.scrollTop = last
+        requestAnimationFrame(tick)
+      }
+    }
+    requestAnimationFrame(tick)
   }
 
   // Sits the sheet at a detent, with no motion: its own height, and no transform.

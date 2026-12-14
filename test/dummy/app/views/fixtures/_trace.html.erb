@@ -120,12 +120,13 @@
   const controller = () => select.value === "snap"
     ? import.meta.resolve("controllers/lc_snap_sheet_controller")
     : import.meta.resolve("controllers/lc_sheet_controller")
-  // Use the stable URL and reload the import map. Only available between recordings.
+  // Reload the import map. The preview reports its own revision after each build.
   panel.querySelector("#trace-latest").addEventListener("click", () => {
-    history.replaceState(history.state, "", location.pathname + location.search + "#" + select.value)
+    history.replaceState(history.state, "", location.pathname + "#" + select.value)
     location.reload()
   })
-  const kit = new URLSearchParams(location.search).get("kit")
+  <% revision = Rails.root.join("tmp/sheet-revision") %>
+  const kit = "<%= revision.read.strip if revision.file? %>"
   const scenario = () => scenarios[select.selectedIndex]
   const instruct = () => {
     panel.querySelector("#trace-build").textContent = kit?.slice(0, 8) || controller().match(/-([0-9a-f]+)\.js$/)?.[1] || "local"
