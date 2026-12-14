@@ -92,7 +92,7 @@ export default class extends LcController {
       this.listen(viewport, "scroll", () => {
         if (!this.keyboard || !this.detent?.large || this.drag || this.exiting) return
         this.pan = viewport.offsetTop
-        this.setLength("pan", this.pan)
+        this.setLength("--_lc-sheet-pan", this.pan)
       })
     this.holdClose()
     this.shown = false
@@ -152,7 +152,7 @@ export default class extends LcController {
   }
 
   setLength(name, pixels) {
-    this.element.style.setProperty(`--_lc-sheet-${name}`, pixels == null ? "" : `${pixels}px`)
+    this.element.style.setProperty(name, pixels == null ? "" : `${pixels}px`)
   }
 
   // Correct the pan in the same paint. Read the fixed origin, since scrollY
@@ -160,7 +160,7 @@ export default class extends LcController {
   alignTop() {
     if (!this.shown || !this.detent?.large || !(this.pan || window.visualViewport?.offsetTop))
       return
-    this.setLength("pan", -fixedBox().top)
+    this.setLength("--_lc-sheet-pan", -fixedBox().top)
   }
 
   // Brave reports the final visible height first, then resizes the layout over many
@@ -192,9 +192,9 @@ export default class extends LcController {
     this.covered = full && keyboard ? Math.max(0, this.room - height) : 0
 
     if (keyboard) {
-      this.setLength("room", full ? this.room : height)
-      if (full) this.setLength("pan", pan)
-      this.setLength("keyboard", this.covered)
+      this.setLength("--_lc-sheet-room", full ? this.room : height)
+      if (full) this.setLength("--_lc-sheet-pan", pan)
+      this.setLength("--_lc-sheet-keyboard", this.covered)
       sheet.dataset.keyboard = full ? "cover" : "lift"
       if (full) sheet.style.touchAction = ""
     } else {
@@ -215,7 +215,7 @@ export default class extends LcController {
     const from = sheet.hasAttribute("data-sheet-lifted") ? layoutBottom(sheet) : previous
     this.ride?.cancel()
     sheet.setAttribute("data-sheet-lifted", "")
-    this.setLength("floor", floor)
+    this.setLength("--_lc-sheet-floor", floor)
     const ride = sheet.animate(
       { translate: [from, floor].map((y) => `0 calc(${y}px - 100%)`) },
       { duration: prefersReducedMotion() ? 0 : KEYBOARD_DURATION, easing: SMOOTH },
@@ -235,12 +235,12 @@ export default class extends LcController {
     this.ride?.cancel()
     this.ride = null
     this.element.removeAttribute("data-sheet-lifted")
-    this.setLength("floor")
+    this.setLength("--_lc-sheet-floor")
   }
 
   clearKeyboard() {
     delete this.element.dataset.keyboard
-    for (const name of ["room", "pan", "keyboard", "editor"]) this.setLength(name)
+    for (const name of ["room", "pan", "keyboard", "editor"]) this.setLength(`--_lc-sheet-${name}`)
   }
 
   // The form scrolls independently of its header on a phone (sheet.css).
@@ -251,7 +251,7 @@ export default class extends LcController {
 
   scrollRoom(pixels) {
     this.element.toggleAttribute("data-scroll-room", pixels > 0)
-    this.setLength("tail", pixels > 0 ? pixels : null)
+    this.setLength("--_lc-sheet-tail", pixels > 0 ? pixels : null)
   }
 
   // Keep just enough scroll range after dismissal. Measure with a full screen of
@@ -317,7 +317,7 @@ export default class extends LcController {
   // and then pan the screen until the field is in that middle, taking the sheet with it. From
   // there the fields before and after it are in sight, and the screen has nowhere to pan.
   handOn({ relatedTarget }) {
-    this.setLength("editor")
+    this.setLength("--_lc-sheet-editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
       return
     if (!relatedTarget.matches(TYPED)) return
@@ -337,7 +337,7 @@ export default class extends LcController {
     const editor = tapped && this.keyboard && target.localName === "textarea"
     if (editor) {
       const space = this.body.getBoundingClientRect().bottom - target.getBoundingClientRect().top
-      this.setLength("editor", space)
+      this.setLength("--_lc-sheet-editor", space)
     }
     if (edit) {
       if (edit.committed || !typed) return

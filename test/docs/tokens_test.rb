@@ -25,7 +25,7 @@ module Lostcoords::Ui
         required = css.scan(/var\(\s*(--[\w-]+)\s*\)/).flatten
         javascript = Dir[Engine.root.join("packages/ui/js/**/*.js")].map { |path| File.read(path) }.join("\n")
         required += javascript.scan(/getPropertyValue\(\s*["'](--[\w-]+)/).flatten
-        set_by_javascript = javascript.scan(/setProperty\(\s*["'](--[\w-]+)/).flatten
+        set_by_javascript = javascript.scan(/(?:setProperty|setLength)\(\s*["'](--[\w-]+)/).flatten
 
         assert_empty (required.uniq - defined - set_by_javascript).reject { |name| name.start_with?("--tw-") }
         assert_includes css, "html[data-theme=\"dark\"]"
