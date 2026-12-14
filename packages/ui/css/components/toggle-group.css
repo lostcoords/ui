@@ -225,23 +225,7 @@
      container the gutter pads) for a row that scrolls edge to edge with its first pill on the
      gutter. */
   .lc-toggle-group--pills.lc-toggle-group--scroll {
-    flex-wrap: nowrap;
-    margin: calc(var(--spacing) * -1);
-    margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
-    padding: var(--spacing);
-    padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-    scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar { display: none; }
-
-    @apply lc-scroll-fade-x lc-target-room;
-
-    & > :where([data-slot]) { flex-shrink: 0; }
-
-    @variant motion-safe { scroll-behavior: smooth; }
+    @apply lc-scroll-pills;
   }
 
   /* The same, only while the nearest container is narrow; above that the pills wrap, and the fade's
@@ -249,23 +233,27 @@
   .lc-toggle-group--pills.lc-toggle-group--scroll-narrow {
     /* exception: wrapping pills are the group; only a narrow container scrolls them. */
     @variant @max-md {
-      flex-wrap: nowrap;
-      margin: calc(var(--spacing) * -1);
-      margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
-      padding: var(--spacing);
-      padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-      scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar { display: none; }
-
-      @apply lc-scroll-fade-x lc-target-room;
-
-      & > :where([data-slot]) { flex-shrink: 0; }
-
-      @variant motion-safe { scroll-behavior: smooth; }
+      @apply lc-scroll-pills;
     }
   }
+}
+
+@utility lc-scroll-pills {
+  flex-wrap: nowrap;
+  margin: calc(var(--spacing) * -1);
+  margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
+  padding: var(--spacing);
+  padding-inline: var(--lc-toggle-group-inset, var(--spacing));
+  scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  @apply lc-scroll-fade-x lc-target-room;
+
+  & > :where([data-slot]) { flex-shrink: 0; }
+
+  @variant motion-safe { scroll-behavior: smooth; }
 }

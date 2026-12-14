@@ -40,62 +40,10 @@
     }
   }
 
-  /* The states with no attribute of their own, once per kind of field: nested under the list above
-     they would be an :is() list, which Chromium tries on every element. Each selector weighs a class
-     and an element, as the list did, so the filled variants below still lose to them. */
-  input.lc-input:where(:not(.lc-input--plain)) {
-    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
-
-    @variant lc-disabled {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
-      color: color-mix(in oklab, var(--foreground) 38%, transparent);
-      cursor: not-allowed;
-    }
-
-    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
-       and says it was filled with a tint. */
-    &:autofill {
-      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
-      -webkit-text-fill-color: var(--foreground);
-    }
-  }
-
-  textarea.lc-textarea {
-    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
-
-    @variant lc-disabled {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
-      color: color-mix(in oklab, var(--foreground) 38%, transparent);
-      cursor: not-allowed;
-    }
-
-    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
-       and says it was filled with a tint. */
-    &:autofill {
-      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
-      -webkit-text-fill-color: var(--foreground);
-    }
-  }
-
-  :is(.lc-select, .lc-select-group) select {
-    /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-    @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
-
-    @variant lc-disabled {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
-      color: color-mix(in oklab, var(--foreground) 38%, transparent);
-      cursor: not-allowed;
-    }
-
-    /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
-       and says it was filled with a tint. */
-    &:autofill {
-      box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
-      -webkit-text-fill-color: var(--foreground);
-    }
-  }
+  /* Apply separately to avoid a nested :is() list tested on every element. */
+  input.lc-input:where(:not(.lc-input--plain)) { @apply lc-field-states; }
+  textarea.lc-textarea { @apply lc-field-states; }
+  :is(.lc-select, .lc-select-group) select { @apply lc-field-states; }
 
   /* The group is the field; its input is text and nothing else, and the group shows the input's
      states. An adornment lets a click through unless it is a control itself. */
@@ -378,5 +326,23 @@
       block-size: var(--spacing-control-md);
       cursor: pointer;
     }
+  }
+}
+
+@utility lc-field-states {
+  /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
+  @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
+
+  @variant lc-disabled {
+    background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+    color: color-mix(in oklab, var(--foreground) 38%, transparent);
+    cursor: not-allowed;
+  }
+
+  /* The browser's autofill paints its own fill and ink. The field keeps its surface and its ink,
+     and says it was filled with a tint. */
+  &:autofill {
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 8%, var(--lc-tile-bg, var(--lc-surface, var(--background))));
+    -webkit-text-fill-color: var(--foreground);
   }
 }

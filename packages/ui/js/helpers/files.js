@@ -1,18 +1,62 @@
+import { LcController } from "lostcoords/ui/helpers/controller"
 import { onFormReset } from "lostcoords/ui/helpers/form_reset"
 
-// A stream may replace the picker without disconnecting its controller.
-export function onPickerReset(controller, reset) {
-  onFormReset(controller, () => controller.input, reset)
-  let input = controller.input
-  if (input === controller.element) return
-  const observer = new MutationObserver(() => {
-    const next = controller.input
-    if (next === input) return
-    input = next
-    reset()
-  })
-  observer.observe(controller.element, { childList: true, subtree: true })
-  controller.abort.signal.addEventListener("abort", () => observer.disconnect(), { once: true })
+// Both pickers own the native file field. The subclass decides which dropped files
+// to adopt and when to announce the finished selection to the form.
+export class FilePicker extends LcController {
+  static on = {
+    dragover: { "": "drag" },
+    dragleave: { "": "leave" },
+    drop: { "": "drag" },
+  }
+
+  setup() {
+    const reset = () => this.reset()
+    onFormReset(this, () => this.input, reset)
+    let input = this.input
+    if (input === this.element) return
+    // A stream may replace just the field during a decode or resize.
+    const observer = new MutationObserver(() => {
+      const next = this.input
+      if (input === next) return
+      input = next
+      reset()
+    })
+    observer.observe(this.element, { childList: true, subtree: true })
+    this.abort.signal.addEventListener("abort", () => observer.disconnect(), { once: true })
+  }
+
+  drag(event) {
+    if (!carriesFiles(event) || this.input?.disabled !== false) return
+    event.preventDefault()
+    this.element.toggleAttribute("data-dragging", event.type === "dragover")
+    if (event.type === "drop") this.adopt([...event.dataTransfer.files])
+  }
+
+  leave(event) {
+    if (!this.element.contains(event.relatedTarget)) this.element.removeAttribute("data-dragging")
+  }
+
+  write(files) {
+    const transfer = new DataTransfer()
+    for (const file of files) transfer.items.add(file)
+    this.input.files = transfer.files
+  }
+
+  hold(event) {
+    if (!this.announcing) event.stopPropagation()
+  }
+
+  announce() {
+    const input = this.input
+    this.announcing = true
+    try {
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+      input.dispatchEvent(new Event("change", { bubbles: true }))
+    } finally {
+      this.announcing = false
+    }
+  }
 }
 
 // Whether a file input's accept list takes the file: an extension, a type or a type family.

@@ -1,5 +1,4 @@
 import { ask } from "lostcoords/ui/helpers/confirm"
-import { LcController } from "lostcoords/ui/helpers/controller"
 import {
   centred,
   clamp,
@@ -12,7 +11,7 @@ import {
   zoomAt,
 } from "lostcoords/ui/helpers/crop"
 import { closeDialog, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
-import { accepts, carriesFiles, encodeCanvas, onPickerReset } from "lostcoords/ui/helpers/files"
+import { accepts, encodeCanvas, FilePicker } from "lostcoords/ui/helpers/files"
 
 // A press of an arrow key moves the photo by this share of what shows; with Shift, five times as far.
 const NUDGE = 0.02
@@ -28,7 +27,7 @@ const LATIN = /^\p{Script=Latin}\p{M}*$/u
 //
 // The pick's own input and change events stop at the input, and so do the sliders': the form hears
 // a change only when the input holds a crop, so a form that saves on change saves the crop.
-export default class extends LcController {
+export default class extends FilePicker {
   static attrs = {
     cropSize: { type: Number, default: 512 },
     original: String,
@@ -36,9 +35,6 @@ export default class extends LcController {
     removeConfirm: String,
   }
   static on = {
-    dragover: { "": "over" },
-    dragleave: { "": "leave" },
-    drop: { "": "drop" },
     input: {
       "avatar-upload-input": "hold",
       "avatar-upload-toggle": "remove",
@@ -69,7 +65,7 @@ export default class extends LcController {
   setup() {
     // Chromium can miss wheel input on the top layer if only an ancestor listens.
     this.listen(this.stage, "wheel", (event) => this.wheel(event), { passive: false })
-    onPickerReset(this, () => this.reset())
+    super.setup()
     if (!this.initialsFrom) return
     // What a blank name field goes back to: the initials and name the avatar was rendered with.
     const avatar = this.avatarElement
@@ -129,28 +125,9 @@ export default class extends LcController {
     if (!this.input.disabled) this.input.click()
   }
 
-  // Keeps an event of the crop's own controls from the form.
-  hold(event) {
-    if (!this.announcing) event.stopPropagation()
-  }
-
-  over(event) {
-    if (this.input.disabled || !carriesFiles(event)) return
-    event.preventDefault()
-    this.element.toggleAttribute("data-dragging", true)
-  }
-
-  leave(event) {
-    if (!this.element.contains(event.relatedTarget)) this.element.removeAttribute("data-dragging")
-  }
-
-  drop(event) {
-    if (this.input.disabled || !carriesFiles(event)) return
-    event.preventDefault()
-    this.element.removeAttribute("data-dragging")
-    const file = [...event.dataTransfer.files].find((dropped) =>
-      accepts(this.input.accept, dropped),
-    )
+  adopt(files) {
+    const accept = this.input.accept
+    const file = files.find((dropped) => accepts(accept, dropped))
     if (file) this.load(file)
   }
 
@@ -569,20 +546,7 @@ export default class extends LcController {
   }
 
   setFile(file) {
-    const transfer = new DataTransfer()
-    if (file) transfer.items.add(file)
-    this.input.files = transfer.files
-  }
-
-  // The input and change a pick would fire, now that the input holds what goes with the form.
-  announce() {
-    this.announcing = true
-    try {
-      this.input.dispatchEvent(new Event("input", { bubbles: true }))
-      this.input.dispatchEvent(new Event("change", { bubbles: true }))
-    } finally {
-      this.announcing = false
-    }
+    this.write(file ? [file] : [])
   }
 }
 

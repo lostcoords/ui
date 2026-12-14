@@ -1,18 +1,11 @@
-import { LcController } from "lostcoords/ui/helpers/controller"
-import {
-  accepts,
-  carriesFiles,
-  formatSize,
-  onPickerReset,
-  shrink,
-} from "lostcoords/ui/helpers/files"
+import { accepts, FilePicker, formatSize, shrink } from "lostcoords/ui/helpers/files"
 
 // A file input with limits or the drop zone around it. Picks and drops share one
 // pipeline: check accept, shrink to max-edge (stripping EXIF), enforce max-bytes
 // and max-total, then keep each accepted file once. A multiple input accumulates
 // files until their rows are removed. Relay input and change once the final list
 // is in the native field, so a form that saves on change sends what it shows.
-export default class extends LcController {
+export default class extends FilePicker {
   static attrs = {
     maxBytes: Number,
     maxTotal: Number,
@@ -23,9 +16,6 @@ export default class extends LcController {
     removeLabel: String,
   }
   static on = {
-    dragover: { "": "over" },
-    dragleave: { "": "leave" },
-    drop: { "": "drop" },
     input: { "": "hold" },
     change: { "": "pick" },
     click: { "file-drop-remove": "remove" },
@@ -34,10 +24,12 @@ export default class extends LcController {
   setup() {
     this.urls = []
     this.readPicker()
-    onPickerReset(this, () => {
-      this.report([])
-      this.readPicker()
-    })
+    super.setup()
+  }
+
+  reset() {
+    this.report([])
+    this.readPicker()
   }
 
   readPicker() {
@@ -55,28 +47,6 @@ export default class extends LcController {
     return this.element.matches("input")
       ? this.element
       : this.element.querySelector("input[type=file]")
-  }
-
-  over(event) {
-    if (this.input.disabled || !carriesFiles(event)) return
-    event.preventDefault()
-    this.element.toggleAttribute("data-dragging", true)
-  }
-
-  leave(event) {
-    if (!this.element.contains(event.relatedTarget)) this.element.removeAttribute("data-dragging")
-  }
-
-  drop(event) {
-    if (this.input.disabled || !carriesFiles(event)) return
-    event.preventDefault()
-    this.element.removeAttribute("data-dragging")
-    this.adopt([...event.dataTransfer.files])
-  }
-
-  // The input's own input event: the zone says it again once the files are settled.
-  hold(event) {
-    if (!this.announcing) event.stopPropagation()
   }
 
   pick(event) {
@@ -146,16 +116,11 @@ export default class extends LcController {
     this.write(kept)
     this.render()
     this.announce()
+    this.dispatch("change", { cancelable: false, detail: { files: [...this.chosen] } })
   }
 
   say(key, values) {
     return this[key].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "")
-  }
-
-  write(files) {
-    const transfer = new DataTransfer()
-    for (const file of files) transfer.items.add(file)
-    this.input.files = transfer.files
   }
 
   // The refused files' messages in the zone's error part, or where the zone is the bare input, in
@@ -200,18 +165,6 @@ export default class extends LcController {
   revoke() {
     for (const url of this.urls ?? []) URL.revokeObjectURL(url)
     this.urls = []
-  }
-
-  // The input and change a pick would fire, now that the input holds what goes with the form.
-  announce() {
-    this.announcing = true
-    try {
-      this.input.dispatchEvent(new Event("input", { bubbles: true }))
-      this.input.dispatchEvent(new Event("change", { bubbles: true }))
-    } finally {
-      this.announcing = false
-    }
-    this.dispatch("change", { cancelable: false, detail: { files: [...this.chosen] } })
   }
 }
 
