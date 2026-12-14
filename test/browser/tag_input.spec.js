@@ -28,6 +28,22 @@ test.describe("a tag input", () => {
     expect(await submitted(page)).toEqual(["Wi-Fi", "Quiet"])
   })
 
+  test("native reset restores the original chips and submitted values", async ({ page }) => {
+    await field(page).press("Backspace")
+    await field(page).fill("Garden")
+    await field(page).press("Enter")
+    expect(await submitted(page)).toEqual(["Wi-Fi", "Garden"])
+    await field(page).evaluate((input) => {
+      input.form.addEventListener("reset", (event) => event.preventDefault(), { once: true })
+      input.form.reset()
+    })
+    expect(await submitted(page)).toEqual(["Wi-Fi", "Garden"])
+    await field(page).evaluate((input) => input.form.reset())
+    expect(await submitted(page)).toEqual(["Wi-Fi", "Quiet"])
+    await expect(tags(page)).toHaveText(["Wi-Fi", "Quiet"])
+    await expect(status(page)).toBeEmpty()
+  })
+
   test("Enter and a comma add tags, each submitted on its own", async ({ page }) => {
     await field(page).fill("Terrace")
     await field(page).press("Enter")

@@ -1,5 +1,5 @@
 import { composing } from "lostcoords/ui/helpers/composing"
-import { dispatchChange, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
+import { dispatchChange, initialOf, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
 
 // Every lc_tag_input on the page, now and later, through listeners on the document: a tag input
 // carries no controller and costs nothing until it is reached. The server renders the chips with
@@ -35,6 +35,21 @@ export function delegateTagInputs() {
   document.addEventListener("click", clicked)
   // Before Turbo or the browser reads the form: what was typed and not yet added goes with it.
   document.addEventListener("submit", submitted, true)
+  document.addEventListener("reset", (event) => {
+    // Reset is cancelable. Leave untouched fields on their comma-separated fallback.
+    queueMicrotask(() => {
+      if (event.defaultPrevented) return
+      for (const root of event.target.querySelectorAll(ROOT)) {
+        if (
+          root.querySelector(FIELD).disabled ||
+          !root.querySelector('[data-slot="tag-input-fallback"]').disabled
+        )
+          continue
+        replaceTags(root, initialOf(root) ?? [])
+        root.querySelector('[data-slot="tag-input-status"]').textContent = ""
+      }
+    })
+  })
   takeDrafts(ROOT, restore)
 }
 
@@ -175,9 +190,16 @@ function remove(root, tag) {
 // A draft's tags, as the person left them.
 function restore(root, entries) {
   takeOver(root)
-  const list = root.querySelector('[data-slot="tag-input-tags"]')
-  list.replaceChildren(...entries.map(([text]) => chip(root, text)))
+  replaceTags(
+    root,
+    entries.map(([text]) => text),
+  )
   dispatchChange(root)
+}
+
+function replaceTags(root, values) {
+  const list = root.querySelector('[data-slot="tag-input-tags"]')
+  list.replaceChildren(...values.map((text) => chip(root, text)))
 }
 
 // A chip from the server's own, rendered once into a <template>, so it reads in the page's language.
