@@ -134,6 +134,10 @@
 
       &[data-keyboard] { --_lc-sheet-safe-bottom: --spacing(0); }
 
+      &[data-keyboard="cover"] textarea:focus {
+        max-block-size: calc(var(--_lc-sheet-editor) - var(--_lc-sheet-keyboard) - --spacing(9));
+      }
+
       /* Anchor a short form at the top while the keyboard moves. Its own
          height can change without losing the edge it stands on. */
       &[data-sheet-lifted] {

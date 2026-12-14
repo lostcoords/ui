@@ -92,7 +92,7 @@ export default class extends LcController {
       this.listen(viewport, "scroll", () => {
         if (!this.keyboard || !this.detent?.large || this.drag || this.exiting) return
         this.pan = viewport.offsetTop
-        this.element.style.setProperty("--_lc-sheet-pan", `${this.pan}px`)
+        this.setLength("pan", this.pan)
       })
     this.holdClose()
     this.shown = false
@@ -151,12 +151,16 @@ export default class extends LcController {
     })
   }
 
+  setLength(name, pixels) {
+    this.element.style.setProperty(`--_lc-sheet-${name}`, pixels == null ? "" : `${pixels}px`)
+  }
+
   // Correct the pan in the same paint. Read the fixed origin, since scrollY
   // also includes any page scroll from before the dialog opened.
   alignTop() {
     if (!this.shown || !this.detent?.large || !(this.pan || window.visualViewport?.offsetTop))
       return
-    this.element.style.setProperty("--_lc-sheet-pan", `${-fixedBox().top}px`)
+    this.setLength("pan", -fixedBox().top)
   }
 
   // Brave reports the final visible height first, then resizes the layout over many
@@ -166,7 +170,6 @@ export default class extends LcController {
     if (!this.isSheet) return this.resetSurface()
     if (this.drag || this.exiting) return
     const sheet = this.element
-    const style = sheet.style
     const was = this.keyboard
     const pan = keyboard ? window.visualViewport.offsetTop : 0
     const width = window.innerWidth
@@ -189,12 +192,11 @@ export default class extends LcController {
     this.covered = full && keyboard ? Math.max(0, this.room - height) : 0
 
     if (keyboard) {
-      const room = full ? this.room : height
-      style.setProperty("--_lc-sheet-room", `${room}px`)
-      if (full) style.setProperty("--_lc-sheet-pan", `${pan}px`)
-      style.setProperty("--_lc-sheet-keyboard", `${this.covered}px`)
+      this.setLength("room", full ? this.room : height)
+      if (full) this.setLength("pan", pan)
+      this.setLength("keyboard", this.covered)
       sheet.dataset.keyboard = full ? "cover" : "lift"
-      if (full) style.touchAction = ""
+      if (full) sheet.style.touchAction = ""
     } else {
       const scroll = was && full ? this.body.scrollTop : 0
       this.clearKeyboard()
@@ -213,7 +215,7 @@ export default class extends LcController {
     const from = sheet.hasAttribute("data-sheet-lifted") ? layoutBottom(sheet) : previous
     this.ride?.cancel()
     sheet.setAttribute("data-sheet-lifted", "")
-    sheet.style.setProperty("--_lc-sheet-floor", `${floor}px`)
+    this.setLength("floor", floor)
     const ride = sheet.animate(
       { translate: [from, floor].map((y) => `0 calc(${y}px - 100%)`) },
       { duration: prefersReducedMotion() ? 0 : KEYBOARD_DURATION, easing: SMOOTH },
@@ -233,14 +235,12 @@ export default class extends LcController {
     this.ride?.cancel()
     this.ride = null
     this.element.removeAttribute("data-sheet-lifted")
-    this.element.style.removeProperty("--_lc-sheet-floor")
+    this.setLength("floor")
   }
 
   clearKeyboard() {
-    const sheet = this.element
-    delete sheet.dataset.keyboard
-    for (const name of ["room", "pan", "keyboard"])
-      sheet.style.removeProperty(`--_lc-sheet-${name}`)
+    delete this.element.dataset.keyboard
+    for (const name of ["room", "pan", "keyboard", "editor"]) this.setLength(name)
   }
 
   // The form scrolls independently of its header on a phone (sheet.css).
@@ -250,10 +250,8 @@ export default class extends LcController {
   }
 
   scrollRoom(pixels) {
-    const sheet = this.element
-    sheet.toggleAttribute("data-scroll-room", pixels > 0)
-    if (pixels > 0) sheet.style.setProperty("--_lc-sheet-tail", `${pixels}px`)
-    else sheet.style.removeProperty("--_lc-sheet-tail")
+    this.element.toggleAttribute("data-scroll-room", pixels > 0)
+    this.setLength("tail", pixels > 0 ? pixels : null)
   }
 
   // Keep just enough scroll range after dismissal. Measure with a full screen of
@@ -319,6 +317,7 @@ export default class extends LcController {
   // and then pan the screen until the field is in that middle, taking the sheet with it. From
   // there the fields before and after it are in sight, and the screen has nowhere to pan.
   handOn({ relatedTarget }) {
+    this.setLength("editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
       return
     if (!relatedTarget.matches(TYPED)) return
@@ -330,14 +329,22 @@ export default class extends LcController {
   // without moving the header or restarting the expansion.
   focused({ target }) {
     const typed = this.isSheet && target.matches?.(TYPED)
-    if (this.composing) {
-      const edit = this.composing
+    const edit = this.composing
+    const tapped = typed && this.detent?.large && (this.pressing || edit?.tap === target)
+    // Chrome may commit on the old field immediately before focus moves.
+    // Fit the new editor before the IME settles or Chrome will centre the
+    // partly covered box, even with a visible caret. Leave the text alone.
+    const editor = tapped && this.keyboard && target.localName === "textarea"
+    if (editor) {
+      const space = this.body.getBoundingClientRect().bottom - target.getBoundingClientRect().top
+      this.setLength("editor", space)
+    }
+    if (edit) {
       if (edit.committed || !typed) return
       if (target === edit.tap && target !== edit.field) edit.next = target
-      if (this.detent?.large) this.preventPan(target)
+      if (!editor && this.detent?.large) this.preventPan(target)
       return
     }
-    const tapped = typed && this.pressing && this.detent?.large
     if (typed && !this.drag && !this.detent?.large) {
       const detents = this.measureDetents()
       const large = detents.find((detent) => detent.large)
@@ -346,7 +353,7 @@ export default class extends LcController {
       }
     }
     this.reveal()
-    if (tapped) this.preventPan(target)
+    if (tapped && !editor) this.preventPan(target)
   }
 
   // Safari can pan the entire page to a tapped field even with preventScroll.

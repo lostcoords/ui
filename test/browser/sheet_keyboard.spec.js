@@ -323,6 +323,18 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
           expect(title.fieldBottom).toBeLessThanOrEqual(title.keyboard - 12)
           expect(up.top).toBeCloseTo(22, 0)
           expect(up.field).toBe("notes-body")
+          // Chrome centres a partly covered editor that would fit on screen.
+          // Give it no reason to pan on either switch, even before scrolling.
+          if (browser === "Android") {
+            const switches = high.filter(
+              (r, i) => r.field === "notes-body" && high[i - 1]?.field === "notes-subject",
+            )
+            expect(switches).toHaveLength(2)
+            for (const row of switches) {
+              expect(row.fieldTop).toBeGreaterThanOrEqual(row.header)
+              expect(row.fieldBottom).toBeLessThanOrEqual(row.keyboard)
+            }
+          }
           return
         }
         expect(rows.find((r) => Math.abs(r.top - start.top) > 1)).toBeUndefined()
@@ -554,6 +566,49 @@ test.describe("a sheet over the on-screen keyboard", () => {
 
   test.describe("real taps", () => {
     test.use({ hasTouch: true })
+    test("a Title conversion ends during the tap into Note @LCUI-107-ime", async ({
+      page,
+      browserName,
+    }) => {
+      const dialog = await open(page, "notes")
+      const title = dialog.locator("#notes-subject")
+      const note = dialog.locator("#notes-body")
+      await title.tap()
+      await raise(page)
+      await settled(page)
+      const before = await box(note)
+      // Android Chrome ended composition 0.9 ms before focusin, in the
+      // same tap. The keyboard then lost its 64px candidate row.
+      if (browserName === "chromium") {
+        const ime = await page.context().newCDPSession(page)
+        await ime.send("Input.imeSetComposition", {
+          text: "じょ",
+          selectionStart: 2,
+          selectionEnd: 2,
+        })
+      } else {
+        await title.fill("じょ")
+        await title.dispatchEvent("compositionstart")
+        await note.evaluate((field) => {
+          const title = document.activeElement
+          const commit = () =>
+            title.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }))
+          field.addEventListener("mousedown", commit, { once: true })
+        })
+      }
+      await note.tap({ position: { x: 50, y: 60 } })
+      await raise(page, { keyboard: KEYBOARD - 64 })
+      await settled(page)
+      await expect(note).toBeFocused()
+      await expect(title).toHaveValue("じょ")
+      expect((await box(dialog)).top).toBe(TOP)
+      const after = await box(note)
+      expect(after.top).toBe(before.top)
+      expect(after.bottom).toBeLessThanOrEqual(SCREEN - KEYBOARD + 64)
+      await lower(page)
+      await expect.poll(() => box(note)).toEqual(before)
+    })
+
     test("a commit returns focus to the tapped field only if the IME took it back @LCUI-94-ime", async ({
       page,
     }) => {
