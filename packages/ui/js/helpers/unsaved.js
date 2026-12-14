@@ -121,7 +121,7 @@ function track(form) {
   const dirty =
     unsaved.get(form) ||
     fields(form).some(changedFrom) ||
-    ownedValues(form).some(({ root }) => changedOwned(root))
+    ownedValues(form).some(({ root, pending }) => pending?.value.trim() || changedOwned(root))
   if (form.matches(DRAFT)) keep(form)
   if (dirty !== form.hasAttribute("data-lc-dirty")) {
     form.toggleAttribute("data-lc-dirty", dirty)
@@ -165,7 +165,10 @@ function ownedValues(form) {
       const index = seen.get(name) ?? 0
       seen.set(name, index + 1)
       if (!ownedKeys.has(root)) ownedKeys.set(root, { name, key: `\u0001${name}\u0000${index}` })
-      return { root, ...ownedKeys.get(root) }
+      // A tag still being typed goes with an explicit Save, but remains text in
+      // a draft and never enters the baseline acknowledged by an autosave.
+      const pending = root.querySelector('[data-slot="tag-input-field"]')
+      return { root, pending, ...ownedKeys.get(root) }
     })
 }
 
@@ -344,8 +347,9 @@ function keep(form) {
         .map((option) => option.value)
     else values[key] = control.value
   }
-  for (const { root, key } of ownedValues(form)) {
+  for (const { root, key, pending } of ownedValues(form)) {
     if (all || changedOwned(root)) values[key] = entriesOf(root)
+    if (pending?.value.trim()) values[`${key}\u0000text`] = pending.value
   }
   try {
     if (Object.keys(values).length) sessionStorage.setItem(draftKey(form), JSON.stringify(values))
@@ -392,7 +396,12 @@ function restore(root) {
     }
     // The component puts its own value back, now or once it starts, and says it changed.
     const components = []
-    for (const { root, name, key } of ownedValues(form)) {
+    for (const { root, name, key, pending } of ownedValues(form)) {
+      const text = values[`${key}\u0000text`]
+      if (pending && text && pending.value !== text) {
+        pending.value = text
+        components.push(name)
+      }
       if (!(key in values) || JSON.stringify(values[key]) === JSON.stringify(entriesOf(root)))
         continue
       restoreDraft(root, values[key])

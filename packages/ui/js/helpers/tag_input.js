@@ -1,3 +1,4 @@
+import { autoSubmitting } from "lostcoords/ui/helpers/auto_submission"
 import { composing } from "lostcoords/ui/helpers/composing"
 import { afterFormReset } from "lostcoords/ui/helpers/form_reset"
 import { dispatchChange, initialOf, takeDrafts } from "lostcoords/ui/helpers/hidden_value"
@@ -76,7 +77,6 @@ function keydown(event) {
     event.preventDefault()
     takeOver(root)
     add(root, [field.value])
-    field.value = ""
   } else if (event.key === "Backspace" && field.value === "") {
     const last = root.querySelector('[data-slot="tag-input-tag"]:last-child')
     if (!last) return
@@ -99,12 +99,10 @@ function typed(event) {
     (!(event instanceof InputEvent) || event.inputType === "insertReplacementText")
   if (picked && field.value.trim()) {
     add(root, [field.value])
-    field.value = ""
   } else if (SEPARATORS.test(field.value)) {
     const parts = field.value.split(SEPARATORS)
     const rest = parts.pop()
-    add(root, parts)
-    field.value = rest.trimStart()
+    add(root, parts, rest.trimStart())
   }
 }
 
@@ -121,7 +119,6 @@ function pasted(event) {
     root,
     `${value.slice(0, selectionStart)}${text}${value.slice(selectionEnd)}`.split(SEPARATORS),
   )
-  field.value = ""
 }
 
 function clicked(event) {
@@ -141,16 +138,16 @@ function clicked(event) {
 }
 
 function submitted(event) {
+  if (autoSubmitting(event.target)) return
   for (const root of event.target.querySelectorAll?.(ROOT) ?? []) {
     const field = root.querySelector(FIELD)
     if (field.disabled || !field.value.trim()) continue
     takeOver(root)
     add(root, [field.value])
-    field.value = ""
   }
 }
 
-function add(root, texts) {
+function add(root, texts, rest = "") {
   const list = root.querySelector('[data-slot="tag-input-tags"]')
   const max = Number(root.dataset.lcTagInputMax) || Number.POSITIVE_INFINITY
   const tags = hiddenInputs(root).map((input) => input.value.toLocaleLowerCase())
@@ -172,7 +169,11 @@ function add(root, texts) {
     }
   }
 
+  // Drafts read the remainder alongside the chips, including after a refused tag.
+  const field = root.querySelector(FIELD)
+  field.value = rest
   if (added.length) dispatchChange(root)
+  else field.dispatchEvent(new InputEvent("input", { bubbles: true }))
   announce(root, [
     added.length && message(root, "added", added.join(", ")),
     repeated.length && message(root, "duplicate", repeated.join(", ")),

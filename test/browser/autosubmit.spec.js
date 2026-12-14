@@ -126,6 +126,53 @@ test.describe("A custom control", () => {
   })
 })
 
+test("a background save leaves a half-typed tag alone, and Save commits it", async ({ page }) => {
+  const save = await server(page, "/lc-test/tags")
+  await page.clock.install()
+  await visit(page, "components/tag_input")
+  await page.locator("#example-0 .lc-tag-input").evaluate((tags) => {
+    const form = document.createElement("form")
+    form.id = "fixture-form"
+    form.method = "post"
+    form.action = "/lc-test/tags"
+    form.dataset.lcAutosubmit = ""
+    form.dataset.lcWarnUnsaved = ""
+    form.append(tags)
+    form.insertAdjacentHTML(
+      "beforeend",
+      '<label><input type="checkbox" name="public">Public</label><button>Save tags</button>',
+    )
+    document.querySelector("main").prepend(form)
+  })
+  await ready(page)
+  const field = form(page).getByRole("combobox", { name: "Tags" })
+  const sent = (index) => new URLSearchParams(save.body(index)).getAll("place[tags][]")
+  await field.fill("New")
+  await page.clock.runFor(500)
+  await expect(field).toHaveValue("New")
+  expect(save.count()).toBe(0)
+  await form(page).getByLabel("Public").check()
+  await expect.poll(save.count).toBe(1)
+  await expect(form(page)).not.toHaveAttribute("aria-busy")
+  expect(sent(0)).toEqual(["Wi-Fi", "Quiet"])
+  await expect(field).toHaveValue("New")
+  await expect(form(page)).toHaveAttribute("data-lc-dirty")
+
+  await field.selectText()
+  await field.press("ArrowRight")
+  await field.pressSequentially(" York")
+  await field.press("Enter")
+  await expect.poll(save.count).toBe(2)
+  await expect(form(page)).not.toHaveAttribute("aria-busy")
+  expect(sent(1)).toEqual(["Wi-Fi", "Quiet", "New York"])
+  await expect(form(page)).not.toHaveAttribute("data-lc-dirty")
+  await field.fill("Garden")
+  await form(page).getByRole("button", { name: "Save tags" }).click()
+  await expect.poll(save.count).toBe(3)
+  expect(sent(2)).toEqual(["Wi-Fi", "Quiet", "New York", "Garden"])
+  await expect(field).toHaveValue("")
+})
+
 test.describe("auto_submit: :connect", () => {
   const html = (path) =>
     `<form id="fixture-form" action="${path}" method="post" data-lc-autosubmit="connect"><input type="hidden" name="note" value="resume"></form>`

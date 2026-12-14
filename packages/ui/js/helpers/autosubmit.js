@@ -1,3 +1,4 @@
+import { requestAutosubmit } from "lostcoords/ui/helpers/auto_submission"
 import { composing } from "lostcoords/ui/helpers/composing"
 import { arrivedBy } from "lostcoords/ui/helpers/features"
 import { host } from "lostcoords/ui/helpers/host"
@@ -85,6 +86,8 @@ function changed(event) {
   if (!form?.hasAttribute(ROOT)) return
 
   editedAt.set(control, ++edits)
+  // The committed tags announce themselves through their hidden fields.
+  if (control.dataset.slot === "tag-input-field") return
   const mode = form.getAttribute(ROOT)
   const typed = control.matches(TYPED) && event.type !== "change"
   if (mode === "connect" || (mode === "change" && typed)) return
@@ -98,7 +101,8 @@ function entered(event) {
   if (event.key !== "Enter" || event.defaultPrevented || composing(event)) return
   const field = event.target
   if (!(field instanceof HTMLInputElement) || !field.matches(TYPED)) return
-  if (field.form?.getAttribute(ROOT) !== "change") return
+  if (field.dataset.slot === "tag-input-field" || field.form?.getAttribute(ROOT) !== "change")
+    return
   event.preventDefault()
   schedule(field.form, 0)
 }
@@ -112,7 +116,7 @@ function submitArrived(root, send) {
   for (const form of root.querySelectorAll(ON_CONNECT)) {
     if (arrived.has(form)) continue
     arrived.add(form)
-    if (send) form.requestSubmit()
+    if (send) requestAutosubmit(form)
   }
 }
 
@@ -132,7 +136,7 @@ function send(form) {
     const current = fields(form)
     if (current.length === sent.length && current.every((value, i) => value === sent[i])) return
   }
-  form.requestSubmit()
+  requestAutosubmit(form)
 }
 
 // A submission that wasn't saved (an error, no answer, or one Turbo dropped) didn't send its
