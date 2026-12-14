@@ -504,37 +504,4 @@ await settled(page)                                                  // every an
 
 Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer. `page.emulateMedia({ reducedMotion: "reduce" })` keeps elements from moving while the test clicks them.
 
-Rails:
-
-## Before a kit release
-
-Rails only
-
-This section is for the kit's maintainers. `bin/host-check` runs the apps that use the kit against a kit checkout. For each app it runs `bundle install`, `bin/lint`, and the unit and integration tests (`bin/test unit` and `bin/test integration`, or `bin/rails test`). With `--browser` it runs the system tests too.
-
-```shell
-bin/host-check                      # ../sagyocafe ../wariwari ../shirabe
-bin/host-check --dry-run            # print what it would run
-bin/host-check --browser shirabe    # with the app's system tests
-bin/host-check ~/apps/other         # a path is an app anywhere
-```
-
-Each command runs with `BUNDLE_GEMFILE` set to a Gemfile in a temporary folder. That Gemfile sets Bundler's `lostcoords_ui_path` to the checkout and evaluates the app's own Gemfile, which takes the kit from that path:
-
-```ruby
-# The app's Gemfile: the kit from a checkout when Bundler's lostcoords_ui_path is set.
-if (ui_path = Bundler.settings[:lostcoords_ui_path]) && !Bundler.settings[:deployment]
-  gem "lostcoords-ui", "~> 0.26.0", path: ui_path
-  lockfile ".bundle/Gemfile.local.lock"
-else
-  gem "lostcoords-ui", "~> 0.26.0"
-end
-```
-
-Nothing is written inside the app. If a step rewrites `Gemfile.lock` or `.bundle/`, the script puts them back. It fails if the app's working copy differs from before the run.
-
-TypeScript:
-
-Before a kit release is Rails only: it runs the kit's Rails apps against a checkout of the kit.
-
 Online: https://ui.lostcoords.com/testing

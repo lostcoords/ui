@@ -191,8 +191,6 @@ class GuidesTest < ActionDispatch::IntegrationTest
     end
     Rails.application.load_tasks unless Rake::Task.task_defined?("lostcoords_ui:check_stylesheet")
     assert Rake::Task.task_defined?("lostcoords_ui:check_stylesheet")
-    assert_includes DocsTesting::HOST_CHECK, "--dry-run"
-    assert_includes File.read(Lostcoords::Ui::Engine.root.join("bin/host-check")), "bin/test integration"
   end
 
   private

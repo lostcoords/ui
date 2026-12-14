@@ -2,7 +2,7 @@
 # Runs every check the CI workflow runs, on a clean working copy at main. When they all pass it
 # pushes main and signs the commit off on GitHub, so CI and the Release workflow skip their own
 # checks for it. A release is then: bump the version, write its contract with
-# `bin/contract-check --write`, run the apps against it with bin/host-check, describe the change,
+# `bin/contract-check --write`, describe the change,
 # bin/ci (which checks that contract while the version has no tag), then
 # `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The docs export in docs/ is a
 # build product: bin/browser-test builds it for the specs, and the Deploy workflow builds it to publish.

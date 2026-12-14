@@ -9,7 +9,6 @@
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
   <%= toc.link "System tests", "#system-tests" %>
   <%= toc.link "Wait for state, not time", "#waits" %>
-  <%= toc.link "Before a kit release", "#host-check", data: { host_panel: :rails } %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -240,20 +239,6 @@
       <%= lc_text size: :small, tone: :muted do %>
         Autosubmit waits 300 ms after the last key and live validation 400 ms. Wait for the request to answer. <code>page.emulateMedia({ reducedMotion: "reduce" })</code> keeps elements from moving while the test clicks them.
       <% end %>
-    <% end %>
-  <% end %>
-
-  <%= render layout: "showcase/host_section", locals: { host: :rails, title: "Before a kit release", id: "host-check", reason: "it runs the kit's Rails apps against a checkout of the kit" } do %>
-    <%= lc_text size: :small, tone: :muted do %>
-      This section is for the kit's maintainers. <code>bin/host-check</code> runs the apps that use the kit against a kit checkout. For each app it runs <code>bundle install</code>, <code>bin/lint</code>, and the unit and integration tests (<code>bin/test unit</code> and <code>bin/test integration</code>, or <code>bin/rails test</code>). With <code>--browser</code> it runs the system tests too.
-    <% end %>
-    <%= render "showcase/source_code", source: DocsTesting::HOST_CHECK, language: :shell, id: "testing-host-check", label: "bin/host-check" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Each command runs with <code>BUNDLE_GEMFILE</code> set to a Gemfile in a temporary folder. That Gemfile sets Bundler's <code>lostcoords_ui_path</code> to the checkout and evaluates the app's own Gemfile, which takes the kit from that path:
-    <% end %>
-    <%= render "showcase/source_code", source: DocsTesting::HOST_GEMFILE, language: :ruby, id: "testing-host-gemfile", label: "The app's Gemfile" %>
-    <%= lc_text size: :small, tone: :muted do %>
-      Nothing is written inside the app. If a step rewrites <code>Gemfile.lock</code> or <code>.bundle/</code>, the script puts them back. It fails if the app's working copy differs from before the run.
     <% end %>
   <% end %>
 <% end %>

@@ -1,3 +1,5 @@
+require "lostcoords/ui/agents"
+
 # The rules page: packages/ui/rules.json, the one source of every word the AGENTS blocks and the README also use.
 module DocsRules
   Rule = Data.define(:id, :title, :text, :guide_title, :guide_path, :rails, :typescript, :checks)

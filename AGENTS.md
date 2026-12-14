@@ -31,7 +31,7 @@ One command per job. Run the narrowest check that proves a change:
   just above it, such as a `max-*` viewport query or a transition of a layout property. Write why,
   not just `exception:`.
 - `bin/build gem|npm` builds what a release publishes (`--output` picks where); `bin/browser-test`
-  runs the browser specs; `bin/contract-check`, `bin/size-budget`, `bin/host-check`, `bin/visual-diff`.
+  runs the browser specs; `bin/contract-check`, `bin/size-budget`, `bin/visual-diff`.
 - `bin/ci` runs every check on a clean working copy at `main`, and on success it **pushes `main`**
   and signs the commit off on GitHub. Run it only when a push is intended. A step that passed on the same
   tree is skipped, so after a failure it reruns only what failed (`FRESH=1` runs every step). Fix a failure with
@@ -114,17 +114,15 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
   `bin/size-budget`, `bin/contract-check` and the Chromium specs for what it changed (another
   engine only for an engine-specific fix). The full `bin/test` and the three-engine browser run
   happen once, at integration, after every workstream is on `main`.
-- A workstream that breaks an app adds its "find X → replace with Y" upgrade lines, with the app
-  hits, to the plan's upgrade section. The CHANGELOG's Upgrade checklist is built from them.
+- A workstream that breaks something adds its "find X → replace with Y" upgrade lines to the plan's
+  upgrade section. The CHANGELOG's Upgrade checklist is built from them.
 
 ## Release
 
 1. Bump `lib/lostcoords/ui/version.rb` and the README's install line.
 2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
-3. `bin/host-check` runs sagyocafe, wariwari and shirabe's lint and tests against this checkout
-   (`--browser` adds their system tests).
-4. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
-5. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
+3. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
+4. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
    pushes the gem, and the npm package when the `NPM_TOKEN` secret is set. It skips a version already
    published, so a release whose npm half waited runs again with `gh workflow run release.yml --ref vX.Y.Z`.
 

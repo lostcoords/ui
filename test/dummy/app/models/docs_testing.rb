@@ -1,4 +1,4 @@
-# The code on the testing guide: the checks the gem ships for an app's own tests, a system-test helper that waits for the kit, and the Gemfile lines bin/host-check reads.
+# The code on the testing guide: the checks the gem ships for an app's own tests, a system-test helper that waits for the kit.
 require "lostcoords/ui/view_check"
 
 module DocsTesting
@@ -131,23 +131,6 @@ module DocsTesting
     assert_selector "turbo-frame#activity[complete]"     # a lazy frame has loaded
     assert_selector "[data-slot=toast]", text: "Saved"   # a toast has arrived
   RUBY
-
-  HOST_GEMFILE = <<~RUBY.strip.freeze
-    # The app's Gemfile: the kit from a checkout when Bundler's lostcoords_ui_path is set.
-    if (ui_path = Bundler.settings[:lostcoords_ui_path]) && !Bundler.settings[:deployment]
-      gem "lostcoords-ui", "~> #{MINOR}", path: ui_path
-      lockfile ".bundle/Gemfile.local.lock"
-    else
-      gem "lostcoords-ui", "~> #{MINOR}"
-    end
-  RUBY
-
-  HOST_CHECK = <<~SH.strip.freeze
-    bin/host-check                      # ../sagyocafe ../wariwari ../shirabe
-    bin/host-check --dry-run            # print what it would run
-    bin/host-check --browser shirabe    # with the app's system tests
-    bin/host-check ~/apps/other         # a path is an app anywhere
-  SH
 
   TS_WORK = <<~TS.strip.freeze
     // e2e/work.spec.ts, for Playwright Test in Chromium

@@ -235,8 +235,7 @@ end
   rules above, the option vocabulary, the Turbo and Stimulus rules, the checks to keep in the test
   suite and an index of every helper's Markdown file. Run it again after each upgrade:
   `assert_lc_agents(root: Rails.root)` (`lostcoords/ui/test/agents_assertions`) fails while the
-  block is missing or from another version. The kit's `bin/host-check` runs sagyocafe, wariwari and
-  shirabe's lint and tests against a kit checkout before each release.
+  block is missing or from another version.
 - The gem bundles its docs as Markdown for the installed version: `doc/components/<slug>.md` for
   each component page and `doc/guides/<slug>.md` for each guide, under
   `$(bundle info --path lostcoords-ui)`.
