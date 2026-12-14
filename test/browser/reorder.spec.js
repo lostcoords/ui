@@ -135,6 +135,30 @@ test.describe("reorder from the keyboard", () => {
     expect(await order(list)).toEqual(["1", "2", "3", "4"])
   })
 
+  test("holding Space keeps the row picked up until the next press", async ({ page }) => {
+    const list = members(page)
+    await handle(list, "Aiko Tanaka").focus()
+    await page.keyboard.down("Space")
+    await page.keyboard.down("Space")
+    await page.keyboard.up("Space")
+    await expect(list).toHaveAttribute("data-holding")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Space")
+    await expect(list).not.toHaveAttribute("data-holding")
+    expect(await order(list)).toEqual(["2", "1", "3", "4"])
+  })
+
+  test("removing the active row leaves one reachable handle", async ({ page }) => {
+    const list = members(page)
+    await handle(list, "Aiko Tanaka").focus()
+    await page.keyboard.press("ArrowDown")
+    await handle(list, "Ben Ortiz").evaluate((button) =>
+      button.closest("[data-slot=reorder-item]").remove(),
+    )
+    await expect(list.locator('[data-slot=reorder-handle][tabindex="0"]')).toHaveCount(1)
+    await expect(handle(list, "Aiko Tanaka")).toHaveAttribute("tabindex", "0")
+  })
+
   test("a move submits the form around the list with submit: true", async ({ page }) => {
     const list = members(page)
     await list.evaluate((root) => {

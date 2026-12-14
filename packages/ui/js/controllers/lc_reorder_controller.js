@@ -51,11 +51,12 @@ export default class extends LcController {
 
   setup() {
     this.keepAttributes(this.handleParts, ["tabindex"])
-    // An item gets data-fixed or loses it as the page's script decides: the Tab stop follows.
+    // A row can be removed, replaced, fixed or made movable while the list is live.
     this.watch = new MutationObserver(() => this.tabStop())
     this.watch.observe(this.element, {
       attributes: true,
       attributeFilter: ["data-fixed"],
+      childList: true,
       subtree: true,
     })
     this.tabStop()
@@ -85,8 +86,11 @@ export default class extends LcController {
 
   tabStop() {
     const handles = this.handles
-    if (handles.length && !handles.some((handle) => handle.getAttribute("tabindex") === "0"))
-      rove(this.handleParts, handles[0])
+    if (this.held && !handles.includes(this.held.handle)) this.release()
+    const current =
+      handles.find((handle) => handle.matches(":focus")) ??
+      handles.find((handle) => handle.tabIndex === 0)
+    rove(this.handleParts, current ?? handles[0])
   }
 
   // ── Keyboard ─────────────────────────────────────────────────────────────
@@ -95,17 +99,19 @@ export default class extends LcController {
     const handle = event.target.closest?.(HANDLE)
     if (!handle || event.target !== handle || this.press || !this.handles.includes(handle)) return
     const held = this.held
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault()
+      if (event.repeat) return
+      if (held) this.drop()
+      else this.pick(handle)
+      return
+    }
     if (!held) {
-      if (event.key === " " || event.key === "Enter") {
-        event.preventDefault()
-        this.pick(handle)
-      } else {
-        const next = navigate(event, this.handles, {
-          orientation: this.across ? "horizontal" : "vertical",
-          wrap: false,
-        })
-        if (next) rove(this.handleParts, next)
-      }
+      const next = navigate(event, this.handles, {
+        orientation: this.across ? "horizontal" : "vertical",
+        wrap: false,
+      })
+      if (next) rove(this.handleParts, next)
       return
     }
 
@@ -117,9 +123,6 @@ export default class extends LcController {
       if (to < 0 || to > last || to === index) return
       this.moveHeld(index, to)
       this.announce(this.moved, held.item)
-    } else if (event.key === " " || event.key === "Enter") {
-      event.preventDefault()
-      this.drop()
     } else if (event.key === "Escape") {
       event.preventDefault()
       event.stopPropagation()
