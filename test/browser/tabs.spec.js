@@ -40,7 +40,7 @@ test.describe("tabs keyboard", () => {
       )
     }, panelFirst)
 
-  test("a stream removing the focused tab selects its successor and keeps one Tab stop", async ({
+  test("a stream removing the focused tab selects its successor and keeps one Tab stop @LCUI-144-remove", async ({
     page,
   }) => {
     const tabs = horizontal(page)
@@ -61,7 +61,7 @@ test.describe("tabs keyboard", () => {
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
   })
 
-  test("a stream skips a disabled successor without stealing focus from elsewhere", async ({
+  test("a stream skips a disabled successor without stealing focus from elsewhere @LCUI-144-disabled", async ({
     page,
   }) => {
     const tabs = horizontal(page)
@@ -79,7 +79,7 @@ test.describe("tabs keyboard", () => {
     await expect(outside).toBeFocused()
   })
 
-  test("removing the panel first updates the address and announces the fallback once", async ({
+  test("removing the panel first updates the address and announces the fallback once @LCUI-144-panel", async ({
     page,
   }) => {
     const tabs = page.locator("#example-1 [data-example-preview] [role=tab]")

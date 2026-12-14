@@ -135,7 +135,9 @@ test.describe("reorder from the keyboard", () => {
     expect(await order(list)).toEqual(["1", "2", "3", "4"])
   })
 
-  test("holding Space keeps the row picked up until the next press", async ({ page }) => {
+  test("holding Space keeps the row picked up until the next press @LCUI-145-hold", async ({
+    page,
+  }) => {
     const list = members(page)
     await handle(list, "Aiko Tanaka").focus()
     await page.keyboard.down("Space")
@@ -148,7 +150,7 @@ test.describe("reorder from the keyboard", () => {
     expect(await order(list)).toEqual(["2", "1", "3", "4"])
   })
 
-  test("removing the active row leaves one reachable handle", async ({ page }) => {
+  test("removing the active row leaves one reachable handle @LCUI-145-remove", async ({ page }) => {
     const list = members(page)
     await handle(list, "Aiko Tanaka").focus()
     await page.keyboard.press("ArrowDown")

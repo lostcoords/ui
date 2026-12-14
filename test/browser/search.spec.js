@@ -252,7 +252,7 @@ test.describe("search", () => {
       }
       const busy = (page) => page.locator("dialog[open] [data-slot=search-panel][aria-busy=true]")
 
-      test("ArrowDown and Enter wait for the current query instead of opening the last result", async ({
+      test("ArrowDown and Enter wait for the current query instead of opening the last result @LCUI-139-keys", async ({
         page,
       }) => {
         const remote = await server(page)
@@ -272,7 +272,9 @@ test.describe("search", () => {
         await expect(field(page)).toBeFocused()
       })
 
-      test("a pointer cannot open a previous answer during the next search", async ({ page }) => {
+      test("a pointer cannot open a previous answer during the next search @LCUI-139-pointer", async ({
+        page,
+      }) => {
         const remote = await server(page)
         await open(page)
         await field(page).fill("field")

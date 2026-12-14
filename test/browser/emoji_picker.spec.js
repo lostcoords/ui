@@ -93,7 +93,7 @@ test.describe("emoji picker focus", () => {
     await expect(trigger(page)).toBeFocused()
   })
 
-  test("choosing an emoji checks the field's hidden radio, names the trigger and says so", async ({
+  test("choosing an emoji checks the field's hidden radio, names the trigger and says so @LCUI-140-emoji", async ({
     page,
   }) => {
     await page.evaluate(() => {

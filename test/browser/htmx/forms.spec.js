@@ -196,7 +196,7 @@ test.describe("unsaved changes", () => {
     await expect(page).toHaveURL(/\/next\.html$/)
   })
 
-  test("a successful request leaves a newer edit dirty", async ({ page }) => {
+  test("a successful request leaves a newer edit dirty @LCUI-138-save", async ({ page }) => {
     let release
     const held = new Promise((resolve) => {
       release = resolve

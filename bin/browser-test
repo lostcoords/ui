@@ -8,6 +8,7 @@
 //   bin/browser-test --project=docs  the docs site's own specs (test/docs/browser)
 //   bin/browser-test --project=htmx  the htmx host's specs (test/browser/htmx), on pages it builds first
 //   RERUN_FAILED=1 bin/browser-test  bin/ci's mode: a test that fails runs once more, alone
+//   bin/browser-test --benchmark     protected interactions in Chromium and htmx, add --all-engines for WebKit and Firefox
 //   bin/browser-test --quick         the pre-integration pass: Chromium, the docs project and htmx, no WebKit or Firefox
 //   bin/browser-test --engines=differing  WebKit and Firefox run only the specs that can differ by engine (ENGINES=differing)
 //
@@ -61,7 +62,8 @@ const EXPORT_HASH = "docs/.inputs-hash"
 const inputsHash = () => {
   const hash = createHash("sha256")
   const walk = (path) => {
-    if (!existsSync(path)) return
+    // A fresh workspace writes these outputs during its first build. Hashing them invalidates the next run.
+    if (path === "test/dummy/app/assets/builds" || !existsSync(path)) return
     if (!statSync(path).isDirectory()) return void hash.update(`${path}\0${readFileSync(path)}\0`)
     for (const entry of readdirSync(path).sort()) if (!EXPORT_SKIPPED.has(entry)) walk(join(path, entry))
   }
@@ -69,7 +71,16 @@ const inputsHash = () => {
   return hash.digest("hex")
 }
 
-const flags = process.argv.slice(2)
+let flags = process.argv.slice(2)
+const benchmark = flags.includes("--benchmark")
+if (benchmark && flags.some((flag) => !["--benchmark", "--all-engines"].includes(flag))) {
+  console.error("Use --benchmark [--all-engines] alone. For one issue, use -g @LCUI-138 instead.")
+  process.exit(1)
+}
+if (benchmark) {
+  flags = flags.includes("--all-engines") ? [] : ["--quick"]
+  flags.push("-g", "@LCUI-")
+}
 const quick = flags.includes("--quick")
 const engines = flags.find((flag) => flag.startsWith("--engines="))?.slice("--engines=".length)
 if (engines) process.env.ENGINES = engines
@@ -129,7 +140,19 @@ if (!withHtmx) process.env.HTMX_NONE = "1"
 const playwright = (more = [], env = {}) =>
   run("npx", ["--no-install", "playwright", "test", ...projects, ...args, ...more], env)
 
-const status = playwright()
+// Only an unfiltered pass can detect missing scenarios. A focused run and a rerun can omit them.
+const complete = benchmark || (args.length === 0 && (quick || (process.env.ENGINES || "all") === "all"))
+const required = quick ? "chromium,htmx" : "chromium,webkit,firefox,htmx"
+const evidence = "test/dummy/tmp/interaction-benchmark.json"
+if (complete) rmSync(evidence, { force: true })
+const status = playwright([], complete ? { LCUI_BENCHMARK: required, ENGINES: "all" } : {})
+// A reporter that failed to load or write its results cannot count as a pass.
+if (complete && !existsSync(evidence)) {
+  console.error(`Missing interaction benchmark report: ${evidence}`)
+  process.exit(1)
+}
+const benchmarkFailed = complete && JSON.parse(readFileSync(evidence, "utf8")).problems.length > 0
+if (benchmarkFailed && status === 0) process.exit(1)
 if (status === 0 || !process.env.RERUN_FAILED) process.exit(status)
 
 // Only a run that finished with failures is rerun: not one that was interrupted, or that failed
@@ -174,6 +197,7 @@ if (flaky.length) {
 }
 
 if (rerun !== 0) process.exit(rerun)
+if (benchmarkFailed) process.exit(1)
 if (flaky.length !== failed.length) {
   console.log(`\nThe rerun passed ${flaky.length} of the ${failed.length} tests that failed.`)
   process.exit(1)

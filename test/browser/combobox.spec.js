@@ -40,7 +40,9 @@ const wrapInForm = (field) =>
   })
 
 test.describe("combobox", () => {
-  test("a native reset button clears the unsaved warning after a choice", async ({ page }) => {
+  test("a native reset button clears the unsaved warning after a choice @LCUI-128-unsaved", async ({
+    page,
+  }) => {
     await visit(page, "components/field")
     const form = page.locator("form[data-lc-warn-unsaved][data-lc-draft]")
     const owner = form.getByRole("combobox", { name: "Owner" })
@@ -74,7 +76,7 @@ test.describe("combobox", () => {
       await expect(payer(page)).toHaveAttribute("aria-expanded", "false")
     })
 
-    test("reset restores the payer the form shows and submits without announcing a change", async ({
+    test("reset restores the payer the form shows and submits without announcing a change @LCUI-128-label", async ({
       page,
     }) => {
       const field = payer(page)
@@ -347,7 +349,7 @@ test.describe("combobox", () => {
       expect(await sent()).toEqual(["2", ""])
     })
 
-    test("reset puts back the original chips even after a draft replaces them", async ({
+    test("reset puts back the original chips even after a draft replaces them @LCUI-128-chips", async ({
       page,
     }) => {
       const field = page.getByRole("combobox", { name: "Split between" })
@@ -403,7 +405,7 @@ test.describe("combobox", () => {
   })
 
   test.describe("with src", () => {
-    test("reset forgets a cafe search and cancels its replacement while the field has focus", async ({
+    test("reset forgets a cafe search and cancels its replacement while the field has focus @LCUI-128-remote", async ({
       page,
     }) => {
       await visit(page, "components/combobox")

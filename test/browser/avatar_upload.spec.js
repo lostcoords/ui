@@ -226,7 +226,7 @@ test.describe("avatar upload", () => {
       })
     const reset = (page, example) => input(page, example).evaluate((field) => field.form.reset())
 
-    test("restores the saved photo and Cancel never brings a discarded file back", async ({
+    test("restores the saved photo and Cancel never brings a discarded file back @LCUI-130-cancel", async ({
       page,
     }) => {
       await wrap(page, 1)
@@ -250,7 +250,9 @@ test.describe("avatar upload", () => {
       expect(await uploaded(page, 1)).toBeNull()
     })
 
-    test("a decode finishing after reset cannot open the crop", async ({ page }) => {
+    test("a decode finishing after reset cannot open the crop @LCUI-130-decode", async ({
+      page,
+    }) => {
       await wrap(page, 0)
       await input(page).setInputFiles(await photo(page))
       await dialog(page).getByRole("button", { name: "Use photo" }).click()
@@ -274,7 +276,9 @@ test.describe("avatar upload", () => {
       expect(await uploaded(page)).toBeNull()
     })
 
-    test("a crop encoding at reset cannot replace a new pick", async ({ page }) => {
+    test("a crop encoding at reset cannot replace a new pick @LCUI-130-encode", async ({
+      page,
+    }) => {
       await wrap(page, 1)
       await input(page, 1).setInputFiles(await photo(page))
       await page.evaluate(() => {

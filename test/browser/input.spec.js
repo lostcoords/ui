@@ -97,7 +97,7 @@ test("A one-time code is centred in even digits", async ({ page }) => {
   await expect(input).toHaveCSS("font-variant-numeric", "tabular-nums")
 })
 
-test("char_count writes the count out of maxlength as the text changes, and describes the field", async ({
+test("char_count writes the count out of maxlength as the text changes, and describes the field @LCUI-129-count", async ({
   page,
 }) => {
   await visit(page, "components/input")

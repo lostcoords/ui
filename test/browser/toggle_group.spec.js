@@ -100,7 +100,9 @@ test.describe("toggle group selection", () => {
       .toBe(true)
   })
 
-  test("a canceled reset keeps the chosen button and its Tab stop", async ({ page }) => {
+  test("a canceled reset keeps the chosen button and its Tab stop @LCUI-140-toggle", async ({
+    page,
+  }) => {
     const group = page.locator("[data-controller~=lc-selection]").first()
     await group.evaluate((group) => {
       const form = document.createElement("form")

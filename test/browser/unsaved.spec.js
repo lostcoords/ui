@@ -234,7 +234,7 @@ const attach = (form) =>
     buffer: Buffer.from("photo"),
   })
 
-test("a late save keeps edits, a replacement file and the draft made while waiting", async ({
+test("a late save keeps edits, a replacement file and the draft made while waiting @LCUI-138-save", async ({
   page,
 }) => {
   await visit(page, "components/field")
@@ -349,7 +349,9 @@ test("A combobox choice and a tag mark the form dirty, and undoing them makes it
   expect(await page.evaluate(() => window.unsaved)).toEqual([true, false, true, false, true, false])
 })
 
-test("an unfinished tag guards the form and returns as editable text", async ({ page }) => {
+test("an unfinished tag guards the form and returns as editable text @LCUI-142-draft", async ({
+  page,
+}) => {
   page.on("dialog", (dialog) => dialog.accept())
   await visit(page, "components/field")
   const form = page.locator(FORM)

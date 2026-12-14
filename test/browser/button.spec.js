@@ -206,7 +206,9 @@ test.describe("buttons", () => {
       }
     })
 
-    test("a select trigger opens the dialog it declares and takes focus back", async ({ page }) => {
+    test("a select trigger opens the dialog it declares and takes focus back @LCUI-147-dialog", async ({
+      page,
+    }) => {
       const trigger = stage(page).locator("[data-slot=select-trigger][aria-haspopup=dialog]")
       await trigger.press("Enter")
       const dialog = page.getByRole("dialog", { name: "Choose currency" })

@@ -23,7 +23,8 @@ One command per job. Run the narrowest check that proves a change:
   per process, not once per test. The interop test also runs against tsf's own
   `Html` when a tsf checkout is beside this one (`../tsf`), and without it still holds the marker.
 - `bin/check-quick` is the pre-integration pass for a workstream (about five minutes): `bin/lint`, the test files the
-  change touched, `bin/size-budget`, `bin/contract-check`, then `bin/browser-test --quick` (Chromium, the docs project
+  change touched, both conformance runners when shared cases or contracts change,
+  `bin/size-budget`, `bin/contract-check`, then `bin/browser-test --quick` (Chromium, the docs project
   and htmx; no WebKit or Firefox). Run it before landing, so integration is not the first time the docs specs run.
   `--no-browser` leaves the browser out.
 - `bin/lint [step]` runs RuboCop, Biome, Stylelint, the house rules (`test/house_rules.rb`) and tsc
@@ -75,8 +76,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
   refusal is a row of `spec/errors.yml` (`content:` when a part raises it), run by both renderers: a new helper test
   that renders HTML or raises ArgumentError is a case or a row, not a Ruby test.
 - Behaviour a browser shows is `interactions:` in a case file (focus, click, hover, press, fill, expect, event, absent;
-  `test/browser/cases.spec.js` runs them under Turbo and htmx, in every engine). A new widget test is an interaction,
-  not a spec of its own; the key and event gates count them.
+  `test/browser/cases.spec.js` runs them under Turbo and htmx, in the configured engines). The key and event gates count these
+  interactions. Use a dedicated spec only when a case cannot express the behavior.
 - `COVERAGE=1 bin/test` prints Ruby (SimpleCov) and bun coverage; `bin/ci` holds it to `test/coverage_floor.yml`: raise
   the floor with the number. `bin/mutation` (Stryker, once per release) lists what the cases don't catch: a survivor
   is a missing case.
@@ -86,6 +87,32 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
   in every engine; narrow one only with the reason written in the spec.
 - Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
   a browser; `test/unit` holds the plain JavaScript.
+
+## Regression checks
+
+- Start a bug fix with a failing case against the old behavior. Keep the smallest deterministic
+  check that reproduces it. Record the failing observation and the passing command in the LCUI issue.
+  If a device is essential, record its browser and the gap the automated check cannot reproduce.
+- Exercise the interruption most likely to break the changed behavior. For example, edit while a
+  save is pending, cancel a reset, replace the focused row or switch fields during composition.
+  Check what the person sees, where focus lands and what the form submits when relevant. Hold and
+  release a request or await observable state instead of sleeping. Include a normal path as a control.
+- Prefer shared case interactions for both hosts. Keep races, viewport replay and platform behavior
+  in the owning browser spec. For phone sheets, preserve B1–B9 with reduced viewport and event
+  sequences in `test/browser/sheet_keyboard_traces.json`. Keep personal recordings out of the repo.
+  Use a real device when behavior depends on the native keyboard or compositor.
+- Protect a high-risk regression by appending a stable `@LCUI-<number>-<scenario>` tag to its test
+  title or interaction name. Add the same tag to `test/interaction_benchmark.json` under `kit` for
+  the three engines, `htmx` for that host, or both for a shared case. Keep one tag per scenario per
+  project. When a behavior changes intentionally, explain what replaces its check in the issue.
+- `bin/browser-test --benchmark` runs the protected checks in Chromium and htmx. Add
+  `--all-engines` for WebKit and Firefox. For one issue use `bin/browser-test --quick -g @LCUI-138`.
+  Unfiltered quick and full browser runs verify the same register in place, with results in
+  `test/dummy/tmp/interaction-benchmark.json`. A missing, repeated, skipped or expected-failing
+  scenario fails the check. Filtered runs only prove the selected cases.
+- During a component audit, track the component, scenario, host, browser and evidence in LCUI.
+  Separate page scans from exercised interactions. Prioritize uncovered behavior and mutation
+  survivors. A passing baseline alone says nothing about untested sequences.
 
 ## The kit's examples
 

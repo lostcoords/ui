@@ -56,7 +56,9 @@ test.describe("file drop", () => {
     await expect(input(page)).toHaveJSProperty("files.length", 2)
   })
 
-  test("reset discards files and errors unless the form cancels it", async ({ page }) => {
+  test("reset discards files and errors unless the form cancels it @LCUI-127-reset", async ({
+    page,
+  }) => {
     await wrapInForm(page)
     const error = zone(page).locator("[data-slot=file-drop-error]")
     await input(page).setInputFiles([bytes("first.gif", 10), bytes("big.gif", 6 * 1024 * 1024)])
@@ -74,7 +76,9 @@ test.describe("file drop", () => {
     expect(await submitted(page)).toEqual(["second.gif"])
   })
 
-  test("a reset discards both a pending resize and the pick behind it", async ({ page }) => {
+  test("a reset discards both a pending resize and the pick behind it @LCUI-127-resize", async ({
+    page,
+  }) => {
     await wrapInForm(page)
     await page.evaluate(() => {
       // Failed decoding keeps the original file. Hold it until the next batch is ready.

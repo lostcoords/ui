@@ -248,7 +248,9 @@ test.describe("copy button feedback", () => {
     await expect(field).toBeHidden()
   })
 
-  test("a late refusal offers the fallback without taking focus back", async ({ page }) => {
+  test("a late refusal offers the fallback without taking focus back @LCUI-146-focus", async ({
+    page,
+  }) => {
     const { root, button } = await pressPending(page)
     await tab(page)
     await expect(button).not.toBeFocused()

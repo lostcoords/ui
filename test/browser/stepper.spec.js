@@ -153,7 +153,7 @@ test.describe("form steps that skip and echo", () => {
     await visit(page, "components/stepper")
   })
 
-  test("reset at confirmation restores delivery and requires an address again", async ({
+  test("reset at confirmation restores delivery and requires an address again @LCUI-141-review", async ({
     page,
   }) => {
     await order(page).getByLabel("Pick up at the cafe").check()
@@ -328,7 +328,9 @@ test.describe("form steps that hold Next", () => {
     await expect(placeStep(page, 1)).not.toHaveAttribute("data-current")
   })
 
-  test("reset restores a skipped fieldset and holds Next for a new choice", async ({ page }) => {
+  test("reset restores a skipped fieldset and holds Next for a new choice @LCUI-141-branch", async ({
+    page,
+  }) => {
     await place(page).getByLabel("It is already listed").check()
     await next(page, 1).click()
     const kind = place(page).locator("fieldset[data-lc-skip-if]")

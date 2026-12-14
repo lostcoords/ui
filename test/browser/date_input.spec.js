@@ -55,7 +55,7 @@ test.describe("date inputs", () => {
     )
   })
 
-  test("a native reset button restores the localized date after the field resets", async ({
+  test("a native reset button restores the localized date after the field resets @LCUI-129-date", async ({
     page,
   }) => {
     const date = page.getByLabel("予約日")

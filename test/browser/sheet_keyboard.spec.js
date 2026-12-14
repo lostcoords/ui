@@ -192,7 +192,8 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
       const [check] = scenario.split(" ")
       const title =
         scenario === "B3 submit" ? "Save slides out with the keyboard up" : checks[check]
-      test(`${scenario} ${title}`, async ({ page }) => {
+      const tag = `@LCUI-94-${browser}-${scenario.replaceAll(" ", "-")}`
+      test(`${scenario} ${title} ${tag}`, async ({ page }) => {
         const id =
           check === "snap"
             ? "results"
@@ -400,7 +401,9 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
 
 // Stress the hand-off independently of the recorded phone. The browser starts
 // resizing late, backs up one frame, then stops partway through the keyboard rise.
-test("a delayed or partial layout resize never pulls the form down again", async ({ page }) => {
+test("a delayed or partial layout resize never pulls the form down again @LCUI-94-resize", async ({
+  page,
+}) => {
   const sheet = await openPhone(page, "short-form", 720, 360)
   const rows = await sheet.evaluate(replay, {
     browser: "Brave",
@@ -461,7 +464,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
     await visit(page, "fixtures/sheets")
   })
 
-  test("returning to half height after typing stops at half height on the first pass", async ({
+  test("returning to half height after typing stops at half height on the first pass @LCUI-94-return", async ({
     page,
   }) => {
     const sheet = await open(page, "notes")
@@ -495,7 +498,9 @@ test.describe("a sheet over the on-screen keyboard", () => {
     expect(await box(sheet)).toEqual(half)
   })
 
-  test("a second grabber tap reverses the slide from the current position", async ({ page }) => {
+  test("a second grabber tap reverses the slide from the current position @LCUI-94-reverse", async ({
+    page,
+  }) => {
     const sheet = await open(page, "notes")
     const half = await box(sheet)
     const turn = await sheet.evaluate(async (dialog) => {
@@ -522,7 +527,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
     )
   })
 
-  test("the keyboard covers a full sheet's footer and leaves its header usable", async ({
+  test("the keyboard covers a full sheet's footer and leaves its header usable @LCUI-94-footer", async ({
     page,
   }) => {
     const dialog = await open(page, "long-form")
@@ -543,7 +548,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
 
   test.describe("real taps", () => {
     test.use({ hasTouch: true })
-    test("a commit returns focus to the tapped field only if the IME took it back", async ({
+    test("a commit returns focus to the tapped field only if the IME took it back @LCUI-94-ime", async ({
       page,
     }) => {
       const dialog = await open(page, "long-form")
@@ -570,7 +575,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
       }
     })
 
-    test("composition in a scrolled form does not pull the body back to the top", async ({
+    test("composition in a scrolled form does not pull the body back to the top @LCUI-94-composition", async ({
       page,
     }) => {
       const dialog = await open(page, "long-form")
@@ -651,7 +656,9 @@ test.describe("a sheet over the on-screen keyboard", () => {
     await expect(dialog).toHaveJSProperty("open", false)
   })
 
-  test("Save submits the form from the header with the keyboard up", async ({ page }) => {
+  test("Save submits the form from the header with the keyboard up @LCUI-94-submit", async ({
+    page,
+  }) => {
     const dialog = await open(page, "long-form")
     await dialog.getByLabel("Phone").fill("123")
     await raise(page)
@@ -692,7 +699,7 @@ test.describe("a sheet over the on-screen keyboard", () => {
       await expect.poll(() => top(page)).toBe(SCREEN / 2)
     })
 
-    test("a field in its body opens it fully and is scrolled clear of the keyboard", async ({
+    test("a field in its body opens it fully and is scrolled clear of the keyboard @LCUI-94-snap-field", async ({
       page,
     }) => {
       const field = sheet(page).getByLabel("Suggest a café")

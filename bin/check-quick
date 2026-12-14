@@ -6,7 +6,7 @@
 #                               (bin/browser-test --quick: Chromium, the docs project and htmx)
 #   bin/check-quick --no-browser  without the browser specs
 #
-# The tests it touched are the *_test.rb, bun and node test files the working copy changed (jj diff against its parent);
+# Run changed tests and both renderers for changes to their shared cases and component contracts.
 # PORT and WORKERS go on to the browser run, so parallel workspaces give each their own. It never pushes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,9 +15,20 @@ step() { echo; echo "== $1 =="; shift; "$@"; }
 
 step "Lint" bin/lint
 
-changed=$(jj diff -r @ --name-only 2>/dev/null || true)
+changed=$(jj diff -r @ --name-only)
 tests=()
+# A case or a refusal is a test even when no runner changed. Queue each suite only once.
+if grep -Eq '^spec/(cases/|components/|errors\.yml$|untested\.yml$)' <<< "$changed"; then
+  tests+=(test/conformance_test.rb packages/ui/jsx/conformance.test.ts)
+fi
+if grep -q '^spec/components/' <<< "$changed"; then
+  tests+=(test/spec_test.rb test/generated_test.rb)
+fi
+if grep -qx 'spec/cases/normalize.yml' <<< "$changed"; then
+  tests+=(packages/ui/jsx/normalize.test.ts)
+fi
 while IFS= read -r file; do
+  [[ " ${tests[*]} " == *" $file "* ]] && continue
   case "$file" in
     test/*_test.rb | test/*/*_test.rb) [[ -f "$file" ]] && tests+=("$file") ;;
     packages/ui/*.test.ts | packages/ui/*.test.tsx) [[ -f "$file" ]] && tests+=("$file") ;;

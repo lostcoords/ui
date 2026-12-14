@@ -28,7 +28,9 @@ test.describe("a tag input", () => {
     expect(await submitted(page)).toEqual(["Wi-Fi", "Quiet"])
   })
 
-  test("native reset restores the original chips and submitted values", async ({ page }) => {
+  test("native reset restores the original chips and submitted values @LCUI-140-tags", async ({
+    page,
+  }) => {
     await field(page).press("Backspace")
     await field(page).fill("Garden")
     await field(page).press("Enter")

@@ -96,7 +96,7 @@ test.describe("row selection", () => {
     await expect(all(page)).toBeChecked()
   })
 
-  test("the header follows filters and disabled rows without losing selected values", async ({
+  test("the header follows filters and disabled rows without losing selected values @LCUI-143-filter", async ({
     page,
   }) => {
     await box(page, 0).check()
@@ -136,7 +136,7 @@ test.describe("row selection", () => {
     await expect(status(page)).toHaveText("2 selected")
   })
 
-  test("a range follows its anchor by value after replacement, until that value leaves", async ({
+  test("a range follows its anchor by value after replacement, until that value leaves @LCUI-143-replace", async ({
     page,
   }) => {
     await box(page, 0).check()
@@ -174,7 +174,9 @@ test.describe("row selection", () => {
     expect(await selected(page)).toEqual([1, 2, 3, 4])
   })
 
-  test("leaving before Space comes up cancels a pending range", async ({ page }) => {
+  test("leaving before Space comes up cancels a pending range @LCUI-143-interrupt", async ({
+    page,
+  }) => {
     await box(page, 0).check()
     await box(page, 3).focus()
     await page.keyboard.down("Shift")

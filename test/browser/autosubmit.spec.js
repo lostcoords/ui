@@ -126,7 +126,9 @@ test.describe("A custom control", () => {
   })
 })
 
-test("a background save leaves a half-typed tag alone, and Save commits it", async ({ page }) => {
+test("a background save leaves a half-typed tag alone, and Save commits it @LCUI-142-autosubmit", async ({
+  page,
+}) => {
   const save = await server(page, "/lc-test/tags")
   await page.clock.install()
   await visit(page, "components/tag_input")

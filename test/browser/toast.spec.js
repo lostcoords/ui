@@ -619,7 +619,9 @@ test.describe("a stacked toast region", () => {
       await expect(toasts(page)).toHaveCount(0)
     })
 
-    test("the first tap fans the deck out and a tap elsewhere folds it", async ({ page }) => {
+    test("the first tap fans the deck out and a tap elsewhere folds it @LCUI-136-outside", async ({
+      page,
+    }) => {
       await toasts(page)
         .nth(2)
         .tap({ position: { x: 20, y: 10 } })

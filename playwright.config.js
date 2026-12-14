@@ -68,7 +68,11 @@ export default defineConfig({
   // loaded machine (load 50, a dozen WebKit tests timing out in one burst) is why they are not tighter.
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
+  reporter: [
+    ...(process.env.CI ? [["github"]] : []),
+    ["list"],
+    ...(process.env.LCUI_BENCHMARK ? [["./test/browser/benchmark.js"]] : []),
+  ],
   use: {
     baseURL,
     viewport: { width: 1440, height: 900 },
