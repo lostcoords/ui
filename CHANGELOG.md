@@ -3,6 +3,22 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.3
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.26.3. No application code changes are required from 0.26.2.
+
+### Changes
+
+- Resetting a file drop clears the list and prevents a pending resize or the next selection from restoring discarded files (LCUI-127).
+- Resetting an avatar upload restores the original preview and discards pending crops (LCUI-130).
+- A form reset restores combobox labels, selected options and submitted values together (LCUI-128).
+- Date descriptions and character counts follow the field when a form resets (LCUI-129).
+- TSX keeps single-quoted SVG attributes on app icons and rejects unregistered names such as `constructor` (LCUI-124).
+- Japanese ruby annotations have room above the text when rendered in Noto Sans CJK JP (LCUI-125).
+- The snap sheet example wraps its actions on narrow screens (LCUI-131).
+
 ## 0.26.2
 
 ### Upgrade
