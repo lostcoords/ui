@@ -13,7 +13,7 @@ test.describe("sheets", () => {
     await page.mouse.up()
   }
 
-  test("phone sheets share a frame and grip, with a button only for multiple heights", async ({
+  test("phone sheets share a frame and grip, with a button only for multiple heights @LCUI-132-gutter", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })

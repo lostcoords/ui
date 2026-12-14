@@ -357,7 +357,9 @@ test.describe("a menu that loads its items as it opens", () => {
     expect(await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80))).toBe(before)
   })
 
-  test("Its skeleton lines stand where items will, on the menu's columns", async ({ page }) => {
+  test("Its skeleton lines stand where items will, on the menu's columns @LCUI-137-insert", async ({
+    page,
+  }) => {
     const release = await hold(page)
     await trigger(page).click()
     await expect(menu(page)).toBeVisible()

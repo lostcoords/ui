@@ -171,7 +171,9 @@ test.describe("avatar upload", () => {
     await expect(slider).toHaveValue("1")
   })
 
-  test("a pointer drag moves the photo, and the wheel zooms it", async ({ page }) => {
+  test("a pointer drag moves the photo, and the wheel zooms it @LCUI-134-wheel", async ({
+    page,
+  }) => {
     await input(page).setInputFiles(await photo(page))
     const image = dialog(page).locator("[data-slot=avatar-upload-image]")
     await expect(stage(page)).toBeFocused()
