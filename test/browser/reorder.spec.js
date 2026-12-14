@@ -30,6 +30,28 @@ test.describe("reorder from the keyboard", () => {
     await visit(page, "components/reorder")
   })
 
+  test("the held track stays in the queue viewport through moves, cancel and drop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 790 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const list = queue(page)
+    const track = handle(list, "So What")
+    await inView(page.locator("#example-1 .overflow-y-auto"))
+    await track.focus()
+    const top = await page.evaluate(() => scrollY)
+    const before = await order(list)
+    for (const key of ["Space", "End", "ArrowUp", "Escape", "Space", "End", "Space"]) {
+      await page.keyboard.press(key)
+      await expect(track).toBeFocused()
+      await expect(track).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => scrollY)).toBe(top)
+      if (key === "Escape") expect(await order(list)).toEqual(before)
+    }
+    expect(await order(list)).toEqual([...before.slice(1), before[0]])
+    await expect(list).not.toHaveAttribute("data-holding")
+  })
+
   test("Space picks a row up, the arrows move it, Space drops it; each step is announced", async ({
     page,
   }) => {

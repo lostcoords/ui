@@ -125,6 +125,7 @@ export default class extends LcController {
       event.preventDefault()
       if (to < 0 || to > last || to === index) return
       this.place(held.item, index, to)
+      handle.scrollIntoView({ block: "nearest", inline: "nearest" })
       this.announce(this.moved, held.item)
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault()
@@ -169,8 +170,9 @@ export default class extends LcController {
   }
 
   cancel() {
-    const { item, from } = this.held
+    const { item, from, handle } = this.held
     this.place(item, this.items.indexOf(item), from)
+    handle.scrollIntoView({ block: "nearest", inline: "nearest" })
     this.release()
     this.announce(this.cancelled, item)
   }
