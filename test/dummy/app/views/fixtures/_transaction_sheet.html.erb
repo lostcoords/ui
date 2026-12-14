@@ -16,7 +16,7 @@
     <% end %>
     <form id="<%= id %>-fields" method="dialog" autocomplete="off" data-trace-body
           class="px-inset <%= wrapped ? 'col-start-1 row-start-2 min-h-0 overflow-y-auto overscroll-none [scrollbar-width:none] scroll-pb-[calc(5rem+env(safe-area-inset-bottom))]' : 'pb-10' %>">
-      <div class="grid min-w-0 gap-inset py-related">
+      <div data-lc-sheet-content class="grid min-w-0 gap-inset py-related">
         <div class="grid justify-items-center gap-related py-related">
           <label for="<%= id %>-amount" class="sr-only">Amount</label>
           <input id="<%= id %>-amount" inputmode="decimal" name="amount" placeholder="0"

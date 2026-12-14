@@ -100,6 +100,9 @@
           scrollbar-width: none;
         }
 
+        /* WebKit would anchor the moving field, undoing the scroll each frame. */
+        & form:has(> [data-lc-sheet-content]) { overflow-anchor: none; }
+
         /* A sticky header paints over the surface, including its top edge. */
         & > [data-slot="sheet-header"],
         & > [data-slot="dialog-content"] > [data-slot="dialog-header"] {

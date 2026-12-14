@@ -14,6 +14,12 @@ cases:
   - part: footer
     props: { class: actions }
     content: Done
+- name: grouped-form
+  props: { id: panel, aria: { label: Panel }, detents: large }
+  content:
+  - part: header
+    content: Panel
+  - '<form><div data-lc-sheet-content><input aria-label="Title" enterkeyhint="done"></div></form>'
 - name: close
   props: { id: panel, aria: { label: Panel } }
   content:

@@ -26,12 +26,14 @@
     <% end %>
 
     <%= render "fixtures/sheet_form", id: "long-form", title: "New member", label: "Long form", detents: :large, submit: "Save" do %>
-      <%= lc_text "Every field scrolls clear of the keyboard.", size: :small, tone: :muted %>
-      <% [ "Name", "Reading", "Email", "Team", "Role", "Phone", "City", "Notes" ].each do |label| %>
-        <%= lc_field label:, id: "long-form-#{label.downcase}" do |field| %>
-          <%= lc_input name: "member[#{label.downcase}]", **field %>
+      <div data-lc-sheet-content class="flex shrink-0 flex-col gap-inset">
+        <%= lc_text "Every field scrolls clear of the keyboard.", size: :small, tone: :muted %>
+        <% [ "Name", "Reading", "Email", "Team", "Role", "Phone", "City", "Notes" ].each do |label| %>
+          <%= lc_field label:, id: "long-form-#{label.downcase}" do |field| %>
+            <%= lc_input name: "member[#{label.downcase}]", enterkeyhint: ("done" if label == "Notes"), **field %>
+          <% end %>
         <% end %>
-      <% end %>
+      </div>
     <% end %>
 
     <%# Taller than its large detent: pushed up from medium, it grows and then scrolls. %>

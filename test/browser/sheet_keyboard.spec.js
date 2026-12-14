@@ -221,6 +221,12 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
           await sheet.locator('[data-slot="sheet-grabber"]').click()
           await settled(page.frame({ name: "phone" }))
         }
+        // Only the Android accessory recording used grouped field motion.
+        // Keep the older runs exercising forms without a content wrapper.
+        if (scenario !== "B2 accessory")
+          await sheet.locator("[data-lc-sheet-content]").evaluateAll((groups) => {
+            for (const group of groups) group.removeAttribute("data-lc-sheet-content")
+          })
         // The original phone B5 runs began on Reading with the form scrolled.
         if (scenario === "B5" && browser !== "Simulator")
           await sheet.locator("form").evaluate((element) => {
@@ -376,6 +382,11 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
             expect(second).toBeGreaterThan(0)
             expect(high[second - 1].scroll).toBeGreaterThan(start.scroll)
             expect(high[second - 1].scroll).toBeLessThan(up.scroll)
+            // The real scroll lands immediately. The group moves continuously
+            // over it, including when the keyboard accessories arrive late.
+            const path = high.map((r) => r.fieldBottom)
+            expect(high[second - 1].fieldBottom).toBeGreaterThan(up.fieldBottom + 10)
+            oneWay(path.map((y) => -y))
             expect(up.field).toBe("long-form-city")
             expect(Math.abs(up.keyboard - up.fieldBottom - 36)).toBeLessThan(1)
           } else expect(up.fieldBottom).toBeLessThanOrEqual(up.keyboard - 36)
@@ -720,6 +731,11 @@ test.describe("a sheet over the on-screen keyboard", () => {
         frames.every((row) => row.header === before.header && row.page === 0 && row.pan === 0),
       ).toBe(true)
       oneWay([before.scroll, ...frames.map((row) => row.scroll)])
+      const movement = frames.filter((r) => r.phase !== "tap" && r.bottom > 0)
+      expect(
+        movement.some((r) => r.bottom > last.bottom + 2 && r.bottom < before.bottom - 2),
+      ).toBeTruthy()
+      expect(movement.every((r, i) => !i || r.bottom <= movement[i - 1].bottom + 1)).toBeTruthy()
       // Same minimal reveal for one resize or many. A monotonic scroll can
       // still overshoot if a smooth scroll accumulates relative deltas.
       expect(Math.abs(last.bottom - (keyboardTop - 36))).toBeLessThanOrEqual(1)
@@ -898,6 +914,26 @@ test.describe("a sheet over the on-screen keyboard", () => {
     const title = dialog.getByLabel("Title")
     await title.fill("日本")
     await title.press("Enter")
+    await expect(dialog).toHaveJSProperty("open", false)
+  })
+
+  test("Done finishes a field without submitting or swallowing IME confirmation @LCUI-157-done", async ({
+    page,
+  }) => {
+    const dialog = await open(page, "long-form")
+    const notes = dialog.getByLabel("Notes", { exact: true })
+    await notes.fill("日本")
+    await raise(page)
+    await expect(dialog).toHaveAttribute("data-keyboard", "cover")
+    for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
+      await notes.dispatchEvent("keydown", { key: "Enter", ...ime })
+      await expect(notes).toBeFocused()
+    }
+    await notes.press("Enter")
+    await expect(notes).not.toBeFocused()
+    await expect(notes).toHaveValue("日本")
+    await expect(dialog).toHaveJSProperty("open", true)
+    await dialog.getByRole("button", { name: "Save" }).press("Enter")
     await expect(dialog).toHaveJSProperty("open", false)
   })
 

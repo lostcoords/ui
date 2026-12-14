@@ -1158,6 +1158,7 @@ export const kit = {
       "data-lc-search-shortcut",
       "data-lc-search-src",
       "data-lc-selected",
+      "data-lc-sheet-content",
       "data-lc-sheet-detents",
       "data-lc-sheet-keep-in-frame",
       "data-lc-sheet-no-drag",

@@ -23,6 +23,7 @@ variables:
 - "--lc-sheet-padding-block-end"
 - "--lc-sheet-radius"
 attributes:
+- data-lc-sheet-content
 - data-lc-sheet-detents
 - data-lc-sheet-keep-in-frame
 - data-lc-sheet-no-drag
@@ -73,7 +74,10 @@ options:
     and choices. Focusing a text field in a half sheet expands it to full height.
     Put actions needed while typing in the header. The keyboard can cover the footer.
     A heading between two buttons centres the title and aligns the actions with the
-    content inset. A form directly after the header scrolls independently. If Chrome
+    content inset. A form directly after the header scrolls independently. For a smoother
+    reveal, put data-lc-sheet-content on a plain wrapper around all the fields directly
+    inside the form. Leave the wrapper free of transforms. Set enterkeyhint=done on
+    a single-line input to dismiss the phone keyboard without submitting. If Chrome
     on Android pans the sheet when the keyboard opens, add interactive-widget=resizes-content
     to the existing viewport meta tag. This resizes the whole page, so check other
     fixed controls too.'

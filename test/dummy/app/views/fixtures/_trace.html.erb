@@ -94,6 +94,7 @@
     ["W1", "expense-footer", "Expense · sticky Save", expenseGuide],
     ["B1", "long-form", "Name", "Tap Name and type a few letters."],
     ["B2", "long-form", "Phone", "Tap Phone first and type a few digits."],
+    ["B2-notes", "long-form", "Notes · Done", "Tap Notes first. Type 20 and press Done. Check the sheet stays open, then tap Save."],
     ["B3", "notes", "Half to full", "Tap Title, type, then tap Note and type again."],
     ["B4", "short-form", "Short form", "Tap Project name and type a few letters."],
     ["B5", "long-form", "Arrows", "Tap Name. Use ↓ to reach Notes, then ↑ back to Name."],
@@ -131,7 +132,7 @@
   const instruct = () => {
     panel.querySelector("#trace-build").textContent = kit?.slice(0, 8) || controller().match(/-([0-9a-f]+)\.js$/)?.[1] || "local"
     const [id, , , instruction] = scenario()
-    guide.textContent = id === "snap" || id.startsWith("B3-") || id.startsWith("W")
+    guide.textContent = id === "snap" || id === "B2-notes" || id.startsWith("B3-") || id.startsWith("W")
       ? instruction
       : instruction + " Dismiss the keyboard, then close the sheet."
   }
@@ -175,6 +176,7 @@
         footer: box(sheet.querySelector('[data-slot$="-footer"]')),
         snap: sheet.dataset.snap,
         scrollTop: round((body || sheet).scrollTop),
+        contentTop: box(body?.querySelector(":scope > [data-lc-sheet-content]"))?.top,
         outerScroll: round(sheet.scrollTop),
         body: box(body),
         scrollLimit: body && round(body.scrollHeight - body.clientHeight),
