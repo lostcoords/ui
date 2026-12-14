@@ -88,9 +88,9 @@
   const results = document.getElementById("results")
   const expenseGuide = "Tap Amount, type 1200, then tap Description. Scroll to Hana and enter a share. Tap Notes, then Save while typing. If hidden, dismiss the keyboard first."
   const scenarios = [
-    ["W2-first", "expense-split", "Split · first tap", "Open Split. With the keyboard closed, tap Kai’s amount first. Wait a second, type 75, then Save."],
+    ["W2-first", "expense-split", "Split · first tap", "Open Split. With the keyboard closed, tap Aki’s amount first. Wait two seconds, then Save."],
     ["W2-switch", "expense-split", "Split · switch", "Open Split. Tap Aki, type 20 and keep the keyboard up. Scroll just enough to see Mina. Tap Mina, wait a second, then Save."],
-    ["W2", "expense-header", "Expense · simple header", expenseGuide],
+    ["W2", "expense-header", "Expense · simple header", "With the keyboard closed, tap Aki’s amount first. Wait two seconds, then Save."],
     ["W1", "expense-footer", "Expense · sticky Save", expenseGuide],
     ["B1", "long-form", "Name", "Tap Name and type a few letters."],
     ["B2", "long-form", "Phone", "Tap Phone first and type a few digits."],
@@ -122,7 +122,7 @@
     : import.meta.resolve("controllers/lc_sheet_controller")
   // Reload the import map. The preview reports its own revision after each build.
   panel.querySelector("#trace-latest").addEventListener("click", () => {
-    history.replaceState(history.state, "", location.pathname + "#" + select.value)
+    history.replaceState(history.state, "", location.pathname + location.search + "#" + select.value)
     location.reload()
   })
   <% revision = Rails.root.join("tmp/sheet-revision") %>
@@ -165,6 +165,7 @@
       t: now(),
       viewport: viewport(),
       innerHeight: window.innerHeight,
+      layoutHeight: document.documentElement.clientHeight,
       scrollY: round(window.scrollY),
       sheet: sheet && {
         id: sheet.id,
@@ -210,7 +211,7 @@
   // A frame can contain several resizes. Keep the geometry at dispatch as
   // well as the uninterrupted animation frames through the end of scrolling.
   window.visualViewport?.addEventListener("resize", () => {
-    if (recording && scenario()[1] === "expense-split") events.push({ type: "viewport-resize", ...snapshot() })
+    if (recording && scenario()[1].startsWith("expense-")) events.push({ type: "viewport-resize", ...snapshot() })
     else record("viewport-resize")
   })
   window.visualViewport?.addEventListener("scroll", () => record("viewport-scroll"))
@@ -302,6 +303,7 @@
     const trace = {
       label,
       fixture: kit,
+      viewportMeta: document.querySelector('meta[name="viewport"]').content,
       reveal: import.meta.resolve("lostcoords/ui/helpers/field_reveal"),
       browser,
       feedback: result || null,

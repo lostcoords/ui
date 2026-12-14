@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="darkreader-lock">
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <% resize_content = Rails.env.development? && params[:page] == "sheets" && params[:resize] != "visual" %>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover<%= ",interactive-widget=resizes-content" if resize_content %>">
     <meta name="robots" content="noindex">
     <title>Fixture · lostcoords-ui</title>
     <%= showcase_favicon_tag %>
