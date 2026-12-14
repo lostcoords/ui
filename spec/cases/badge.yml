@@ -71,3 +71,23 @@ cases:
     tone: destructive
 - name: text-content
   args: [Sample]
+- name: inline-icon
+  args: [reviews]
+  props:
+    inline: true
+    icon: star
+    tone: primary
+- name: inline-square
+  args: [beta]
+  props:
+    inline: true
+    shape: square
+- name: inline-app-icon
+  args: [TypeScript]
+  props:
+    inline: true
+    icon: typescript
+- name: icon-without-a-micro-drawing
+  content: <strong>More</strong>
+  props:
+    icon: plus-small

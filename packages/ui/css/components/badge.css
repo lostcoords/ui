@@ -29,11 +29,31 @@
     }
 
     & svg { flex-shrink: 0; }
+
+    & > .lc-icon {
+      inline-size: 1em;
+      block-size: 1em;
+    }
   }
 
   .lc-badge--round {
     padding-inline: calc(var(--spacing) * 2.25);
     border-radius: --theme(--radius-pill inline);
+  }
+
+  /* Keep the badge inside a line of body text. A leading icon has its own inset. */
+  .lc-badge--inline {
+    gap: 0.26em;
+    padding: 0.105em 0.56em 0.125em;
+    font-family: inherit;
+    font-size: 0.835em;
+    font-weight: 550;
+    line-height: 1.08;
+    vertical-align: middle;
+    position: relative;
+    inset-block-start: -0.055em;
+
+    &:has(> .lc-icon:first-child) { padding-inline-start: 0.46em; }
   }
 
   /* The soft fills are mixed from the tone and the page (theme.css), so they follow a scoped tone. */

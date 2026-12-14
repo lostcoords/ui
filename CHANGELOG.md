@@ -13,6 +13,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Badges can include an icon and scale with surrounding text in a sentence (LCUI-122).
 - Remote comboboxes stop accepting results from the previous query as soon as you edit the field (LCUI-110).
 - After a filter finds no matches, the first arrow press highlights the selected option again (LCUI-113).
 - Editing or dismissing a pending search cancels the earlier Enter press (LCUI-111).

@@ -145,8 +145,12 @@ export type LcBadgeProps = ElementAttributes<"span"> & {
   children?: Child
   /** Its colour role */
   tone?: "default" | "primary" | "success" | "warning" | "destructive"
-  /** Its corners: square keeps the kit's small radius, round is a pill */
-  shape?: "square" | "round"
+  /** Square by default, round in running text unless you choose square */
+  shape?: "square" | "round" | null
+  /** Scales the badge to the surrounding text in a sentence */
+  inline?: boolean
+  /** A decorative Heroicon or app icon before the label */
+  icon?: string
 }
 
 /** The props of LcBreadcrumb. */

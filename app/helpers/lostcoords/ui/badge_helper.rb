@@ -9,7 +9,12 @@ module Lostcoords::Ui
     # a label.
     def lc_badge(content = nil, **options, &block)
       Badge.parse(options) => [ look, attributes ]
+      look[:shape] ||= :round if look[:inline]
       body = block ? capture(&block) : tag.span(content, data: { slot: "badge-label" })
+      if (icon = look[:icon])
+        variant = Icons.catalog.fetch("micro").key?(icon.to_s) ? :micro : :mini
+        body = safe_join([ lc_icon(icon, variant: variant, aria: { hidden: true }), body ])
+      end
       lc_element(Badge, look, attributes, body)
     end
   end

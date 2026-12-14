@@ -4,6 +4,7 @@ needs: markup
 classes:
 - lc-badge
 - lc-badge--destructive
+- lc-badge--inline
 - lc-badge--primary
 - lc-badge--round
 - lc-badge--success
@@ -24,6 +25,7 @@ modifiers:
 - option: tone
 - option: shape
   omit: square
+- option: inline
 arguments:
 - name: content
   doc: Its text, which truncates; or pass a block
@@ -37,10 +39,17 @@ options:
   - warning
   - destructive
 - name: shape
-  doc: 'Its corners: square keeps the kit''s small radius, round is a pill'
+  doc: Square by default, round in running text unless you choose square
   values:
   - square
   - round
+  default:
+- name: inline
+  doc: Scales the badge to the surrounding text in a sentence
+  flag: true
+- name: icon
+  doc: A decorative Heroicon or app icon before the label
+  type: string
 removed:
 - name: shape
   value: rounded

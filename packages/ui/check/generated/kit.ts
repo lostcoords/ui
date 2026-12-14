@@ -31,6 +31,7 @@ export const kit = {
       "lc-avatar-upload",
       "lc-badge",
       "lc-badge--destructive",
+      "lc-badge--inline",
       "lc-badge--primary",
       "lc-badge--round",
       "lc-badge--success",
@@ -1336,6 +1337,7 @@ export const kit = {
     "lc-avatar-upload",
     "lc-badge",
     "lc-badge--destructive",
+    "lc-badge--inline",
     "lc-badge--primary",
     "lc-badge--round",
     "lc-badge--success",
@@ -1857,6 +1859,7 @@ export const kit = {
       "classes": [
         "lc-badge",
         "lc-badge--destructive",
+        "lc-badge--inline",
         "lc-badge--primary",
         "lc-badge--round",
         "lc-badge--success",

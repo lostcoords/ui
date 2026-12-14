@@ -100,3 +100,72 @@ test.describe("heading anchors", () => {
       .toBe("1")
   })
 })
+
+test("inline badges scale with the sentence without moving adjacent lines", async ({ page }) => {
+  await visit(page, "components/badge")
+  const badges = page.locator("#main .lc-badge--inline")
+  for (const label of ["reviews", "ベータ版"]) {
+    const measurements = await badges
+      .filter({ hasText: label })
+      .first()
+      .evaluate(async (badge) => {
+        await document.fonts.ready
+        const line = badge.parentElement.cloneNode(false)
+        const copy = badge.cloneNode(true)
+        line.append("Aa", copy, ".")
+        document.body.append(line)
+        const results = [14, 21, 34].map((size) => {
+          line.style.cssText = `width: max-content; font-size: ${size}px; line-height: 1.5`
+          copy.hidden = true
+          const plain = line.getBoundingClientRect().height
+          copy.hidden = false
+          const height = line.getBoundingClientRect().height
+          const icon = copy.querySelector("svg").getBoundingClientRect()
+          const text = copy.querySelector("[data-slot=badge-label]").getBoundingClientRect()
+          return {
+            delta: height - plain,
+            scale: icon.width / size,
+            offset: Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2),
+          }
+        })
+        line.remove()
+        return results
+      })
+    for (const { delta, scale, offset } of measurements) {
+      expect(Math.abs(delta), label).toBeLessThanOrEqual(1)
+      expect(scale, label).toBeGreaterThan(0.75)
+      expect(scale, label).toBeLessThan(1)
+      expect(offset, label).toBeLessThanOrEqual(1)
+    }
+  }
+})
+
+test("a narrow inline badge keeps the icon and truncates the label in either direction", async ({
+  page,
+}) => {
+  await visit(page, "components/badge")
+  const results = await page
+    .locator("#main .lc-badge--inline")
+    .first()
+    .evaluate((badge) => {
+      const icon = badge.querySelector("svg")
+      const text = badge.querySelector("[data-slot=badge-label]")
+      const width = icon.getBoundingClientRect().width
+      badge.style.maxInlineSize = "5em"
+      text.textContent = "A very long label"
+      return ["ltr", "rtl"].map((dir) => {
+        badge.dir = dir
+        const first = icon.getBoundingClientRect()
+        const last = text.getBoundingClientRect()
+        return {
+          leading: dir === "ltr" ? first.right <= last.left : first.left >= last.right,
+          intact: first.width === width,
+          truncated:
+            text.scrollWidth > text.clientWidth &&
+            getComputedStyle(text).textOverflow === "ellipsis",
+        }
+      })
+    })
+  for (const result of results)
+    expect(result).toEqual({ leading: true, intact: true, truncated: true })
+})

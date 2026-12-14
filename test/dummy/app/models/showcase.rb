@@ -45,6 +45,8 @@ module Showcase
       case specimen
       when :button_custom_icon
         'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
+      when :badge_inline
+        "Inline badges scale with the text around them. Keep the meaning in the label. The icon is decorative. Use a link or button for an action."
       when :icon_badge_own
         'Put an SVG file in app/assets/icons and use its name where an icon name goes: rubyonrails.svg is "rubyonrails". It draws in the text colour. An icon of yours replaces a Heroicon of the same name. In TypeScript, import each file with { type: "text" } and pass them to registerIcons once.'
       when :form_validate
@@ -118,7 +120,8 @@ module Showcase
       ]),
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),
-        Example.new(:badge_status, "Pill status", :panel)
+        Example.new(:badge_status, "Pill status", :panel),
+        Example.new(:badge_inline, "In a sentence", :panel)
       ]),
       Section.new(:toggle, "Toggle", "Pressed controls, filter links and radio choices.", [
         Example.new(:toggle, "Filters", :panel),
