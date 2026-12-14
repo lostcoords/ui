@@ -15,18 +15,17 @@ class WorkflowsTest < ActiveSupport::TestCase
     end
   end
 
-  # GitHub rejects the `secrets` context in a step's `if`, so the release maps NPM_TOKEN into the
-  # job's env and the npm steps test that: with no token they are skipped, and a tag still
-  # releases the gem.
-  test "release.yml publishes to npm only when NPM_TOKEN is set, and never reads secrets in an if" do
-    release = YAML.load_file(File.expand_path("../.github/workflows/release.yml", __dir__))
+  # Both registries take the job's OIDC token (trusted publishing), so the release reads no secret.
+  test "release.yml publishes the gem and the npm package with no stored secret" do
+    source = File.read(File.expand_path("../.github/workflows/release.yml", __dir__))
+    release = YAML.load(source)
     job = release.dig("jobs", "publish")
-    assert_equal "${{ secrets.NPM_TOKEN }}", job.dig("env", "NPM_TOKEN")
+    assert_not_includes source, "secrets."
+    assert_equal "write", job.dig("permissions", "id-token")
     steps = job.fetch("steps")
-    assert_empty steps.select { it["if"].to_s.include?("secrets.") }
     publish = steps.select { it["run"].to_s.include?("npm publish") }
     assert_equal 1, publish.size
-    assert_equal "env.NPM_TOKEN != ''", publish.first["if"]
+    assert_includes publish.first["run"], "--provenance"
     assert_operator steps.index { it["run"] == "npm ci" }, :<, steps.index { it["run"].to_s.include?("bin/build npm") }
     assert_operator steps.index { it["run"].to_s.include?("bin/build npm") }, :<, steps.index { it["run"].to_s.include?("gem push") }
   end

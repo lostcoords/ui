@@ -123,7 +123,7 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
 3. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
 4. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
-   pushes the gem, and the npm package when the `NPM_TOKEN` secret is set. It skips a version already
-   published, so a release whose npm half waited runs again with `gh workflow run release.yml --ref vX.Y.Z`.
+   pushes the gem and the npm package by trusted publishing (no stored token). It skips a version
+   already published, so a run that failed half way runs again with `gh workflow run release.yml --ref vX.Y.Z`.
 
 Use jj, not Git. Commit descriptions say what changed and why, in one paragraph.
