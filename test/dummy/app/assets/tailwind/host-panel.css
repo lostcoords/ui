@@ -8,3 +8,9 @@ html:not([data-host="typescript"]) [data-host-source="typescript"],
 html[data-host="typescript"] [data-host-source="rails"] {
   display: none;
 }
+
+/* Each example has one source per host. The control is useful only when the reader's source is clipped. */
+html:not([data-host="typescript"]) [data-host-source="rails"]:not([data-truncated]) ~ [data-slot="code-block-expand"],
+html[data-host="typescript"] [data-host-source="typescript"]:not([data-truncated]) ~ [data-slot="code-block-expand"] {
+  display: none;
+}

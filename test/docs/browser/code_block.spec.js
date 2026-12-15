@@ -1,10 +1,12 @@
 import { expect, test, visit } from "../../browser/support.js"
 
 test.describe("a long example's code", () => {
-  const toggle = (page) => page.locator('[data-slot=code-block-expand] button').first()
-  // The toggle controls every host's source (one id each); the first is the one on show.
-  const codeOf = async (page) =>
-    page.locator(`#${(await toggle(page).getAttribute("aria-controls")).split(" ")[0]}`)
+  const expandButton = '[data-slot="code-block-expand"] button'
+  const toggle = (page) => page.locator(`${expandButton}:visible`).first()
+  const codeOf = async (page) => {
+    const ids = (await toggle(page).getAttribute("aria-controls")).split(" ")
+    return page.locator(ids.map((id) => `#${id}:visible`).join(", "))
+  }
   const height = (code) => code.evaluate((node) => node.clientHeight)
 
   test.beforeEach(async ({ page }) => {
@@ -28,6 +30,18 @@ test.describe("a long example's code", () => {
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true")
     await toggle(page).click()
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false")
+  })
+
+  test("the expand button follows the selected host's source length", async ({ page }) => {
+    const block = page.locator('[data-slot="code-block"]').filter({
+      has: page.locator('[aria-label="Glass over content code"]'),
+    })
+    const expand = block.locator(expandButton)
+    await expect(expand).toBeHidden()
+    await block.getByRole("tab", { name: "TypeScript" }).click()
+    await expect(expand).toBeVisible()
+    await block.getByRole("tab", { name: "Rails" }).click()
+    await expect(expand).toBeHidden()
   })
 })
 

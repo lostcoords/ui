@@ -14,6 +14,7 @@ class KitChecksTest < ActiveSupport::TestCase
   # Scoped to this test: the guides' tests run the contract check over other roots, which the entries would be stale for.
   ALLOW = {
     "contract:lc-own-thing" => "the testing guide's example of an app's own name that shares the kit's prefix",
+    'views:app/assets/tailwind/host-panel.css:restyle:html:not([data-host="typescript"]) [data-host-source="rails"]:not([data-truncated]) ~ [data-slot="code-block-expand"]' => "the docs keep both hosts' sources available to Markdown export and hide the control when the reader's host has no clipped lines",
     "views:app/models/docs_events.rb:page_event" => "the Events guide names Turbo's events to say which one sends each lc:leave and lc:arrive: it documents them and listens to none",
     "views:app/views/fixtures/*:hand_rolled_stack" => "the browser specs' fixture pages: each wrapper carries the data attributes and page padding a spec drives",
     "views:app/views/fixtures/sheets.html.erb:hand_built_widget:popover" => "the manual popover mounts the snap sheet alone in the top layer so no second panel positions it or manages focus during keyboard tests",

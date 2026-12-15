@@ -147,7 +147,7 @@ test.describe("docs page layout", () => {
       const stack = main.querySelector("header").parentElement
       const heading = getComputedStyle(main.querySelector("h1"))
       const sections = [...main.querySelectorAll("section")].filter((section) =>
-        section.querySelector(":scope > header > .lc-heading"),
+        !section.closest("[data-example-preview]") && section.querySelector(":scope > header > .lc-heading"),
       )
       const left = main.previousElementSibling
       const right = main.nextElementSibling
