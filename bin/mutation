@@ -7,18 +7,29 @@
 #   bin/mutation packages/ui/jsx/components/button.tsx   the files named (Stryker's --mutate)
 #
 # Stryker is installed into tmp/mutation, not into the project: nothing else depends on it. The report is
-# tmp/mutation/report.json; the score of each release goes in plans/<version>.md while it is open, then the CHANGELOG.
+# tmp/mutation/report.json and a full run's adjusted score is tmp/mutation/score.json.
+# Record the release's score in plans/<version>.md while it is open, then the CHANGELOG.
 # Ruby has no equivalent here: mutant is commercial and needs the whole Rails app per mutant.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=10.1.1
+mkdir -p tmp/mutation
+if ! mkdir tmp/mutation/run.lock; then
+  echo 'Cannot start mutation testing while tmp/mutation/run.lock exists.' >&2
+  exit 1
+fi
+trap 'rmdir tmp/mutation/run.lock' EXIT
 if [[ ! -x tmp/mutation/node_modules/.bin/stryker ]]; then
-  mkdir -p tmp/mutation
   npm install --prefix tmp/mutation --no-save --no-package-lock --no-audit --no-fund "@stryker-mutator/core@$version"
 fi
 # Stryker's --mutate takes one comma-separated list.
 args=()
 (( $# )) && args=(--mutate "$(IFS=,; echo "$*")")
+rm -f tmp/mutation/report.json tmp/mutation/score.json
 tmp/mutation/node_modules/.bin/stryker run test/mutation/stryker.config.json "${args[@]+"${args[@]}"}"
+if [[ ! -s tmp/mutation/report.json ]]; then
+  echo 'Stryker did not write tmp/mutation/report.json.' >&2
+  exit 1
+fi
 # The score is held to test/mutation_floor.yml; a run of some files (paths given) only reports.
 (( $# )) || ruby test/mutation/score.rb
