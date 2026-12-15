@@ -1385,6 +1385,8 @@ export type LcModalFrameProps = ElementAttributes<"turbo-frame" | "div"> & {
   children?: Child
   /** The frame's id, which links name in data-turbo-frame, or in hx-target under htmx */
   id?: string
+  /** Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog naming that dialog opens it and loads this body's content. */
+  remoteDialog?: boolean
 }
 
 /** The props of LcModulePreloadTags. */

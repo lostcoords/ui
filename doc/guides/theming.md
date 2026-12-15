@@ -401,6 +401,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Dialog |  |  |
 | `--lc-dialog-width` | `32rem` | Width of a dialog from sm up; size: sets it, and a context dialog is 22rem |
 | `--lc-dialog-body-padding` | `var(--spacing-inset)` | Padding of a dialog's body; 0 lets a sidebar and a pane run to the dialog's edges |
+| `--lc-remote-dialog-body-size` | `24rem, capped at 55dvh` | Reserved height of the remote body. It stays the same as the content arrives and taller content scrolls |
 | `--lc-dialog-title-font` | `var(--font-display)` | Font of a dialog's title, such as a wordmark |
 | `--lc-dialog-title-size` | `var(--text-subheading)` | Size of a dialog's title |
 | `--lc-dialog-title-leading` | `var(--text-subheading--line-height)` | Line height of a dialog's title, such as 1 for a wordmark set solid |

@@ -1,8 +1,12 @@
 # modal_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: modal_frame
+variables:
+- "--lc-remote-dialog-body-size"
 attributes:
 - data-lc-linked
 - data-lc-modal-frame
+- data-lc-remote-dialog
+- data-lc-remote-dialog-body
 elements:
 - tags:
   - turbo-frame
@@ -20,9 +24,17 @@ options:
   type: string
   default:
     string: modal
+- name: remote_dialog
+  doc: Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog
+    naming that dialog opens it and loads this body's content.
+  flag: true
 aria:
 - name: role=dialog
   doc: 'What it holds: an lc_dialog with open:, named by its title. The frame adds
     no role of its own'
 - name: aria-busy
   doc: true on the frame, set by the host, while a link's page loads into it
+events:
+- name: lc-remote-dialog:load
+  doc: The remote body was installed. detail carries url, duration since activation
+    or retry in milliseconds, decoded HTML bytes, and serverTiming when available

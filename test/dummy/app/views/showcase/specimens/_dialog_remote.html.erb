@@ -1,0 +1,6 @@
+<%= lc_button_link_to "Open project settings", example_project_settings_path, variant: :secondary, data: { lc_remote_dialog: "EXAMPLE_ID-editor" } %>
+<%= lc_dialog id: "EXAMPLE_ID-editor", title: "Project settings", description: "Atlas redesign", trigger: false do %>
+  <%= lc_modal_frame id: "remote-project-body", remote_dialog: true do %>
+    <%= lc_skeleton height: :md %>
+  <% end %>
+<% end %>

@@ -18,6 +18,7 @@ class StaticExportTest < ActiveSupport::TestCase
     "lostcoords/ui/helpers/hosts/htmx/modal_frame" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/optimistic" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/poll" => "the htmx host's, which a Turbo page never loads",
+    "lostcoords/ui/helpers/hosts/htmx/remote_dialog" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/requests" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/submissions" => "the htmx host's, which a Turbo page never loads",
     "lostcoords/ui/helpers/hosts/htmx/stream_sync" => "the htmx host's, which a Turbo page never loads",
@@ -41,7 +42,7 @@ class StaticExportTest < ActiveSupport::TestCase
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
       # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog, the
       # items a menu loads, the field a focus_on_load: example loads and each page of the infinite list.
-      examples = 5 + DocsChangelog.pages.count
+      examples = 6 + DocsChangelog.pages.count
       # Five fixed pages, and a page per guide.
       assert_equal Showcase.sections.size + 5 + DocsGuides::ALL.size + FixturesController::PAGES.size + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The old tokens page is a redirect, not a copy of the theming guide.

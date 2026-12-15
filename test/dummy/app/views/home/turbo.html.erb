@@ -45,6 +45,9 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsTurbo::DIALOG_FRAME, id: "turbo-dialog-frame", label: "A dialog loaded into the modal frame" %>
     <%= lc_text size: :small, tone: :muted do %>
+      To open a shell while its body loads, put <code>lc_modal_frame remote_dialog: true</code> inside a closed dialog, and link to the normal page with <code>data-lc-remote-dialog</code> naming that dialog. The GET sends the body's id as <code>Turbo-Frame</code>. Return a frame with that id around the content. The <%= lc_link "dialog examples", component_path(:dialog) %> show the shell and placeholder.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
       On a visit of the dialog's own address, render the page behind it with the frame filled in and <code>page_url:</code> that page: the address bar and Turbo take it, so a reload or a save's refresh shows that page and morphs. A frame a link filled keeps the address as it is. A context dialog (<code>variant: :context</code>) loaded into the frame opens beside the link that loaded it. A stream that empties or removes an open dialog that arrived (<code>turbo_stream.update "modal"</code> after a save) lets it play its exit first.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>

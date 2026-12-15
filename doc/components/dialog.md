@@ -141,7 +141,7 @@ Events: `lc-sheet:before-close`, `lc-sheet:exit`
 Rails:
 
 ```ruby
-lc_modal_frame(id: "modal", **attributes, &block)
+lc_modal_frame(id: "modal", remote_dialog: false, **attributes, &block)
 ```
 
 TypeScript:
@@ -149,10 +149,13 @@ TypeScript:
 `LcModalFrame`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-<LcModalFrame id="modal" {...attributes}>{children}</LcModalFrame>
+<LcModalFrame id="modal" remoteDialog={false} {...attributes}>{children}</LcModalFrame>
 ```
 
 - `id:` The frame's id, which links name in data-turbo-frame, or in hx-target under htmx
+- `remote_dialog:` Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog naming that dialog opens it and loads this body's content.
+
+Events: `lc-remote-dialog:load`
 
 ## Keyboard and ARIA
 

@@ -1,0 +1,6 @@
+<%= lc_heading "Project settings", level: 1, size: :title %>
+<%= lc_modal_frame id: "remote-project-body" do %>
+  <%= lc_field label: "Project name", id: "remote-project-name" do |field| %>
+    <%= lc_input name: "project[name]", value: "Atlas redesign", **field %>
+  <% end %>
+<% end %>

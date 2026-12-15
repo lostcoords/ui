@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   get "emoji-catalog", to: "home#emoji_catalog"
   get "examples/lazy-frame", to: "examples#lazy_frame", as: :example_lazy_frame
   get "examples/note-form", to: "examples#note_form", as: :example_note_form
+  get "examples/project-settings", to: "examples#project_settings", as: :example_project_settings
   get "examples/build-status", to: "examples#build_status", as: :example_build_status
   get "examples/menu-items", to: "examples#menu_items", as: :example_menu_items
   get "examples/changelog/:page", to: "examples#changelog", as: :example_changelog

@@ -220,6 +220,8 @@ A link with `hx-target="#modal"` swaps a dialog into `LcModalFrame`, and the dia
 <LcDialog id="settings" title="Settings" trigger={false} open>…</LcDialog>
 ```
 
+To open the dialog while its body loads, put `LcModalFrame remoteDialog` inside it and use an ordinary link with `data-lc-remote-dialog` naming the dialog. The GET sends the body's id as `HX-Target`. Return a div with that id around the content. Links and forms in the loaded body can use htmx as usual. See the [dialog examples](https://ui.lostcoords.com/components/dialog).
+
 ### Other triggers
 
 A search that waits for the typing to stop needs no kit code: `delay:` debounces it.

@@ -136,6 +136,8 @@ host.use({
       import("lostcoords/ui/helpers/hosts/htmx/modal_frame"),
     "lostcoords/ui/helpers/optimistic": () => import("lostcoords/ui/helpers/hosts/htmx/optimistic"),
     "lostcoords/ui/helpers/poll": () => import("lostcoords/ui/helpers/hosts/htmx/poll"),
+    "lostcoords/ui/helpers/remote_dialog": () =>
+      import("lostcoords/ui/helpers/hosts/htmx/remote_dialog"),
     "lostcoords/ui/helpers/stream_sync": () =>
       import("lostcoords/ui/helpers/hosts/htmx/stream_sync"),
     "lostcoords/ui/helpers/unsaved": () => import("lostcoords/ui/helpers/hosts/htmx/unsaved"),

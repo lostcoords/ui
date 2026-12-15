@@ -12,3 +12,7 @@ cases:
     class: contents
     data:
       testid: modal
+- name: remote-dialog-body
+  locale: ja
+  props: { id: editor-body, remote_dialog: true }
+  content: "<p>Placeholder</p>"

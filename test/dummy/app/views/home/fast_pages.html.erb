@@ -28,6 +28,9 @@
     <% end %>
     <%= render "showcase/source_code", source: DocsFastPages::PENDING_DELAY, id: "fast-pending", label: "A pending state that doesn't flash" %>
     <%= lc_text size: :small, tone: :muted do %>
+      For a <%= lc_link "remote dialog", component_path(:dialog) %>, measure two intervals from activation. Check when the named shell and Close control first appear, against the same 100 ms feedback target. Then check when the body is usable, for example when its first field accepts input. The <code>lc-remote-dialog:load</code> event reports the time to install the body, decoded HTML bytes and <code>Server-Timing</code> when the server sends it. In CI, hold the response, check that the shell has opened, then release it and check the field and header position. Use page work budgets to catch layout and style regressions.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
       An answer within 150 ms shows nothing; a slower one shows "Posting…" until 400 ms after it arrives. When a request fails, the toast region keeps the screen as it was and offers Retry, and the <code>Idempotency-Key</code> the kit sends lets your server save a retried create once.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>

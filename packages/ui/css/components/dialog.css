@@ -247,6 +247,14 @@
     }
   }
 
+  /* Keep the shell's size while its remote body changes from placeholder to content. */
+  [data-lc-remote-dialog-body] {
+    display: block;
+    block-size: min(var(--lc-remote-dialog-body-size, 24rem), 55dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   /* lc_confirm_dialog: the question, then Cancel and the answer side by side. */
   [data-slot="confirm-dialog-content"] {
     display: flex;

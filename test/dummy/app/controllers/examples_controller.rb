@@ -14,6 +14,9 @@ class ExamplesController < ApplicationController
   def note_form
   end
 
+  def project_settings
+  end
+
   # The items a menu loads as it first opens.
   def menu_items
   end

@@ -52,6 +52,7 @@ export const FEATURES = [
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },
   { "selector": "turbo-frame[data-lc-modal-frame]", "module": "lostcoords/ui/helpers/modal_prefetch", "start": "delegateModalPrefetch" },
   { "selector": "dialog[data-lc-sheet-open]", "module": "lostcoords/ui/helpers/modal_frame" },
+  { "selector": "a[data-lc-remote-dialog]:not([target]):not([download])", "module": "lostcoords/ui/helpers/remote_dialog", "start": "delegateRemoteDialogs", "hold": ["click"], "ordinaryLink": true },
   { "selector": ".lc-lazy-frame, .lc-infinite-scroll", "module": "lostcoords/ui/helpers/lazy_frame", "start": "delegateLazyFrames", "hold": ["request", "click"] },
   { "selector": "[data-lc-lazy-controller]", "module": "lostcoords/ui/helpers/lazy_controllers", "start": "delegateLazyControllers", "hold": ["click", "change", "keydown"] },
   { "selector": "[data-lc-list-motion], [data-lc-roll]", "module": "lostcoords/ui/helpers/list_motion", "start": "delegateListMotion" },
@@ -254,6 +255,11 @@ function intercept(event) {
 
 function claims(feature, event) {
   const target = event.target
+  if (feature.ordinaryLink) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return false
+    return target.closest?.(feature.selector)?.origin === location.origin
+  }
   if (event.type === "keydown")
     return event.key?.length === 1 && event.key !== " " && !target.closest?.(FIELD)
   return Boolean(target.closest?.(feature.selector) || target.form?.matches(feature.selector))

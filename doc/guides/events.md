@@ -221,6 +221,14 @@ Documented on the [Menu](https://ui.lostcoords.com/components/menu#lc_menu) page
 | `lc-menu:close` | The menu has closed | None | yes | no |
 | `lc-menu:open` | The menu has opened | None | yes | no |
 
+### Modal Frame
+
+Documented on the [Dialog](https://ui.lostcoords.com/components/dialog#lc_modal_frame) page.
+
+| Event | When | Detail | Bubbles | Cancelable |
+| --- | --- | --- | --- | --- |
+| `lc-remote-dialog:load` | The remote body was installed. detail carries url, duration since activation or retry in milliseconds, decoded HTML bytes, and serverTiming when available | None | yes | no |
+
 ### Panels
 
 | Event | When | Detail | Bubbles | Cancelable |

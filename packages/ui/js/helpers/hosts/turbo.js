@@ -9,7 +9,7 @@ import "lostcoords/ui/helpers/hosts/turbo/requests"
 // The modules that have a Turbo half (helpers/hosts/turbo/<name>), loaded with the module.
 // Lostcoords::Ui::Features reads this list, to preload the half with the module.
 // biome-ignore format: Lostcoords::Ui::Features reads this list as JSON
-export const HALVES = ["autosubmit", "dialog_openers", "lazy_frame", "modal_frame", "optimistic", "poll", "stream_sync", "unsaved", "upload_progress"]
+export const HALVES = ["autosubmit", "dialog_openers", "lazy_frame", "modal_frame", "optimistic", "poll", "remote_dialog", "stream_sync", "unsaved", "upload_progress"]
 
 const on = (type, handler) => document.addEventListener(type, handler)
 

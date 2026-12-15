@@ -67,9 +67,14 @@ module Lostcoords::Ui
     # it is pressed, not when the press ends, and isn't prefetched on hover. Render it once, near the
     # end of the body; a block fills it on a visit of the dialog's own page.
     def lc_modal_frame(**options, &block)
-      ModalFrame.parse(options) => [ { id: }, attributes ]
+      ModalFrame.parse(options) => [ { id:, remote_dialog: }, attributes ]
       lc_label!(id, :id)
-      tag.turbo_frame(block && capture(&block), **lc_attributes({}, attributes, { id: id, data: { lc_modal_frame: "" } }))
+      data = { lc_modal_frame: "" }
+      if remote_dialog
+        data.merge!(lc_remote_dialog_body: "", lc_loading: lc_t("lostcoords.ui.lazy_frame.loading"),
+          lc_load_error: lc_t("lostcoords.ui.lazy_frame.error"), lc_retry: lc_t("lostcoords.ui.lazy_frame.retry"))
+      end
+      tag.turbo_frame(block && capture(&block), **lc_attributes({}, attributes, { id: id, data: data }))
     end
 
     # The dialog Turbo's confirm opens. Render it once in the layout and set

@@ -53,6 +53,8 @@ module Showcase
         'Put an SVG file in app/assets/icons and use its name where an icon name goes: rubyonrails.svg is "rubyonrails". It draws in the text colour. An icon of yours replaces a Heroicon of the same name. In TypeScript, import each file with { type: "text" } and pass them to registerIcons once.'
       when :form_validate
         "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
+      when :dialog_remote
+        "The link opens the shell immediately and fetches the body from its href. Return a frame with the same body id in the response, using lc_modal_frame or LcModalFrame. A direct visit can still show the full page. Set --lc-remote-dialog-body-size to reserve your intended body height, and keep the title and Close control in the shell."
       end
     end
 
@@ -354,6 +356,7 @@ module Showcase
         Example.new(:confirm_dialog, "Turbo confirm", :panel),
         Example.new(:dialog_frame, "Loaded into a Turbo frame", :panel),
         Example.new(:dialog_modal_frame, "Over any page, from the layout's modal frame", :panel),
+        Example.new(:dialog_remote, "Open while the body loads", :panel),
         Example.new(:dialog_side, "Side drawer", :panel),
         Example.new(:dialog_long, "A long body", :panel)
       ], %i[lc_dialog lc_confirm_dialog lc_sheet lc_modal_frame]),

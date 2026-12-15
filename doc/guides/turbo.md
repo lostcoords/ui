@@ -83,6 +83,8 @@ To keep a whole element as it is, with everything inside it, give it an id and `
 <%= turbo_frame_request? ? lc_modal_frame { yield :modal } : render(template: "projects/show") %>
 ```
 
+To open a shell while its body loads, put `lc_modal_frame remote_dialog: true` inside a closed dialog, and link to the normal page with `data-lc-remote-dialog` naming that dialog. The GET sends the body's id as `Turbo-Frame`. Return a frame with that id around the content. The [dialog examples](https://ui.lostcoords.com/components/dialog) show the shell and placeholder.
+
 On a visit of the dialog's own address, render the page behind it with the frame filled in and `page_url:` that page: the address bar and Turbo take it, so a reload or a save's refresh shows that page and morphs. A frame a link filled keeps the address as it is. A context dialog (`variant: :context`) loaded into the frame opens beside the link that loaded it. A stream that empties or removes an open dialog that arrived (`turbo_stream.update "modal"` after a save) lets it play its exit first.
 
 A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. When a frame's answer replaces the dialog with the next step of the same task, each step hands focus back to what opened the first. The [dialog page](https://ui.lostcoords.com/components/dialog) has a live example.

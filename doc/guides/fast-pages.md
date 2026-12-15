@@ -33,6 +33,8 @@ While it waits, the link, form or frame has `data-lc-pending`, which the `lc-pen
 <% end %>
 ```
 
+For a [remote dialog](https://ui.lostcoords.com/components/dialog), measure two intervals from activation. Check when the named shell and Close control first appear, against the same 100 ms feedback target. Then check when the body is usable, for example when its first field accepts input. The `lc-remote-dialog:load` event reports the time to install the body, decoded HTML bytes and `Server-Timing` when the server sends it. In CI, hold the response, check that the shell has opened, then release it and check the field and header position. Use page work budgets to catch layout and style regressions.
+
 An answer within 150 ms shows nothing; a slower one shows "Posting…" until 400 ms after it arrives. When a request fails, the toast region keeps the screen as it was and offers Retry, and the `Idempotency-Key` the kit sends lets your server save a retried create once.
 
 Check: `assertWork` fails when the press forces a layout, in your tests. A person's taps show up as INP in field data.

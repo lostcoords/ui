@@ -52,6 +52,7 @@ export const MODULES = {
   "lostcoords/ui/helpers/confirm": () => import("lostcoords/ui/helpers/confirm"),
   "lostcoords/ui/helpers/modal_prefetch": () => import("lostcoords/ui/helpers/modal_prefetch"),
   "lostcoords/ui/helpers/modal_frame": () => import("lostcoords/ui/helpers/modal_frame"),
+  "lostcoords/ui/helpers/remote_dialog": () => import("lostcoords/ui/helpers/remote_dialog"),
   "lostcoords/ui/helpers/lazy_frame": () => import("lostcoords/ui/helpers/lazy_frame"),
   "lostcoords/ui/helpers/lazy_controllers": () => import("lostcoords/ui/helpers/lazy_controllers"),
   "lostcoords/ui/helpers/list_motion": () => import("lostcoords/ui/helpers/list_motion"),

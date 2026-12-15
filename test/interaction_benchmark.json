@@ -93,10 +93,18 @@
     "@LCUI-155-lazy",
     "@LCUI-155-numerals",
     "@LCUI-155-arrows",
-    "@LCUI-155-hotkey"
+    "@LCUI-155-hotkey",
+    "@LCUI-161-shell",
+    "@LCUI-161-sheet",
+    "@LCUI-161-stale-response",
+    "@LCUI-161-retry"
   ],
   "htmx": [
     "@LCUI-138-save",
-    "@LCUI-155-autosave"
+    "@LCUI-155-autosave",
+    "@LCUI-161-shell",
+    "@LCUI-161-sheet",
+    "@LCUI-161-stale-response",
+    "@LCUI-161-retry"
   ]
 }
