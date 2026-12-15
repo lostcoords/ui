@@ -32,6 +32,7 @@ const { connectHost } = await import("./host.ts")
 export const caseImages = new Map<string, ImageAsset>([
   ["sample-bar.svg", { src: "/assets/sample-bar-5ad0f1f7.svg", width: 120, height: 40 }],
   ["cafe-400.webp", { src: "/assets/cafe-400-a97ba3e5.webp", width: 400, height: 300 }],
+  ["cafe-window.webp", { src: "/assets/cafe-window-dd5d6e6c.webp", width: 1200, height: 630 }],
 ])
 
 /** Each suite supplies the dummy app's assets independently of test order. */
