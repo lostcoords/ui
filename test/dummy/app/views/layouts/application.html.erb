@@ -72,7 +72,8 @@
       <%= header.nav class: "max-lg:hidden" do |nav| %>
         <% links.each do |text, url, current| %><%= nav.link text, url, current: (current && :page) %><% end %>
       <% end %>
-      <%= header.actions do %>
+      <%# Keep room for the two icon buttons and the wider GitHub link when Search paints first. %>
+      <%= header.actions class: "grid grid-cols-[auto_repeat(2,var(--spacing-control-sm))] sm:grid-cols-[auto_repeat(2,var(--spacing-control-sm))_--spacing(11.5)]" do %>
         <%= render "showcase/search" %>
         <%= lc_icon_button "Switch color theme", icon: "moon", size: :sm, data: { action: "showcase#toggleTheme", showcase_target: "theme" }, aria: { pressed: false } %>
         <%= render "showcase/palette_picker" %>

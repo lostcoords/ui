@@ -1,4 +1,39 @@
+import { assertStableLayout } from "../../lib/lostcoords/ui/test/testing.mjs"
 import { expect, settled, test, visit } from "./support.js"
+
+for (const width of [390, 1120, 1440]) {
+  test(`the docs search stays in place as header controls arrive at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await visit(page, "components/card")
+    const actions = "body > header [data-slot=app-header-actions]"
+    const toolbar = page.locator(actions)
+    const controls = await toolbar.evaluateHandle((element) =>
+      Array.from(element.children)
+        .slice(1)
+        .map((child) => {
+          child.remove()
+          return child
+        }),
+    )
+    try {
+      // A streamed page can paint the search before receiving the controls that follow it.
+      await assertStableLayout(
+        page,
+        () => toolbar.evaluate((element, children) => element.append(...children), controls),
+        { elements: [`${actions} [data-slot=search-trigger]`] },
+      )
+      await expect(toolbar.getByRole("button", { name: /^Switch to .+ theme$/ })).toBeVisible()
+      await expect(toolbar.getByRole("button", { name: /^Color palette/ })).toBeVisible()
+      const source = toolbar.getByRole("link", { name: "Source on GitHub" })
+      if (width >= 640) await expect(source).toBeVisible()
+      else await expect(source).toBeHidden()
+    } finally {
+      await controls.dispose()
+    }
+  })
+}
 
 test.describe("the app header behind a phone sheet", () => {
   test.use({ viewport: { width: 390, height: 844 } })
