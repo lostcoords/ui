@@ -155,7 +155,7 @@ TypeScript:
 - `id:` The frame's id, which links name in data-turbo-frame, or in hx-target under htmx
 - `remote_dialog:` Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog naming that dialog opens it and loads this body's content.
 
-Events: `lc-remote-dialog:load`
+Events: `lc-remote-dialog:before-open`, `lc-remote-dialog:error`, `lc-remote-dialog:load`
 
 ## Keyboard and ARIA
 

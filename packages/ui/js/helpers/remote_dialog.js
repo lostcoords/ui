@@ -34,6 +34,15 @@ function activate(event) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const opener = event.target.closest?.(REMOTE_OPENER)
   if (!opener || opener.origin !== location.origin || isDisabled(opener)) return
+  const url = opener.href
+  const prepared = opener.dispatchEvent(
+    new CustomEvent("lc-remote-dialog:before-open", {
+      bubbles: true,
+      cancelable: true,
+      detail: { opener, url },
+    }),
+  )
+  if (!prepared) return
   const dialog = document.getElementById(opener.dataset.lcRemoteDialog)
   if (!(dialog instanceof HTMLDialogElement)) return
   const frame = dialog.querySelector(BODY)
@@ -54,7 +63,7 @@ function activate(event) {
   const session = {
     dialog,
     frame,
-    url: opener.href,
+    url,
     lifetime: new AbortController(),
     leaving: false,
     request: null,
@@ -125,7 +134,7 @@ async function load(session) {
   try {
     response = await driver.load(url, frame, request.signal)
   } catch {
-    response = { retry: true }
+    response = { kind: request.signal.aborted ? "timeout" : "network", status: null, retry: true }
   } finally {
     clearTimeout(delay)
     clearTimeout(timeout)
@@ -133,7 +142,8 @@ async function load(session) {
   }
   if (!current(session)) return
   if (!response.content) {
-    fail(session, response.retry)
+    status.remove()
+    fail(session, response)
     return
   }
 
@@ -163,8 +173,18 @@ function focusBody(frame) {
   frame.focus({ preventScroll: true })
 }
 
-function fail(session, retry) {
-  const { frame } = session
+function fail(session, failure) {
+  const { dialog, frame, url } = session
+  const retry = failure.retry ? () => load(session) : null
+  const showError = dialog.dispatchEvent(
+    new CustomEvent("lc-remote-dialog:error", {
+      bubbles: true,
+      cancelable: true,
+      detail: { url, kind: failure.kind, status: failure.status, retry },
+    }),
+  )
+  if (!showError || session.request || !current(session)) return
+
   const bodyFocused = frame.contains(document.activeElement)
   const message = document.createElement("p")
   message.setAttribute("role", "alert")
@@ -175,7 +195,7 @@ function fail(session, retry) {
     button.type = "button"
     button.className = "lc-button lc-button--secondary lc-button--md"
     button.textContent = frame.dataset.lcRetry
-    button.addEventListener("click", () => load(session))
+    button.addEventListener("click", retry)
     frame.append(button)
     if (bodyFocused) button.focus({ preventScroll: true })
   } else if (bodyFocused) focusBody(frame)
@@ -189,12 +209,16 @@ export async function fetchBody(url, frame, signal, headers, tag) {
     redirect: "manual",
     headers: { Accept: "text/html, application/xhtml+xml", ...headers },
   })
-  if (!response.ok) return { retry: response.status >= 500 || [408, 429].includes(response.status) }
+  const { status } = response
+  if (response.type === "opaqueredirect") return { kind: "redirect", status: null, retry: false }
+  if (!response.ok)
+    return { kind: "server", status, retry: status >= 500 || [408, 429].includes(status) }
+  const unexpected = { kind: "payload", status, retry: false }
   const type = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase()
-  if (type !== "text/html" && type !== "application/xhtml+xml") return { retry: false }
+  if (type !== "text/html" && type !== "application/xhtml+xml") return unexpected
   const html = await response.text()
   const received = new DOMParser().parseFromString(html, "text/html").getElementById(frame.id)
-  if (received?.localName !== tag) return { retry: false }
+  if (received?.localName !== tag) return unexpected
   return {
     content: received,
     bytes: new Blob([html]).size,

@@ -144,6 +144,7 @@ const answers = {
   "/fx/frame/empty": (request, response) => (ask(request), html(response, 200, "")),
   "/fx/frame/dialog": (request, response) => (ask(request), frame(response, "dialog")),
   "/fx/session": (_, response) => html(response, 401, "", {}),
+  "/fx/redirect": (_, response) => response.writeHead(302, { Location: "/ready" }).end(),
   "/fx/too-large": (_, response) => html(response, 413, ""),
   "/emoji/catalog.json": (_, response) => html(response, 200, catalog),
   "/ready": (_, response) => html(response, 200, "ready"),

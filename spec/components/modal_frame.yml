@@ -38,6 +38,21 @@ aria:
 - name: aria-busy
   doc: true on the frame, set by the host, while a link's page loads into it
 events:
+- name: lc-remote-dialog:before-open
+  doc: Sent from the link before the shell is found. Cancel to leave the link to its
+    usual navigation.
+  cancelable: true
+  detail:
+    opener: The link that was activated
+    url: Its absolute URL
+- name: lc-remote-dialog:error
+  doc: The current body failed to load. Cancel to handle the failure yourself.
+  cancelable: true
+  detail:
+    url: The URL requested
+    kind: redirect, network, timeout, server or payload
+    status: HTTP status, or null when unavailable
+    retry: Function that retries the current load, or null when a retry is unavailable
 - name: lc-remote-dialog:load
   doc: The remote body was installed. detail carries url, duration since activation
     or retry in milliseconds, decoded HTML bytes, and serverTiming when available

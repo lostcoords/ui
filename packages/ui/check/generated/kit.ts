@@ -1281,6 +1281,8 @@ export const kit = {
       "lc-popover:before-open",
       "lc-popover:close",
       "lc-popover:open",
+      "lc-remote-dialog:before-open",
+      "lc-remote-dialog:error",
       "lc-remote-dialog:load",
       "lc-reorder:change",
       "lc-request:failed",

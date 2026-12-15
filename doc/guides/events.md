@@ -227,6 +227,8 @@ Documented on the [Dialog](https://ui.lostcoords.com/components/dialog#lc_modal_
 
 | Event | When | Detail | Bubbles | Cancelable |
 | --- | --- | --- | --- | --- |
+| `lc-remote-dialog:before-open` | Sent from the link before the shell is found. Cancel to leave the link to its usual navigation. | `opener`: The link that was activated; `url`: Its absolute URL | yes | yes |
+| `lc-remote-dialog:error` | The current body failed to load. Cancel to handle the failure yourself. | `url`: The URL requested; `kind`: redirect, network, timeout, server or payload; `status`: HTTP status, or null when unavailable; `retry`: Function that retries the current load, or null when a retry is unavailable | yes | yes |
 | `lc-remote-dialog:load` | The remote body was installed. detail carries url, duration since activation or retry in milliseconds, decoded HTML bytes, and serverTiming when available | None | yes | no |
 
 ### Panels

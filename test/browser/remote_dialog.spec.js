@@ -345,3 +345,71 @@ test("a remote body fills within its work budget", async ({ page, host, site, br
     held.release()
   }
 })
+
+test("the opener can prepare or skip a shell before the kit looks it up", async ({
+  page,
+  host,
+  site,
+}) => {
+  await fixture(page, site, host)
+  await page.route("**/editor", (route) =>
+    route.fulfill({ contentType: "text/html", body: answer(host, "12") }),
+  )
+  await page.evaluate(() => {
+    const dialog = document.getElementById("editor")
+    dialog.remove()
+    document.addEventListener("lc-remote-dialog:before-open", (event) => {
+      if (event.target !== event.detail.opener) return
+      if (event.target.id === "edit-other") {
+        event.preventDefault()
+        return
+      }
+      dialog.querySelector("h2").textContent = "Prepared expense"
+      document.body.append(dialog)
+    })
+    document.getElementById("edit-other").addEventListener("click", (event) => {
+      event.preventDefault()
+      event.target.dataset.handled = "true"
+    })
+  })
+
+  const other = page.getByRole("link", { name: "Edit another expense" })
+  await other.click()
+  await expect(other).toHaveAttribute("data-handled", "true")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+
+  await page.getByRole("link", { name: "Edit expense", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "Prepared expense" })
+  await expect(dialog.getByRole("textbox", { name: "Amount" })).toHaveValue("12", { timeout: 2000 })
+})
+
+test("the shell reports a current redirect and lets the app handle it", async ({
+  page,
+  host,
+  site,
+}) => {
+  await fixture(page, site, host)
+  await page.evaluate(() => {
+    document.getElementById("edit").href = "/fx/redirect"
+    document.addEventListener("lc-remote-dialog:error", (event) => {
+      event.preventDefault()
+      const { kind, status, url, retry } = event.detail
+      event.target.dataset.error = JSON.stringify({
+        kind,
+        status,
+        path: new URL(url).pathname,
+        retry,
+      })
+    })
+  })
+
+  await page.getByRole("link", { name: "Edit expense", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "Expense" })
+  await expect(dialog).toHaveAttribute(
+    "data-error",
+    JSON.stringify({ kind: "redirect", status: null, path: "/fx/redirect", retry: null }),
+    { timeout: 2000 },
+  )
+  await expect(dialog.getByRole("alert")).toHaveCount(0)
+  await expect(dialog.getByRole("status")).toHaveCount(0)
+})
