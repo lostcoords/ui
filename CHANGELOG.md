@@ -18,6 +18,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Recent expenses and the other composition examples use real labels, comparable rows and named progress. The interface design guide and review skill cover authoring and browser verification (LCUI-165).
 - Reading paragraphs wrap more evenly. The image outline variant gives a photo an inset edge on both themes (LCUI-165).
 - Carousel, reorder, collapsible and dock respect reduced-motion settings. The shared motion checks also catch identifiable moving transitions without a reduced-motion guard (LCUI-165).
+- The full renderer mutation run scored 92.73%, with 6,961 detected, 546 surviving and four equivalents excluded. The floor is 92% (LCUI-165).
 
 ## 0.26.5
 
