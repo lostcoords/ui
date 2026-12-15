@@ -48,19 +48,6 @@
 
   .lc-text--caption { @apply text-caption; }
 
-  .lc-text--eyebrow {
-    font-family: var(--font-eyebrow);
-    text-transform: uppercase;
-
-    @apply text-eyebrow;
-
-    &:lang(ja) {
-      font-family: var(--font-sans);
-      letter-spacing: 0.02em;
-      text-transform: none;
-    }
-  }
-
   /* The tones, for text and for headings. */
   :is(.lc-text, .lc-heading) {
     &.lc-text--muted, &.lc-heading--muted { color: var(--muted-foreground); }

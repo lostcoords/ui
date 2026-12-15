@@ -521,6 +521,17 @@ test.describe("menu items on a mouse", () => {
     for (const height of heights) expect(height, JSON.stringify(heights)).toBeGreaterThanOrEqual(32)
     expect(Math.min(...heights), JSON.stringify(heights)).toBe(32)
     expect(radius).toBeCloseTo(panelRadius - padding, 0)
+
+    const themed = await panel.evaluate((element) => {
+      element.style.setProperty("--radius-3xl", "32px")
+      const item = element.querySelector("[role=menuitem]")
+      return {
+        panel: Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
+        row: Number.parseFloat(getComputedStyle(item).borderTopLeftRadius),
+      }
+    })
+    expect(themed.panel).toBe(32)
+    expect(themed.row).toBeCloseTo(themed.panel - padding, 0)
   })
 })
 

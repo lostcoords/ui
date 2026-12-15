@@ -1,30 +1,37 @@
+<% add_expense = capture do %>
+  <%= lc_button "Add expense", icon: "plus", size: :sm, data: { lc_dialog_open: "EXAMPLE_ID-add-expense" },
+    aria: { haspopup: "dialog", controls: "EXAMPLE_ID-add-expense" } %>
+<% end %>
 <%= lc_stack gap: :section, class: "w-full max-w-xl" do %>
-  <%= lc_section title: "Recent expenses", actions: capture { lc_button("Add expense", icon: "plus", size: :sm) } do %>
-    <%= lc_card do %>
-      <%= lc_inline class: "flex-nowrap justify-between" do %>
-        <%= lc_text "Dinner with friends" %>
-        <%= lc_text "¥8,400", class: "shrink-0 tabular-nums" %>
+  <%= lc_section title: "Recent expenses", id: "EXAMPLE_ID-expenses", actions: add_expense do %>
+    <%= lc_list_group variant: :plain do %>
+      <%= lc_list_row "Dinner at Kiyamachi", subtitle: "Aiko Tanaka · Needs receipt" do %>
+        <%= lc_text "¥8,400", as: :span, class: "shrink-0 text-end tabular-nums" %>
       <% end %>
-    <% end %>
-    <%= lc_card do %>
-      <%= lc_text "Train tickets" %>
+      <%= lc_list_row "成田空港から新宿までの空港連絡バス", subtitle: "Emi Sato", lang: "ja" do %>
+        <%= lc_text "¥3,200", as: :span, class: "shrink-0 text-end tabular-nums" %>
+      <% end %>
+      <%= lc_list_row "Train tickets from London to Bath", subtitle: "Alex Kim" do %>
+        <%= lc_text "£94.65", as: :span, class: "shrink-0 text-end tabular-nums" %>
+      <% end %>
     <% end %>
   <% end %>
   <%= lc_stack as: :section, gap: :heading do %>
     <%= lc_section_header do %>
-      <%= lc_stack gap: :tight do %>
-        <%= lc_heading "Members" %>
-        <%= lc_text "Everyone who can see this workspace.", size: :small, tone: :muted %>
-      <% end %>
+      <%= lc_heading "Members" %>
     <% end %>
-    <%= lc_card do %>
-      <%= lc_inline do %>
-        <%= lc_avatar initials: "AK", color: "#2f6fd6" %>
-        <%= lc_stack gap: :tight do %>
-          <%= lc_text "Alex Kim" %>
-          <%= lc_text "Joined today", size: :small, tone: :muted %>
-        <% end %>
-      <% end %>
+    <%= lc_list_group variant: :plain do %>
+      <%= lc_list_row "Alex Kim", subtitle: "Joined today", icon: capture { lc_avatar(initials: "AK", color: "#2f6fd6") } %>
+    <% end %>
+  <% end %>
+<% end %>
+<%= lc_dialog id: "EXAMPLE_ID-add-expense", title: "Add expense", trigger: false do %>
+  <%= lc_stack do %>
+    <%= lc_field label: "Expense name", id: "EXAMPLE_ID-expense-name" do |field| %>
+      <%= lc_input name: "expense[name]", autofocus: true, **field %>
+    <% end %>
+    <%= lc_field label: "Amount", id: "EXAMPLE_ID-expense-amount" do |field| %>
+      <%= lc_input name: "expense[amount]", inputmode: "decimal", **field %>
     <% end %>
   <% end %>
 <% end %>

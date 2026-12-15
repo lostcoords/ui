@@ -175,6 +175,7 @@ export const kit = {
       "lc-icon-button--secondary",
       "lc-icon-button--sm",
       "lc-icon-button--square",
+      "lc-image--outline",
       "lc-infinite-scroll",
       "lc-inline",
       "lc-inline--content",
@@ -348,7 +349,6 @@ export const kit = {
       "lc-text",
       "lc-text--caption",
       "lc-text--destructive",
-      "lc-text--eyebrow",
       "lc-text--label",
       "lc-text--muted",
       "lc-text--on-primary",
@@ -1495,6 +1495,7 @@ export const kit = {
     "lc-icon-button--secondary",
     "lc-icon-button--sm",
     "lc-icon-button--square",
+    "lc-image--outline",
     "lc-infinite-scroll",
     "lc-inline",
     "lc-inline--content",
@@ -1667,7 +1668,6 @@ export const kit = {
     "lc-text",
     "lc-text--caption",
     "lc-text--destructive",
-    "lc-text--eyebrow",
     "lc-text--label",
     "lc-text--muted",
     "lc-text--on-primary",
@@ -2720,10 +2720,14 @@ export const kit = {
       "helpers": [
         "lc_image"
       ],
-      "classes": [],
+      "classes": [
+        "lc-image--outline"
+      ],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "looks": [
+        "border"
+      ]
     },
     "in_view": {
       "helpers": [
@@ -3906,7 +3910,6 @@ export const kit = {
         "lc-text",
         "lc-text--caption",
         "lc-text--destructive",
-        "lc-text--eyebrow",
         "lc-text--label",
         "lc-text--muted",
         "lc-text--on-primary",
@@ -4262,9 +4265,6 @@ export const kit = {
     "--font-display": [
       "var(--font-japanese)",
       "var(--font-sans)"
-    ],
-    "--font-eyebrow": [
-      "var(--font-mono)"
     ],
     "--font-japanese": [
       "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", var(--font-japanese-faces)"
@@ -4662,18 +4662,6 @@ export const kit = {
     "--text-display--line-height": [
       "1.2",
       "clamp(2.5rem, 2.17rem + 1.35vw, 3.25rem)"
-    ],
-    "--text-eyebrow": [
-      "0.75rem"
-    ],
-    "--text-eyebrow--font-weight": [
-      "500"
-    ],
-    "--text-eyebrow--letter-spacing": [
-      "0.1em"
-    ],
-    "--text-eyebrow--line-height": [
-      "1rem"
     ],
     "--text-heading": [
       "1.375rem"

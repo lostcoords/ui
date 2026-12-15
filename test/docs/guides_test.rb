@@ -7,7 +7,7 @@ require "rake"
 class GuidesTest < ActionDispatch::IntegrationTest
   include DocsPages
 
-  GUIDES = { "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/events" => "Events", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/htmx" => "TypeScript and htmx", "/testing" => "Checks and testing" }.freeze
+  GUIDES = { "/interface-design" => "Interface design", "/fast-pages" => "Fast pages", "/motion" => "Motion", "/errors" => "Errors", "/events" => "Events", "/forms" => "Forms", "/requests" => "Requests", "/turbo" => "Turbo", "/htmx" => "TypeScript and htmx", "/testing" => "Checks and testing" }.freeze
 
   # The app's models, as each sample uses them.
   def self.model(name, *attributes, &block)

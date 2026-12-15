@@ -18,7 +18,7 @@ const FIXTURE = `
   <div id="fx" style="display:grid;gap:8px;padding:16px;max-width:560px">
     <h2 class="lc-heading" id="heading">見出しの文字:直骨角令</h2>
     <p class="lc-text" id="text">本文の文字。直す、骨、角、令和。</p>
-    <p class="lc-text lc-text--eyebrow" id="eyebrow">今日の予定</p>
+    <p class="lc-text lc-text--label" id="label">今日の予定</p>
     <button class="lc-button lc-button--primary lc-button--md" id="button">保存して続ける</button>
     <input class="lc-input lc-input--outline lc-input--md" id="input" value="直す骨角令">
     <div class="lc-field"><p class="lc-text lc-text--small" id="hint">ヒント:全角でもかまいません</p></div>
@@ -36,7 +36,7 @@ const FIXTURE = `
 const IDS = [
   "heading",
   "text",
-  "eyebrow",
+  "label",
   "button",
   "input",
   "hint",
@@ -176,11 +176,11 @@ test.describe("Japanese type rules", () => {
     expect((await style(page, "button", "textAutospace")).textAutospace).not.toBe("normal")
   })
 
-  test("an eyebrow is not upper-cased and tracks no wider than reading text", async ({ page }) => {
-    const eyebrow = await style(page, "eyebrow", "textTransform", "letterSpacing", "fontSize")
-    expect(eyebrow.textTransform).toBe("none")
-    expect(Number.parseFloat(eyebrow.letterSpacing)).toBeLessThanOrEqual(
-      Number.parseFloat(eyebrow.fontSize) * 0.05,
+  test("a label reads in sentence case with compact tracking", async ({ page }) => {
+    const label = await style(page, "label", "textTransform", "letterSpacing", "fontSize")
+    expect(label.textTransform).toBe("none")
+    expect(Number.parseFloat(label.letterSpacing)).toBeLessThanOrEqual(
+      Number.parseFloat(label.fontSize) * 0.05,
     )
   })
 

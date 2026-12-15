@@ -350,7 +350,7 @@ export const FINDINGS = [
     "rule": "keep_motion_to_the_guide",
     "number": 8,
     "check": "motion",
-    "message": "A keyframe that moves, outside prefers-reduced-motion: no-preference",
+    "message": "A moving keyframe or transition without a reduced motion guard",
     "severity": "error"
   },
   {
@@ -433,10 +433,15 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "keep_motion_to_the_guide",
-    "text": "A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.",
+    "text": "A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.",
     "checks": [
       "lc-check"
     ]
+  },
+  {
+    "id": "compose_for_the_task",
+    "text": "Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.",
+    "checks": []
   }
 ]
 

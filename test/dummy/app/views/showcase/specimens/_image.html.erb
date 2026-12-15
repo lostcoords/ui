@@ -1,2 +1,4 @@
-<%# Width and height come from the file; CSS sets the size, so the page keeps its room before it loads. %>
-<%= lc_image "sample-bar.svg", alt: "A rounded bar", class: "w-48 h-auto text-primary" %>
+<%= lc_inline gap: :group, class: "flex-wrap items-start" do %>
+  <%= lc_link lc_image("cafe-400.webp", alt: "Sagyo Cafe entrance", variant: :outline, class: "w-48 h-auto rounded-xl"), "https://sagyo.cafe" %>
+  <%= lc_image "sample-bar.svg", alt: "A rounded bar", class: "w-48 h-auto text-primary" %>
+<% end %>

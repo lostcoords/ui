@@ -18,7 +18,7 @@ TypeScript:
 bunx lc-check --agents
 ```
 
-The block carries the version it was written for. Run the command again after each upgrade, and keep a check in your tests that fails while the block is from another version.
+Run the command again after each upgrade. Keep the check in your tests so the generated block includes the installed version’s rules and guides.
 
 Rails:
 
@@ -48,7 +48,7 @@ bunx lc-check --agents --check
 - The checks to keep in your tests.
 - An index of every component's Markdown.
 
-It also tells an agent to read the installed version's docs before it uses a component or an option new to your app.
+It points agents to the installed version of the [Interface design](https://ui.lostcoords.com/interface-design) guide when they build or review UI, and to the component docs for unfamiliar options.
 
 ## Docs for agents
 

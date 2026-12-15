@@ -1,0 +1,9 @@
+@layer components.lc {
+  /* Paint the edge over the photograph without changing the space its dimensions reserve. */
+  .lc-image--outline:not(:focus-visible) {
+    outline: var(--lc-hairline) solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    outline-offset: calc(var(--lc-hairline) * -1);
+
+    @media (forced-colors: active) { outline-color: CanvasText; }
+  }
+}

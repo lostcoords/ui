@@ -46,7 +46,7 @@ TypeScript:
 
 Held by bunx lc-check. [Checks and testing](https://ui.lostcoords.com/testing)
 
-## 4. The kit wires its own behaviour.
+## 4. Use the kit’s behaviour.
 
 Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.
 
@@ -100,7 +100,7 @@ Held by bunx lc-check and assertPage. [Fast pages](https://ui.lostcoords.com/fas
 
 ## 8. Keep motion to the guide.
 
-A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.
+A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.
 
 Rails:
 
@@ -109,5 +109,17 @@ Held by assert_lc_motion and assert_lc_views. [Motion](https://ui.lostcoords.com
 TypeScript:
 
 Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
+
+## 9. Compose for the task.
+
+Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.
+
+Rails:
+
+No check holds it yet. [Interface design](https://ui.lostcoords.com/interface-design)
+
+TypeScript:
+
+No check holds it yet. [Interface design](https://ui.lostcoords.com/interface-design)
 
 Online: https://ui.lostcoords.com/rules

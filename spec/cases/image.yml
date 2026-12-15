@@ -5,6 +5,7 @@ cases:
   args: [sample-bar.svg]
   props:
     alt: ""
+    variant: plain
     class: w-64 h-auto
     fetchpriority: high
 - name: webp-width-override
@@ -18,3 +19,9 @@ cases:
   props:
     alt: Cafe & garden
     height: 150
+- name: inset-photo-outline
+  args: [cafe-400.webp]
+  props:
+    alt: Café entrance
+    class: w-64 h-auto
+    variant: outline

@@ -58,7 +58,7 @@ class UiContractTest < ActiveSupport::TestCase
 end
 ```
 
-`"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.26.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
+`"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.27.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
 
 TypeScript:
 
@@ -450,7 +450,7 @@ A component renders as a JSX element, and a prop it doesn't take throws the same
 
 Rails:
 
-`bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, `bunx lc-check --agents --check` does what `assert_lc_agents` does.
+`bin/rails g lostcoords_ui:agents` keeps a block in your `AGENTS.md` for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. `assert_lc_agents` fails while the block is missing or differs from the installed version’s generated block, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, `bunx lc-check --agents --check` does what `assert_lc_agents` does.
 
 ```ruby
 # test/lib/ui_agents_test.rb
@@ -466,7 +466,7 @@ end
 
 TypeScript:
 
-`bunx lc-check --agents` keeps a block in your `AGENTS.md` for the agents that write your views. It names the version it was written for and replaces only the block. With `--check` it writes nothing and fails while the block is missing or from another version, so run it in your checks and an upgrade tells you to write it again.
+`bunx lc-check --agents` keeps a block in your `AGENTS.md` for the agents that write your views. It names the version it was written for and replaces only the block. With `--check` it writes nothing and fails while the block is missing or differs from the installed version’s generated block, so run it in your checks and an upgrade tells you to write it again.
 
 ```shell
 bunx lc-check --agents --check

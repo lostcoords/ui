@@ -5,7 +5,6 @@ classes:
 - lc-text
 - lc-text--caption
 - lc-text--destructive
-- lc-text--eyebrow
 - lc-text--label
 - lc-text--muted
 - lc-text--on-primary
@@ -37,7 +36,6 @@ options:
   - small
   - label
   - caption
-  - eyebrow
 - name: tone
   doc: Its colour role. default is --lc-text-ink, which an app sets on the text or
     around it for an ink of its own, such as an unknown value's. on_primary is for
@@ -55,3 +53,8 @@ options:
   doc: The element, such as :span inside a row
   type: string
   default: p
+removed:
+- name: size
+  value: eyebrow
+  instead: 'use size: :label for a group label'
+  version: 0.27.0

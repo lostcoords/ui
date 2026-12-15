@@ -3,6 +3,22 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.27.0
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.27.0 and regenerate the kit’s `AGENTS.md` block.
+- Remove `size: :eyebrow` or `size="eyebrow"` where a heading already identifies the section. For a real label, use `size: :label` or `size="label"`.
+- Replace `lc-text--eyebrow` via the text helper’s label size. Replace `text-eyebrow` with `text-label`. Move intentional `font-eyebrow` styling and its tokens `--font-eyebrow`, `--text-eyebrow`, `--text-eyebrow--line-height`, `--text-eyebrow--letter-spacing` and `--text-eyebrow--font-weight` to the app theme.
+- For `lc_image` or `LcImage` with `border border-border` for a photo edge, use the `outline` variant and remove the border utilities. Use a surrounding surface for a structural border.
+- If your Rails app scopes component stylesheets, include `:lc_image` for the image outline stylesheet.
+
+### Changes
+
+- Recent expenses and the other composition examples use real labels, comparable rows and named progress. The interface design guide and review skill cover authoring and browser verification (LCUI-165).
+- Reading paragraphs wrap more evenly. The image outline variant gives a photo an inset edge on both themes (LCUI-165).
+- Carousel, reorder, collapsible and dock respect reduced-motion settings. The shared motion checks also catch identifiable moving transitions without a reduced-motion guard (LCUI-165).
+
 ## 0.26.5
 
 ### Upgrade

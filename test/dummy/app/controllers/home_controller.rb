@@ -56,7 +56,7 @@ class HomeController < ApplicationController
   end
 
   # The pages that only read the showcase for the navigation.
-  %i[agents accessibility strings javascript rules].each do |action|
+  %i[agents accessibility interface_design strings javascript rules].each do |action|
     define_method(action) { @sections = Showcase.sections }
   end
 

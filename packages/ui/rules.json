@@ -50,7 +50,7 @@
     },
     {
       "id": "kit_behaviour",
-      "title": "The kit wires its own behaviour.",
+      "title": "Use the kit’s behaviour.",
       "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.",
       "guide": {
         "title": "JavaScript",
@@ -114,7 +114,7 @@
     {
       "id": "keep_motion_to_the_guide",
       "title": "Keep motion to the guide.",
-      "text": "A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves.",
+      "text": "A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.",
       "guide": {
         "title": "Motion",
         "href": "motion"
@@ -130,15 +130,24 @@
         "guessed_cap",
         "morph_without_id"
       ]
+    },
+    {
+      "id": "compose_for_the_task",
+      "title": "Compose for the task.",
+      "text": "Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.",
+      "guide": {
+        "title": "Interface design",
+        "href": "interface-design"
+      }
     }
   ],
   "hosts": {
     "rails": {
       "name": "Rails with Turbo",
       "command": "bin/rails g lostcoords_ui:agents",
-      "docs": "Before you use a helper or option new to this app, read its Markdown for the installed version, `$(bundle info --path lostcoords-ui)/doc/components/<id>.md` (index below), and the guides in `doc/guides/`.",
+      "docs": "Read `$(bundle info --path lostcoords-ui)/doc/guides/interface-design.md` for UI work and `$(bundle info --path lostcoords-ui)/doc/components/<id>.md` for unfamiliar helpers.",
       "call": [
-        "A helper renders a whole component: `lc_button \"Save\", variant: :secondary`. Options are Ruby keywords; a symbol is a value.",
+        "`lc_button \"Save\", variant: :secondary`. Options take Ruby keywords.",
         "A compound helper yields a builder for its parts: `lc_dialog { |dialog| dialog.footer { … } }`."
       ],
       "options": [
@@ -152,8 +161,8 @@
         "Refreshes morph (`turbo_refresh_method_tag :morph`): redirect back to the page and the kit keeps open dialogs, menus, tabs and unsaved forms. Keep your own attribute with `host.keep`.",
         "A dialog a link opens: `lc_modal_frame` once in the layout, a link with `data: { turbo_frame: \"modal\" }`, and an answer whose frame holds `lc_dialog` or `lc_sheet` with `open: true`.",
         "A slow part is `lc_lazy_frame`; a long list `lc_infinite_scroll`.",
-        "A write never retries by itself. Answer failures by status, per `doc/guides/errors.md`.",
-        "Poll with the kit: `data-lc-poll=\"15s\"` on a `turbo-frame`, or `lc_lazy_frame poll:`. No timer of your own."
+        "Writes surface failures by status. Read `doc/guides/errors.md`.",
+        "Poll with the kit: `data-lc-poll=\"15s\"` on a `turbo-frame`, or `lc_lazy_frame poll:`."
       ],
       "lifecycle": [
         "Turbo's cache shows the page's copy on Back: mark what mustn't come back `data-turbo-temporary`, undo the rest on `turbo:before-cache`, or `turbo_exempts_page_from_cache`.",
@@ -181,7 +190,7 @@
           {
             "name": "assert_lc_views",
             "id": "assert_lc_views",
-            "text": "your views, scripts and stylesheets, and the ids morphing rows need; a warning prints and doesn't fail."
+            "text": "views, scripts and stylesheets, including morph row ids."
           },
           {
             "name": "assert_lc_page",
@@ -199,7 +208,7 @@
     "typescript": {
       "name": "TypeScript with htmx",
       "command": "bunx lc-check --agents",
-      "docs": "Before you use a component or prop new to this app, read its Markdown for your version: `https://ui.lostcoords.com/doc/components/<id>.md`, the guides at `https://ui.lostcoords.com/doc/guides/<name>.md`, and the index at `https://ui.lostcoords.com/llms.txt`.",
+      "docs": "Read `@lostcoords/ui/doc/guides/interface-design.md` in the installed package for UI work and `@lostcoords/ui/doc/components/<id>.md` for unfamiliar components.",
       "call": [
         "A component is a JSX element from `@lostcoords/ui/jsx`: `<LcButton variant=\"secondary\">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition=\"end\"`); the content is the children.",
         "The element's own attributes, `hx-*` included, go on it: `<LcButton icon=\"plus\" hx-post=\"/projects\">Create project</LcButton>`.",
@@ -215,7 +224,7 @@
       "javascript": [
         "Load the kit once, in the entry bundled with code splitting: `import \"htmx.org\"` then `import \"@lostcoords/ui/hosts/htmx\"`. Render `<LcToastRegion id=\"lc-toasts\" requests />` once in the layout.",
         "A boosted link swaps the body. Put `hx-preserve` and an `id` on what a swap shouldn't reset. A morph swap (an `hx-swap` ending in `Morph`) keeps open dialogs, menus, tabs and unsaved forms; keep your own attribute with `host.keep`, and list `lc` in `htmx.config.extensions` if you set it.",
-        "A write never retries by itself. Answer failures by status, per `https://ui.lostcoords.com/errors`.",
+        "Writes surface failures by status. Read `https://ui.lostcoords.com/errors`.",
         "Poll and lazy-load with htmx's own triggers (`hx-trigger=\"every 15s\"`, `revealed`), not a timer of your own."
       ],
       "lifecycle": [

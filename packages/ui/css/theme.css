@@ -116,7 +116,6 @@
   --z-index-sticky: 20;
 
   --font-display: var(--font-sans);
-  --font-eyebrow: var(--font-mono);
 
   /* The system's UI font first, for the digits, yen signs and Latin a Japanese line carries (a price, a
      time, a count): Hiragino Sans' own Latin is about 12% wider, so "¥501〜¥1,000" took 13px more and a
@@ -161,10 +160,6 @@
   --text-label--font-weight: 500;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
-  --text-eyebrow: 0.75rem;
-  --text-eyebrow--line-height: 1rem;
-  --text-eyebrow--letter-spacing: 0.1em;
-  --text-eyebrow--font-weight: 500;
 
   --container-page: 75rem;
   --container-reading: 65ch;

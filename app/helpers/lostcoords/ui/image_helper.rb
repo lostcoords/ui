@@ -13,8 +13,9 @@ module Lostcoords::Ui
     #
     # width: and height: of its own win over the file's (srcset images that render smaller).
     def lc_image(source, **options)
-      path = lc_image_file(source)
-      width, height = ImageSize.read(path)
+      Image.parse(variant: options.delete(:variant), alt: options.fetch(:alt, "")) => [ { variant: }, _ ]
+      width, height = ImageSize.read(lc_image_file(source))
+      options[:class] = class_names("lc-image--outline", options[:class]) if variant == :outline
       image_tag(source, width:, height:, **options)
     end
 

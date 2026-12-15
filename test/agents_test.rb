@@ -46,12 +46,13 @@ class AgentsTest < Rails::Generators::TestCase
     assert_operator AGENTS.block.bytesize, :<=, 8_000
     assert_match %r{\A<!-- lostcoords-ui #{Regexp.escape(Lostcoords::Ui::VERSION)}: .*-->\n\n## lostcoords-ui .*\n\nIMPORTANT: Prefer retrieval-led reasoning}, AGENTS.block
     assert_includes AGENTS.block, "$(bundle info --path lostcoords-ui)/doc/components/<id>.md"
+    assert_includes AGENTS.block, "$(bundle info --path lostcoords-ui)/doc/guides/interface-design.md"
     assert AGENTS.block.end_with?("<!-- /lostcoords-ui -->\n")
   end
 
   test "the block's rules are rules.json's, each on one line without a link" do
     source = AGENTS.source["rules"]
-    assert_equal 8, source.size
+    assert_equal 9, source.size
     assert_equal source.size, AGENTS.rules.size
     AGENTS.rules.each_with_index do |rule, index|
       assert_match(/\A#{index + 1}\. \*\*/, rule)
@@ -111,6 +112,15 @@ class AgentsTest < Rails::Generators::TestCase
     assert_lc_agents_fails "AGENTS.md has no lostcoords-ui block: run bin/rails g lostcoords_ui:agents"
     File.write(File.join(destination_root, "AGENTS.md"), AGENTS.block.sub(VERSION_LINE, "<!-- lostcoords-ui 0.23.0: generated"))
     assert_lc_agents_fails "AGENTS.md's lostcoords-ui block is from 0.23.0, and #{Lostcoords::Ui::VERSION} is installed: run bin/rails g lostcoords_ui:agents"
+  end
+
+  test "assert_lc_agents catches edits within a block of the current version" do
+    text = "# App rules\n\n#{AGENTS.block}"
+    File.write(File.join(destination_root, "AGENTS.md"), text.sub("interface-design.md", "motion.md"))
+    assert_lc_agents_fails "AGENTS.md's lostcoords-ui block is stale: run bin/rails g lostcoords_ui:agents"
+    run_generator
+    assert_file "AGENTS.md", text
+    assert_lc_agents(root: destination_root)
   end
 
   private

@@ -84,8 +84,12 @@ Check: `linear` fails a transition or a finite animation that uses `linear`; `ea
 @supports (interpolate-size: allow-keywords) {
   .row-detail {
     interpolate-size: allow-keywords;
-    transition: height var(--lc-duration-row) var(--lc-ease-standard);
     height: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row-detail:where(html:not([data-motion="none"], [data-motion="reduced"]) *) {
+      transition: height var(--lc-duration-row) var(--lc-ease-standard);
+    }
   }
   .row-detail[open] { height: auto; }
 }
@@ -100,7 +104,7 @@ Check: `guessed_cap` fails a transition of `max-height`.
 - **Write no global reset**: Don't set `animation-duration: 1ms !important` on `*` in your own CSS. web.dev offers it as a bonus for a visitor's own stylesheet, and says it can't stop an animation started with the Web Animations API. It also can't tell a spinner, which must keep turning, from a slide. (It does leave `animationend` firing; `animation: none !important` is the one that breaks code waiting for it.)
 - **The app's own setting**: `<html data-motion="reduced">` and `data-motion="none"` work as the [Theming guide](https://ui.lostcoords.com/theming#motion) says; `reduced` sets the durations that move or fade to `--lc-duration-feedback` and `none` sets every duration token to `0s`, so what a token times happens at once. The device's own reduced-motion setting is the same as `reduced`.
 
-Check: `reduced_motion` fails a keyframe that moves, used outside `no-preference` and with no rule that stops it. `forced_duration` fails a `1ms !important` reset.
+`reduced_motion` flags moving keyframes and named transitions of position or size with a known positive duration when the stylesheet lacks a guard. Wrap the movement in `motion-safe` or use `motion-reduce` to set `transition: none` or `transition-property: opacity`. Test both settings in a browser when scripts or the cascade decide what moves. `forced_duration` fails a `1ms !important` reset.
 
 ## The tokens
 

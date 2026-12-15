@@ -9,7 +9,7 @@ module Lostcoords::Ui
   # for Rails (bin/rails g lostcoords_ui:agents, which also adds an index of every helper's Markdown)
   # and packages/ui/check/agents.ts renders the same for TypeScript. The README's rules and
   # doc/agents/<host>.md are rendered from it too (bin/spec writes them). assert_lc_agents fails
-  # while the block is from another version.
+  # while the block differs from the installed version’s generated block.
   module Agents
     ROOT = File.expand_path("../../..", __dir__)
     SOURCE = File.join(ROOT, "packages/ui/rules.json")

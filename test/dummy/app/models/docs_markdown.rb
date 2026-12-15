@@ -146,7 +146,7 @@ module DocsMarkdown
     lines = [ "# lostcoords-ui", "", "> #{summary}", "" ]
     lines += [ "## Rules", "", *Lostcoords::Ui::Agents.rules, "" ]
     lines += [ "## Guides", "", *DocsGuides::ALL.map { "- [#{it.title}](doc/guides/#{it.slug}.md): #{it.summary}" }, "" ]
-    lines += [ "## Components", "", "Each page and its helpers (lc_<page> alone when unnamed); online at #{url("/components/")}<page>.", "",
+    lines += [ "## Components", "", "Unlisted helpers follow lc_<page>.", "",
       *Showcase.sections.map { "- [#{it.title}](doc/components/#{it.id}.md)#{": #{it.components.join(", ")}" unless it.components == [ :"lc_#{it.id}" ]}" }, "" ]
     lines += [ "## More", "", "- [llms-rails.txt](llms-rails.txt) and [llms-typescript.txt](llms-typescript.txt): every page in one file, with one host's code", "- [api.json](api.json): each helper's options, parts and examples", "- [contract.json](contract.json): every name an app may use",
       "- The installed gem holds the same Markdown for its version: `$(bundle info --path lostcoords-ui)/doc/`", "" ]

@@ -17,6 +17,7 @@ module DocsGuides
     Guide.new(slug: "installation", title: "Installation", group: "Start", summary: "Requirements, the stylesheet, the scripts and what renders once in the layout."),
     Guide.new(slug: "agents", title: "Agents", group: "Start", summary: "The AGENTS.md block, what it holds, and the Markdown agents read."),
     Guide.new(slug: "theming", title: "Theming", group: "Foundations", label: "Theming and tokens", summary: "Styling, the option vocabulary, colours, dark mode, every --lc-* setting."),
+    Guide.new(slug: "interface-design", title: "Interface design", group: "Foundations", summary: "Compose and review app screens."),
     Guide.new(slug: "motion", title: "Motion", group: "Foundations", summary: "How long, which curve, reduced motion, the tokens and assert_lc_motion, each rule sourced."),
     Guide.new(slug: "accessibility", title: "Accessibility", group: "Foundations", summary: "What the kit does for keyboards and screen readers, and what stays with your app."),
     Guide.new(slug: "events", title: "Events", group: "Foundations", summary: "Every event the kit dispatches: detail, bubbling, cancelling, and how to listen."),

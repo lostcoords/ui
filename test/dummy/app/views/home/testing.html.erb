@@ -205,13 +205,13 @@
   <%= lc_section title: "Keep AGENTS.md current", id: "agents", anchor: true do %>
     <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or from another version, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, <code>bunx lc-check --agents --check</code> does what <code>assert_lc_agents</code> does.
+      <code>bin/rails g lostcoords_ui:agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. The block tells them to read the installed version's docs first, and holds the rules, the option vocabulary, the Turbo and Stimulus rules, these checks and an index of every helper's Markdown. The block names the version it was written for. <code>assert_lc_agents</code> fails while the block is missing or differs from the installed version’s generated block, so an upgrade's test run tells you to run the generator again. It replaces only the block and leaves the rest of the file as it was. In TypeScript, <code>bunx lc-check --agents --check</code> does what <code>assert_lc_agents</code> does.
     <% end %>
     <%= render "showcase/source_code", source: DocsTesting::AGENTS, language: :ruby, id: "testing-agents", label: "AGENTS.md test" %>
     <% end %>
     <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
       <%= lc_text size: :small, tone: :muted do %>
-        <code>bunx lc-check --agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. It names the version it was written for and replaces only the block. With <code>--check</code> it writes nothing and fails while the block is missing or from another version, so run it in your checks and an upgrade tells you to write it again.
+        <code>bunx lc-check --agents</code> keeps a block in your <code>AGENTS.md</code> for the agents that write your views. It names the version it was written for and replaces only the block. With <code>--check</code> it writes nothing and fails while the block is missing or differs from the installed version’s generated block, so run it in your checks and an upgrade tells you to write it again.
       <% end %>
       <%= render "showcase/source_code", source: "bunx lc-check --agents --check", language: :shell, id: "testing-ts-agents", label: "AGENTS.md check" %>
     <% end %>

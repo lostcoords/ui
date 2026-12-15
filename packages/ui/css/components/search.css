@@ -295,7 +295,7 @@
       padding: 0 --theme(--spacing-heading inline) --theme(--spacing-related inline);
       color: var(--muted-foreground);
 
-      @apply text-eyebrow;
+      @apply text-label;
     }
   }
 
@@ -316,7 +316,7 @@
     & [data-slot="search-group-title"] {
       color: var(--muted-foreground);
 
-      @apply text-eyebrow;
+      @apply text-label;
     }
   }
 

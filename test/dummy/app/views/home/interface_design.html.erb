@@ -1,0 +1,55 @@
+<% contents = lc_toc do |toc| %>
+  <%= toc.link "Start with the task", "#task" %>
+  <%= toc.link "Compose the screen", "#compose" %>
+  <%= toc.link "Polish the details", "#details" %>
+  <%= toc.link "Check the result", "#verify" %>
+<% end %>
+<%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
+<%= lc_stack gap: :section do %>
+  <%= lc_stack gap: :heading, as: :header do %>
+    <%= lc_heading "Interface design", level: 1, size: :title %>
+    <%= lc_text tone: :muted do %>Build the screen around what someone came to do. Use the same guidance before you write the markup and when you review the result.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Start with the task", id: "task", anchor: true do %>
+    <%= lc_prose do %>
+      <p>Identify the person, their first decision and what they need to see. Find an adjacent screen that already handles a similar task. Use the app’s names, type, spacing and colours. Start with believable data, including a long name and a missing value.</p>
+      <p>Find the part of the page that deserves the most attention. On a product page that may be a worked example or a live demo. In an expense list it may be the amounts and who paid. Design that part first.</p>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Compose the screen", id: "compose", anchor: true do %>
+    <%= lc_prose do %>
+      <ul>
+        <li>Use the heading to name the section. Give a group a separate label when it adds information. Write labels in the app’s usual case and number steps when they have a real order.</li>
+        <li>Group comparable records in a list or table. Use type, spacing and dividers to show the reading order. Give independent content its own card when that boundary helps someone use it.</li>
+        <li>Name actions with plain verbs and keep the words consistent through confirmation and failure. Use an empty state to show an available action. Show a badge, busy indicator or progress bar when it represents a real state. For public copy, verify factual claims against their sources and review each language in the app’s voice. When visible text announces loading, use a decorative spinner with <code>label: nil</code> in Rails or <code>label={null}</code> in TSX.</li>
+        <li>Use the kit’s solid surfaces for everyday controls. Reserve images, glass and gradients for meaningful uses such as a product reference photo, controls over media or a fill that conveys a value. Use icons where the glyph helps and give icon-only controls an accessible name.</li>
+      </ul>
+      <p>See the <%= lc_link "page rhythm example", component_path(:foundations, anchor: "examples") %> for a section with a primary action and a list of comparable amounts.</p>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Polish the details", id: "details", anchor: true do %>
+    <%= lc_prose do %>
+      <ul>
+        <li>The kit balances headings and improves wrapping in reading paragraphs. Check the actual line breaks with the app’s fonts and languages. Choose font smoothing with the app’s type on the target platform.</li>
+        <li>Use tabular numerals for comparable and changing values and align amounts to the end of the column. Allow room where a value can gain a digit. The kit already uses tabular numerals in roles such as counts and progress.</li>
+        <li>Where the kit owns both nested edges, derive the inner corner from the outer radius and the inset. Align glyphs by how they appear at the rendered size. Use shadows to communicate elevation and keep visible structure, state and focus boundaries. Give a photo an outline when it needs an edge against its surface.</li>
+        <li>Pair icon movement with meaningful state. Keep the result clear when movement is reduced. Use interruptible transitions for actions and short exits. Reserve staggered entrances for a sequence that helps people follow the screen. Follow the kit’s <%= lc_link "motion guide", motion_path %>.</li>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check the result", id: "verify", anchor: true do %>
+    <%= lc_prose do %>
+      <ul>
+        <li>Review phone and desktop widths with the longest realistic labels and amounts. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.</li>
+        <li>Open the relevant empty, populated, pending and error states. Walk the keyboard path, reverse an interaction while it is running, and repeat with reduced motion where applicable. Check the resulting focus, value and position of persistent controls.</li>
+        <li>Take a screenshot for hierarchy, wrapping and optical alignment. Use a browser assertion for facts such as clipping, moving controls or a lost focus target. Report each finding with the affected state and the evidence.</li>
+      </ul>
+      <p>Further reading includes <%= lc_link "LLM UI Smells", "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb" %>, <%= lc_link "Anthropic’s frontend design skill", "https://github.com/anthropics/skills/tree/main/skills/frontend-design" %>, and <%= lc_link "Details that make interfaces feel better", "https://jakub.kr/writing/details-that-make-interfaces-feel-better" %>.</p>
+    <% end %>
+  <% end %>
+<% end %>
+<% end %>

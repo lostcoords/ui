@@ -1,10 +1,6 @@
 <%# elevated: a shadow, and the page's fill for a ghost or outline button, over a map or a photo. %>
-<div class="relative isolate h-56 w-full overflow-hidden rounded-3xl bg-linear-to-br from-success/40 via-warning/40 to-primary/30">
-  <div class="absolute inset-0 grid grid-cols-3 gap-content p-group" aria-hidden="true">
-    <div class="rounded-3xl bg-background/40"></div>
-    <div class="translate-y-12 rounded-full bg-success/40"></div>
-    <div class="-translate-y-8 rounded-3xl bg-warning/50"></div>
-  </div>
+<div class="relative isolate h-56 w-full overflow-hidden rounded-3xl bg-muted">
+  <%= lc_image "cafe-400.webp", alt: "", class: "absolute inset-0 size-full object-cover" %>
   <div class="absolute inset-x-6 top-6 flex justify-between">
     <%= lc_icon_button_link_to "Back", "/components/button.html", icon: "arrow-left", elevated: true %>
     <%= lc_icon_button "Save", icon: "bookmark", variant: :primary, elevated: true %>

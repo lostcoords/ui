@@ -40,7 +40,13 @@ module Lostcoords::Ui
       assert Pathname(target).absolute?, generated
       assert_equal ENTRY.to_s, target
 
-      css = build(Rails.root.join("app/assets/tailwind/application.css").read, directory: Rails.root.join("app/assets/tailwind"))
+      entry = Rails.root.join("app/assets/tailwind/application.css")
+      # Keep the build input outside the app while other suites scan its source.
+      input = entry.read.gsub(/(@(?:import|source) ")(\.\.?\/[^"]+)"/) do
+        directive, path = Regexp.last_match.captures
+        %(#{directive}#{entry.dirname.join(path).cleanpath}")
+      end
+      css = build(input)
       assert_includes css, ".lc-button--secondary"
       assert_includes css, ".lc-glass--menu"
     end
@@ -94,15 +100,13 @@ module Lostcoords::Ui
         StylesheetCheck.new(build(KIT_ONLY, minify: true), allow: UNKEYED_ALLOWED).findings.select { |finding| kinds.include?(finding.kind) }.map(&:to_s)
       end
 
-      def build(input, directory: nil, minify: false)
+      def build(input, minify: false)
         Dir.mktmpdir do |dir|
-          path = File.join(directory || dir, "stylesheet-test-#{SecureRandom.hex(4)}.css")
+          path = File.join(dir, "input.css")
           File.write(path, input)
           _, error, status = Open3.capture3(Tailwindcss::Ruby.executable, "-i", path, "-o", "#{dir}/out.css", *("--minify" if minify))
           assert status.success?, error
           File.read("#{dir}/out.css")
-        ensure
-          File.delete(path) if directory && path && File.exist?(path)
         end
       end
   end

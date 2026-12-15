@@ -1,6 +1,8 @@
 # image: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: image
 needs: markup
+classes:
+- lc-image--outline
 elements:
 - tags:
   - img
@@ -25,3 +27,9 @@ options:
 - name: height
   doc: Overrides the asset's height in pixels
   type: number
+- name: variant
+  doc: Outline draws a faint inset edge around a photograph on either theme
+  values:
+  - plain
+  - outline
+  default: plain

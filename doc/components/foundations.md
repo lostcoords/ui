@@ -191,7 +191,7 @@ TypeScript:
 ```
 
 - `as:` The element, such as :span inside a row
-- `size:` (:body, :small, :label, :caption, :eyebrow) Its type role
+- `size:` (:body, :small, :label, :caption) Its type role
 - `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role. default is --lc-text-ink, which an app sets on the text or around it for an ink of its own, such as an unknown value's. on_primary is for text on the primary fill, a little softer than a heading. A <strong> in muted text keeps the full ink
 
 ## lc_prose

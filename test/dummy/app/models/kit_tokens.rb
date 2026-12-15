@@ -24,7 +24,7 @@ module KitTokens
     "--input" => "Field borders: text fields, selects and text areas",
     "--ring" => "Keyboard focus ring; unset, it follows --primary"
   }.freeze
-  FONTS = %w[--font-sans --font-display --font-mono --font-eyebrow --font-japanese].freeze
+  FONTS = %w[--font-sans --font-display --font-mono --font-japanese].freeze
 
   def self.names
     (COLORS.keys + FONTS).sort

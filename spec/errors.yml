@@ -807,9 +807,16 @@
   props:
     size: heading
   error: 'Invalid size: "heading" for lc_text. Expected one of: :body, :small, :label,
-    :caption, :eyebrow'
+    :caption'
   tsx: 'Invalid size: "heading" for LcText. Expected one of: "body", "small", "label",
-    "caption", "eyebrow"'
+    "caption"'
+- helper: lc_text
+  args:
+  - x
+  props:
+    size: eyebrow
+  error: 'size: :eyebrow was removed in 0.27.0; use size: :label for a group label'
+  tsx: 'LcText: size="eyebrow" was removed in 0.27.0; use size="label" for a group label'
 - helper: lc_text
   args:
   - x

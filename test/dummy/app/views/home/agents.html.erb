@@ -13,7 +13,7 @@
   <%= lc_section title: "Add the block", id: "block", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>One command writes the kit's block into <code>AGENTS.md</code>, and creates the file if there is none. It replaces only the block.<% end %>
     <%= render "showcase/source_code", rails: { source: "bin/rails g lostcoords_ui:agents", language: :shell }, typescript: { source: "bunx lc-check --agents", language: :shell }, id: "agents-block", label: "Write the block" %>
-    <%= lc_text size: :small, tone: :muted do %>The block carries the version it was written for. Run the command again after each upgrade, and keep a check in your tests that fails while the block is from another version.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>Run the command again after each upgrade. Keep the check in your tests so the generated block includes the installed version’s rules and guides.<% end %>
     <%= render "showcase/source_code", rails: { source: DocsTesting::AGENTS, language: :ruby }, typescript: { source: "bunx lc-check --agents --check", language: :shell }, id: "agents-check", label: "Check the block" %>
   <% end %>
 
@@ -25,7 +25,7 @@
       <li>The checks to keep in your tests.</li>
       <li>An index of every component's Markdown.</li>
     </ul>
-    <%= lc_text size: :small, tone: :muted do %>It also tells an agent to read the installed version's docs before it uses a component or an option new to your app.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>It points agents to the installed version of the <%= lc_link "Interface design", interface_design_path %> guide when they build or review UI, and to the component docs for unfamiliar options.<% end %>
   <% end %>
 
   <%= lc_section title: "Docs for agents", id: "docs", anchor: true do %>

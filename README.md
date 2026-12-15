@@ -47,7 +47,7 @@ Pick the path for your host. Each uses the same stylesheet and writes the same H
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.26.5"
+gem "lostcoords-ui", "~> 0.27.0"
 ```
 
 ```css
@@ -197,11 +197,12 @@ what they can:
 1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. ([Components](https://ui.lostcoords.com/components))
 2. **Options and variables give the look.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one. ([Theming](https://ui.lostcoords.com/theming))
 3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders. ([Checks and testing](https://ui.lostcoords.com/testing))
-4. **The kit wires its own behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events. ([JavaScript](https://ui.lostcoords.com/javascript))
+4. **Use the kit’s behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events. ([JavaScript](https://ui.lostcoords.com/javascript))
 5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`). ([Checks and testing](https://ui.lostcoords.com/testing))
 6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Checks and testing](https://ui.lostcoords.com/testing))
 7. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still. ([Fast pages](https://ui.lostcoords.com/fast-pages))
-8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Durations and curves are the `--lc-duration-*` and `--lc-ease-*` tokens, none over 400 ms; under reduced motion nothing moves. ([Motion](https://ui.lostcoords.com/motion))
+8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately. ([Motion](https://ui.lostcoords.com/motion))
+9. **Compose for the task.** Use real content and give each action, label, status and surface a job. Check the layout and states in a browser. ([Interface design](https://ui.lostcoords.com/interface-design))
 
 Taste stays in each app: its palette, radius, the rhythm of its pages and which sizes it allows.
 <!-- /rules -->

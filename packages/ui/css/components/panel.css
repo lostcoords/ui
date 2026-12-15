@@ -94,7 +94,7 @@
       padding: --spacing(2) --spacing(3) var(--spacing);
       color: var(--muted-foreground);
 
-      @apply text-eyebrow;
+      @apply text-label;
     }
   }
 

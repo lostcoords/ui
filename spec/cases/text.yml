@@ -24,10 +24,10 @@ cases:
   props:
     size: caption
     tone: success
-- name: size-eyebrow-tone-warning
+- name: size-label-tone-warning
   content: Sample
   props:
-    size: eyebrow
+    size: label
     tone: warning
 - name: tone-destructive
   content: Sample
@@ -96,7 +96,7 @@ cases:
   args:
   - New
   props:
-    size: eyebrow
+    size: label
     tone: muted
 - name: text-on-the-primary-fill-has-a-tone
   helper: lc_text

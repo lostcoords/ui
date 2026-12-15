@@ -1,0 +1,7 @@
+<%= lc_stack as: :section, gap: :heading, aria: { labelledby: "EXAMPLE_ID-payment-methods" }, class: "w-full max-w-md" do %>
+  <%= lc_text "Payment methods", size: :label, id: "EXAMPLE_ID-payment-methods" %>
+  <%= lc_list_group variant: :plain do %>
+    <%= lc_list_row "Bank transfer", subtitle: "Use your bank’s app" %>
+    <%= lc_list_row "Cash", subtitle: "Record an in-person payment" %>
+  <% end %>
+<% end %>

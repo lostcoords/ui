@@ -79,11 +79,11 @@ test.describe("japanese", () => {
     test("body text runs at 1.7", async ({ page }) => {
       knownTo("body text runs at 1.7")
       await visit(page, "components/foundations")
-      // Running text: the body and small roles, and a paragraph with no role. Labels, captions
-      // and eyebrows keep their one-line leading.
+      // Running text: the body and small roles, and a paragraph with no role. Labels
+      // and captions keep their one-line leading.
       const text = await measure(
         page,
-        "[data-example-preview] :is(.lc-text:not(.lc-text--label, .lc-text--caption, .lc-text--eyebrow), p:not([class]))",
+        "[data-example-preview] :is(.lc-text:not(.lc-text--label, .lc-text--caption), p:not([class]))",
       )
       expect(text.length).toBeGreaterThan(0)
       expect(text.filter((passage) => !near(passage.leading, 1.7, 0.005))).toEqual([])

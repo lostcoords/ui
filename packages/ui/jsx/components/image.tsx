@@ -12,7 +12,7 @@ const sized = (value: unknown): boolean =>
 
 /** An image whose dimensions reserve its space before the asset loads. */
 export function LcImage({ source, host, ...props }: LcImageProps): Html {
-  const [{ alt, width, height }, rest] = parse("image", "LcImage", props)
+  const [{ alt, width, height, variant }, rest] = parse("image", "LcImage", props)
   if (typeof source !== "string" || !source.trim())
     throw new TypeError("LcImage needs a logical asset name in its source prop")
   if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(source))
@@ -38,6 +38,13 @@ export function LcImage({ source, host, ...props }: LcImageProps): Html {
     )
 
   return (
-    <img {...attributes(rest, { src: asset.src, alt, width: imageWidth, height: imageHeight })} />
+    <img
+      {...attributes({ class: variant === "outline" ? "lc-image--outline" : undefined }, rest, {
+        src: asset.src,
+        alt,
+        width: imageWidth,
+        height: imageHeight,
+      })}
+    />
   )
 }

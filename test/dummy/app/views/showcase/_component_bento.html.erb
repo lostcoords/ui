@@ -127,8 +127,7 @@ end %>
             <%= lc_icon_button "Project settings", icon: "cog-6-tooth", size: :sm %>
           </div>
           <%= render_example.call(:toggle, :toggle, "bento-overview-topics") %>
-          <div class="flex items-end justify-between gap-related"><div><p class="text-xs text-muted-foreground">Projects completed</p><p class="text-3xl font-semibold tabular-nums">24 <span class="text-lg text-muted-foreground">/ 32</span></p></div><%= lc_badge "On track", tone: :primary, shape: :round %></div>
-          <div class="h-2 overflow-hidden rounded-full bg-background"><div class="h-full w-3/4 rounded-full bg-primary"></div></div>
+          <%= lc_progress label: "Projects completed", value: 24, max: 32, value_text: "24 of 32" %>
           <%= render_example.call(:select, :select, "bento-overview-team") %>
         </div>
       <% end %>
