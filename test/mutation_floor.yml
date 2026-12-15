@@ -1,4 +1,4 @@
 # The floor for bin/mutation is the equivalent-adjusted release score rounded down.
-# Raise it with the score. The 0.26.4 renderer baseline scored 91.91% across 7,416 mutants,
+# Raise it with the score. The 0.26.5 renderer baseline scored 92.72% across 7,505 mutants,
 # with four equivalent mutants excluded (test/mutation/equivalent.yml).
-score: 91
+score: 92

@@ -20,7 +20,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Done on an input ends editing in Linux WebKit, including when that engine leaves the `enterKeyHint` property unset (LCUI-125).
 - The docs reserve space for the contents column before it arrives, and theme examples fit narrow previews with wider system text (LCUI-125, LCUI-135).
 - Apps can check that named elements stay in place during browser interactions with `assertStableLayout`. Hosted CI runs timing budgets with one worker (LCUI-162, LCUI-135).
-- Rails and TSX agree on explicit toggle states, field-owned select labels, and table-of-contents links. Mutation reports retain the full mutant list and the adjusted score (LCUI-93).
+- Rails and TSX agree on explicit toggle states, field-owned select labels, and table-of-contents links. The full mutation run scored 92.72% across 7,505 mutants after excluding four equivalents. The floor is 92% (LCUI-93).
 
 ## 0.26.4
 
