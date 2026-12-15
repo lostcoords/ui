@@ -4,9 +4,12 @@ variables:
 - "--lc-remote-dialog-body-size"
 attributes:
 - data-lc-linked
+- data-lc-load-error
+- data-lc-loading
 - data-lc-modal-frame
 - data-lc-remote-dialog
 - data-lc-remote-dialog-body
+- data-lc-retry
 elements:
 - tags:
   - turbo-frame
