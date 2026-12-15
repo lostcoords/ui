@@ -22,6 +22,8 @@ export type PageBudget = {
   work?: boolean | null | WorkBudget
   /** Encoded bytes for same-origin HTTP(S) resources on a cold load. Use {} to measure without limits. */
   resources?: Partial<Record<PageResourceKind, number>> | null | false
+  /** Full navigation to observe for a resource budget. Await any app-specific readiness here. */
+  navigate?: () => Promise<unknown>
   /** Which scripts are the app's, for the work budget's blame. */
   app?: RegExp | ((url: string) => boolean)
 }
@@ -59,7 +61,7 @@ export type Work = {
   causes: string[]
 }
 
-export const PAGE_BUDGET: Required<Omit<PageBudget, "app">>
+export const PAGE_BUDGET: Required<Omit<PageBudget, "app" | "navigate">>
 
 /** Holds selected anchors and scroll offsets steady across an in-place interaction. */
 export function assertStableLayout(

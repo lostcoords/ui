@@ -24,6 +24,7 @@ module Lostcoords::Ui
     # largest image in the first screen, when it covers a tenth of it, has fetchpriority="high" and
     # no loading="lazy". work: assert_lc_page_work's checks (true, false, or its options).
     # resources: optional encoded response-body budgets for a cold load's same-origin assets.
+    # Pass the full navigation as a block so the assertion can observe redirects.
     # A budget set to nil or false is not checked. The page has to be a full load, not a Turbo
     # visit. In another browser each assertion skips the test: keep budgets in tests of their own.
     module PageAssertions
@@ -37,17 +38,43 @@ module Lostcoords::Ui
 
       # Returns the measures: { "htmlBytes" =>, "elements" =>, "controllers" =>, "cls" =>,
       # "longTasks" =>, "largestImage" =>, plus "resources" when requested }.
-      def assert_lc_page(app: nil, playwright: nil, **budget)
+      def assert_lc_page(app: nil, playwright: nil, **budget, &navigate)
         unknown = budget.keys - BUDGET.keys
         raise ArgumentError, "assert_lc_page has no budget #{unknown.join(", ")}; it measures #{BUDGET.keys.join(", ")}" if unknown.any?
 
         playwright = lc_work_page(playwright)
         limits = BUDGET.merge(budget)
-        playwright.wait_for_load_state(state: "networkidle")
-        playwright.evaluate(<<~JS)
-          () => import("lostcoords/ui").then((ui) => ui.started?.(), () => {})
-        JS
-        result = playwright.evaluate(MEASURE, arg: limits.transform_keys { it.to_s.gsub(/_([a-z])/) { it[1].upcase } })
+        collect = !limits[:resources].nil? && limits[:resources] != false
+        if collect && !navigate
+          raise ArgumentError, "resources needs a block with a full navigation, such as { visit places_path }"
+        end
+
+        finished = []
+        record = ->(request) { finished << request }
+        before = playwright.evaluate("() => performance.timeOrigin") if collect
+        playwright.on("requestfinished", record) if collect
+        begin
+          navigate&.call
+          playwright.wait_for_load_state(state: "networkidle")
+          unless collect
+            playwright.evaluate(<<~JS)
+              () => import("lostcoords/ui").then((ui) => ui.started?.(), () => {})
+            JS
+          end
+          cutoff = playwright.evaluate("() => performance.now()") if collect
+          requests = finished.reject(&:redirected_to).map do |request|
+            chain = []
+            while request
+              chain.unshift(request.url)
+              request = request.redirected_from
+            end
+            chain
+          end
+          names = limits.transform_keys { it.to_s.gsub(/_([a-z])/) { it[1].upcase } }
+          result = playwright.evaluate(MEASURE, arg: { budget: names, before:, cutoff:, requests: })
+        ensure
+          playwright.off("requestfinished", record) if collect
+        end
         problems = result.fetch("problems")
         if limits[:work]
           problems.concat(lc_page_work_problems(**(limits[:work] == true ? {} : limits[:work]), app:, playwright:))

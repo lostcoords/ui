@@ -228,8 +228,8 @@ module DocsTesting
     const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.mjs`)
 
     test("the places page stays light", async ({ page }) => {
-      await page.goto("/places")
       await assertPage(page, {
+        navigate: () => page.goto("/places"),
         htmlBytes: 60_000,
         elements: 1_200,
         controllers: 10,
@@ -247,9 +247,10 @@ module DocsTesting
       include Lostcoords::Ui::Test::PageAssertions
 
       test "the places page stays light" do
-        visit places_path
         assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10,
-          resources: { scripts: 90_000, images: 150_000 }
+          resources: { scripts: 90_000, images: 150_000 } do
+          visit places_path
+        end
       end
     end
   RUBY
@@ -266,8 +267,8 @@ module DocsTesting
     import { assertPage } from "@lostcoords/ui/testing"
 
     test("the places page stays light", async ({ page }) => {
-      await page.goto("/places")
       await assertPage(page, {
+        navigate: () => page.goto("/places"),
         htmlBytes: 60_000,
         elements: 1_200,
         controllers: 10,
@@ -275,4 +276,12 @@ module DocsTesting
       })
     })
   TS
+
+  PAGE_COMPRESSION = <<~SHELL.strip.freeze
+    RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
+    RAILS_ENV=production THRUSTER_HTTP_PORT=4100 bundle exec thrust bin/rails server
+
+    # From a second shell, check the route and a digested script URL.
+    curl -fsS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:4100/places
+  SHELL
 end

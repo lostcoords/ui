@@ -228,7 +228,7 @@ Only the components you render is Rails only: a TypeScript app imports the whole
 
 ## Page budgets
 
-Use a fresh Chromium context, a production build, a fixed viewport and representative fixtures. Run the assertion after a full navigation and before interacting. Turbo and htmx visits keep the first document's timings.
+Use a fresh Chromium context, a fixed viewport and representative fixtures. Pass the full navigation to the assertion when you enable resource budgets so it can observe redirects from the first request. Turbo and htmx visits keep the first document's timings.
 
 For a `/places` listing with twenty cards, start with empty `resources` and read the totals. If scripts use 82,000 bytes and images use 136,000, try caps of 90,000 and 150,000 in CI.
 
@@ -243,8 +243,8 @@ const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString
 const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.mjs`)
 
 test("the places page stays light", async ({ page }) => {
-  await page.goto("/places")
   await assertPage(page, {
+    navigate: () => page.goto("/places"),
     htmlBytes: 60_000,
     elements: 1_200,
     controllers: 10,
@@ -262,9 +262,10 @@ class PageBudgetTest < ApplicationSystemTestCase
   include Lostcoords::Ui::Test::PageAssertions
 
   test "the places page stays light" do
-    visit places_path
     assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10,
-      resources: { scripts: 90_000, images: 150_000 }
+      resources: { scripts: 90_000, images: 150_000 } do
+      visit places_path
+    end
   end
 end
 ```
@@ -277,8 +278,8 @@ import { test } from "@playwright/test"
 import { assertPage } from "@lostcoords/ui/testing"
 
 test("the places page stays light", async ({ page }) => {
-  await page.goto("/places")
   await assertPage(page, {
+    navigate: () => page.goto("/places"),
     htmlBytes: 60_000,
     elements: 1_200,
     controllers: 10,
@@ -297,7 +298,9 @@ test("the places page stays light", async ({ page }) => {
 - **largestImage, largest_image**: The largest image in the first screen, if it covers a tenth of it, has `fetchpriority="high"` and no `loading="lazy"`.
 - **work**: The page work budget: `true`, `false`, or its options (`newNode`, `atRest`, `animating`).
 
-`resources` counts encoded response bytes for completed same-origin HTTP(S) subresources at the end of load and kit startup. The document uses `htmlBytes`. Requests inside frames and workers are outside the snapshot. The check uses browser type, preload hints and URL extensions to group assets. Unclassified assets count under `other`.
+`resources` sums encoded response bodies in the top document's HTTP(S) Resource Timing entries. The assertion reads them after the navigation callback and Playwright's network-idle wait. Await an app-specific ready marker inside the callback when the page starts delayed requests that belong in the budget. Cross-origin redirect chains count under `crossOriginRequests` and contribute zero bytes. Unidentified request origins fail the check.
+
+Resource counts are timing entries, including cached bodies. A reused preload counts once if Chromium records one entry. The main document has its own decoded `htmlBytes` measure. Frame and worker startup resources count when they appear in the top document's timeline. Requests made inside frames and workers have separate timelines. The browser's type and response MIME type determine the category when available. Preload hints and filename extensions fill gaps, and unclassified entries count under `other`.
 
 If Resource Timing loses entries, enlarge the buffer before navigation with `page.addInitScript(() => performance.setResourceTimingBufferSize(1_000))`.
 
@@ -308,6 +311,22 @@ Over the page budget on http://127.0.0.1:3000/places:
 - the HTML is 491,208 bytes, over the budget of 60,000; <ul id='places'> holds 94% of it in 60 children
 - images loaded 158,402 bytes across 12 requests, over the budget of 150,000: /photos/harbour.webp (95,742 bytes), /photos/station.webp (18,645 bytes), /photos/garden.webp (13,386 bytes)
 ```
+
+### Set limits for a Rails deploy
+
+Build the app with its normal production asset pipeline and start an isolated instance with seeded test data and test configuration. Point Playwright's `baseURL` at the deployment compression layer. This example uses Thruster for a Rails app that deploys with it.
+
+```shell
+RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
+RAILS_ENV=production THRUSTER_HTTP_PORT=4100 bundle exec thrust bin/rails server
+
+# From a second shell, check the route and a digested script URL.
+curl -fsS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:4100/places
+```
+
+Check `Content-Encoding` on the route and its assets. Give each run a fresh context and set locale, viewport, device pixel ratio, fixtures and authentication before the first visit. Run with `resources: {}` several times and set limits above the observed range. An in-process system-test server may serve identity responses. For gzip or Brotli comparisons, use the deployment compression layer.
+
+Compare `htmlBytes` with the decoded document and `resources` with the matching encoded bodies in a production Chromium audit. Match the route state, encoding and capture cutoff. Use a separate network capture for total cold-load transfer, including the main document, other origins, frames and workers. Use the browser's request dependency chain to assess [web.dev's 170 KB guideline](https://web.dev/articles/performance-budgets-101#establish_a_baseline) for compressed, minified critical-path resources.
 
 The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each measure means to the person using the page, and how to bring it down.
 
