@@ -1,10 +1,25 @@
-import { example, expect, ready, reportRequests, test, visit } from "./support.js"
+import { test as base, example, expect, ready, reportRequests, visit } from "./support.js"
 
 // The docs layout applies the theme with lc_theme_script(storage_key: "lostcoords-ui:theme") and
 // colours the browser's bars with a theme-color pair for light and dark; the theme page shows two
 // segmented lc_theme_switchers, one with labels, one with icons, and one in a menu.
 const KEY = "lostcoords-ui:theme"
 const PAGE = "components/theme"
+
+const test = base.extend({
+  // Rewrite the exported HTML before the browser receives it, including on Turbo visits.
+  rewrite: async ({ page }, use) => {
+    await use((path, change) =>
+      page.route(`**/${path}{,.html}`, async (route) => {
+        const response = await route.fetch()
+        await route.fulfill({ response, body: change(await response.text()) })
+      }),
+    )
+    // Back navigation can start a hover prefetch after the last assertion. Drain active
+    // handlers before context teardown disposes the responses they are still reading.
+    await page.unrouteAll({ behavior: "wait" })
+  },
+})
 
 const html = (page) => page.locator("html")
 const switchers = (page) =>
@@ -376,13 +391,6 @@ test.describe("Turbo", () => {
   })
 })
 
-// A docs page's HTML as the server sends it, changed on the way: the head script given options
-// (data-lc-theme-default, data-lc-theme-dark-reader), a page's own theme, a server-rendered theme.
-const rewrite = (page, path, change) =>
-  page.route(`**/${path}{,.html}`, async (route) => {
-    const response = await route.fetch()
-    await route.fulfill({ response, body: change(await response.text()) })
-  })
 const withScript = (attributes) => (html) =>
   html.replaceAll("<script data-lc-theme-key=", `<script ${attributes} data-lc-theme-key=`)
 const withForcedTheme = (theme) => (html) =>
@@ -462,9 +470,12 @@ test.describe("a toggle", () => {
 })
 
 test.describe("lc_theme_script options", () => {
-  test("default: light keeps a reader who never chose light on a dark device", async ({ page }) => {
+  test("default: light keeps a reader who never chose light on a dark device", async ({
+    page,
+    rewrite,
+  }) => {
     await page.emulateMedia({ colorScheme: "dark" })
-    await rewrite(page, PAGE, withScript('data-lc-theme-default="light"'))
+    await rewrite(PAGE, withScript('data-lc-theme-default="light"'))
     await watchRoot(page)
     await visit(page, PAGE)
     expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
@@ -483,9 +494,10 @@ test.describe("lc_theme_script options", () => {
 
   test("A page's own theme shows from its first frame and holds until a visit leaves it", async ({
     page,
+    rewrite,
   }) => {
     await store(page, "dark")
-    await rewrite(page, "components/toggle_group", withForcedTheme("light"))
+    await rewrite("components/toggle_group", withForcedTheme("light"))
     await watchRoot(page)
     await visit(page, "components/toggle_group")
     expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
@@ -514,10 +526,11 @@ test.describe("lc_theme_script options", () => {
 
   test("dark_reader: Dark Reader's dark mode turns the dark theme on, and off with it", async ({
     page,
+    rewrite,
   }) => {
     await page.emulateMedia({ colorScheme: "light" })
     await store(page, "light")
-    await rewrite(page, PAGE, withScript("data-lc-theme-dark-reader"))
+    await rewrite(PAGE, withScript("data-lc-theme-dark-reader"))
     await visit(page, PAGE)
     await expect(html(page)).toHaveAttribute("data-theme", "light")
     await page.evaluate(() =>
@@ -550,6 +563,7 @@ test.describe("a server-rendered system theme", () => {
 
   test("The stylesheet follows the device, and a choice keeps system for system", async ({
     page,
+    rewrite,
   }) => {
     await page.emulateMedia({ colorScheme: "light" })
     const light = await (async () => {
@@ -561,7 +575,7 @@ test.describe("a server-rendered system theme", () => {
     const dark = await background(page)
     expect(dark).not.toBe(light)
 
-    await rewrite(page, PAGE, serverSystem)
+    await rewrite(PAGE, serverSystem)
     await watchRoot(page)
     await visit(page, PAGE)
     expect(await page.evaluate(() => window.firstFrame)).toMatchObject({
@@ -605,9 +619,12 @@ test.describe("one theme-color", () => {
     page.evaluate(() => document.head.querySelector("meta[data-lc-theme-color]").content)
   const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
-  test("It takes the page's background in each theme, at once after a visit", async ({ page }) => {
+  test("It takes the page's background in each theme, at once after a visit", async ({
+    page,
+    rewrite,
+  }) => {
     await page.emulateMedia({ colorScheme: "light" })
-    await rewrite(page, "components/*", withPageColor)
+    await rewrite("components/*", withPageColor)
     await store(page, "dark")
     await visit(page, PAGE)
     await expect.poll(() => pageColor(page)).toBe(await background(page))
@@ -643,9 +660,10 @@ test.describe("data-lc-theme-color-source", () => {
 
   test("The bars follow the named element's background, not the body's, in each theme", async ({
     page,
+    rewrite,
   }) => {
     await page.emulateMedia({ colorScheme: "light" })
-    await rewrite(page, "components/theme", withPageColor)
+    await rewrite("components/theme", withPageColor)
     await visit(page, PAGE)
     await page.evaluate(() => {
       const hero = document.createElement("div")

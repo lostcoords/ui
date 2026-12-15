@@ -607,11 +607,13 @@ test.describe("Failed requests", () => {
     )
     await page.evaluate(() => {
       window.lcFailed = 0
+      window.lcFetchErrors = new Map()
+      document.addEventListener("turbo:fetch-request-error", ({ detail: { error, request } }) => {
+        window.lcFetchErrors.set(error, request.url.pathname)
+      })
       // After the kit's listener, which was added as the page started.
       window.lcRejections = []
-      addEventListener("unhandledrejection", (event) =>
-        window.lcRejections.push([event.reason?.name, event.defaultPrevented]),
-      )
+      addEventListener("unhandledrejection", (event) => window.lcRejections.push(event))
       document.addEventListener("lc-request:failed", (event) => {
         window.lcFailed += 1
         // The app shows this one its own way.
@@ -623,11 +625,28 @@ test.describe("Failed requests", () => {
     await expect(requestToasts(page, "network")).toHaveCount(1)
     await page.locator("#fixture-form button").click()
     save.release()
-    await page.waitForFunction(() => window.lcFailed === 2 && window.lcRejections.length === 2)
-    expect(await page.evaluate(() => window.lcRejections)).toEqual([
-      ["TypeError", true],
-      ["TypeError", true],
-    ])
+    // Turbo may propagate one fetch error through several promises. Count the distinct
+    // errors, and check that the kit prevented every rejection, including repeats.
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          failures: window.lcFailed,
+          reasons: [...new Set(window.lcRejections.map(({ reason }) => reason))]
+            .map((reason) => [window.lcFetchErrors.get(reason), reason?.name])
+            .sort(),
+          unhandled: window.lcRejections
+            .filter(({ defaultPrevented }) => !defaultPrevented)
+            .map(({ reason }) => reason?.name),
+        })),
+      )
+      .toEqual({
+        failures: 2,
+        reasons: [
+          ["/lc-test/details", "TypeError"],
+          ["/lc-test/save", "TypeError"],
+        ],
+        unhandled: [],
+      })
     expect(errors).toEqual([])
   })
 
@@ -639,12 +658,11 @@ test.describe("Failed requests", () => {
     const details = await server(page, "/lc-test/details", (route) => route.abort("failed"))
     await visit(page, "components/badge")
     await page.evaluate(() => {
-      document
-        .querySelector("main")
-        .insertAdjacentHTML(
-          "beforeend",
-          '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame">Load</a>',
-        )
+      document.querySelector("main").insertAdjacentHTML(
+        "beforeend",
+        // Isolate the frame request from Turbo's hover prefetch.
+        '<turbo-frame id="fixture-frame"><p>Old</p></turbo-frame><a id="fixture-link" href="/lc-test/details" data-turbo-frame="fixture-frame" data-turbo-prefetch="false">Load</a>',
+      )
     })
     await page.locator("#fixture-link").click()
     details.release()
