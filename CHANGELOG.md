@@ -3,6 +3,25 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.26.5
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.26.5.
+- To open a dialog before its form arrives, render its shell on the page and use `data-lc-remote-dialog` on the opener. The response supplies the identified body frame.
+- When using `LcImage`, configure the host's image resolver to return the asset URL, width and height.
+
+### Changes
+
+- Remote dialogs and phone sheets open immediately, keep their header and Close control in place, and load the body under Turbo and htmx. Closing discards the pending answer, and recoverable errors offer Retry (LCUI-161).
+- Astro 6 and 7 render the kit's JSX components through `@lostcoords/ui/astro` and use the shared htmx runtime (LCUI-98).
+- `LcImage` uses host asset metadata for intrinsic dimensions, with independent width and height overrides and required alt text (LCUI-105).
+- The segmented selection indicator slides and resizes between unequal options in WebKit and Chromium. Reduced-motion and forced-colors preferences keep a static selection (LCUI-160).
+- Done on an input ends editing in Linux WebKit, including when that engine leaves the `enterKeyHint` property unset (LCUI-125).
+- The docs reserve space for the contents column before it arrives, and theme examples fit narrow previews with wider system text (LCUI-125, LCUI-135).
+- Apps can check that named elements stay in place during browser interactions with `assertStableLayout`. Hosted CI runs timing budgets with one worker (LCUI-162, LCUI-135).
+- Rails and TSX agree on explicit toggle states, field-owned select labels, and table-of-contents links. Mutation reports retain the full mutant list and the adjusted score (LCUI-93).
+
 ## 0.26.4
 
 ### Upgrade
