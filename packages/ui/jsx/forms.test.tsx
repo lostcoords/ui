@@ -48,10 +48,13 @@ describe("LcTable sort links", () => {
     expect(html).toContain('aria-sort="descending"')
     expect(html).toContain('href="/m?direction=asc&amp;sort=name"')
     expect(html).toContain("M8 2a.75.75 0 0 1 .75.75v8.69")
-    expect(sort({ sort: "name", direction: ["desc", "asc"] })).toContain('aria-sort="ascending"')
+    expect(sort({ sort: "name", direction: ["desc", "desc", "asc"] })).toContain(
+      'aria-sort="ascending"',
+    )
     expect(sort({ sort: "name", direction: "sideways" })).toContain('aria-sort="ascending"')
-    const repeated = sort({ sort: ["name", "role"] }, { first: "desc" })
+    const repeated = sort({ sort: ["name", "name", "role"] }, { first: "desc" })
     expect(repeated).toContain('href="/m?direction=desc&amp;sort=name"')
+    expect(repeated).toContain('aria-sort="ascending"><a href="/m?direction=desc&amp;sort=role"')
     expect(repeated.match(/aria-sort="ascending"/g)?.length).toBe(1)
   })
 
@@ -79,7 +82,7 @@ describe("LcTable sort links", () => {
     )).toThrow("label must not be blank")
   })
 
-  test("a table with row selection needs a label or an id, and Actions come before the rows", () => {
+  test("a table with row selection needs a label or an id, and Actions needs buttons", () => {
     expect(() => (
       <LcTable scroll={false} aria-label="x">
         <LcTable.SelectAll />

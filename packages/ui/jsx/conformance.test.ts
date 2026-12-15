@@ -54,7 +54,7 @@ describe("errors", () => {
       const owner = Object.keys(specs).find((component) => specs[component]?.takers[name]) as string
       expect(() =>
         (components[name] as (props: unknown) => Html)(call(owner, name, row, name)),
-      ).toThrow(row.tsx)
+      ).toThrow(new Error(row.tsx))
     })
   }
 })

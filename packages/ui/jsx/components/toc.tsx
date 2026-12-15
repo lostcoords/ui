@@ -41,14 +41,19 @@ const text = (html: string) =>
     )
     .trim()
 
+const HEADING_ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\u0060]+)))?/g
+
 /** The headings with an id of the levels, in the order of the page: [level, id, text]. */
 function headingsOf(html: string, levels: number[]): [number, string, string][] {
   const found: [number, string, string][] = []
   for (const match of html.matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi)) {
     const level = Number(match[1])
-    const id = /(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(match[2] as string)
-    if (levels.includes(level) && id)
-      found.push([level, (id[1] ?? id[2]) as string, text(match[3] as string)])
+    const id = [...(match[2] as string).matchAll(HEADING_ATTRIBUTE)].find(
+      (attribute) => attribute[1]?.toLowerCase() === "id",
+    )
+    const anchor = id?.[2] ?? id?.[3] ?? id?.[4]
+    if (levels.includes(level) && anchor != null)
+      found.push([level, anchor, text(match[3] as string)])
   }
   return found
 }

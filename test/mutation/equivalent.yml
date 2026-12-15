@@ -4,3 +4,18 @@ equivalent:
 - file: components/table.tsx
   code: deferred.delete(Number(mark))
   why: the entry is read once from a map that lives for one render; dropping it only frees memory
+- file: components/table.tsx
+  code: 't(`lostcoords.ui.table.selected.${form}`, { count: "%{count}" })'
+  mutator: ObjectLiteral
+  replacement: '{}'
+  why: both substituting the identical placeholder and leaving it unsubstituted pass the same template to the controller
+- file: components/combobox.tsx
+  code: 'lc_combobox_one: t("lostcoords.ui.combobox.results.one", { count: "%{count}" })'
+  mutator: ObjectLiteral
+  replacement: '{}'
+  why: the runtime template keeps the count placeholder with or without the identity substitution
+- file: components/combobox.tsx
+  code: 'lc_combobox_other: t("lostcoords.ui.combobox.results.other", { count: "%{count}" })'
+  mutator: ObjectLiteral
+  replacement: '{}'
+  why: the runtime template keeps the count placeholder with or without the identity substitution

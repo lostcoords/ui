@@ -53,3 +53,6 @@ cases:
   props:
     headings: <h1 id="a">A</h1><h2 id="b">B</h2><h6 id="c">C</h6>
     levels: [1, 2, 6]
+- name: headings-from-markup-with-an-unquoted-id
+  props:
+    headings: { html: '<h2 title="see id=other" id=usage>Usage</h2><h3 id="options">Options</h3>' }

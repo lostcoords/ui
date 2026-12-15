@@ -4,6 +4,9 @@
 // The helpers the components share (Rails' button_to, form tags, parameterize, the part machinery), read directly:
 // what `bin/mutation` found no case holds.
 import { describe, expect, test } from "bun:test"
+import { LcCodeBlock } from "./components/code_block.tsx"
+import { LcDialog } from "./components/dialog.tsx"
+import { sheetDialog } from "./components/sheet.tsx"
 import { h, raw, render } from "./jsx.ts"
 import {
   captureContent,
@@ -26,6 +29,32 @@ import {
 } from "./support.tsx"
 
 const out = (html: unknown) => render(html as never)
+
+test("sheetDialog defaults to fitting its content when called without detents", () => {
+  expect(out(sheetDialog({}, { aria: { label: "Details" } }, "Content"))).toContain(
+    'data-lc-sheet-detents="fit"',
+  )
+})
+
+test("a code block joins JSX source children and skips empty conditional children", () => {
+  const source = LcCodeBlock.Source({ children: ["const ", null, false, "value = 1"] })
+  expect(out(LcCodeBlock({ id: "example", children: source }))).toContain(
+    "<code>const value = 1</code>",
+  )
+})
+
+test("a dialog passes its opener attributes to a custom JSX trigger", () => {
+  const trigger = LcDialog.Trigger({
+    children: (wired) => (
+      <button type="button" {...wired}>
+        Open
+      </button>
+    ),
+  })
+  const html = out(LcDialog({ id: "details", title: "Details", children: trigger }))
+  expect(html).toContain('<button type="button" aria-haspopup="dialog" aria-controls="details"')
+  expect(html).toContain('data-lc-dialog-open="details">Open</button>')
+})
 
 describe("formButton", () => {
   test("post is the default and writes only the button", () => {

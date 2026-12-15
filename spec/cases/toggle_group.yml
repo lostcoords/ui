@@ -68,12 +68,25 @@ cases:
   - { helper: lc_toggle_group_item, args: [Day], props: { value: day } }
   - { helper: lc_toggle_group_item, args: [Week], props: { value: week, input_attributes: { id: week } } }
   - { helper: lc_toggle_group_item, args: [Month], props: { value: month, checked: true, disabled: true } }
+- name: disabled-radio-input
+  props: { label: Range, name: range }
+  content:
+  - { helper: lc_toggle_group_item, args: [Week], props: { value: week, input_attributes: { disabled: true } } }
 - name: nav
   props: { label: Sections, as: nav }
   content:
   - { helper: lc_toggle_group_item, args: [Overview], props: { href: /overview, current: page } }
   - { helper: lc_toggle_group_item, args: [Billing], props: { href: /billing, current: true, icon: credit-card } }
   - { helper: lc_toggle_group_item, args: [Plans], props: { href: /plans, current: false } }
+- name: nav-with-an-explicit-current-link
+  props: { label: Sections, as: nav }
+  content:
+  - { helper: lc_toggle_group_item, args: [Overview], props: { href: /overview } }
+  - { helper: lc_toggle_group_item, args: [Billing], props: { href: /billing, current: true } }
+- name: standalone-item-with-custom-content
+  helper: lc_toggle_group_item
+  props: { value: week }
+  content: '<strong>Week</strong>'
 - name: as-div
   props: { label: Range, as: div }
   content:

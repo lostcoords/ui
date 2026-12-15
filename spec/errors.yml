@@ -2827,3 +2827,53 @@
   - { part: panel, args: ['  '], props: { value: activity }, content: Recent changes }
   error: tab label must not be blank
   tsx: "LcTabs: a Panel's label must not be blank"
+- helper: lc_toggle_to
+  args: [Save, /saved]
+  props: { button_attributes: { aria: { pressed: true } } }
+  error: "pressed: is the server's state; lc_toggle_to sets aria-pressed itself"
+  tsx: "LcToggleTo: pressed is the server's state; it sets aria-pressed itself"
+- helper: lc_pagination
+  props: { page: 1, pages: 3, url: '/page/{page}' }
+  content: /also-a-page
+  error: 'pass a block or url:, not both'
+  tsx: 'LcPagination takes url or a function as its children, not both'
+- helper: lc_table
+  props: { label: Members }
+  content:
+  - { part: select, args: [1], props: { label: Ada } }
+  - { part: actions, args: [/members/bulk], content: '<button type="submit">Archive</button>' }
+  error: "call table.actions before the rows: each row's checkbox names its form"
+  tsx: "LcTable: render Actions before the rows: each row's checkbox names its form"
+- helper: lc_table
+  props: { label: Members }
+  content:
+  - { part: select, args: [1], props: { label: '  ' } }
+  error: label must not be blank
+  tsx: label must not be blank
+- helper: lc_field
+  props: { id: currency, label: Currency }
+  content:
+  - { helper: lc_select_trigger, args: [EUR], props: { id: currency, popup: menu, label: '' } }
+  error: "inside lc_field the field's label names the trigger; drop label:"
+  tsx: "inside LcField the field's label names the trigger; drop label"
+- helper: lc_field
+  props: { id: currency, label: Currency }
+  content:
+  - { helper: lc_select_trigger, args: [EUR], props: { id: currency, popup: menu, aria: { labelledby: other } } }
+  error: "the field's label names the trigger; drop aria-labelledby"
+  tsx: "the field's label names the trigger; drop aria-labelledby"
+- helper: lc_icon_button_to
+  args: [Remove, /saved]
+  props: { icon: x-mark, tooltip: Remove, method: delete, disabled: true, name: commit }
+  error: 'lc_icon_button_to with tooltip: puts disabled:, name: on the span around the button; pass them in button_attributes:'
+  tsx: 'LcIconButtonTo with tooltip puts disabled, name on the span around the button; pass them in buttonAttributes'
+- helper: lc_toc
+  props: { headings: '<h2 id="usage">Usage</h2>' }
+  content:
+  - { part: link, args: [Options, '#options'] }
+  error: 'lc_toc takes headings: or a block, not both'
+  tsx: 'LcToc takes headings or children, not both'
+- helper: lc_toc
+  props: { headings: '<h2 id="usage">Usage</h2>', levels: [2, 7] }
+  error: levels must be heading levels from 1 to 6
+  tsx: 'LcToc: levels must be heading levels from 1 to 6'

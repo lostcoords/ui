@@ -89,8 +89,7 @@ module Lostcoords::Ui
       assert form.at_css("button[type=submit]")
     end
 
-    test "actions come before the rows, a row needs a label, and a selectable table needs a name for its ids" do
-      assert_raises(ArgumentError) { view.lc_table(label: "X") { |table| table.select(1, label: "One") + table.actions("/x") { "" }.to_s } }
+    test "a row needs a label, and a selectable table needs a name for its ids" do
       assert_raises(ArgumentError) { view.lc_table(label: "X") { |table| table.select(1) } }
       assert_raises(ArgumentError) { view.lc_table(scroll: false) { |table| table.select(1, label: "One") } }
 

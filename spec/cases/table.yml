@@ -9,6 +9,9 @@ cases:
 - name: not-scrolling
   props: { label: Members, scroll: false, padding: none, class: wide, data: { probe: "1" } }
   content: '<tbody><tr><td>Ada</td></tr></tbody>'
+- name: bare-table-is-named-by-a-heading
+  props: { scroll: false, aria: { labelledby: heading } }
+  content: '<tbody><tr><td>Ada</td></tr></tbody>'
 - name: framed
   props: { label: Members, variant: framed, padding: sm, table_attributes: { id: members, class: striped } }
   content: '<tbody><tr><td>Ada</td></tr></tbody>'
@@ -60,6 +63,11 @@ cases:
   - '<thead><tr>'
   - { part: select_all, props: { matching: 0 } }
   - '</tr></thead>'
+- name: selection-actions-without-rows
+  props: { label: Members }
+  content:
+  - { part: actions, args: [/members/bulk], content: '<button type="submit">Archive</button>' }
+  - '<tbody></tbody>'
 - name: defaults-given
   props: { label: Members, scroll: true, variant: default, padding: md }
   content: '<tbody><tr><td>Ada</td></tr></tbody>'

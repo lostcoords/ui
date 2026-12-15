@@ -136,3 +136,7 @@ cases:
   props: { id: nolabel, label: Unlabelled }
   content:
   - { part: source, args: ["a", One], props: { value: x } }
+- name: unnamed-source-with-title-and-trailing-newline
+  props: { label: Example, max_lines: 2 }
+  content:
+  - { part: source, args: ["a\nb\n"], props: { language: text, title: example.txt } }

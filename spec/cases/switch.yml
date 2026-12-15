@@ -46,6 +46,12 @@ cases:
   props:
     name: sample
     bare: true
+- name: bare-without-a-name
+  args: [~]
+  props: { bare: true, unchecked_value: '0', aria: { label: Alerts } }
+- name: bare-without-an-unchecked-value
+  args: [~]
+  props: { bare: true, name: alerts, unchecked_value: ~, aria: { label: Alerts } }
 - name: a-bare-switch-is-the-input-alone-with-its-attributes-and-1
   helper: lc_switch
   args: [~]

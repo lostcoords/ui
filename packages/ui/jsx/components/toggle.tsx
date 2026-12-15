@@ -90,7 +90,7 @@ export function LcToggleTo({ children, label, url, ...props }: LcToggleToProps):
   const { pressed, icon, iconOnly, tooltip, formAttributes, buttonAttributes } = options
   const [outer, own] = outerAndControl("toggle", "LcToggleTo", tooltip, rest, buttonAttributes)
   if (blank(url)) throw new TypeError("LcToggleTo needs a url")
-  if ("pressed" in ((normalizeAttributes(rest).aria ?? {}) as Attrs))
+  if ("pressed" in ((normalizeAttributes(own).aria ?? {}) as Attrs))
     throw new TypeError("LcToggleTo: pressed is the server's state; it sets aria-pressed itself")
 
   const content = toggleContent(label, icon, iconOnly, children, children !== undefined)

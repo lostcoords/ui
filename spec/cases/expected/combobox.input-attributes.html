@@ -1,6 +1,6 @@
 <div class="lc-combobox" data-controller="lc-combobox" data-lc-combobox-empty="No matches" data-lc-combobox-error-text="Couldn't load options. Try again." data-lc-combobox-free-text="false" data-lc-combobox-multiple="false" data-lc-combobox-one="%{count} option" data-lc-combobox-other="%{count} options" data-lc-combobox-param="q" data-slot="combobox">
   <span class="lc-select" data-slot="combobox-fallback">
-    <select aria-label="Tagged" data-slot="select" id="tagged-select">
+    <select aria-label="Tagged" data-slot="select" id="tagged-select" required="required">
       <option label=" " value="">
       </option>
       <option value="a">
@@ -9,7 +9,7 @@
     </select>
   </span>
   <span class="lc-input-group lc-combobox-field" data-slot="combobox-field" hidden="hidden">
-    <input aria-autocomplete="list" aria-controls="tagged-listbox" aria-expanded="false" aria-label="Tagged" autocapitalize="off" autocomplete="off" data-probe="1" data-slot="input" id="tagged" role="combobox" spellcheck="false" type="text">
+    <input aria-autocomplete="list" aria-controls="tagged-listbox" aria-expanded="false" aria-label="Tagged" autocapitalize="off" autocomplete="off" data-probe="1" data-slot="input" id="tagged" required="required" role="combobox" spellcheck="false" type="text">
     <svg aria-hidden="true" class="lc-icon" data-slot="combobox-toggle" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
       <path clip-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" fill-rule="evenodd">
       </path>

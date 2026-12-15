@@ -1,0 +1,26 @@
+<div data-controller="lc-table" data-lc-table-one="%{count} selected" data-lc-table-other="%{count} selected" data-slot="table-selection">
+  <div aria-label="Members" class="lc-table-scroll" data-slot="table-scroll" role="region" tabindex="0">
+    <table class="lc-table" data-slot="table">
+      <tbody>
+      </tbody>
+    </table>
+  </div>
+  <div aria-labelledby="members-count" class="lc-table-bar lc-glass lc-glass--bar" data-slot="table-bar" hidden="hidden" role="group">
+    <span data-slot="table-count" id="members-count">
+      0 selected
+    </span>
+    <form accept-charset="UTF-8" action="/members/bulk" data-slot="table-actions" id="members-actions" method="post">
+      <button type="submit">
+        Archive
+      </button>
+    </form>
+    <button aria-label="Clear Selection" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="table-clear" type="button">
+      <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+        </path>
+      </svg>
+    </button>
+  </div>
+  <span class="lc-sr-only" data-slot="table-status" role="status">
+  </span>
+</div>

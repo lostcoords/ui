@@ -68,8 +68,8 @@ cases:
   props: { pressed: true, variant: dashed, size: sm, method: delete, form_attributes: { class: wide } }
 - name: to-icon
   helper: lc_toggle_to
-  args: [Save, /saved]
-  props: { icon: bookmark, icon_only: true, tooltip: true, size: lg }
+  args: [Saved, /saved]
+  props: { icon: bookmark, icon_only: true, tooltip: true, size: lg, pressed: true, method: delete }
 - name: to-block
   helper: lc_toggle_to
   args: [/saved]

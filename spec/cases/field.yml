@@ -53,6 +53,16 @@ cases:
       name: city
       label: Ignored
       choices: [[Madrid, madrid], [Osaka, osaka]]
+- name: only-the-matching-control-takes-the-field-label
+  props: { label: Office, id: office }
+  content:
+  - { helper: lc_combobox, props: { id: office, name: office, choices: [Osaka] } }
+  - { helper: lc_combobox, props: { id: other, name: other, label: Other, choices: [Madrid] } }
+- name: only-the-matching-select-trigger-uses-the-field-and-value
+  props: { label: Currency, id: currency }
+  content:
+  - { helper: lc_select_trigger, args: [EUR], props: { id: currency, popup: menu, aria: { haspopup: menu } } }
+  - { helper: lc_select_trigger, args: [Europe], props: { id: region, label: Region, popup: menu } }
 - name: the-text-field-takes-the-field-s-wiring-and-submits-noth
   helper: lc_field
   props:

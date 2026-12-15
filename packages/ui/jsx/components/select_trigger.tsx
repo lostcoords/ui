@@ -33,7 +33,8 @@ export function LcSelectTrigger({ children, value, ...props }: LcSelectTriggerPr
   const active = currentField()
   const field = active && String(rest.id ?? "") === active.id ? active : null
   if (field) {
-    if (label) throw new TypeError("inside LcField the field's label names the trigger; drop label")
+    if (label != null && label !== false)
+      throw new TypeError("inside LcField the field's label names the trigger; drop label")
     if ("labelledby" in aria)
       throw new TypeError("the field's label names the trigger; drop aria-labelledby")
   } else lcLabel(label, "label")

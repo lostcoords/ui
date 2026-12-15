@@ -80,6 +80,7 @@ cases:
     id: tagged
     label: Tagged
     choices: [a]
+    required: true
     input_attributes: { data: { probe: "1" } }
 - name: the-listbox-holds-an-option-per-choice-the-chosen-one-se
   helper: lc_combobox
@@ -183,6 +184,8 @@ cases:
     multiple: true
 - name: empty-remote-value
   props: { id: person, name: person, label: Person, src: /people, value: '' }
+- name: unset-remote-value
+  props: { id: person, name: person, label: Person, src: /people }
 - name: multiple-native-fallback
   props:
     id: roles

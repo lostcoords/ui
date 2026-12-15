@@ -98,7 +98,7 @@ export function sheetDialog(sheet: SheetOptions, attrs: Attrs, content: Child): 
 /** A modal dialog whose content is yours, header and all: on phones a sheet on the bottom edge that a swipe down dismisses, from sm up a dialog. */
 function Sheet({ children, ...props }: LcSheetProps): Html {
   const [options, rest] = parse("sheet", "LcSheet", props)
-  const body = children == null ? null : collect(children, "LcSheet", sheetParts).all
+  const body = collect(children, "LcSheet", sheetParts).all
   return sheetDialog(options, rest, body)
 }
 

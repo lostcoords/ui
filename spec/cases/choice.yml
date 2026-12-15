@@ -54,7 +54,7 @@ cases:
 - name: chip-label-alone
   helper: lc_checkbox
   args: [Sample]
-  props: { name: agree, variant: chip }
+  props: { name: agree, variant: chip, hint: false }
 - name: tile-with-icon-hint-and-error
   helper: lc_checkbox
   args: [Sample]

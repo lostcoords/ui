@@ -1,16 +1,17 @@
 <span class="lc-tooltip" data-slot="tooltip">
-  <form action="/saved" class="lc-button-form" data-lc-optimistic="{&quot;:scope \u003e button&quot;:{&quot;aria-pressed&quot;:&quot;true&quot;}}" method="post">
-    <button aria-pressed="false" class="lc-toggle lc-toggle--filled lc-toggle--lg lc-toggle--icon-only" data-slot="toggle" type="submit">
+  <form action="/saved" class="lc-button-form" data-lc-optimistic="{&quot;:scope \u003e button&quot;:{&quot;aria-pressed&quot;:&quot;false&quot;}}" method="post">
+    <input name="_method" type="hidden" value="delete">
+    <button aria-pressed="true" class="lc-toggle lc-toggle--filled lc-toggle--lg lc-toggle--icon-only" data-slot="toggle" type="submit">
       <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" stroke-linecap="round" stroke-linejoin="round">
         </path>
       </svg>
       <span class="lc-sr-only">
-        Save
+        Saved
       </span>
     </button>
   </form>
   <span aria-hidden="true" data-align="center" data-side="top" data-slot="tooltip-content" popover="manual">
-    Save
+    Saved
   </span>
 </span>

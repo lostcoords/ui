@@ -26,6 +26,9 @@ cases:
 - name: icon-trigger
   props: { id: more, title: More, label: More, trigger: icon, icon: ellipsis-vertical }
   content: Body
+- name: icon-trigger-with-an-explicit-variant-and-size
+  props: { id: more, title: More, label: More, trigger: icon, icon: ellipsis-vertical, trigger_variant: outline, trigger_size: lg, trigger_attributes: { data: { probe: '1' } } }
+  content: Body
 - name: context
   props: { id: ctx, title: Options, label: Options, variant: context, side: top, align: start }
   content: Body
@@ -143,8 +146,10 @@ cases:
   - part: trigger
     props:
       class: p-0
-    content: <button type="button" class="p-0" aria-haspopup="dialog" aria-controls="ledger"
+    content:
+    - <button type="button" class="p-0" aria-haspopup="dialog" aria-controls="ledger"
       data-lc-dialog-open="ledger">€12</button>
+    - <span>Ledger actions</span>
   - Body
 # The dialog a layout renders once for the host's confirm (Turbo's, or htmx's hx-confirm).
 - name: confirm

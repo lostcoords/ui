@@ -1,7 +1,4 @@
-# What `bin/mutation` must score (Stryker, in percent, equivalent mutants left out: test/mutation/equivalent.yml), once per
-# release, not in bin/ci. Raise it with the score; never lower it to pass. 0.26.1 measured 87.95% on the components and
-# helpers (7,072 mutants, 852 survivors, 35 minutes at concurrency 6) and 91.14% on dialog, sheet and snap_sheet alone
-# (316 mutants, 28 survivors), 88.09% together, before the cases that followed (X2: input, pagination, toc, code_block,
-# choice, menu_item, button, form, rating, icon_button, dialog rows, table unit tests). The floor is the combined score
-# rounded down; the next run should score more.
-score: 88
+# The floor for bin/mutation is the equivalent-adjusted release score rounded down.
+# Raise it with the score. The 0.26.4 renderer baseline scored 91.91% across 7,416 mutants,
+# with four equivalent mutants excluded (test/mutation/equivalent.yml).
+score: 91
