@@ -56,16 +56,16 @@ test.describe("contrast floors", () => {
       const selected = group.querySelector(
         "[aria-checked=true], [aria-current]:not([aria-current=false])",
       )
-      const indicator = CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all")
+      const item = getComputedStyle(selected)
+      const indicator = getComputedStyle(selected, "::after")
       const fill = paint(
         track,
-        getComputedStyle(indicator ? group : selected, indicator ? "::after" : null)
-          .backgroundColor,
+        indicator.content === '""' ? indicator.backgroundColor : item.backgroundColor,
       )
       return [
         {
           control: "selected segment",
-          ratio: contrast(paint(fill, getComputedStyle(selected).color), fill),
+          ratio: contrast(paint(fill, item.color), fill),
         },
       ]
     }
