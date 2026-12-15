@@ -143,9 +143,18 @@ const playwright = (more = [], env = {}) =>
 // Only an unfiltered pass can detect missing scenarios. A focused run and a rerun can omit them.
 const complete = benchmark || (args.length === 0 && (quick || (process.env.ENGINES || "all") === "all"))
 const required = quick ? "chromium,htmx" : "chromium,webkit,firefox,htmx"
+const benchmarkEnv = { LCUI_BENCHMARK: required, ENGINES: "all" }
 const evidence = "test/dummy/tmp/interaction-benchmark.json"
-if (complete) rmSync(evidence, { force: true })
-const status = playwright([], complete ? { LCUI_BENCHMARK: required, ENGINES: "all" } : {})
+if (complete) {
+  // Generated tests collect from the built sites. List them with the run's projects before launching any servers or browsers.
+  const collected = playwright(
+    ["--list", "--reporter=./test/browser/benchmark.js", ...(benchmark ? [] : ["--grep", "@LCUI-"])],
+    { ...benchmarkEnv, LCUI_BENCHMARK_LIST: "1" },
+  )
+  if (collected !== 0) process.exit(collected)
+  rmSync(evidence, { force: true })
+}
+const status = playwright([], complete ? benchmarkEnv : {})
 // A reporter that failed to load or write its results cannot count as a pass.
 if (complete && !existsSync(evidence)) {
   console.error(`Missing interaction benchmark report: ${evidence}`)

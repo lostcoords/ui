@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { relative } from "node:path"
 
-export function audit(required, projects, rows) {
+export function auditRegistration(required, projects, rows) {
   const problems = []
   const pending = new Set()
   for (const project of projects) {
@@ -13,24 +13,55 @@ export function audit(required, projects, rows) {
       pending.add(key)
     }
   }
-  for (const row of rows) {
-    const key = `${row.project} ${row.tag}`
-    if (!pending.delete(key)) problems.push(`Unexpected or repeated test: ${key}`)
-    if (row.expected !== "passed" || row.results.length !== 1 || row.results[0] !== "passed")
-      problems.push(
-        `${key}: expected ${row.expected}, got ${row.results.join(", ") || "no result"}`,
-      )
+  const seen = new Set()
+  for (const { project, tag } of rows) {
+    const key = `${project} ${tag}`
+    if (seen.has(key)) problems.push(`Repeated test: ${key}`)
+    else if (!pending.delete(key)) problems.push(`Unexpected test: ${key}`)
+    seen.add(key)
   }
   for (const key of pending) problems.push(`Missing test: ${key}`)
   return problems
 }
 
+export function audit(required, projects, rows) {
+  const problems = auditRegistration(required, projects, rows)
+  for (const row of rows) {
+    if (row.expected !== "passed" || row.results.length !== 1 || row.results[0] !== "passed")
+      problems.push(
+        `${row.project} ${row.tag}: expected ${row.expected}, got ${row.results.join(", ") || "no result"}`,
+      )
+  }
+  return problems
+}
+
 export default class Benchmark {
+  printsToStdio() {
+    return true
+  }
+
   onBegin(_config, suite) {
     this.suite = suite
   }
 
+  onError(error) {
+    if (process.env.LCUI_BENCHMARK_LIST === "1") console.error(error.stack ?? error.message)
+  }
+
   onEnd() {
+    // Playwright can finish loading with errors before collecting any tests.
+    if (!this.suite) return
+    try {
+      const problems = this.report()
+      for (const problem of problems) console.error(problem)
+      if (problems.length) return { status: "failed" }
+    } catch (error) {
+      console.error(`Could not check the interaction benchmark: ${error.message}`)
+      return { status: "failed" }
+    }
+  }
+
+  report() {
     const required = JSON.parse(readFileSync("test/interaction_benchmark.json", "utf8"))
     const projects = process.env.LCUI_BENCHMARK.split(",")
     const rows = []
@@ -47,15 +78,20 @@ export default class Benchmark {
         results: test.results.map((result) => result.status),
       })
     }
+    if (process.env.LCUI_BENCHMARK_LIST === "1") {
+      const problems = auditRegistration(required, projects, rows)
+      console.log(
+        `Interaction benchmark preflight: ${rows.length} checks collected, ${problems.length} problems.`,
+      )
+      return problems
+    }
+
     const problems = audit(required, projects, rows)
     const path = "test/dummy/tmp/interaction-benchmark.json"
     writeFileSync(path, JSON.stringify({ projects, problems, rows }, null, 2))
     console.log(
       `Interaction benchmark: ${rows.length} checks, ${problems.length} problems. ${path}`,
     )
-    if (problems.length) {
-      for (const problem of problems) console.error(problem)
-      return { status: "failed" }
-    }
+    return problems
   }
 }
