@@ -2,9 +2,19 @@
    raised fill and its text and icon in the primary colour, never an edge, so it reads by more than
    its fill. In dark mode the page fill is the darkest there is and would look cut into the track,
    so the chosen item is lifted above it instead, and its primary lightened to keep 4.5:1 on that
-   fill. Where anchor positioning works, the fill is one indicator on the track that slides from
-   item to item, whichever state marks the item chosen; elsewhere each chosen item paints its own.
+   fill. With anchor positioning and motion enabled, the fill moves between the chosen items.
    As pills, the group only lays out lc-toggle chips. */
+@property --_lc-toggle-travel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes lc-toggle-travel {
+  from { --_lc-toggle-travel: 0; }
+  to { --_lc-toggle-travel: 1; }
+}
+
 @layer components.lc {
   .lc-toggle-group--segmented {
     /* Concentric with the track: its radius less its padding. */
@@ -95,45 +105,57 @@
     }
   }
 
-  /* One indicator slides between the items. They give up their own fill through the variables, so a
-     host can still set either on an item. The group says an item is chosen with data-lc-selected,
-     which lc_toggle_group and lc_tabs render and lc-selection and lc-tabs keep. A choice something
-     else makes (a native radio, the emoji picker's current section, a host's own script) is found
-     among the group's children, or a label's checked radio one level below them: :has() that only
-     looks that deep stays cheap, where one that searched the group's whole subtree was the costliest
-     rule on a page of groups. An item wrapped in another element marks its group itself. */
-  @supports (anchor-name: --a) and (anchor-scope: all) {
-    .lc-toggle-group--segmented {
-      anchor-scope: --_lc-toggle-current;
-
-      & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
-        @variant lc-selected { anchor-name: --_lc-toggle-current; }
-      }
-    }
-
-    .lc-toggle-group--segmented:is([data-lc-selected], :has(> :where([data-slot="toggle-group-item"], [role="tab"]):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])), > [data-slot="toggle-group-item"] > :checked)) {
-      --lc-toggle-selected-bg: transparent;
-      --lc-toggle-selected-shadow: none;
-
-      &::after {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        position-anchor: --_lc-toggle-current;
-        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
-        border-radius: var(--_lc-toggle-item-radius);
-        corner-shape: inherit;
-        background-color: var(--_lc-toggle-thumb);
-        box-shadow: var(--lc-shadow-sm);
-        pointer-events: none;
-
+  @supports (anchor-name: --a) and (anchor-scope: all) and (transition-behavior: allow-discrete) {
+    @media (forced-colors: none) {
+      .lc-toggle-group--segmented {
         @variant motion-safe {
-          /* exception: inset follows the chosen item through anchor positioning; the thumb is an absolute
-             box with no children, so a frame lays out little beyond it. */
-          transition: inset var(--lc-duration-enter-sm) var(--lc-ease-standard);
-        }
+          --lc-toggle-selected-bg: transparent;
+          --lc-toggle-selected-shadow: none;
 
-        @media (forced-colors: active) { display: none; }
+          /* Keep the fixed indicator inside its own track when the track scrolls. */
+          translate: 0;
+          anchor-scope: --_lc-toggle-current, --_lc-toggle-previous;
+
+          & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
+            /* A deselected option keeps its last position available while the next one animates. */
+            &::after {
+              content: "";
+              position: absolute;
+              inset: 0;
+              pointer-events: none;
+              transition: anchor-name var(--lc-duration-enter-sm) step-end allow-discrete;
+            }
+
+            @variant lc-selected {
+              anchor-name: --_lc-toggle-current;
+
+              /* A lingering press transform would make the selected option, instead of the
+                 track, the fixed indicator's containing block during the slide. */
+              transition-property: none;
+
+              &::after {
+                anchor-name: --_lc-toggle-previous;
+                position-anchor: --_lc-toggle-current;
+                position: fixed;
+                z-index: -1;
+                border-radius: var(--_lc-toggle-item-radius);
+                corner-shape: inherit;
+                background-color: var(--_lc-toggle-thumb);
+                box-shadow: var(--lc-shadow-sm);
+                animation: lc-toggle-travel var(--lc-duration-enter-sm) var(--lc-ease-standard);
+
+                /* Interpolate the edges explicitly where transitions of anchor insets jump. A
+                   pressed item is itself the containing block, so the fallbacks fill that item. */
+                --_lc-toggle-before: calc(1 - var(--_lc-toggle-travel));
+                inset:
+                  calc(anchor(--_lc-toggle-previous top, anchor(top, 0%)) * var(--_lc-toggle-before) + anchor(top, 0%) * var(--_lc-toggle-travel))
+                  calc(anchor(--_lc-toggle-previous right, anchor(right, 0%)) * var(--_lc-toggle-before) + anchor(right, 0%) * var(--_lc-toggle-travel))
+                  calc(anchor(--_lc-toggle-previous bottom, anchor(bottom, 0%)) * var(--_lc-toggle-before) + anchor(bottom, 0%) * var(--_lc-toggle-travel))
+                  calc(anchor(--_lc-toggle-previous left, anchor(left, 0%)) * var(--_lc-toggle-before) + anchor(left, 0%) * var(--_lc-toggle-travel));
+              }
+            }
+          }
+        }
       }
     }
   }

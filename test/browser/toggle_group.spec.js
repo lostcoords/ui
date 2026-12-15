@@ -9,15 +9,11 @@ test.describe("toggle group selection", () => {
   const item = (page, text) =>
     page.locator('label[data-slot="toggle-group-item"]', { hasText: text })
   const checkedBilling = (page) => page.locator('input[name="billing"]:checked')
-  // Where anchor positioning is supported, the track's one indicator follows the checked item;
-  // elsewhere the checked item paints its own fill.
-  const surface = (page, text) =>
-    item(page, text).evaluate((node) => {
-      const style = getComputedStyle(node)
-      return CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all")
-        ? style.anchorName
-        : style.backgroundColor
-    })
+  const surface = (option) =>
+    option.evaluate((node) => [
+      getComputedStyle(node).backgroundColor,
+      getComputedStyle(node, "::after").backgroundColor,
+    ])
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/toggle_group")
@@ -50,8 +46,7 @@ test.describe("toggle group selection", () => {
     expect(await page.evaluate(() => window.selectionChanges)).toBe(0)
   })
 
-  // The group says an item is chosen (data-lc-selected), and its track draws the sliding fill by
-  // that, from the first choice on; with nothing chosen there is no fill.
+  // With nothing chosen there is no fill.
   test("a group's fill appears with its first choice", async ({ page }) => {
     await page.evaluate(() => {
       const group = document.querySelector("[data-controller~=lc-selection]").cloneNode(true)
@@ -63,15 +58,12 @@ test.describe("toggle group selection", () => {
       document.querySelector("main").append(group)
     })
     const group = page.locator("#unselected")
-    const fill = () => group.evaluate((group) => getComputedStyle(group, "::after").content)
-    const anchored = await page.evaluate(
-      () => CSS.supports("anchor-name: --a") && CSS.supports("anchor-scope: all"),
-    )
+    const choice = group.locator("[role=radio]").nth(1)
+    const before = await surface(choice)
     await expect(group).not.toHaveAttribute("data-lc-selected")
-    if (anchored) expect(await fill()).toBe("none")
-    await group.locator("[role=radio]").nth(1).click()
+    await choice.click()
     await expect(group).toHaveAttribute("data-lc-selected", "")
-    if (anchored) await expect.poll(fill).toBe('""')
+    await expect.poll(() => surface(choice)).not.toEqual(before)
   })
 
   test("Keyboard selection moves the selected option", async ({ page }) => {
@@ -96,8 +88,116 @@ test.describe("toggle group selection", () => {
     await item(page, "Annual").click()
     await expect(checkedBilling(page)).toHaveValue("annual")
     await expect
-      .poll(async () => (await surface(page, "Annual")) !== (await surface(page, "Monthly")))
-      .toBe(true)
+      .poll(() => surface(item(page, "Annual")))
+      .not.toEqual(await surface(item(page, "Monthly")))
+  })
+
+  test("the segmented indicator travels between differently sized native choices @LCUI-160-travel", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    const animated = await page.evaluate(
+      () =>
+        CSS.supports("anchor-name: --a") &&
+        CSS.supports("anchor-scope: all") &&
+        CSS.supports("transition-behavior: allow-discrete"),
+    )
+    const annual = item(page, "Annual")
+    if (!animated) {
+      const [before] = await surface(annual)
+      await annual.click()
+      expect((await surface(annual))[0]).not.toBe(before)
+      return
+    }
+
+    for (const choice of [annual, item(page, "Monthly")]) {
+      await choice.evaluate(async (option) => {
+        const track = option.parentElement
+        const position = () => {
+          const style = getComputedStyle(track.querySelector("label:has(:checked)"), "::after")
+          return { left: Number.parseFloat(style.left), width: Number.parseFloat(style.width) }
+        }
+        position()
+        await Promise.all(
+          track.getAnimations({ subtree: true }).map((animation) => animation.finished),
+        )
+        const start = position()
+        const destinationWidth = option.getBoundingClientRect().width
+        track.addEventListener(
+          "change",
+          () => {
+            position()
+            const animations = track.getAnimations({ subtree: true })
+            for (const animation of animations) {
+              animation.pause()
+              animation.currentTime = animation.effect.getComputedTiming().duration / 2
+            }
+            const middle = position()
+            for (const animation of animations) animation.finish()
+            option.indicatorPositions = { start, middle, end: position(), destinationWidth }
+          },
+          { once: true },
+        )
+      })
+      await choice.hover()
+      await page.mouse.down()
+      await expect
+        .poll(() => choice.evaluate((option) => getComputedStyle(option).transform))
+        .not.toBe("none")
+      await page.mouse.up()
+      const { start, middle, end, destinationWidth } = await choice.evaluate(
+        (option) => option.indicatorPositions,
+      )
+      expect(start.width).not.toBeCloseTo(destinationWidth, 0)
+      expect(end.width).toBeCloseTo(destinationWidth, 0)
+      expect(middle.left).toBeGreaterThan(Math.min(start.left, end.left))
+      expect(middle.left).toBeLessThan(Math.max(start.left, end.left))
+      expect(middle.width).toBeGreaterThan(Math.min(start.width, end.width))
+      expect(middle.width).toBeLessThan(Math.max(start.width, end.width))
+    }
+  })
+
+  test("reduced motion and forced colors mark the chosen option without animating the indicator", async ({
+    page,
+  }) => {
+    for (const [media, choice] of [
+      [{ reducedMotion: "reduce" }, "Annual"],
+      [{ reducedMotion: "no-preference", forcedColors: "active" }, "Monthly"],
+    ]) {
+      await page.emulateMedia(media)
+      const option = item(page, choice)
+      const [before] = await surface(option)
+      await option.click()
+      const [after, indicator] = await surface(option)
+      expect(after).not.toBe(before)
+      expect(indicator).toBe("rgba(0, 0, 0, 0)")
+      expect(await option.evaluate((node) => getComputedStyle(node, "::after").animationName)).toBe(
+        "none",
+      )
+    }
+  })
+
+  test("a reset during the slide leaves only the restored option filled", async ({ page }) => {
+    const monthly = item(page, "Monthly")
+    const annual = item(page, "Annual")
+    const monthlyFill = await surface(monthly)
+    const annualFill = await surface(annual)
+    await annual.evaluate(async (option) => {
+      const group = option.parentElement
+      await Promise.all(
+        group.getAnimations({ subtree: true }).map((animation) => animation.finished),
+      )
+      option.querySelector("input").checked = true
+      getComputedStyle(option, "::after").width
+      for (const animation of group.getAnimations({ subtree: true })) {
+        animation.pause()
+        animation.currentTime = animation.effect.getComputedTiming().duration / 2
+      }
+      option.closest("form").reset()
+    })
+    await expect(checkedBilling(page)).toHaveValue("monthly")
+    expect(await surface(monthly)).toEqual(monthlyFill)
+    expect(await surface(annual)).toEqual(annualFill)
   })
 
   test("a canceled reset keeps the chosen button and its Tab stop @LCUI-140-toggle", async ({
