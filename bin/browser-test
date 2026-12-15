@@ -154,7 +154,9 @@ if (complete) {
   if (collected !== 0) process.exit(collected)
   rmSync(evidence, { force: true })
 }
-const status = playwright([], complete ? benchmarkEnv : {})
+// Hosted CI runs the wall-clock page budgets in their own pass with one worker.
+const sharedWorkerFilter = process.env.LCUI_SKIP_PAGE_BUDGETS === "1" ? ["--grep-invert", "@page-budget"] : []
+const status = playwright(sharedWorkerFilter, complete ? benchmarkEnv : {})
 // A reporter that failed to load or write its results cannot count as a pass.
 if (complete && !existsSync(evidence)) {
   console.error(`Missing interaction benchmark report: ${evidence}`)
@@ -186,7 +188,7 @@ renameSync(config.outputDir, kept)
 console.log(`\n${failed.length} failed; running ${failed.length === 1 ? "it" : "them"} once more.`)
 const report = join(kept, "rerun.json")
 const rerun = playwright(
-  ["--last-failed", `--last-failed-file=${join(kept, ".last-run.json")}`, "--reporter=list,json"],
+  [...sharedWorkerFilter, "--last-failed", `--last-failed-file=${join(kept, ".last-run.json")}`, "--reporter=list,json"],
   { PLAYWRIGHT_JSON_OUTPUT_FILE: report },
 )
 const tests = existsSync(report) ? testsIn(JSON.parse(readFileSync(report, "utf8")).suites) : []

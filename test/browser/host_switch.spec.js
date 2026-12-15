@@ -1,3 +1,4 @@
+import { assertStableLayout } from "../../lib/lostcoords/ui/test/testing.mjs"
 import { expect, ready, test, visit } from "./support.js"
 
 // One switch in the header sets the host (Rails or TypeScript) for every page, and each example's tabs
@@ -102,6 +103,24 @@ test.describe("the host switch", () => {
     await tab(page, "example-0", "Rails").click()
     await expect(page.locator("html")).toHaveAttribute("data-host", "rails")
     expect(await page.evaluate(() => localStorage.getItem("lostcoords-ui:host"))).toBe("rails")
+  })
+
+  test("an arriving contents column keeps the page's header in place", async ({ page }) => {
+    await visit(page, "components/card")
+    const shell = page.locator("[data-slot=docs-shell]")
+    await expect(shell).toHaveAttribute("data-lc-docs-contents", "true")
+    const contents = await shell.locator("[data-slot=docs-shell-contents]").elementHandle()
+    await contents.evaluate((element) => element.remove())
+
+    // The parser can paint the main before it has received the contents that follow it.
+    await assertStableLayout(
+      page,
+      () =>
+        contents.evaluate((element) =>
+          document.querySelector("[data-slot=docs-shell]").append(element),
+        ),
+      { elements: ["#main", "#main header nav[data-slot=pager]"] },
+    )
   })
 
   test("?host= deep-links, and the old stored tsx choice carries over", async ({ page }) => {

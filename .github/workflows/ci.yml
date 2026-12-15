@@ -93,6 +93,9 @@ jobs:
       - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: bin/rails tailwindcss:build
       - run: bin/browser-test
+        env:
+          LCUI_SKIP_PAGE_BUDGETS: "1"
+      - run: SKIP_BUILD=1 bin/browser-test --project=chromium --project=htmx --workers=1 -g @page-budget
       - run: SKIP_BUILD=1 bin/browser-test --project=docs
       - uses: actions/upload-artifact@v7
         if: failure()

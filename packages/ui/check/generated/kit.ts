@@ -1068,6 +1068,7 @@ export const kit = {
       "data-lc-dialog-src",
       "data-lc-dirty",
       "data-lc-dock",
+      "data-lc-docs-contents",
       "data-lc-draft",
       "data-lc-echo",
       "data-lc-echo-blank",

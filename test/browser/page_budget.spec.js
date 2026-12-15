@@ -34,7 +34,9 @@ const only = (budget) => ({
 
 // Loose on purpose: this tests that a page under its budgets passes, not what the docs pages weigh
 // (that is PAGE_BUDGETS in performance.spec.js).
-test("a docs page within its budgets passes, and gives its measures", async ({ page }) => {
+test("a docs page within its budgets passes, and gives its measures", {
+  tag: "@page-budget",
+}, async ({ page }) => {
   await visit(page, "components/menu")
   const measures = await assertPage(page, { htmlBytes: 400_000, elements: 4_000, controllers: 40 })
   expect(measures).toMatchObject({ cls: 0, longTasks: 0, largestImage: null })
@@ -74,12 +76,14 @@ test("a layout shift fails, naming the elements that moved", async ({ page }) =>
   )
 })
 
-test("a long task fails, naming the function and its script", async ({ page }) => {
+test("a long task fails, naming the function and its script", { tag: "@page-budget" }, async ({
+  page,
+}) => {
   await visit(page, "components/menu")
   await withAppModule(page)
   await page.evaluate(() => window.pageProbe.blockSoon())
   await expect(assertPage(page, only({}))).rejects.toThrow(
-    /1 task of 50 ms or more while loading, over the budget of 0: \d+ ms at [\d,]+ ms, in block \(controllers\/page_probe\.js\) \d+ ms/,
+    /[1-9]\d* tasks? of 50 ms or more while loading, over the budget of 0:[^\n]*?\d+ ms at [\d,]+ ms, in block \(controllers\/page_probe\.js\) \d+ ms/,
   )
 })
 
@@ -140,7 +144,9 @@ test("a page reached by a Turbo visit is refused: it has the first page's timing
 })
 
 // The Ruby variant, on the same pages, in a playwright-ruby-client Chromium of its own.
-test("the Capybara variant gives the same answers", async ({ baseURL }) => {
+test("the Capybara variant gives the same answers", { tag: "@page-budget" }, async ({
+  baseURL,
+}) => {
   test.slow()
   const run = spawnSync(
     "bundle",

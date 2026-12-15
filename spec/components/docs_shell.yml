@@ -15,6 +15,7 @@ variables:
 - "--lc-docs-shell-contents-width"
 - "--lc-docs-shell-sidebar-width"
 attributes:
+- data-lc-docs-contents
 - data-lc-scroll-keeper-key
 controllers:
 - lc-scroll-keeper

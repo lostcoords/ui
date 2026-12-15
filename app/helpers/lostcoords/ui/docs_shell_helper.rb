@@ -22,7 +22,8 @@ module Lostcoords::Ui
       sidebar = tag.aside(navigation, tabindex: 0, aria: { label: sidebar_label },
         data: { slot: "docs-shell-sidebar", controller: "lc-scroll-keeper", lc_scroll_keeper_key: "lc-docs-shell" })
 
-      tag.div(**lc_attributes({ class: "lc-docs-shell", data: { slot: "docs-shell" } }, attributes)) do
+      shell = { class: "lc-docs-shell", data: { slot: "docs-shell", lc_docs_contents: (true if contents.present?) } }
+      tag.div(**lc_attributes(shell, attributes)) do
         safe_join([ sidebar, main, (tag.aside(contents, data: { slot: "docs-shell-contents" }) if contents.present?) ].compact)
       end
     end

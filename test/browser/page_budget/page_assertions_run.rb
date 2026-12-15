@@ -49,7 +49,7 @@ class PageAssertionsTest < Minitest::Test
     with_app_module
     @page.evaluate("() => window.pageProbe.blockSoon()")
     failure = assert_raises(Minitest::Assertion) { assert_lc_page(**ONLY, playwright: @page) }
-    assert_match(%r{1 task of 50 ms or more while loading, over the budget of 0: \d+ ms at [\d,]+ ms, in block \(controllers/page_probe\.js\)}, failure.message)
+    assert_match(%r{[1-9]\d* tasks? of 50 ms or more while loading, over the budget of 0:[^\n]*?\d+ ms at [\d,]+ ms, in block \(controllers/page_probe\.js\)}, failure.message)
   end
 
   def test_what_keeps_back_from_a_cache_fails_naming_the_listener

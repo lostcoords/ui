@@ -107,7 +107,7 @@ const PAGE_BUDGETS = {
   "stress/carousel": { htmlBytes: 270_700, elements: 2_460, controllers: 60 },
 }
 
-test.describe("a docs page's budgets", () => {
+test.describe("a docs page's budgets", { tag: "@page-budget" }, () => {
   for (const [path, budget] of Object.entries(PAGE_BUDGETS)) {
     test(`${path || "home"}: within its page budgets, with no layout shift, long task or bar to Back`, async ({
       page,
