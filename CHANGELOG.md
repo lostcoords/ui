@@ -3,6 +3,18 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.27.1
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.27.1 and regenerate the kit's `AGENTS.md` block.
+
+### Changes
+
+- Chromium page checks can enforce opt-in encoded response-body budgets for scripts, stylesheets, images, fonts and other resources. The Ruby block or Playwright navigation callback lets the checker follow redirects and exclude cross-origin chains (LCUI-166).
+- The Testing guide shows how to set per-route limits through the Rails deployment compression layer and compare them with a production Chromium audit. Fast Pages explains the lab and field performance measures (LCUI-166).
+- The full renderer mutation run scored 92.73%, with 6,961 detected, 546 surviving and four equivalents excluded. The floor is 92%.
+
 ## 0.27.0
 
 ### Upgrade

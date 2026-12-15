@@ -47,7 +47,7 @@ Pick the path for your host. Each uses the same stylesheet and writes the same H
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.27.0"
+gem "lostcoords-ui", "~> 0.27.1"
 ```
 
 ```css
