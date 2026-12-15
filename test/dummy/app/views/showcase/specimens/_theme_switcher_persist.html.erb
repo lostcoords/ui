@@ -1,5 +1,5 @@
 <%# persist_url: also sends each pick to your server as a PATCH of theme=<choice> (with the CSRF token when the page has one), for an app that keeps the theme in a cookie or its prefs because its anonymous HTML is cached; the pick applies at once, and a failure shows the request toast with Retry. The docs have no server: a stand-in answers here and prints what it received. %>
-<div data-controller="theme-save-demo" data-theme-save-demo-url-value="/examples/theme" class="flex flex-col items-start gap-related">
-  <%= lc_theme_switcher persist_url: "/examples/theme" %>
+<div data-controller="theme-save-demo" data-theme-save-demo-url-value="/examples/theme" class="flex min-w-0 flex-col items-start gap-related">
+  <%= lc_theme_switcher persist_url: "/examples/theme", class: "max-w-full overflow-x-auto" %>
   <p class="font-mono text-caption text-muted-foreground" data-theme-save-demo-target="received" aria-live="polite">Nothing sent yet</p>
 </div>

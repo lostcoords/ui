@@ -123,4 +123,15 @@ test.describe("narrow", () => {
       expect(await sideways(page)).toEqual({ page: [], examples: [], scrollers: [] })
     })
   }
+
+  test("the theme examples fit the preview with wider labels", async ({ page }) => {
+    await visit(page, "components/theme")
+    await page
+      .locator("[data-example-preview] [data-lc-theme-switcher] > [data-slot=toggle-group-item]")
+      .evaluateAll((items) => {
+        for (const item of items) item.style.font = "18px monospace"
+      })
+    await atRest(page)
+    expect(await sideways(page)).toEqual({ page: [], examples: [], scrollers: [] })
+  })
 })
