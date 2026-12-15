@@ -634,8 +634,8 @@ export default class extends LcController {
   done(event) {
     const field = event.target
     if (event.key !== "Enter" || event.defaultPrevented || !this.isSheet) return
-    if (field.localName !== "input" || field.enterKeyHint !== "done" || !field.matches(TYPED))
-      return
+    // WebKitGTK keeps the attribute but may not expose the enterKeyHint property.
+    if (!field.matches('input[enterkeyhint="done" i]') || !field.matches(TYPED)) return
     event.preventDefault()
     field.blur()
   }

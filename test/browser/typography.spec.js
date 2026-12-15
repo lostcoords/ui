@@ -159,13 +159,16 @@ test("a narrow inline badge keeps the icon and truncates the label in either dir
         const last = text.getBoundingClientRect()
         return {
           leading: dir === "ltr" ? first.right <= last.left : first.left >= last.right,
-          intact: first.width === width,
+          widthChange: first.width - width,
           truncated:
             text.scrollWidth > text.clientWidth &&
             getComputedStyle(text).textOverflow === "ellipsis",
         }
       })
     })
-  for (const result of results)
-    expect(result).toEqual({ leading: true, intact: true, truncated: true })
+  for (const { leading, widthChange, truncated } of results) {
+    expect({ leading, truncated }).toEqual({ leading: true, truncated: true })
+    // Moving the icon to the RTL edge can round the two DOMRects differently.
+    expect(widthChange).toBeCloseTo(0, 1)
+  }
 })

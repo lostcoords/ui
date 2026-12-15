@@ -161,15 +161,15 @@ test.describe("a sheet on a phone", () => {
 
   test("a header with sheet.close lays its title out beside the ✕, centred", async ({ page }) => {
     const sheet = await open(page)
-    const [title, close, box] = await Promise.all([
+    const [title, close, viewport] = await Promise.all([
       sheet
         .locator("[data-slot=sheet-header] h2, [data-slot=sheet-header] .lc-heading")
         .boundingBox(),
       sheet.locator("[data-slot=sheet-close]").boundingBox(),
-      sheet.boundingBox(),
+      page.locator("html").boundingBox(),
     ])
     expect(title.x).toBeGreaterThanOrEqual(close.x + close.width)
-    expect(Math.abs(title.x + title.width / 2 - (box.x + box.width / 2))).toBeLessThan(2)
+    expect(Math.abs(title.x + title.width / 2 - (viewport.x + viewport.width / 2))).toBeLessThan(2)
   })
 
   test("--lc-sheet-padding-block-end replaces the safe-area padding", async ({ page }) => {

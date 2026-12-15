@@ -702,13 +702,15 @@ test.describe("dialogs as phone sheets", () => {
       await settled(page)
       return sheet.evaluate((dialog) => {
         const rect = dialog.getBoundingClientRect()
+        // A sheet paints over the scrollbar gutter, but its controls stay in the usable viewport.
+        const viewport = document.documentElement.getBoundingClientRect()
         const header = dialog.querySelector("[data-slot=dialog-header]").getBoundingClientRect()
         const close = dialog.querySelector("[data-slot=dialog-dismiss]").getBoundingClientRect()
         const title = dialog.querySelector("[data-slot=dialog-title]").getBoundingClientRect()
         return {
           closeLeft: close.left - rect.left,
           closeSize: close.width,
-          titleOffCentre: Math.abs((title.left + title.right) / 2 - (rect.left + rect.right) / 2),
+          titleOffCentre: Math.abs((title.left + title.right - viewport.left - viewport.right) / 2),
           headerTop: header.top - rect.top,
         }
       })
@@ -744,6 +746,7 @@ test.describe("dialogs as phone sheets", () => {
       await openConfirm(page)
       return sheet(page).evaluate((dialog) => {
         const rect = dialog.getBoundingClientRect()
+        const viewport = document.documentElement.getBoundingClientRect()
         const close = dialog
           .querySelector("[data-slot=confirm-dialog-dismiss]")
           .getBoundingClientRect()
@@ -755,7 +758,7 @@ test.describe("dialogs as phone sheets", () => {
           top: close.top - rect.top,
           size: close.width,
           clearOfMessage: close.right <= message.left,
-          offCentre: Math.abs((message.left + message.right) / 2 - (rect.left + rect.right) / 2),
+          offCentre: Math.abs((message.left + message.right - viewport.left - viewport.right) / 2),
         }
       })
     }
