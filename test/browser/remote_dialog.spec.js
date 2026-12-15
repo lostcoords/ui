@@ -75,6 +75,7 @@ for (const phone of [false, true]) {
     const dialog = page.getByRole("dialog", { name: "Expense" })
     const body = page.locator("#editor-body")
     const close = dialog.getByRole("button", { name: "Close" })
+    const header = dialog.locator("[data-slot=dialog-header]")
     try {
       await opener.focus()
       await opener.press("Enter")
@@ -84,6 +85,11 @@ for (const phone of [false, true]) {
       await expect(dialog).toContainText("Preparing editor")
       await expect(dialog.getByRole("status")).toHaveText("Loading…")
       await expect(dialog.getByRole("textbox", { name: "Amount" })).toHaveCount(0)
+      const sheetColor = phone
+        ? await header.evaluate((node) => getComputedStyle(node).backgroundColor)
+        : null
+      if (sheetColor)
+        await expect(dialog).toHaveCSS("background-color", sheetColor, { timeout: 2000 })
       await dialog.evaluate(async (element) => {
         await Promise.allSettled(element.getAnimations().map((animation) => animation.finished))
         window.openedEditor = element
@@ -107,6 +113,7 @@ for (const phone of [false, true]) {
         settle: () => expect(dialog.getByRole("textbox", { name: "Amount" })).toHaveValue("12"),
       })
       await expect(dialog.getByRole("status")).toHaveCount(0)
+      if (sheetColor) await expect(dialog).toHaveCSS("background-color", sheetColor)
       await expect(close).toBeFocused()
       expect(
         await dialog.evaluate(

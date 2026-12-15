@@ -43,7 +43,12 @@ const buildHtmxSite = () => {
   try {
     const tailwind = execFileSync("bundle", ["exec", "ruby", "-rtailwindcss/ruby", "-e", "print Tailwindcss::Ruby.executable"], { encoding: "utf8" })
     const entry = join(root, "app/assets/tailwind/lostcoords_ui/engine.css")
-    writeFileSync(join(dir, "in.css"), `@import "tailwindcss/theme.css" layer(theme);\n@import "${entry}";`)
+    // Hosts declare Tailwind's layer order even when a fixture only needs its theme and no preflight.
+    writeFileSync(join(dir, "in.css"), [
+      "@layer theme, base, components, utilities;",
+      '@import "tailwindcss/theme.css" layer(theme);',
+      `@import "${entry}";`,
+    ].join("\n"))
     return (
       run(tailwind, ["-i", join(dir, "in.css"), "-o", join(dir, "kit.css")]) ||
       run("bun", ["test/browser/htmx/build.mjs", join(root, "test/dummy/tmp/htmx-site"), join(dir, "kit.css"), join(root, "test/dummy/tmp/turbo-site")])
