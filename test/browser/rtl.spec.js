@@ -91,16 +91,13 @@ test.describe("right to left", () => {
 
   test("a toggle group's indicator sits under the checked item", async ({ page }) => {
     knownTo("a toggle group's indicator sits under the checked item")
+    await page.emulateMedia({ reducedMotion: "no-preference" })
     await visit(page, "components/toggle_group")
     await atRest(page)
-    // The indicator is the track's ::after where anchor positioning exists; elsewhere the
-    // checked item paints its own surface. Its box is read from its used insets. In a track
-    // that scrolls sideways Chromium reports the far inset against the scrolled content, so
-    // the indicator is in place when its left or its right inset matches the item's.
+    // At rest the checked item is filled, either by its own background or by its ::after.
     const groups = await page.evaluate(() => {
       const current =
         ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], :has(input:checked))'
-      const slides = CSS.supports("(anchor-name: --a) and (anchor-scope: all)")
       const clear = (color) => color === "transparent" || /^rgba\(.*, 0\)$/.test(color)
       return [
         ...document.querySelectorAll("[data-example-preview] .lc-toggle-group--segmented"),
@@ -116,17 +113,22 @@ test.describe("right to left", () => {
           width: box.width,
           height: box.height,
         }
-        if (!slides)
+        const after = getComputedStyle(item, "::after")
+        if (clear(after.backgroundColor))
           return [
             {
               checked,
               indicator: clear(getComputedStyle(item).backgroundColor) ? null : checked,
             },
           ]
-        const after = getComputedStyle(group, "::after")
-        const indicator = Object.fromEntries(
-          Object.keys(checked).map((side) => [side, Number.parseFloat(after[side])]),
-        )
+        const againstItem = after.position === "absolute"
+        const indicator = {
+          left: Number.parseFloat(after.left) + (againstItem ? checked.left : 0),
+          right: Number.parseFloat(after.right) + (againstItem ? checked.right : 0),
+          top: Number.parseFloat(after.top) + (againstItem ? checked.top : 0),
+          width: Number.parseFloat(after.width),
+          height: Number.parseFloat(after.height),
+        }
         return [{ checked, indicator }]
       })
     })

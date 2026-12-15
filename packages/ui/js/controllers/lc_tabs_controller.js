@@ -86,8 +86,9 @@ export default class extends LcController {
   show(tab) {
     const tabs = this.tabs
     this.index = tabs.indexOf(tab)
-    for (const candidate of tabs) candidate.setAttribute("aria-selected", String(candidate === tab))
+    // Finish the focusability writes before aria-selected starts moving the indicator.
     rove(tabs, tab)
+    for (const candidate of tabs) candidate.setAttribute("aria-selected", String(candidate === tab))
     // A tab is selected, so the tab list draws its sliding fill (lc_tabs renders it so too).
     const list = tab.closest('[role="tablist"]')
     if (list && !list.hasAttribute("data-lc-selected"))

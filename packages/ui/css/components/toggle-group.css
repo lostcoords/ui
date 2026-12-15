@@ -6,13 +6,19 @@
    As pills, the group only lays out lc-toggle chips. */
 @property --_lc-toggle-travel {
   syntax: "<number>";
-  inherits: false;
+  inherits: true;
   initial-value: 1;
 }
 
+@property --_lc-toggle-moving {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @keyframes lc-toggle-travel {
-  from { --_lc-toggle-travel: 0; }
-  to { --_lc-toggle-travel: 1; }
+  from { --_lc-toggle-moving: 1; --_lc-toggle-travel: 0; }
+  to { --_lc-toggle-moving: 1; --_lc-toggle-travel: 1; }
 }
 
 @layer components.lc {
@@ -106,53 +112,64 @@
   }
 
   @supports (anchor-name: --a) and (anchor-scope: all) and (transition-behavior: allow-discrete) {
-    @media (forced-colors: none) {
-      .lc-toggle-group--segmented {
-        @variant motion-safe {
+    @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+      @scope (html:not([data-motion="none"], [data-motion="reduced"]) .lc-toggle-group--segmented) {
+        :scope {
           --lc-toggle-selected-bg: transparent;
           --lc-toggle-selected-shadow: none;
 
           /* Keep the fixed indicator inside its own track when the track scrolls. */
           translate: 0;
-          anchor-scope: --_lc-toggle-current, --_lc-toggle-previous;
+          anchor-scope: --_lc-toggle-to, --_lc-toggle-from;
+        }
 
-          & :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
-            /* A deselected option keeps its last position available while the next one animates. */
+        /* Scaling an unselected tab forces layout when its tabindex changes on click. */
+        :scope [data-slot][role="tab"]:active:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
+          transform: none;
+          color: var(--_lc-toggle-selected-ink);
+        }
+
+        :scope :where([data-slot]):is([data-slot="toggle-group-item"], [role="tab"]) {
+          /* A deselected option keeps its last position available while the next one animates. */
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            transition: anchor-name var(--lc-duration-enter-sm) step-end allow-discrete;
+          }
+
+          @variant lc-selected {
+            anchor-name: --_lc-toggle-to;
+            animation: lc-toggle-travel var(--lc-duration-enter-sm) var(--lc-ease-standard);
+
+            /* A lingering press transform would make the selected option, instead of the
+               track, the fixed indicator's containing block during the slide. */
+            transition-property: none;
+
             &::after {
-              content: "";
-              position: absolute;
-              inset: 0;
-              pointer-events: none;
-              transition: anchor-name var(--lc-duration-enter-sm) step-end allow-discrete;
+              anchor-name: --_lc-toggle-from;
+              z-index: -1;
+              border-radius: var(--_lc-toggle-item-radius);
+              corner-shape: inherit;
+              background-color: var(--_lc-toggle-thumb);
+              box-shadow: var(--lc-shadow-sm);
             }
+          }
 
-            @variant lc-selected {
-              anchor-name: --_lc-toggle-current;
+          /* At rest the indicator fits its own option. Anchors are only needed during a move. */
+          @container style(--_lc-toggle-moving: 1) {
+            &::after {
+              position: fixed;
+              position-anchor: --_lc-toggle-to;
 
-              /* A lingering press transform would make the selected option, instead of the
-                 track, the fixed indicator's containing block during the slide. */
-              transition-property: none;
-
-              &::after {
-                anchor-name: --_lc-toggle-previous;
-                position-anchor: --_lc-toggle-current;
-                position: fixed;
-                z-index: -1;
-                border-radius: var(--_lc-toggle-item-radius);
-                corner-shape: inherit;
-                background-color: var(--_lc-toggle-thumb);
-                box-shadow: var(--lc-shadow-sm);
-                animation: lc-toggle-travel var(--lc-duration-enter-sm) var(--lc-ease-standard);
-
-                /* Interpolate the edges explicitly where transitions of anchor insets jump. A
-                   pressed item is itself the containing block, so the fallbacks fill that item. */
-                --_lc-toggle-before: calc(1 - var(--_lc-toggle-travel));
-                inset:
-                  calc(anchor(--_lc-toggle-previous top, anchor(top, 0%)) * var(--_lc-toggle-before) + anchor(top, 0%) * var(--_lc-toggle-travel))
-                  calc(anchor(--_lc-toggle-previous right, anchor(right, 0%)) * var(--_lc-toggle-before) + anchor(right, 0%) * var(--_lc-toggle-travel))
-                  calc(anchor(--_lc-toggle-previous bottom, anchor(bottom, 0%)) * var(--_lc-toggle-before) + anchor(bottom, 0%) * var(--_lc-toggle-travel))
-                  calc(anchor(--_lc-toggle-previous left, anchor(left, 0%)) * var(--_lc-toggle-before) + anchor(left, 0%) * var(--_lc-toggle-travel));
-              }
+              /* A pressed item is itself the containing block, so the fallbacks fill it. */
+              --_lc-toggle-before: calc(1 - var(--_lc-toggle-travel));
+              inset:
+                calc(anchor(--_lc-toggle-from top, anchor(top, 0%)) * var(--_lc-toggle-before) + anchor(top, 0%) * var(--_lc-toggle-travel))
+                calc(anchor(--_lc-toggle-from right, anchor(right, 0%)) * var(--_lc-toggle-before) + anchor(right, 0%) * var(--_lc-toggle-travel))
+                calc(anchor(--_lc-toggle-from bottom, anchor(bottom, 0%)) * var(--_lc-toggle-before) + anchor(bottom, 0%) * var(--_lc-toggle-travel))
+                calc(anchor(--_lc-toggle-from left, anchor(left, 0%)) * var(--_lc-toggle-before) + anchor(left, 0%) * var(--_lc-toggle-travel));
             }
           }
         }

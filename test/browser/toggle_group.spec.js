@@ -114,8 +114,16 @@ test.describe("toggle group selection", () => {
       await choice.evaluate(async (option) => {
         const track = option.parentElement
         const position = () => {
-          const style = getComputedStyle(track.querySelector("label:has(:checked)"), "::after")
-          return { left: Number.parseFloat(style.left), width: Number.parseFloat(style.width) }
+          const current = track.querySelector("label:has(:checked)")
+          const style = getComputedStyle(current, "::after")
+          const origin =
+            style.position === "fixed"
+              ? track.getBoundingClientRect().left + track.clientLeft
+              : current.getBoundingClientRect().left + current.clientLeft
+          return {
+            left: origin + Number.parseFloat(style.left),
+            width: Number.parseFloat(style.width),
+          }
         }
         position()
         await Promise.all(
@@ -171,9 +179,7 @@ test.describe("toggle group selection", () => {
       const [after, indicator] = await surface(option)
       expect(after).not.toBe(before)
       expect(indicator).toBe("rgba(0, 0, 0, 0)")
-      expect(await option.evaluate((node) => getComputedStyle(node, "::after").animationName)).toBe(
-        "none",
-      )
+      expect(await option.evaluate((node) => getComputedStyle(node).animationName)).toBe("none")
     }
   })
 
