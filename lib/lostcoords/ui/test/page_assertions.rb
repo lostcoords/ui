@@ -22,9 +22,10 @@ module Lostcoords::Ui
     # depends on the machine. back: Back can bring the page back from Turbo's cache and nothing
     # keeps it out of the bfcache (an unload listener, Cache-Control: no-store). largest_image: the
     # largest image in the first screen, when it covers a tenth of it, has fetchpriority="high" and
-    # no loading="lazy". work: assert_lc_page_work's checks (true, false, or its options). A budget
-    # set to nil or false is not checked. The page has to be a full load, not a Turbo visit. In
-    # another browser each assertion skips the test: keep budgets in tests of their own.
+    # no loading="lazy". work: assert_lc_page_work's checks (true, false, or its options).
+    # resources: optional encoded response-body budgets for a cold load's same-origin assets.
+    # A budget set to nil or false is not checked. The page has to be a full load, not a Turbo
+    # visit. In another browser each assertion skips the test: keep budgets in tests of their own.
     module PageAssertions
       include WorkAssertions
 
@@ -32,10 +33,10 @@ module Lostcoords::Ui
       # The page-side functions of page_budget.mjs, each whole: from its export to its closing brace.
       MEASURE = SOURCE[/^export (async function measurePage\(.*?^\})$/m, 1]
       BACK = SOURCE[/^export (async function backProblems\(.*?^\})$/m, 1]
-      BUDGET = { html_bytes: 100_000, elements: 1_400, controllers: 50, cls: 0, long_tasks: 0, back: true, largest_image: true, work: true }.freeze
+      BUDGET = { html_bytes: 100_000, elements: 1_400, controllers: 50, cls: 0, long_tasks: 0, back: true, largest_image: true, work: true, resources: nil }.freeze
 
       # Returns the measures: { "htmlBytes" =>, "elements" =>, "controllers" =>, "cls" =>,
-      # "longTasks" =>, "largestImage" => }.
+      # "longTasks" =>, "largestImage" =>, plus "resources" when requested }.
       def assert_lc_page(app: nil, playwright: nil, **budget)
         unknown = budget.keys - BUDGET.keys
         raise ArgumentError, "assert_lc_page has no budget #{unknown.join(", ")}; it measures #{BUDGET.keys.join(", ")}" if unknown.any?

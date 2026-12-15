@@ -425,7 +425,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "keep_pages_fast",
-    "text": "A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.",
+    "text": "Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.",
     "checks": [
       "lc-check",
       "assertPage"

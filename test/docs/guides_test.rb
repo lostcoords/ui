@@ -160,7 +160,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     budget = File.read(Lostcoords::Ui::Engine.root.join("lib/lostcoords/ui/test/page_budget.mjs"))
     assert_includes budget, "export async function assertPage(page, budget = {})"
     assert Lostcoords::Ui::Test::PageAssertions.method_defined?(:assert_lc_page)
-    assert_equal %i[html_bytes elements controllers cls long_tasks back largest_image work], Lostcoords::Ui::Test::PageAssertions::BUDGET.keys
+    assert_equal %i[html_bytes elements controllers cls long_tasks back largest_image work resources], Lostcoords::Ui::Test::PageAssertions::BUDGET.keys
     assert Lostcoords::Ui::Test::PageAssertions::MEASURE.start_with?("async function measurePage(budget)")
     assert Lostcoords::Ui::Test::PageAssertions::BACK.start_with?("async function backProblems(listeners)")
   end

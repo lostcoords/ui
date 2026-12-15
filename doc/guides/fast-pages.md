@@ -37,7 +37,7 @@ For a [remote dialog](https://ui.lostcoords.com/components/dialog), measure two 
 
 An answer within 150 ms shows nothing; a slower one shows "Posting…" until 400 ms after it arrives. When a request fails, the toast region keeps the screen as it was and offers Retry, and the `Idempotency-Key` the kit sends lets your server save a retried create once.
 
-Check: `assertWork` fails when the press forces a layout, in your tests. A person's taps show up as INP in field data.
+Check the action with `assertWork` to catch forced layouts.
 
 ## The next page is on its way
 
@@ -47,7 +47,7 @@ Check: `assertWork` fails when the press forces a layout, in your tests. A perso
 - **Back**: After a Turbo visit, Back shows Turbo's copy of the page at once, unless the page has `<meta name="turbo-cache-control" content="no-cache">`. Back across a full page load uses the browser's back-forward cache (bfcache), which shows the page as it was left. An `unload` listener keeps a page out of Firefox's bfcache, and `Cache-Control: no-store` on the HTML has long kept pages out in every browser. Turbo itself listens for `pagehide`, which is safe; use it for your own code too.
 - **Speculation rules**: Chromium's speculation rules prefetch or prerender a page for a full page load only. Turbo fetches the next page itself with `fetch()`, which doesn't use a speculated page, so for links Turbo handles they add a request the visit doesn't use. They help on links Turbo doesn't handle, such as links to another site or with `data-turbo="false"`.
 
-Check: `assertPage` fails when the page opts out of Turbo's cache, has an `unload` listener or sends `no-store`, and names the listener's script and line.
+Check: `assertPage` fails when Turbo's cache is off, an `unload` listener runs or the page sends `no-store`. In Chromium, the navigation entry's `notRestoredReasons` can explain a Back cache miss.
 
 ## The first load is light
 
@@ -136,10 +136,19 @@ Check: `assertPage` fails on a layout shift as the page loads and names what mov
 
 ## Check each page
 
-`assertPage` in Playwright Test (from `@lostcoords/ui/testing`) and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The [Checks and testing guide](https://ui.lostcoords.com/testing#budgets) sets them up.
+Pick a route for each important page type and a task people repeat there. Use the [page budgets](https://ui.lostcoords.com/testing#budgets) to check each route's first load in CI. Replay the task in its own interaction test.
 
-## Measure in production
+## Read the performance metrics
 
-The checks count what a page does in CI. How it felt to the people who used it is in field data: the largest paint (LCP), the response to input (INP) and layout shifts (CLS), each at the 75th percentile of page loads. A page is good at an LCP within 2.5 s, an INP within 200 ms and a CLS within 0.1. Read them from Chrome's user experience report or collect them with the `web-vitals` library; `notRestoredReasons` on the navigation entry says why a Back didn't come from the bfcache. Measure a production build, on a phone or with the CPU slowed four times, and time the taps people make, not only the first load.
+The first three below are [Core Web Vitals](https://web.dev/articles/vitals). Read their targets at the 75th percentile of real visits, separately for mobile and desktop.
+
+- **LCP · Largest Contentful Paint.** When did the main content appear? Time to paint the largest visible image or text block.
+- **INP · Interaction to Next Paint.** How quickly did it respond? A visit's slowest or nearly slowest tap, click or keypress to the next paint.
+- **CLS · Cumulative Layout Shift.** Did it jump? A score for the biggest burst of unexpected movement, including shifts after load.
+- **FCP · First Contentful Paint.** Time to the first text or image. A fast FCP and slow LCP can point to late main content.
+- **TTFB · Time to First Byte.** Time to the first response byte. Check connections, redirects and server work.
+- **TBT · Total Blocking Time.** Time spent past 50 ms per long task during a lab load. Find the tasks in a trace.
+
+Get field data from real visits or the [Chrome UX Report](https://developer.chrome.com/docs/crux). In the lab, replay a slow load or interaction and inspect requests and main-thread work. The kit's 100 ms target is for visible feedback on one press.
 
 Online: https://ui.lostcoords.com/fast-pages

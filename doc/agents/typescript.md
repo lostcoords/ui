@@ -12,7 +12,7 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning for lo
 4. **Use the kit’s behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events. Import these from `@lostcoords/ui/helpers/<name>`.
 5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).
 6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
-7. **Keep pages fast.** A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.
+7. **Keep pages fast.** Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.
 9. **Compose for the task.** Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.
 
@@ -50,7 +50,7 @@ Taste stays in this app: its palette, radius, the rhythm of its pages and which 
 Keep these in your tests (`bun test`):
 
 - `bunx lc-check`: your `.tsx`, scripts and stylesheets (and with `stylesheet` in `lc-check.config.ts`, the built one: motion, and rules that restyle the whole page), and the ids morphing rows need. A finding names its `allow` key in `lc-check.config.ts`; an entry needs a reason; a warning prints and doesn't fail. Holds rules 1 to 8.
-- `assertPage`: a page's budgets, in a browser test (`@lostcoords/ui/check/page_budget.mjs`). Holds rule 7.
+- `assertPage`: a page's budgets, in a browser test (`@lostcoords/ui/testing`). Holds rule 7.
 - `bunx lc-check --agents --check`: this block is the installed version's; `bunx lc-check --agents` rewrites it.
 
 Kit errors and failures name their fix: do it.

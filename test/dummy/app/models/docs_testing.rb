@@ -218,4 +218,61 @@ module DocsTesting
     await expect(page.locator("[data-slot=toast]", { hasText: "Saved" })).toBeVisible()
     await settled(page)                                                  // every animation has ended
   TS
+
+  PAGE_PLAYWRIGHT = <<~JS.strip.freeze
+    // e2e/pages.spec.mjs, for Playwright Test in Chromium
+    import { execFileSync } from "node:child_process"
+    import { test } from "@playwright/test"
+
+    const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
+    const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.mjs`)
+
+    test("the places page stays light", async ({ page }) => {
+      await page.goto("/places")
+      await assertPage(page, {
+        htmlBytes: 60_000,
+        elements: 1_200,
+        controllers: 10,
+        resources: { scripts: 90_000, images: 150_000 },
+      })
+    })
+  JS
+
+  PAGE_CAPYBARA = <<~RUBY.strip.freeze
+    # test/system/page_budget_test.rb, for Capybara with capybara-playwright-driver
+    require "application_system_test_case"
+    require "lostcoords/ui/test/page_assertions"
+
+    class PageBudgetTest < ApplicationSystemTestCase
+      include Lostcoords::Ui::Test::PageAssertions
+
+      test "the places page stays light" do
+        visit places_path
+        assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10,
+          resources: { scripts: 90_000, images: 150_000 }
+      end
+    end
+  RUBY
+
+  PAGE_FAILURE = <<~TEXT.strip.freeze
+    Over the page budget on http://127.0.0.1:3000/places:
+    - the HTML is 491,208 bytes, over the budget of 60,000; <ul id='places'> holds 94% of it in 60 children
+    - images loaded 158,402 bytes across 12 requests, over the budget of 150,000: /photos/harbour.webp (95,742 bytes), /photos/station.webp (18,645 bytes), /photos/garden.webp (13,386 bytes)
+  TEXT
+
+  PAGE_TS = <<~TS.strip.freeze
+    // e2e/pages.spec.ts, for Playwright Test in Chromium
+    import { test } from "@playwright/test"
+    import { assertPage } from "@lostcoords/ui/testing"
+
+    test("the places page stays light", async ({ page }) => {
+      await page.goto("/places")
+      await assertPage(page, {
+        htmlBytes: 60_000,
+        elements: 1_200,
+        controllers: 10,
+        resources: { scripts: 90_000, images: 150_000 },
+      })
+    })
+  TS
 end

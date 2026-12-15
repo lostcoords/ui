@@ -4,7 +4,7 @@
   <%= toc.link "The first load is light", "#first-load" %>
   <%= toc.link "It stays still and smooth", "#smooth" %>
   <%= toc.link "Check each page", "#page-budgets" %>
-  <%= toc.link "Measure in production", "#field-data" %>
+  <%= toc.link "Read the performance metrics", "#field-data" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
@@ -34,7 +34,7 @@
       An answer within 150 ms shows nothing; a slower one shows "Posting…" until 400 ms after it arrives. When a request fails, the toast region keeps the screen as it was and offers Retry, and the <code>Idempotency-Key</code> the kit sends lets your server save a retried create once.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Check: <code>assertWork</code> fails when the press forces a layout, in your tests. A person's taps show up as INP in field data.
+      Check the action with <code>assertWork</code> to catch forced layouts.
     <% end %>
   <% end %>
 
@@ -47,7 +47,7 @@
       <%= list.item "Speculation rules" do %>Chromium's speculation rules prefetch or prerender a page for a full page load only. Turbo fetches the next page itself with <code>fetch()</code>, which doesn't use a speculated page, so for links Turbo handles they add a request the visit doesn't use. They help on links Turbo doesn't handle, such as links to another site or with <code>data-turbo="false"</code>.<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Check: <code>assertPage</code> fails when the page opts out of Turbo's cache, has an <code>unload</code> listener or sends <code>no-store</code>, and names the listener's script and line.
+      Check: <code>assertPage</code> fails when Turbo's cache is off, an <code>unload</code> listener runs or the page sends <code>no-store</code>. In Chromium, the navigation entry's <code>notRestoredReasons</code> can explain a Back cache miss.
     <% end %>
   <% end %>
 
@@ -96,12 +96,23 @@
 
   <%= lc_section title: "Check each page", id: "page-budgets", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      <code>assertPage</code> in Playwright Test (from <code>@lostcoords/ui/testing</code>) and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it: its HTML bytes, elements and Stimulus controllers, layout shifts and long tasks as it loads, what keeps Back from a cache, and the priority of its largest image. Each "Check:" above names the measure. The <%= lc_link "Checks and testing guide", testing_path(anchor: "budgets") %> sets them up.
+      Pick a route for each important page type and a task people repeat there. Use the <%= lc_link "page budgets", testing_path(anchor: "budgets") %> to check each route's first load in CI. Replay the task in its own interaction test.
     <% end %>
   <% end %>
-  <%= lc_section title: "Measure in production", id: "field-data", anchor: true do %>
+  <%= lc_section title: "Read the performance metrics", id: "field-data", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      The checks count what a page does in CI. How it felt to the people who used it is in field data: the largest paint (LCP), the response to input (INP) and layout shifts (CLS), each at the 75th percentile of page loads. A page is good at an LCP within 2.5 s, an INP within 200 ms and a CLS within 0.1. Read them from Chrome's user experience report or collect them with the <code>web-vitals</code> library; <code>notRestoredReasons</code> on the navigation entry says why a Back didn't come from the bfcache. Measure a production build, on a phone or with the CPU slowed four times, and time the taps people make, not only the first load.
+      The first three below are <%= lc_link "Core Web Vitals", "https://web.dev/articles/vitals" %>. Read their targets at the 75th percentile of real visits, separately for mobile and desktop.
+    <% end %>
+    <ul class="list-disc ps-inset text-small text-muted-foreground">
+      <li><strong>LCP · Largest Contentful Paint.</strong> When did the main content appear? Time to paint the largest visible image or text block.</li>
+      <li><strong>INP · Interaction to Next Paint.</strong> How quickly did it respond? A visit's slowest or nearly slowest tap, click or keypress to the next paint.</li>
+      <li><strong>CLS · Cumulative Layout Shift.</strong> Did it jump? A score for the biggest burst of unexpected movement, including shifts after load.</li>
+      <li><strong>FCP · First Contentful Paint.</strong> Time to the first text or image. A fast FCP and slow LCP can point to late main content.</li>
+      <li><strong>TTFB · Time to First Byte.</strong> Time to the first response byte. Check connections, redirects and server work.</li>
+      <li><strong>TBT · Total Blocking Time.</strong> Time spent past 50 ms per long task during a lab load. Find the tasks in a trace.</li>
+    </ul>
+    <%= lc_text size: :small, tone: :muted do %>
+      Get field data from real visits or the <%= lc_link "Chrome UX Report", "https://developer.chrome.com/docs/crux" %>. In the lab, replay a slow load or interaction and inspect requests and main-thread work. The kit's 100 ms target is for visible feedback on one press.
     <% end %>
   <% end %>
 <% end %>

@@ -115,22 +115,23 @@
   <% end %>
 
   <%= lc_section title: "Page budgets", id: "budgets", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Use a fresh Chromium context, a production build, a fixed viewport and representative fixtures. Run the assertion after a full navigation and before interacting. Turbo and htmx visits keep the first document's timings.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      For a <code>/places</code> listing with twenty cards, start with empty <code>resources</code> and read the totals. If scripts use 82,000 bytes and images use 136,000, try caps of 90,000 and 150,000 in CI.
+    <% end %>
     <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
-      <%= lc_text size: :small, tone: :muted do %>
-        <code>assertPage</code> in Playwright Test and <code>assert_lc_page</code> in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
-      <% end %>
-      <%= render "showcase/source_code", source: DocsFastPages::PAGE_PLAYWRIGHT, language: :javascript, id: "testing-page-playwright", label: "Page budgets in Playwright" %>
-      <%= render "showcase/source_code", source: DocsFastPages::PAGE_CAPYBARA, language: :ruby, id: "testing-page-capybara", label: "Page budgets in a system test" %>
+      <%= render "showcase/source_code", source: DocsTesting::PAGE_PLAYWRIGHT, language: :javascript, id: "testing-page-playwright", label: "Page budgets in Playwright" %>
+      <%= render "showcase/source_code", source: DocsTesting::PAGE_CAPYBARA, language: :ruby, id: "testing-page-capybara", label: "Page budgets in a system test" %>
     <% end %>
     <%= lc_stack gap: :content, data: { host_panel: :typescript } do %>
-      <%= lc_text size: :small, tone: :muted do %>
-        <code>assertPage</code> from <code>@lostcoords/ui/testing</code> holds a page to budgets you set for it. Call it right after a full load of the page, in Chromium: a boosted visit keeps the first page's timings.
-      <% end %>
-      <%= render "showcase/source_code", source: DocsFastPages::PAGE_TS, language: :tsx, id: "testing-page-ts", label: "Page budgets in Playwright" %>
+      <%= render "showcase/source_code", source: DocsTesting::PAGE_TS, language: :tsx, id: "testing-page-ts", label: "Page budgets in Playwright" %>
     <% end %>
     <%= lc_description_list do |list| %>
       <%= list.item "htmlBytes, html_bytes" do %>The HTML as the server sent it, before compression. 100,000 by default.<% end %>
-      <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.<% end %>
+      <%= list.item "resources" do %>Optional byte limits by resource type. Pass a hash or object with any of <code>scripts</code>, <code>stylesheets</code>, <code>images</code>, <code>fonts</code> and <code>other</code>. An empty hash or object reports <code>bytes</code> and <code>requests</code> for each type plus the excluded <code>crossOriginRequests</code> count, without setting limits.<% end %>
+      <%= list.item "elements" do %>Elements in the loaded document. 1,400 by default.<% end %>
       <%= list.item "controllers" do %>Stimulus controllers the page names in <code>data-controller</code>. 50 by default.<% end %>
       <%= list.item "cls" do %>The layout shift score while the page loaded, to three decimals. 0 by default.<% end %>
       <%= list.item "longTasks, long_tasks" do %>Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.<% end %>
@@ -139,9 +140,15 @@
       <%= list.item "work" do %>The page work budget: <code>true</code>, <code>false</code>, or its options (<code>newNode</code>, <code>atRest</code>, <code>animating</code>).<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Set a budget to <code>null</code> or <code>nil</code> to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
+      <code>resources</code> counts encoded response bytes for completed same-origin HTTP(S) subresources at the end of load and kit startup. The document uses <code>htmlBytes</code>. Requests inside frames and workers are outside the snapshot. The check uses browser type, preload hints and URL extensions to group assets. Unclassified assets count under <code>other</code>.
     <% end %>
-    <%= render "showcase/source_code", source: DocsFastPages::PAGE_FAILURE, language: :text, id: "testing-page-failure", label: "A page over its budgets" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      If Resource Timing loses entries, enlarge the buffer before navigation with <code>page.addInitScript(() =&gt; performance.setResourceTimingBufferSize(1_000))</code>.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Set a budget to <code>null</code> or <code>nil</code> to skip it. The assertion returns its measurements and names what drove each budget failure.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::PAGE_FAILURE, language: :text, id: "testing-page-failure", label: "A page over its budgets" %>
     <%= lc_text size: :small, tone: :muted do %>
       The <%= lc_link "Fast pages guide", fast_pages_path %> says what each measure means to the person using the page, and how to bring it down.
     <% end %>

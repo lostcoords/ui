@@ -88,7 +88,7 @@ Held by bunx lc-check. [Checks and testing](https://ui.lostcoords.com/testing)
 
 ## 7. Keep pages fast.
 
-A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.
+Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.
 
 Rails:
 

@@ -2,7 +2,10 @@
 // page_assertions.rb for Capybara), on the docs pages: a page within its budgets passes, and each
 // measure over its budget fails with what caused it.
 import { spawnSync } from "node:child_process"
+import { once } from "node:events"
 import { readFileSync } from "node:fs"
+import { createServer } from "node:http"
+import { gzipSync } from "node:zlib"
 import { assertPage } from "../../lib/lostcoords/ui/test/page_budget.mjs"
 import { expect, test, visit } from "./support.js"
 
@@ -58,6 +61,115 @@ test("a page over its size budgets fails, naming what holds most of it and its c
       ].join("\\n- "),
     ),
   )
+})
+
+test("a cold load reports encoded asset bytes and names the largest file over budget", {
+  tag: "@page-budget",
+}, async ({ page }) => {
+  const source = `export const place = ${JSON.stringify("café ".repeat(150))}`
+  const module = gzipSync(source)
+  const stylesheet = `@font-face { font-family: Budget; src: url(display); }
+    body { font-family: Budget }`
+  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>'
+  const font = Buffer.from("wOF2")
+  const data = '{"places":[]}'
+  const assets = {
+    "places.html": {
+      contentType: "text/html",
+      body: `<!doctype html>
+        <link rel="modulepreload" href="/budget-assets/places">
+        <link rel="preload" as="font" href="/budget-assets/body" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/budget-assets/places.css">
+        <script type="module" src="/budget-assets/places"></script>
+        <script>fetch("/budget-assets/results")</script>
+        <img src="/budget-assets/poster.js" alt="">
+        <img src="https://budget.example/remote.svg" alt="">
+        <p>Places</p>`,
+    },
+    places: {
+      contentType: "text/javascript",
+      headers: { "content-encoding": "gzip", "content-length": String(module.length) },
+      body: module,
+    },
+    "places.css": { contentType: "text/css", body: stylesheet },
+    "poster.js": { contentType: "image/svg+xml", body: image },
+    body: { contentType: "font/woff2", body: font },
+    display: { contentType: "font/woff2", body: font },
+    results: { contentType: "application/json", body: data },
+  }
+  const server = createServer((request, response) => {
+    const asset = assets[request.url.split("/").at(-1)]
+    if (!asset) {
+      response.writeHead(404).end()
+      return
+    }
+    response.writeHead(200, { "content-type": asset.contentType, ...asset.headers }).end(asset.body)
+  })
+  await once(server.listen(0, "127.0.0.1"), "listening")
+  try {
+    const origin = `http://127.0.0.1:${server.address().port}`
+    await page.route(`${origin}/**`, (route) => route.continue())
+    await page.route("https://budget.example/remote.svg", (route) =>
+      route.fulfill({ contentType: "image/svg+xml", body: image }),
+    )
+    await page.goto(`${origin}/budget-assets/places.html`)
+    expect(
+      await page.evaluate(
+        () =>
+          performance
+            .getEntriesByType("resource")
+            .find((entry) => entry.name.endsWith("/budget-assets/places")).decodedBodySize,
+      ),
+    ).toBe(Buffer.byteLength(source))
+
+    const limits = only({ back: false, resources: { scripts: module.length } })
+    const measures = await assertPage(page, limits)
+    expect(measures.resources).toEqual({
+      scripts: { bytes: module.length, requests: 1 },
+      stylesheets: { bytes: stylesheet.length, requests: 1 },
+      images: { bytes: image.length, requests: 1 },
+      fonts: { bytes: font.length, requests: 1 },
+      // Chromium withholds the MIME type for the extensionless CSS font without a preload.
+      other: { bytes: data.length + font.length, requests: 2 },
+      crossOriginRequests: 1,
+    })
+    await expect(
+      assertPage(page, { ...limits, resources: { scripts: module.length - 1 } }),
+    ).rejects.toThrow(
+      `scripts loaded ${module.length} bytes across 1 request, over the budget of ${module.length - 1}: /budget-assets/places (${module.length} bytes)`,
+    )
+  } finally {
+    await new Promise((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    )
+  }
+})
+
+test("resource budgets refuse a partial Resource Timing buffer", async ({ page }) => {
+  await page.route("**/budget-assets/*", (route) => route.fulfill({ body: "" }))
+  await page.route("**/budget-assets/buffer.html", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><script>
+      window.assets = Promise.all(Array.from({ length: 251 }, (_, index) =>
+        fetch("/budget-assets/" + index).then(response => response.text())))
+    </script>`,
+    }),
+  )
+  const load = async () => {
+    await page.goto("/budget-assets/buffer.html")
+    await page.evaluate(() => window.assets)
+  }
+  const limits = only({ back: false, longTasks: null, resources: {} })
+  await load()
+  await expect(assertPage(page, limits)).rejects.toThrow(
+    "Chromium's Resource Timing buffer lost 1 entry; increase it",
+  )
+
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(300))
+  await load()
+  const measures = await assertPage(page, limits)
+  expect(measures.resources.other.requests).toBe(251)
 })
 
 test("a layout shift fails, naming the elements that moved", async ({ page }) => {

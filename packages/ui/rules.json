@@ -100,7 +100,7 @@
     {
       "id": "keep_pages_fast",
       "title": "Keep pages fast.",
-      "text": "A tap answers within 100 ms, the next page is on its way, the first load is light and the page stays still.",
+      "text": "Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.",
       "guide": {
         "title": "Fast pages",
         "href": "fast-pages"
@@ -243,7 +243,7 @@
           {
             "name": "assertPage",
             "id": "assertPage",
-            "text": "a page's budgets, in a browser test (`@lostcoords/ui/check/page_budget.mjs`)."
+            "text": "a page's budgets, in a browser test (`@lostcoords/ui/testing`)."
           },
           {
             "name": "bunx lc-check --agents --check",

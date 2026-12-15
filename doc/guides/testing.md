@@ -228,9 +228,11 @@ Only the components you render is Rails only: a TypeScript app imports the whole
 
 ## Page budgets
 
-Rails:
+Use a fresh Chromium context, a production build, a fixed viewport and representative fixtures. Run the assertion after a full navigation and before interacting. Turbo and htmx visits keep the first document's timings.
 
-`assertPage` in Playwright Test and `assert_lc_page` in a Capybara system test hold a page to budgets you set for it. Call it right after a full load of the page, in Chromium; a page reached by a Turbo visit is refused, since its timings are the first page's.
+For a `/places` listing with twenty cards, start with empty `resources` and read the totals. If scripts use 82,000 bytes and images use 136,000, try caps of 90,000 and 150,000 in CI.
+
+Rails:
 
 ```javascript
 // e2e/pages.spec.mjs, for Playwright Test in Chromium
@@ -242,7 +244,12 @@ const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.m
 
 test("the places page stays light", async ({ page }) => {
   await page.goto("/places")
-  await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
+  await assertPage(page, {
+    htmlBytes: 60_000,
+    elements: 1_200,
+    controllers: 10,
+    resources: { scripts: 90_000, images: 150_000 },
+  })
 })
 ```
 
@@ -256,29 +263,33 @@ class PageBudgetTest < ApplicationSystemTestCase
 
   test "the places page stays light" do
     visit places_path
-    assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10
+    assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10,
+      resources: { scripts: 90_000, images: 150_000 }
   end
 end
 ```
 
 TypeScript:
 
-`assertPage` from `@lostcoords/ui/testing` holds a page to budgets you set for it. Call it right after a full load of the page, in Chromium: a boosted visit keeps the first page's timings.
-
 ```tsx
 // e2e/pages.spec.ts, for Playwright Test in Chromium
 import { test } from "@playwright/test"
-import { assertPage, started } from "@lostcoords/ui/testing"
+import { assertPage } from "@lostcoords/ui/testing"
 
 test("the places page stays light", async ({ page }) => {
   await page.goto("/places")
-  await started(page)
-  await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
+  await assertPage(page, {
+    htmlBytes: 60_000,
+    elements: 1_200,
+    controllers: 10,
+    resources: { scripts: 90_000, images: 150_000 },
+  })
 })
 ```
 
 - **htmlBytes, html_bytes**: The HTML as the server sent it, before compression. 100,000 by default.
-- **elements**: Elements in the loaded document. 1,400 by default, where Lighthouse's old DOM size audit failed a page.
+- **resources**: Optional byte limits by resource type. Pass a hash or object with any of `scripts`, `stylesheets`, `images`, `fonts` and `other`. An empty hash or object reports `bytes` and `requests` for each type plus the excluded `crossOriginRequests` count, without setting limits.
+- **elements**: Elements in the loaded document. 1,400 by default.
 - **controllers**: Stimulus controllers the page names in `data-controller`. 50 by default.
 - **cls**: The layout shift score while the page loaded, to three decimals. 0 by default.
 - **longTasks, long_tasks**: Tasks of 50 ms or more while the page loaded. 0 by default. The only measure that depends on the machine: set it where your tests run.
@@ -286,14 +297,16 @@ test("the places page stays light", async ({ page }) => {
 - **largestImage, largest_image**: The largest image in the first screen, if it covers a tenth of it, has `fetchpriority="high"` and no `loading="lazy"`.
 - **work**: The page work budget: `true`, `false`, or its options (`newNode`, `atRest`, `animating`).
 
-Set a budget to `null` or `nil` to skip it. Each check returns the measures, and a failure names each measure over its budget and what caused it:
+`resources` counts encoded response bytes for completed same-origin HTTP(S) subresources at the end of load and kit startup. The document uses `htmlBytes`. Requests inside frames and workers are outside the snapshot. The check uses browser type, preload hints and URL extensions to group assets. Unclassified assets count under `other`.
+
+If Resource Timing loses entries, enlarge the buffer before navigation with `page.addInitScript(() => performance.setResourceTimingBufferSize(1_000))`.
+
+Set a budget to `null` or `nil` to skip it. The assertion returns its measurements and names what drove each budget failure.
 
 ```text
 Over the page budget on http://127.0.0.1:3000/places:
 - the HTML is 491,208 bytes, over the budget of 60,000; <ul id='places'> holds 94% of it in 60 children
-- the page names 182 Stimulus controllers, over the budget of 10: tooltip ×120, favorite ×60, map ×1, …
-- layout shifts while loading scored 0.084, over the budget of 0: <img class='place-photo'> moved at 412 ms (0.081)
-- Back can't use the bfcache: an unload listener, flush (controllers/analytics_controller.js:14)
+- images loaded 158,402 bytes across 12 requests, over the budget of 150,000: /photos/harbour.webp (95,742 bytes), /photos/station.webp (18,645 bytes), /photos/garden.webp (13,386 bytes)
 ```
 
 The [Fast pages guide](https://ui.lostcoords.com/fast-pages) says what each measure means to the person using the page, and how to bring it down.

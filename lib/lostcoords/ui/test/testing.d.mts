@@ -1,6 +1,8 @@
 // The types of testing.mjs (@lostcoords/ui/testing). A page is Playwright's Page.
 import type { Page } from "playwright-core"
 
+type PageResourceKind = "scripts" | "stylesheets" | "images" | "fonts" | "other"
+
 export type PageBudget = {
   /** The page's HTML as the server sent it, uncompressed (100,000). */
   htmlBytes?: number | null | false
@@ -18,8 +20,22 @@ export type PageBudget = {
   largestImage?: boolean | null
   /** The page work budget: true, false, or its options. */
   work?: boolean | null | WorkBudget
+  /** Encoded bytes for same-origin HTTP(S) resources on a cold load. Use {} to measure without limits. */
+  resources?: Partial<Record<PageResourceKind, number>> | null | false
   /** Which scripts are the app's, for the work budget's blame. */
   app?: RegExp | ((url: string) => boolean)
+}
+
+export type PageMeasures = {
+  htmlBytes: number
+  elements: number
+  controllers: number
+  cls: number
+  longTasks: number
+  largestImage?: string | null
+  resources?: Record<PageResourceKind, { bytes: number; requests: number }> & {
+    crossOriginRequests: number
+  }
 }
 
 export type WorkBudget = {
@@ -43,7 +59,7 @@ export type Work = {
   causes: string[]
 }
 
-export const PAGE_BUDGET: Required<Pick<PageBudget, "htmlBytes" | "elements" | "controllers" | "cls" | "longTasks" | "back" | "largestImage" | "work">>
+export const PAGE_BUDGET: Required<Omit<PageBudget, "app">>
 
 /** Holds selected anchors and scroll offsets steady across an in-place interaction. */
 export function assertStableLayout(
@@ -62,7 +78,7 @@ export function assertStableLayout(
 ): Promise<void>
 
 /** Holds the loaded page to its budgets in Chromium; throws one line per measure over. */
-export function assertPage(page: Page, budget?: PageBudget): Promise<void>
+export function assertPage(page: Page, budget?: PageBudget): Promise<PageMeasures>
 /** Adds a node to the page in five ways and watches it at rest; throws when it restyles more than the budget. */
 export function assertPageWork(page: Page, budget?: WorkBudget): Promise<void>
 /** Runs action and throws when scripts force more layouts than `layouts` (0), or a restyle reaches more than `restyled` elements. */

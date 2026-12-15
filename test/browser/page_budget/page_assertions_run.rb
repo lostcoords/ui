@@ -33,8 +33,11 @@ class PageAssertionsTest < Minitest::Test
   # Loose on purpose: a page under its budgets passes; the docs pages' own budgets are in performance.spec.js.
   def test_a_docs_page_within_its_budgets_passes_and_gives_its_measures
     visit "components/menu"
-    measures = assert_lc_page(html_bytes: 400_000, elements: 4_000, controllers: 40, playwright: @page)
+    measures = assert_lc_page(html_bytes: 400_000, elements: 4_000, controllers: 40, resources: {}, playwright: @page)
     assert_equal [ 0, 0, nil ], measures.values_at("cls", "longTasks", "largestImage")
+    assert_operator measures.dig("resources", "scripts", "bytes"), :>, 0
+    failure = assert_raises(Minitest::Assertion) { assert_lc_page(**ONLY, resources: { scripts: 0 }, playwright: @page) }
+    assert_match(/scripts loaded [\d,]+ bytes across \d+ requests, over the budget of 0: .*\.js/, failure.message)
   end
 
   def test_a_page_over_its_size_budgets_fails_naming_what_holds_most_of_it_and_its_controllers

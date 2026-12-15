@@ -1,5 +1,5 @@
 # The code on the fast pages guide: what an app writes so a tap answers, the next page is ready,
-# the first load is light and the page stays still, and the page budgets that check it.
+# the first load is light and the page stays still.
 module DocsFastPages
   YIELD = <<~JS.strip.freeze
     // Paint the feedback first, then let the browser draw it before the slow part runs.
@@ -81,53 +81,4 @@ module DocsFastPages
     <%# In <head>, before the stylesheet: Rails adds crossorigin to a font's preload. %>
     <%= preload_link_tag "/fonts/body-latin.woff2" %>
   ERB
-
-  PAGE_PLAYWRIGHT = <<~JS.strip.freeze
-    // e2e/pages.spec.mjs, for Playwright Test in Chromium
-    import { execFileSync } from "node:child_process"
-    import { test } from "@playwright/test"
-
-    const gem = execFileSync("bundle", ["info", "--path", "lostcoords-ui"]).toString().trim()
-    const { assertPage } = await import(`${gem}/lib/lostcoords/ui/test/page_budget.mjs`)
-
-    test("the places page stays light", async ({ page }) => {
-      await page.goto("/places")
-      await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
-    })
-  JS
-
-  PAGE_CAPYBARA = <<~RUBY.strip.freeze
-    # test/system/page_budget_test.rb, for Capybara with capybara-playwright-driver
-    require "application_system_test_case"
-    require "lostcoords/ui/test/page_assertions"
-
-    class PageBudgetTest < ApplicationSystemTestCase
-      include Lostcoords::Ui::Test::PageAssertions
-
-      test "the places page stays light" do
-        visit places_path
-        assert_lc_page html_bytes: 60_000, elements: 1_200, controllers: 10
-      end
-    end
-  RUBY
-
-  PAGE_FAILURE = <<~TEXT.strip.freeze
-    Over the page budget on http://127.0.0.1:3000/places:
-    - the HTML is 491,208 bytes, over the budget of 60,000; <ul id='places'> holds 94% of it in 60 children
-    - the page names 182 Stimulus controllers, over the budget of 10: tooltip ×120, favorite ×60, map ×1, …
-    - layout shifts while loading scored 0.084, over the budget of 0: <img class='place-photo'> moved at 412 ms (0.081)
-    - Back can't use the bfcache: an unload listener, flush (controllers/analytics_controller.js:14)
-  TEXT
-
-  PAGE_TS = <<~TS.strip.freeze
-    // e2e/pages.spec.ts, for Playwright Test in Chromium
-    import { test } from "@playwright/test"
-    import { assertPage, started } from "@lostcoords/ui/testing"
-
-    test("the places page stays light", async ({ page }) => {
-      await page.goto("/places")
-      await started(page)
-      await assertPage(page, { htmlBytes: 60_000, elements: 1_200, controllers: 10 })
-    })
-  TS
 end
