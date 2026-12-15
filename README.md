@@ -1,11 +1,11 @@
 # lostcoords-ui
 
-One component kit for Rails with Turbo and for TypeScript with htmx. On Rails, each `lc_*` helper
+One component kit for Rails with Turbo, TypeScript with htmx, and Astro. On Rails, each `lc_*` helper
 renders a complete component: semantic HTML, the ARIA states a screen reader needs and the Stimulus
-wiring. In TypeScript, `@lostcoords/ui/jsx` writes the same components as JSX for
-[tsf](https://github.com/lostcoords/tsf), and the HTML is the same. One Tailwind v4 stylesheet
-styles both. The Rails engine plugs into Propshaft, importmap and `tailwindcss-rails`, and the
-TypeScript host is one browser script built with code splitting. The gem also ships the checks that
+wiring. In TypeScript, `@lostcoords/ui/jsx` writes the same components in JSX for
+[tsf](https://github.com/lostcoords/tsf) and through a server renderer in Astro. All hosts share one
+Tailwind v4 stylesheet. The Rails engine plugs into Propshaft, importmap and `tailwindcss-rails`.
+TypeScript and Astro use the same htmx browser script, built with code splitting. The gem ships checks that
 hold an app to the kit: its published names, its rules for views and stylesheets, and budgets for a
 page's work.
 
@@ -26,9 +26,9 @@ page's work.
 <LcIconButton label="Undo" icon="arrow-uturn-left" hx-post="/deck/undo" />
 ```
 
-On Rails it needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. In TypeScript it needs tsf,
-Tailwind v4, htmx 4.0.2 or later and a bundler that splits code. Every component, with live
-examples in both spellings and its options, is at [ui.lostcoords.com](https://ui.lostcoords.com).
+On Rails it needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. In TypeScript it needs
+Tailwind v4, htmx 4.0.2 or later and a bundler that splits code. The Astro integration supports Astro 6 and 7.
+Every component has live examples, options, and Ruby and JSX signatures at [ui.lostcoords.com](https://ui.lostcoords.com).
 `CHANGELOG.md` lists each release and how to upgrade to it.
 
 It is built for Safari 17.5, Chrome 122, Firefox 130 and later, which `Lostcoords::Ui::BROWSERS`
@@ -41,7 +41,7 @@ feature the kit uses and what a person sees without it.
 
 ## Install
 
-Pick the path for your host. Both use the same stylesheet and write the same HTML.
+Pick the path for your host. Each uses the same stylesheet and writes the same HTML.
 
 ### Rails with Turbo
 
@@ -107,6 +107,75 @@ import { LcButton, LcToastRegion } from "@lostcoords/ui/jsx"
 `bunx lc-check` holds your `.tsx` files to the same rules as ERB. The
 [Installation guide](https://ui.lostcoords.com/installation#typescript) has each step, and the
 [htmx guide](https://ui.lostcoords.com/htmx) covers toasts, pending buttons, failures and confirms.
+
+### Astro with htmx
+
+```sh
+npm install @lostcoords/ui htmx.org tailwindcss @tailwindcss/vite
+```
+
+If npm installs a separate copy of Vite for the Tailwind plugin on Astro 6, add
+`vite@^7` to the app's development dependencies so the two use Astro's Vite major.
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config"
+import tailwindcss from "@tailwindcss/vite"
+import lostcoordsUi from "@lostcoords/ui/astro"
+
+export default defineConfig({
+  integrations: [lostcoordsUi()],
+  vite: { plugins: [tailwindcss()] },
+})
+```
+
+Use the same `app.css` imports as above and import the stylesheet from your layout.
+
+```astro
+---
+import { LcButton, LcToastRegion } from "@lostcoords/ui/jsx"
+import "../styles/app.css"
+---
+
+<LcToastRegion id="lc-toasts" requests />
+<LcButton hx-get="/projects" hx-target="#projects">Load <strong>projects</strong></LcButton>
+<div id="projects"></div>
+
+<script>
+  import "htmx.org"
+  import "@lostcoords/ui/hosts/htmx"
+</script>
+```
+
+The components render on the server and at build time. Load the script once per page through
+your layout and leave `client:*` directives off kit components. Return fragment HTML for htmx
+with [Astro partials](https://docs.astro.build/en/basics/astro-pages/#page-partials). Use full page
+navigation or let htmx handle navigation.
+
+Use the default Astro slot for normal markup. For structured parts such as a dialog footer,
+pass the children directly so the kit can place each part.
+
+```astro
+---
+import { LcDialog } from "@lostcoords/ui/jsx"
+---
+
+<LcDialog
+  id="remove-project"
+  title="Remove this project?"
+  label="Remove"
+  children={[
+    "This action is permanent.",
+    LcDialog.Footer({ children: LcDialog.Close({ label: "Keep project" }) }),
+  ]}
+/>
+```
+
+The [component reference](https://ui.lostcoords.com/components) has the same props and parts in
+its JSX examples. Run `astro check` on Astro templates and `lc-check` on TSX files.
+For request-derived links, pass `currentPath={Astro.url.pathname}` to `LcNavList` or
+`host={{ path: Astro.url.pathname, query: queryOf(Astro.url.searchParams) }}` to `LcTable`.
+Import `queryOf` from `@lostcoords/ui/jsx`.
 
 ## The rules
 

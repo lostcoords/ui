@@ -188,6 +188,37 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_empty specifiers(dist / "js/index.js").grep(/htmx/)
   end
 
+  test "Astro registers the packaged JSX renderer and passes rendered slots to kit components" do
+    package = JSON.parse((dist / "package.json").read)
+    assert (dist / package.dig("exports", "./astro", "types")).file?
+    assert package.dig("peerDependenciesMeta", "astro", "optional")
+
+    out, error, status = Open3.capture3("node", "--input-type=module", stdin_data: <<~'JS', chdir: dist.to_s)
+      import assert from "node:assert/strict"
+      import integration from "@lostcoords/ui/astro"
+      import { LcButton, LcDialog, raw } from "@lostcoords/ui/jsx"
+
+      let entry
+      integration().hooks["astro:config:setup"]({ addRenderer: renderer => { entry = renderer } })
+      const { default: renderer } = await import(entry.serverEntrypoint)
+      assert.equal(renderer.name, entry.name)
+      assert.equal(await renderer.check(() => { throw Error("unrelated component") }), false)
+      assert.equal(await renderer.check(LcButton), true)
+      const slot = "<strong>&lt;Open&gt;</strong>"
+      const result = await renderer.renderToStaticMarkup(LcButton, { variant: "secondary" }, { default: slot })
+      assert.equal(result.html, LcButton({ variant: "secondary", children: raw(slot) }).toString())
+
+      const footer = LcDialog.Footer({ children: LcDialog.Close({ label: "Close it" }) })
+      const dialog = await renderer.renderToStaticMarkup(LcDialog, {
+        id: "astro-dialog", title: "Details", label: "Open details", children: [footer],
+      }, {})
+      assert.match(dialog.html, /data-slot="dialog-footer".*Close it/)
+      assert.equal(await renderer.check(LcDialog.Footer), true)
+      await assert.rejects(renderer.renderToStaticMarkup(LcDialog.Footer, {}, {}), /Call LcDialog\.Footer/)
+    JS
+    assert status.success?, out + error
+  end
+
   # Node refuses to strip types inside node_modules, so the package ships compiled ESM: no loader, no Bun.
   test "the built @lostcoords/ui/jsx imports and renders under plain node, and tsc reads its declarations" do
     Dir.mktmpdir("jsx-consumer") do |app|

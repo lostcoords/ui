@@ -1,6 +1,6 @@
 # @lostcoords/ui
 
-The Lost Coords UI kit's stylesheet, behaviour, icons and TSX components, for TypeScript apps with htmx
+The Lost Coords UI kit's stylesheet, behaviour, icons and TSX components, for TypeScript apps with htmx and for Astro
 (`@lostcoords/ui/jsx` is the components). Rails apps use the `lostcoords-ui` gem, which ships the same sources; both have one version (a gem's `0.26.0.rc1` is
 `0.26.0-rc.1` here).
 
@@ -34,12 +34,19 @@ import { announce } from "@lostcoords/ui/helpers/announce"
 | --- | --- |
 | `.`, `./hosts/turbo` | `js/index.js`, the Turbo host: the kit's one import in Rails |
 | `./hosts/htmx` | `js/htmx.js`, the htmx host: import `htmx.org` first, then this |
+| `./astro` | The Astro 6 and 7 integration for rendering the kit's JSX components in `.astro` templates |
 | `./css`, `./css/*` | The stylesheet, and each of its files |
 | `./controllers/*`, `./helpers/*` | A Stimulus controller, or a module, by name |
 | `./brands` | [Brand marks](icons/BRANDS.md) for languages, frameworks, AI assistants and coding tools |
 | `./icons` | `icons.json`, the Heroicons the kit's `lc_icon` draws |
 | `./check/*` | The page and work budgets for Playwright tests |
 | `./jsx`, `./jsx-runtime` | The TSX components (and the htmx events' server side: `toastEvent`, `opensDialog`, `closesDialog`, `toastOob`); `jsx-runtime` is the automatic runtime for `jsxImportSource: "@lostcoords/ui"` |
+
+For Astro, add `lostcoordsUi()` from `@lostcoords/ui/astro` to your Astro config's `integrations`.
+The kit renders HTML on the server or at build time. Use the default slot for rendered Astro
+markup and pass structured component parts through the `children` prop. Put
+`htmx.org` and `@lostcoords/ui/hosts/htmx` in a processed layout script for interactions.
+See the [Astro installation example](https://github.com/lostcoords/ui#astro-with-htmx).
 
 ### The Html marker
 

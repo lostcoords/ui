@@ -8,6 +8,7 @@
   "files": {
     "includes": [
       "packages/ui/js/**/*.js",
+      "packages/ui/astro/**/*.{js,ts}",
       "packages/ui/jsx/**/*.{ts,tsx}",
       "!packages/ui/jsx/generated",
       "packages/ui/check/**/*.ts",

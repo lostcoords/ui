@@ -14,8 +14,8 @@
 #   dist/js/       packages/ui/js with its comments taken out (as `bin/build gem` does) and each
 #                  `lostcoords/ui/...` specifier rewritten to a relative path, which every bundler
 #                  and every browser resolves with no configuration
-#   dist/jsx/      packages/ui/jsx, the TypeScript markup core, as the sources (.ts and .tsx, each file
-#                  carrying its own JSX pragma) without its tests: Bun, Vite and Astro compile them
+#   dist/astro/    the server-side Astro integration for the shared JSX components
+#   dist/jsx/      packages/ui/jsx, compiled to ESM with declarations and source maps
 #   dist/icons/    packages/ui/icons
 #   dist/doc/      doc/, the Markdown of each guide and component with its TypeScript signature and examples, which
 #                  an agent reads in node_modules/@lostcoords/ui/doc
@@ -159,6 +159,7 @@ module BuildNpm
     copy_js(output)
     copy_js_types(output)
     copy_jsx(output)
+    FileUtils.cp_r(File.join(PACKAGE, "astro"), output)
     FileUtils.cp_r(File.join(PACKAGE, "icons"), output)
     FileUtils.cp_r(File.join(ROOT, "doc"), output)
     FileUtils.mkdir_p(File.join(output, "check"))
