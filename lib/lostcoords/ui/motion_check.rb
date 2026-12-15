@@ -12,7 +12,7 @@ module Lostcoords::Ui
   #   it, and does not set transition-duration to 0s: the fill fades in, which reads as lag.
   # - linear: a transition, or an animation that doesn't loop, uses linear.
   # - ease_in: an animation that starts at opacity 0 (an enter) uses ease-in.
-  # - reduced_motion: a keyframe that moves (translate, scale, rotate, blur, height) runs outside
+  # - reduced_motion: a moving keyframe or a named transition with a positive duration runs outside
   #   prefers-reduced-motion: no-preference and with no rule that stops it for reduced motion.
   # - forced_duration: animation-duration or transition-duration of 1ms or less with !important, a reset
   #   that doesn't stop motion started from JavaScript.
@@ -32,6 +32,7 @@ module Lostcoords::Ui
     LONG_TOKENS = %w[--lc-duration-sheet --lc-duration-sheet-exit --lc-duration-highlight --lc-duration-sheet --lc-duration-sheet-exit].freeze
     COLOUR_PROPERTIES = %w[color background background-color border-color outline-color fill stroke box-shadow text-decoration-color].freeze
     MOVING_PROPERTIES = %w[translate scale rotate transform height max-height].freeze
+    TRANSITION_PROPERTIES = (MOVING_PROPERTIES + %w[width max-width inline-size block-size]).freeze
     COVERED = { "background" => %w[background background-color], "background-color" => %w[background background-color], "color" => %w[color] }.freeze
 
     FIXES = {
@@ -40,7 +41,7 @@ module Lostcoords::Ui
       hover_fade_in: "set transition-duration: 0s on the :hover and :active rule (hover:duration-0 in Tailwind), so the fill is instant in and fades out",
       linear: "use var(--lc-ease-standard) for a move on screen, or var(--lc-ease-decelerate) for an enter; linear is for constant motion, a loop that is infinite",
       ease_in: "use var(--lc-ease-decelerate) for an enter; ease-in starts slow, which reads as lag",
-      reduced_motion: "wrap the animation in @media (prefers-reduced-motion: no-preference), or add a rule that sets animation: none for reduced motion (motion-safe: and motion-reduce: in Tailwind)",
+      reduced_motion: "put movement under motion-safe or use motion-reduce to stop the animation or transition, keeping only colour and opacity fades",
       forced_duration: "drop the reset; stop each moving animation under prefers-reduced-motion: reduce and keep colour and opacity fades of 100ms or less",
       guessed_cap: "animate to a measured height in a custom property, or use interpolate-size: allow-keywords behind @supports",
       stale_allow: "delete it from the allowlist"
@@ -147,8 +148,9 @@ module Lostcoords::Ui
         return text if depth > 6
 
         text.gsub(/var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/) do
-          value = @variables[$1] || $2 || ""
-          resolve(value, depth + 1)
+          # Keep an unknown duration in its slot, so a delay or the next duration cannot take its place.
+          value = @variables[$1] || $2
+          value ? resolve(value, depth + 1) : $&
         end
       end
 
@@ -199,9 +201,37 @@ module Lostcoords::Ui
         end
       end
 
-      # A moving keyframe outside prefers-reduced-motion: no-preference, with no rule that stops it.
+      # Match compiled motion-reduce rules by selector. A grouped rule can protect one selector
+      # and leave another running. The kit's app variant adds :where() to the original selector.
+      def reduced_rules
+        @reduced_rules ||= @rules.each_with_object(Hash.new { |hash, selector| hash[selector] = [] }) do |rule, index|
+          device = rule.at_rules.any? { |at| at.match?(/prefers-reduced-motion:\s*reduce\b/) }
+          rule.selectors.each do |selector|
+            base = selector.sub(/\A(?:html|:root)\[data-motion=["']?(?:reduced|none)["']?\]\s*|:where\(html\[data-motion=["']?(?:reduced|none)["']?\] \*\)/, "")
+            index[base] << rule if device || base != selector
+          end
+        end
+      end
+
+      def motion_safe?(rule) = rule.at_rules.any? { |at| at.match?(/prefers-reduced-motion:\s*no-preference\b/) }
+
+      # A button can declare a transition at rest and put its only lift under motion-safe:hover.
+      # Compare the same element and pseudo-element across states, keeping any unguarded change.
+      def guarded_poses
+        @guarded_poses ||= @rules.each_with_object({}) do |rule, index|
+          rule.declarations.each do |property, _, _|
+            next unless TRANSITION_PROPERTIES.include?(property)
+
+            rule.selectors.each do |selector|
+              key = [ without_state(selector), property ]
+              index[key] = index.fetch(key, true) && motion_safe?(rule)
+            end
+          end
+        end
+      end
+
       def reduced(rule, found)
-        return if rule.at_rules.any? { |at| at.include?("prefers-reduced-motion") }
+        return if motion_safe?(rule)
         return if rule.at_rules.include?("@layer utilities")
 
         items(rule, "animation").each do |_, resolved|
@@ -209,9 +239,23 @@ module Lostcoords::Ui
           next if tokens.include?("infinite") || tokens.include?("none")
 
           moving = tokens.filter_map { |word| word if (frames = @keyframes[word]) && frames.any? { |_, declarations| moves?(declarations) } }
-          next if moving.empty? || stopped?(rule)
+          next if moving.empty?
 
-          found.concat finding(:reduced_motion, rule, moving.join(", "))
+          found.concat finding(:reduced_motion, rule, moving.join(", ")).reject { |item| reduced_rules[item.selector].any? { |other| stops_animation?(other) } }
+        end
+        properties, durations = transitions(rule)
+        return unless properties && durations
+
+        moving = properties.each_with_index.filter_map do |property, index|
+          property if TRANSITION_PROPERTIES.include?(property) && durations[index % durations.size].to_f.positive?
+        end
+        return if moving.empty?
+
+        rule.selectors.each do |selector|
+          unguarded = moving.reject { |property| guarded_poses[[ without_state(selector), property ]] }
+          next if unguarded.empty? || reduced_rules[selector].any? { |other| stops_transition?(other) }
+
+          found << Finding.new(kind: :reduced_motion, selector:, detail: unguarded.join(", "), at_rules: rule.at_rules)
         end
       end
 
@@ -219,13 +263,36 @@ module Lostcoords::Ui
         declarations.any? { |name, value, _| MOVING_PROPERTIES.include?(name) && value != "none" || name == "filter" && value.include?("blur") }
       end
 
-      def stopped?(rule)
-        @rules.any? do |other|
-          next false unless other.at_rules.any? { |at| at.include?("prefers-reduced-motion") && at.include?("reduce") } || other.selectors.any? { |s| s.start_with?("html[data-motion") || s.start_with?(":root[data-motion") }
-          next false unless other.declarations.any? { |name, value, _| %w[animation animation-name].include?(name) && value.split.first == "none" }
+      def stops_animation?(rule)
+        rule.declarations.any? { |name, value, _| %w[animation animation-name].include?(name) && value.split.first == "none" }
+      end
 
-          other.selectors.any? { |selector| rule.selectors.include?(selector.sub(/\Ahtml\[data-motion[^\]]*\]\s*/, "")) }
+      # Shorthands reset both lists. A shorter duration list repeats. An unresolved token, a
+      # calculation or a property supplied by another rule needs a browser to decide.
+      def transitions(rule)
+        properties = durations = nil
+        rule.declarations.each do |name, value, _|
+          next unless %w[transition transition-property transition-duration].include?(name)
+
+          list = self.class.split(resolve(value), ",")
+          next if list.empty?
+
+          unless name == "transition-duration"
+            properties = list.map { |item| words(item).find { |word| TRANSITION_PROPERTIES.include?(word) } || words(item).first }
+          end
+          next if name == "transition-property"
+
+          durations = list.map do |item|
+            time = words(item).find { |word| word.match?(/\A(?:\d*\.?\d+m?s|(?:calc|var)\()/) }
+            milliseconds(time).first if time && !time.include?("(")
+          end
         end
+        [ properties, durations ]
+      end
+
+      def stops_transition?(rule)
+        properties, durations = transitions(rule)
+        durations&.all? { |ms| ms&.zero? } || properties&.none? { |property| property == "all" || TRANSITION_PROPERTIES.include?(property) }
       end
 
       def forced(rule, found)
@@ -266,12 +333,13 @@ module Lostcoords::Ui
         @rules.any? { |other| other.at_rules.all? { |at| rule.at_rules.include?(at) } && (rule.selectors - other.selectors).empty? && zero.(other) }
       end
 
+      def without_state(text) = text.gsub(/:(?:hover|active|focus-visible|focus|where|is|not)\((?:[^()]|\([^()]*\))*\)|:(?:hover|active|focus-visible|focus|disabled|enabled)(?![\w-])|\[[^\]]*\]/, "")
+
       # Whether base is the selector of the element selector styles, without the :hover or :active, with the
       # same ancestors and a subset of its classes.
       def base_of?(base, selector)
-        strip = ->(text) { text.gsub(/:(?:hover|active|focus-visible|focus|where|is|not)\((?:[^()]|\([^()]*\))*\)|:(?:hover|active|focus-visible|focus|disabled|enabled)(?![\w-])|\[[^\]]*\]/, "") }
-        base_context, _, base_subject = strip.(base).rpartition(/[ >+~]/)
-        context, _, subject = strip.(selector).rpartition(/[ >+~]/)
+        base_context, _, base_subject = without_state(base).rpartition(/[ >+~]/)
+        context, _, subject = without_state(selector).rpartition(/[ >+~]/)
         return false if base_subject.empty? || base_subject.include?(":") || base_context != context
 
         (base_subject.scan(/[.#][\w-]+/) - subject.scan(/[.#][\w-]+/)).empty? && base_subject.scan(/\A[a-z][\w-]*/) == subject.scan(/\A[a-z][\w-]*/).first(base_subject.scan(/\A[a-z][\w-]*/).size)

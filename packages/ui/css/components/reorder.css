@@ -24,16 +24,12 @@
       user-select: none;
 
       & [data-slot="reorder-handle"] { cursor: grabbing; }
-      & [data-slot="reorder-item"] { transition: transform var(--lc-duration-hover-out) var(--lc-ease-standard); }
     }
 
     /* The held row rides above the others, and moves with the pointer at once. */
     & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] {
       z-index: var(--z-index-raised);
       border-radius: var(--radius-3xl);
-      transition:
-        border-radius var(--lc-duration-hover-out) var(--lc-ease-standard),
-        scale var(--lc-duration-hover-out) var(--lc-ease-standard);
 
       & > .lc-list-row {
         background: var(--accent);
@@ -50,18 +46,26 @@
       }
     }
 
-    & [data-slot="reorder-item"][data-dropping] {
-      transition:
-        transform var(--lc-duration-hover-out) var(--lc-ease-standard),
-        border-radius var(--lc-duration-hover-out) var(--lc-ease-standard);
+    @variant motion-safe {
+      &[data-dragging] [data-slot="reorder-item"], & [data-slot="reorder-item"][data-dropping] {
+        transition:
+          transform var(--lc-duration-hover-out) var(--lc-ease-standard),
+          border-radius var(--lc-duration-hover-out) var(--lc-ease-standard);
+      }
+
+      & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] {
+        transition:
+          border-radius var(--lc-duration-hover-out) var(--lc-ease-standard),
+          scale var(--lc-duration-hover-out) var(--lc-ease-standard);
+      }
+
+      &[data-lc-reorder-drag-value="row"] [data-slot="reorder-item"][data-grabbed] { scale: 1.02; }
     }
 
     &[data-lc-reorder-drag-value="row"] {
       & [data-slot="reorder-item"] { cursor: grab; }
 
       & [data-slot="reorder-item"][data-fixed] { cursor: auto; }
-
-      & [data-slot="reorder-item"][data-grabbed] { scale: 1.02; }
 
       /* A finger's long press opens the system's text selection and link menu: not on a row. */
       @media (pointer: coarse) {
@@ -100,12 +104,6 @@
       border-radius: --theme(--radius-lg inline);
       background: var(--accent);
       box-shadow: var(--lc-shadow);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &[data-dragging] [data-slot="reorder-item"], & [data-slot="reorder-item"][data-dropping] { transition: none; }
-      & [data-slot="reorder-list"] > [data-slot="reorder-item"][data-grabbed] { transition: none; }
-      &[data-lc-reorder-drag-value="row"] [data-slot="reorder-item"][data-grabbed] { scale: none; }
     }
 
     @media (forced-colors: active) {

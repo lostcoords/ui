@@ -15,7 +15,7 @@ module Lostcoords::Ui
     test "a transition or animation over 400ms is long, unless it is a sheet, a highlight or a loop" do
       assert_equal [ [ :long_duration, ".a" ] ], kinds(".a { transition: opacity var(--lc-duration-row, 500ms) ease; transition-duration: 500ms }").uniq.first(1)
       assert_equal [ [ :long_duration, ".a" ] ], kinds(".a { animation: pop 450ms var(--lc-ease-standard) } @keyframes pop { from { translate: 0 8px } to { translate: 0 } }").uniq - [ [ :literal_duration, ".a" ], [ :reduced_motion, ".a" ] ]
-      assert_empty kinds(":root { --lc-duration-sheet: 420ms } .a { transition: translate var(--lc-duration-sheet) var(--lc-ease-sheet) }")
+      assert_empty kinds(":root { --lc-duration-sheet: 420ms } @media (prefers-reduced-motion: no-preference) { .a { transition: translate var(--lc-duration-sheet) var(--lc-ease-sheet) } }")
       assert_empty kinds(".a { animation: wash 1.2s var(--lc-ease-standard) } @keyframes wash { from { background-color: gold } to { background-color: transparent } }").reject { it.first == :literal_duration }
       assert_empty kinds(".a { animation: spin 2s ease-in-out infinite } @keyframes spin { to { rotate: 1turn } }").reject { it.first == :reduced_motion }
       assert_empty kinds(".a { transition: color var(--lc-duration-hover-out) }")
@@ -90,7 +90,12 @@ module Lostcoords::Ui
     test "the kit's own stylesheet has no motion finding" do
       css = build(%(@import "tailwindcss/theme.css" layer(theme);\n@import "#{ENTRY}";))
 
-      assert_equal [], MotionCheck.new(css).findings.map(&:to_s)
+      # These guards work across selectors or through a custom property.
+      allow = {
+        "reduced_motion:.lc-card" => "only .lc-card--interactive translates, and its hover and data-hovered poses are under motion-safe",
+        "reduced_motion:.lc-picker-panel" => "motion-reduce sets the shared opening and closing pose --_lc-picker-panel-from to none"
+      }
+      assert_equal [], MotionCheck.new(css, allow:).findings.map(&:to_s)
     end
 
     test "the data-motion tiers zero every duration token" do

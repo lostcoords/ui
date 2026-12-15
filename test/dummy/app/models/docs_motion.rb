@@ -59,8 +59,12 @@ module DocsMotion
     @supports (interpolate-size: allow-keywords) {
       .row-detail {
         interpolate-size: allow-keywords;
-        transition: height var(--lc-duration-row) var(--lc-ease-standard);
         height: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .row-detail:where(html:not([data-motion="none"], [data-motion="reduced"]) *) {
+          transition: height var(--lc-duration-row) var(--lc-ease-standard);
+        }
       }
       .row-detail[open] { height: auto; }
     }

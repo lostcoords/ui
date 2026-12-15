@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, setMotion, test, visit } from "./support.js"
 
 // The members example (#example-0: Aiko, Ben, Chiara, Dmitri, values 1 to 4) and the play queue
 // (#example-1: twelve tracks in a 288px scrolling panel).
@@ -13,7 +13,7 @@ const inView = (list) => list.evaluate((root) => root.scrollIntoView({ block: "c
 const status = (list) => list.locator("[role=status]")
 
 // Presses the handle, moves the pointer to y in steps and lets go.
-async function dragTo(page, from, y, { hold } = {}) {
+async function dragTo(page, from, y, { hold, dropped } = {}) {
   const box = await from.boundingBox()
   const x = box.x + box.width / 2
   await page.mouse.move(x, box.y + box.height / 2)
@@ -21,6 +21,9 @@ async function dragTo(page, from, y, { hold } = {}) {
   await page.mouse.move(x, y, { steps: 12 })
   await hold?.()
   await page.mouse.up()
+  // Let the drop frame start before checking for its end.
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await dropped?.()
   // The dropped row slides into its place; the next press waits for it to rest.
   await expect(page.locator("[data-dropping]")).toHaveCount(0)
 }
@@ -201,6 +204,64 @@ test.describe("reorder with a pointer", () => {
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/reorder")
     await inView(members(page))
+  })
+
+  // A child's colour fade can bubble a transitionend even when the row never moved.
+  const isolateRow = (page) =>
+    page.addStyleTag({ content: "[data-slot=reorder-item] * { transition: none !important }" })
+
+  for (const mode of ["system", "device", "reduced", "none"]) {
+    test(`drop then cancel a second drag (${mode}) @LCUI-165-drop-${mode}`, async ({ page }) => {
+      await setMotion(page, mode)
+      await isolateRow(page)
+      const list = members(page)
+      const from = handle(list, "Aiko Tanaka")
+      const rows = list.locator("[data-slot=reorder-item]")
+      const target = await rows.nth(2).boundingBox()
+      await list.evaluate((node) => {
+        const form = document.createElement("form")
+        form.id = "members"
+        node.before(form)
+        for (const input of node.querySelectorAll("input")) input.setAttribute("form", form.id)
+      })
+      await from.focus()
+      await dragTo(page, from, target.y + target.height * 0.75, {
+        hold: async () => {
+          const properties = await rows
+            .nth(1)
+            .evaluate((row) => getComputedStyle(row).transitionProperty)
+          expect.soft(properties.includes("transform")).toBe(mode === "system")
+        },
+      })
+      await expect(from).toBeFocused()
+      await expect(status(list)).toHaveText("Aiko Tanaka dropped at position 3 of 4.")
+      await dragTo(page, from, target.y - target.height, {
+        hold: () => page.keyboard.press("Escape"),
+      })
+      await expect(list).not.toHaveAttribute("data-dragging")
+      await expect(from).toBeFocused()
+      const submitted = await page
+        .locator("form#members")
+        .evaluate((form) => new FormData(form).getAll("member_ids[]"))
+      expect(submitted).toEqual(["2", "3", "1", "4"])
+    })
+  }
+
+  test("a cancelled drop clears its state @LCUI-165-cancel", async ({ page }) => {
+    await isolateRow(page)
+    await page.addStyleTag({ content: "[data-dropping] { transition-duration: 10s !important }" })
+    const list = members(page)
+    const target = await list.locator("[data-slot=reorder-item]").nth(2).boundingBox()
+    await dragTo(page, handle(list, "Aiko Tanaka"), target.y + target.height * 0.75, {
+      dropped: async () => {
+        const dropping = list.locator("[data-dropping]")
+        await expect(dropping).toHaveCount(1)
+        await dropping.evaluate((row) => {
+          for (const animation of row.getAnimations()) animation.cancel()
+        })
+      },
+    })
+    expect(await order(list)).toEqual(["2", "3", "1", "4"])
   })
 
   test("a row dragged by its handle past others lands where it is let go", async ({ page }) => {

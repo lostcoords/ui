@@ -86,7 +86,7 @@
       <%= list.item "The app's own setting" do %><code>&lt;html data-motion="reduced"&gt;</code> and <code>data-motion="none"</code> work as the <%= lc_link "Theming guide", theming_path(anchor: "motion") %> says; <code>reduced</code> sets the durations that move or fade to <code>--lc-duration-feedback</code> and <code>none</code> sets every duration token to <code>0s</code>, so what a token times happens at once. The device's own reduced-motion setting is the same as <code>reduced</code>.<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      Check: <code>reduced_motion</code> fails a keyframe that moves, used outside <code>no-preference</code> and with no rule that stops it. <code>forced_duration</code> fails a <code>1ms !important</code> reset.
+      <code>reduced_motion</code> flags moving keyframes and named transitions of position or size with a known positive duration when the stylesheet lacks a guard. Wrap the movement in <code>motion-safe</code> or use <code>motion-reduce</code> to set <code>transition: none</code> or <code>transition-property: opacity</code>. Test both settings in a browser when scripts or the cascade decide what moves. <code>forced_duration</code> fails a <code>1ms !important</code> reset.
     <% end %>
   <% end %>
 

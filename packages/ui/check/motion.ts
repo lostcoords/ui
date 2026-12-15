@@ -29,6 +29,13 @@ const COLOUR_PROPERTIES = [
   "text-decoration-color",
 ]
 const MOVING_PROPERTIES = ["translate", "scale", "rotate", "transform", "height", "max-height"]
+const TRANSITION_PROPERTIES = [
+  ...MOVING_PROPERTIES,
+  "width",
+  "max-width",
+  "inline-size",
+  "block-size",
+]
 const COVERED: Record<string, string[]> = {
   background: ["background", "background-color"],
   "background-color": ["background", "background-color"],
@@ -57,7 +64,7 @@ const FIXES: Record<MotionKind, string> = {
     "use var(--lc-ease-standard) for a move on screen, or var(--lc-ease-decelerate) for an enter; linear is for constant motion, a loop that is infinite",
   ease_in: "use var(--lc-ease-decelerate) for an enter; ease-in starts slow, which reads as lag",
   reduced_motion:
-    "wrap the animation in @media (prefers-reduced-motion: no-preference), or add a rule that sets animation: none for reduced motion (motion-safe: and motion-reduce: in Tailwind)",
+    "put movement under motion-safe or use motion-reduce to stop the animation or transition, keeping only colour and opacity fades",
   forced_duration:
     "drop the reset; stop each moving animation under prefers-reduced-motion: reduce and keep colour and opacity fades of 100ms or less",
   guessed_cap:
@@ -156,8 +163,11 @@ export function checkMotion(
       ? text
       : text.replace(
           /var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g,
-          (_, name: string, fallback?: string) =>
-            resolve(variables.get(name) ?? fallback ?? "", depth + 1),
+          (token: string, name: string, fallback?: string) => {
+            // Preserve unknown durations so a delay or the next duration cannot take their place.
+            const value = variables.get(name) ?? fallback
+            return value === undefined ? token : resolve(value, depth + 1)
+          },
         )
   const items = (rule: BuiltRule, ...properties: string[]) =>
     properties
@@ -254,41 +264,95 @@ export function checkMotion(
         (MOVING_PROPERTIES.includes(name) && value !== "none") ||
         (name === "filter" && value.includes("blur")),
     )
-  const stopped = (rule: BuiltRule) =>
-    rules.some((other) => {
-      const reduced = other.atRules.some(
-        (at) => at.includes("prefers-reduced-motion") && at.includes("reduce"),
-      )
-      const motion = other.selectors.some(
-        (s) => s.startsWith("html[data-motion") || s.startsWith(":root[data-motion"),
-      )
-      if (!reduced && !motion) return false
-      if (
-        !other.declarations.some(
-          ([name, value]) =>
-            ["animation", "animation-name"].includes(name) && value.split(/\s+/)[0] === "none",
-        )
-      )
-        return false
-      return other.selectors.some((selector) =>
-        rule.selectors.includes(selector.replace(/^html\[data-motion[^\]]*\]\s*/, "")),
-      )
-    })
-  // A moving keyframe outside prefers-reduced-motion: no-preference, with no rule that stops it.
-  const reduced = (rule: BuiltRule) => {
-    if (
-      rule.atRules.some((at) => at.includes("prefers-reduced-motion")) ||
-      rule.atRules.includes("@layer utilities")
+  const withoutState = (text: string) =>
+    text.replace(
+      /:(?:hover|active|focus-visible|focus|where|is|not)\((?:[^()]|\([^()]*\))*\)|:(?:hover|active|focus-visible|focus|disabled|enabled)(?![\w-])|\[[^\]]*\]/g,
+      "",
     )
-      return
+  const motionSafe = (rule: BuiltRule) =>
+    rule.atRules.some((at) => /prefers-reduced-motion:\s*no-preference\b/.test(at))
+  // Match motion-reduce rules per selector, including the kit's compiled app variant.
+  // At rest a button may declare a transition whose only lift is under motion-safe:hover.
+  const reducedRules = new Map<string, BuiltRule[]>()
+  const guardedPoses = new Map<string, boolean>()
+  const pose = (selector: string, property: string) => `${property} ${withoutState(selector)}`
+  for (const rule of rules) {
+    const device = rule.atRules.some((at) => /prefers-reduced-motion:\s*reduce\b/.test(at))
+    for (const selector of rule.selectors) {
+      const base = selector.replace(
+        /^(?:html|:root)\[data-motion=["']?(?:reduced|none)["']?\]\s*|:where\(html\[data-motion=["']?(?:reduced|none)["']?\] \*\)/,
+        "",
+      )
+      if (device || base !== selector)
+        reducedRules.set(base, [...(reducedRules.get(base) ?? []), rule])
+      for (const [property] of rule.declarations) {
+        if (!TRANSITION_PROPERTIES.includes(property)) continue
+        const key = pose(selector, property)
+        guardedPoses.set(key, (guardedPoses.get(key) ?? true) && motionSafe(rule))
+      }
+    }
+  }
+  const stopsAnimation = (rule: BuiltRule) =>
+    rule.declarations.some(
+      ([name, value]) =>
+        ["animation", "animation-name"].includes(name) && value.split(/\s+/)[0] === "none",
+    )
+  // Shorthands reset both lists. Only durations known at build time count.
+  const transitions = (rule: BuiltRule) => {
+    let properties: string[] | undefined
+    let durations: (number | undefined)[] | undefined
+    for (const [name, value] of rule.declarations) {
+      if (!["transition", "transition-property", "transition-duration"].includes(name)) continue
+      const list = splitTop(resolve(value), ",")
+      if (list.length === 0) continue
+      if (name !== "transition-duration")
+        properties = list.map(
+          (item) =>
+            words(item).find((word) => TRANSITION_PROPERTIES.includes(word)) ??
+            words(item)[0] ??
+            "",
+        )
+      if (name !== "transition-property")
+        durations = list.map((item) => {
+          const time = words(item).find((word) => /^(?:\d*\.?\d+m?s|(?:calc|var)\()/.test(word))
+          return time && !time.includes("(") ? milliseconds(time)[0] : undefined
+        })
+    }
+    return { properties, durations }
+  }
+  const stopsTransition = (rule: BuiltRule) => {
+    const { properties, durations } = transitions(rule)
+    return (
+      durations?.every((ms) => ms === 0) ||
+      properties?.every(
+        (property) => property !== "all" && !TRANSITION_PROPERTIES.includes(property),
+      )
+    )
+  }
+  const reduced = (rule: BuiltRule) => {
+    if (motionSafe(rule) || rule.atRules.includes("@layer utilities")) return
     for (const [, resolved] of items(rule, "animation")) {
       const tokens = words(resolved.replaceAll(",", " "))
       if (tokens.includes("infinite") || tokens.includes("none")) continue
       const moving = tokens.filter((word) =>
         (keyframes.get(word) ?? []).some(([, declarations]) => moves(declarations)),
       )
-      if (moving.length === 0 || stopped(rule)) continue
-      report("reduced_motion", rule, moving.join(", "))
+      if (moving.length === 0) continue
+      for (const selector of rule.selectors)
+        if (!reducedRules.get(selector)?.some(stopsAnimation))
+          report("reduced_motion", rule, moving.join(", "), selector)
+    }
+    const { properties, durations } = transitions(rule)
+    if (!properties || !durations) return
+    const moving = properties.filter(
+      (property, index) =>
+        TRANSITION_PROPERTIES.includes(property) && (durations[index % durations.length] ?? 0) > 0,
+    )
+    if (moving.length === 0) return
+    for (const selector of rule.selectors) {
+      const unguarded = moving.filter((property) => !guardedPoses.get(pose(selector, property)))
+      if (unguarded.length === 0 || reducedRules.get(selector)?.some(stopsTransition)) continue
+      report("reduced_motion", rule, unguarded.join(", "), selector)
     }
   }
 
@@ -329,17 +393,12 @@ export function checkMotion(
   // Whether base is the selector of the element selector styles, without the :hover or :active, with the same
   // ancestors and a subset of its classes.
   const baseOf = (base: string, selector: string) => {
-    const strip = (text: string) =>
-      text.replace(
-        /:(?:hover|active|focus-visible|focus|where|is|not)\((?:[^()]|\([^()]*\))*\)|:(?:hover|active|focus-visible|focus|disabled|enabled)(?![\w-])|\[[^\]]*\]/g,
-        "",
-      )
     const split = (text: string): [string, string] => {
       const at = Math.max(...[" ", ">", "+", "~"].map((char) => text.lastIndexOf(char)))
       return [text.slice(0, Math.max(at, 0)), text.slice(at + 1)]
     }
-    const [baseContext, baseSubject] = split(strip(base))
-    const [context, subject] = split(strip(selector))
+    const [baseContext, baseSubject] = split(withoutState(base))
+    const [context, subject] = split(withoutState(selector))
     if (!baseSubject || baseSubject.includes(":") || baseContext !== context) return false
     const classes = (text: string) => text.match(/[.#][\w-]+/g) ?? []
     const tag = (text: string) => /^[a-z][\w-]*/.exec(text)?.[0]

@@ -57,6 +57,14 @@ export async function visit(page, path = "") {
   await ready(page)
 }
 
+// Exercise the device preference independently of the app's own setting.
+export async function setMotion(page, mode) {
+  await page.emulateMedia({ reducedMotion: mode === "device" ? "reduce" : "no-preference" })
+  await page.evaluate((mode) => {
+    document.documentElement.dataset.motion = mode === "device" ? "system" : mode
+  }, mode)
+}
+
 // Every running animation and transition has finished, so boxes and colours are at rest. One on
 // an element that isn't rendered, such as a link in a closed drawer, shows nothing, and Firefox
 // leaves it running for as long as the element stays that way.

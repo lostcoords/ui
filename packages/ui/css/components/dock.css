@@ -149,11 +149,15 @@
     translate: 0 calc(var(--_lc-dock-action-index, 1) * 100%);
     scale: 0.4;
     transform-origin: right center;
-    transition: translate var(--lc-duration-modal-out) var(--lc-ease-accelerate), scale var(--lc-duration-modal-out) var(--lc-ease-accelerate), opacity var(--lc-duration-exit-sm) var(--lc-ease-accelerate);
+    transition-property: opacity, translate, scale;
+    transition-duration: var(--lc-duration-exit-sm), var(--lc-duration-modal-out), var(--lc-duration-modal-out);
+    transition-timing-function: var(--lc-ease-accelerate);
 
     @variant motion-reduce {
+      --_lc-dock-stagger: 0s;
       translate: none;
       scale: 1;
+      transition-property: opacity;
     }
 
     &:dir(rtl) { transform-origin: left center; }
@@ -162,8 +166,9 @@
       opacity: 1;
       translate: none;
       scale: 1;
-      transition: translate var(--lc-duration-row) var(--lc-ease-spring-subtle), scale var(--lc-duration-row) var(--lc-ease-spring-subtle), opacity var(--lc-duration-enter-sm) var(--lc-ease-decelerate);
-      transition-delay: calc((var(--_lc-dock-action-index, 1) - 1) * 40ms);
+      transition-duration: var(--lc-duration-enter-sm), var(--lc-duration-row), var(--lc-duration-row);
+      transition-timing-function: var(--lc-ease-decelerate), var(--lc-ease-spring-subtle), var(--lc-ease-spring-subtle);
+      transition-delay: calc((var(--_lc-dock-action-index, 1) - 1) * var(--_lc-dock-stagger, 40ms));
 
       @starting-style {
         opacity: 0;

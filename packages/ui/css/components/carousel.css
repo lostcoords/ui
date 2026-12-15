@@ -87,9 +87,13 @@
       border: thin solid transparent;
       border-radius: inherit;
       background: var(--input);
-      transition-property: background-color, scale;
+      transition-property: background-color;
       transition-duration: var(--lc-duration-hover-out);
       transition-timing-function: var(--lc-ease-standard);
+    }
+
+    @variant motion-safe {
+      &::after { transition-property: background-color, scale; }
     }
 
     @media (hover: hover) { &:hover::after { background: var(--muted-foreground); } }

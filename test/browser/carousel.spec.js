@@ -1,5 +1,5 @@
 import { checkImeKey } from "./ime.js"
-import { example, expect, test, visit } from "./support.js"
+import { example, expect, setMotion, test, visit } from "./support.js"
 
 const carousel = (page) => page.getByRole("region", { name: "Photos of Sagyo Cafe" })
 const viewport = (page) => carousel(page).locator("[data-slot=carousel-viewport]")
@@ -15,6 +15,30 @@ const shown = (page) =>
       (slide) => Math.abs(slide.getBoundingClientRect()[rtl ? "right" : "left"] - edge) < 2,
     )
   })
+
+for (const mode of ["system", "device", "reduced", "none"]) {
+  test(`the current dot grows with the reader's motion setting (${mode}) @LCUI-165-dot-${mode}`, async ({
+    page,
+  }) => {
+    await visit(page, "components/carousel")
+    await setMotion(page, mode)
+    await dots(page).first().focus()
+    await page.keyboard.press("ArrowRight")
+    const dot = dots(page).nth(1)
+    await expect(dot).toBeFocused()
+    await expect(dot).toHaveAttribute("aria-current", "true")
+    const properties = await dot.evaluate(
+      (node) => getComputedStyle(node, "::after").transitionProperty,
+    )
+    expect(properties.includes("scale")).toBe(mode === "system")
+    expect(properties).toContain("background-color")
+    await expect
+      .poll(() => dot.evaluate((node) => getComputedStyle(node, "::after").scale))
+      .toBe("1.25")
+    await page.keyboard.press("ArrowLeft")
+    await expect(current(page)).toHaveAccessibleName("Slide 1")
+  })
+}
 
 test.describe("a carousel", () => {
   test.use({ reducedMotion: "reduce" })

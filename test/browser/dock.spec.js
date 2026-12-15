@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, setMotion, test, visit } from "./support.js"
 
 test.describe("dock on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
@@ -28,6 +28,25 @@ test.describe("dock on a phone", () => {
     await expect(page.locator("#notes")).toHaveJSProperty("hidden", false)
     await expect(notes).toHaveAttribute("aria-current", "page")
   })
+
+  for (const mode of ["system", "device", "reduced", "none"]) {
+    test(`dock actions stagger only with full motion (${mode}) @LCUI-165-dock-${mode}`, async ({
+      page,
+    }) => {
+      await setMotion(page, mode)
+      const button = page.locator("[data-slot=dock-menu] [data-slot=dock-button]")
+      await button.click()
+      const actions = page.locator("[data-slot=dock-action]")
+      const delays = await actions.evaluateAll((items) =>
+        items.map((item) => parseFloat(getComputedStyle(item).transitionDelay)),
+      )
+      expect(delays).toEqual([0, mode === "system" ? 0.04 : 0])
+      if (mode !== "system")
+        await expect(actions.last()).toHaveCSS("transition-property", "opacity")
+      await page.keyboard.press("Escape")
+      await expect(button).toHaveAttribute("aria-expanded", "false")
+    })
+  }
 
   test("A dock action runs and closes the menu", async ({ page }) => {
     const actions = page.locator("[data-slot=dock-actions]")

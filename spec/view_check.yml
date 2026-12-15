@@ -631,12 +631,58 @@ findings:
   - id: reduced_motion
     rule: keep_motion_to_the_guide
     check: motion
-    message: "A keyframe that moves, outside prefers-reduced-motion: no-preference"
+    message: "A moving keyframe or transition without a reduced motion guard"
     hosts: [rails, typescript]
     severity: error
     fixtures:
-      rails: { bad: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}", good: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}@media (prefers-reduced-motion:no-preference){.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}}" }
-      typescript: { bad: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}", good: "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}@media (prefers-reduced-motion:no-preference){.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}}" }
+      rails:
+        bad:
+          - "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}"
+          - ":root{--time:120ms;--move:var(--time)}.a{transition:opacity var(--time),scale var(--move)}"
+          - ".a{transition-property:opacity,translate,rotate;transition-duration:0s,var(--move,.1s)}"
+          - ".a{transition:transform var(--move,.1s)}@media(prefers-reduced-motion:reduce){.b{transition:none}}"
+          - ".a,.b{transition:height var(--move,.1s)}@media(prefers-reduced-motion:reduce){.a{transition:none}}"
+          - "@media(prefers-reduced-motion:reduce){.a{transition:scale var(--move,.1s)}}"
+          - ".a{transition:translate var(--t,.1s)}@media(prefers-reduced-motion:no-preference){.a:hover{translate:0 2px}}.a:active{translate:0 3px}"
+        good: |
+          :root{--move:100ms;--off:0s}
+          @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+          @media(prefers-reduced-motion:no-preference){.a{animation:pop var(--move)}.b:where(html:not([data-motion=none],[data-motion=reduced]) *){transition:rotate var(--move)}}
+          .c,.d,.e,.f{transition:transform var(--move)}
+          @media(prefers-reduced-motion:reduce){.c{transition:none}.d{transition-property:opacity}.e{transition-duration:var(--off)}.f{transition:opacity var(--move)}}
+          .g{transition:transform var(--off),color var(--move)}
+          .h{transition-property:opacity,scale;transition-duration:var(--move),0s}
+          .i{transition:rotate var(--move);transition-duration:0s}
+          .j{transition:translate var(--unknown) 40ms}
+          .list{transition-property:scale,opacity;transition-duration:var(--unknown),var(--move)}
+          .calc{transition:rotate calc(var(--move) * 0)}
+          .button{transition:translate var(--move)}@media(prefers-reduced-motion:no-preference){.button:where(html:not([data-motion=none],[data-motion=reduced]) *):hover{translate:0 2px}}
+          .k{transition:transform var(--move)}.k:where(html[data-motion=reduced] *){transition:none}
+          .l{transition:scale var(--move)}html[data-motion="reduced"] .l{transition:none}
+      typescript:
+        bad:
+          - "@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}.a{animation:pop var(--lc-duration-row) var(--lc-ease-decelerate)}"
+          - ":root{--time:120ms;--move:var(--time)}.a{transition:opacity var(--time),scale var(--move)}"
+          - ".a{transition-property:opacity,translate,rotate;transition-duration:0s,var(--move,.1s)}"
+          - ".a{transition:transform var(--move,.1s)}@media(prefers-reduced-motion:reduce){.b{transition:none}}"
+          - ".a,.b{transition:height var(--move,.1s)}@media(prefers-reduced-motion:reduce){.a{transition:none}}"
+          - "@media(prefers-reduced-motion:reduce){.a{transition:scale var(--move,.1s)}}"
+          - ".a{transition:translate var(--t,.1s)}@media(prefers-reduced-motion:no-preference){.a:hover{translate:0 2px}}.a:active{translate:0 3px}"
+        good: |
+          :root{--move:100ms;--off:0s}
+          @keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+          @media(prefers-reduced-motion:no-preference){.a{animation:pop var(--move)}.b:where(html:not([data-motion=none],[data-motion=reduced]) *){transition:rotate var(--move)}}
+          .c,.d,.e,.f{transition:transform var(--move)}
+          @media(prefers-reduced-motion:reduce){.c{transition:none}.d{transition-property:opacity}.e{transition-duration:var(--off)}.f{transition:opacity var(--move)}}
+          .g{transition:transform var(--off),color var(--move)}
+          .h{transition-property:opacity,scale;transition-duration:var(--move),0s}
+          .i{transition:rotate var(--move);transition-duration:0s}
+          .j{transition:translate var(--unknown) 40ms}
+          .list{transition-property:scale,opacity;transition-duration:var(--unknown),var(--move)}
+          .calc{transition:rotate calc(var(--move) * 0)}
+          .button{transition:translate var(--move)}@media(prefers-reduced-motion:no-preference){.button:where(html:not([data-motion=none],[data-motion=reduced]) *):hover{translate:0 2px}}
+          .k{transition:transform var(--move)}.k:where(html[data-motion=reduced] *){transition:none}
+          .l{transition:scale var(--move)}html[data-motion="reduced"] .l{transition:none}
 
   - id: forced_duration
     rule: keep_motion_to_the_guide

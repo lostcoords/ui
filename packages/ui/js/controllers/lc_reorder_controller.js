@@ -11,6 +11,7 @@ import {
   slotIndex,
 } from "lostcoords/ui/helpers/reorder"
 import { navigate, rove } from "lostcoords/ui/helpers/roving_focus"
+import { prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
 const HANDLE = '[data-slot="reorder-handle"]'
 const ITEM = '[data-slot="reorder-item"]'
@@ -449,14 +450,20 @@ export default class extends LcController {
     this.stopDrag()
     this.place(item, from, to, items)
     // The row lands where the pointer left it, then slides into its place.
-    if (lift) {
+    if (lift && !prefersReducedMotion()) {
       item.style.transform = lift
       requestAnimationFrame(() => {
+        if (!item.style.transform || item.hasAttribute("data-grabbed")) return
         item.toggleAttribute("data-dropping", true)
         item.style.transform = ""
-        item.addEventListener("transitionend", () => item.removeAttribute("data-dropping"), {
-          once: true,
-        })
+        // A cancelled transition rejects finished, and a zero duration starts none.
+        // A child's colour fade can end before either.
+        const slide = item
+          .getAnimations()
+          .find((animation) => animation.transitionProperty === "transform")
+        const clear = () => item.removeAttribute("data-dropping")
+        if (slide) slide.finished.then(clear, clear)
+        else clear()
       })
     }
     this.announce(this.dropped, item)

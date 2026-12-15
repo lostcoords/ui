@@ -16,7 +16,8 @@ const COLLAPSIBLE = "details.lc-collapsible"
 
 // Where the panel's height can't ease to `auto` in CSS (Safari), ease the <details> itself between
 // measured heights.
-const easesHeightInCss = () => CSS.supports("interpolate-size: allow-keywords")
+const animateHeightInScript = () =>
+  !CSS.supports("interpolate-size: allow-keywords") && !prefersReducedMotion()
 
 // Per <details>, only once it has been toggled: its pending close, height animation and the
 // observer that follows it as it grows.
@@ -63,7 +64,7 @@ function toggle(details, event) {
     close(details, state)
   } else {
     closeGroup(details)
-    if (!easesHeightInCss()) {
+    if (animateHeightInScript()) {
       event.preventDefault()
       openWithHeight(details, state)
     }
@@ -95,7 +96,7 @@ function close(details, state) {
   stopFollowing(state)
   details.toggleAttribute("data-closing", true)
   const duration = Math.max(...transitionDurations(details))
-  if (!easesHeightInCss())
+  if (animateHeightInScript())
     animateHeight(
       details,
       state,

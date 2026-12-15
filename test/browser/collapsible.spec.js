@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, setMotion, test, visit } from "./support.js"
 
 test.describe("collapsible summaries", () => {
   const chevron = (page) =>
@@ -17,6 +17,46 @@ test.describe("collapsible summaries", () => {
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/collapsible")
   })
+
+  for (const mode of ["system", "device", "reduced", "none"]) {
+    test(`interrupting a disclosure respects the motion setting (${mode}) @LCUI-165-disclosure-${mode}`, async ({
+      page,
+    }) => {
+      await setMotion(page, mode)
+      const details = chevron(page)
+      const summary = details.locator("summary")
+      await summary.focus()
+      // Sample each press in the same task, even when the fade lasts just 100 ms.
+      const result = await details.evaluate((node) => {
+        const height = () =>
+          node
+            .getAnimations()
+            .some((animation) => animation.effect.getKeyframes().some((frame) => "height" in frame))
+        const button = node.querySelector("summary")
+        button.click()
+        const opening = height()
+        button.click()
+        const closing = height()
+        const property = getComputedStyle(node, "::details-content").transitionProperty
+        button.click()
+        return {
+          opening,
+          closing,
+          property,
+          fallback: !CSS.supports("interpolate-size: allow-keywords"),
+        }
+      })
+      const moves = mode === "system" && result.fallback
+      expect([result.opening, result.closing]).toEqual([moves, moves])
+      if (mode !== "system") expect(result.property).toBe("opacity")
+      await expect(details).toHaveAttribute("open")
+      await expect(details).not.toHaveAttribute("data-closing")
+      await expect(summary).toBeFocused()
+      await summary.press("Enter")
+      await expect(details).not.toHaveAttribute("open")
+      await expect(summary).toBeFocused()
+    })
+  }
 
   test("a closed chevron points down", async ({ page }) => {
     expect(["none", "0deg"]).toContain(await rotation(page))
