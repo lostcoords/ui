@@ -93,9 +93,9 @@ test("the photo outline follows the theme without taking room or replacing link 
   page,
 }) => {
   await visit(page, "components/image")
-  const photo = page.getByRole("img", { name: "Sagyo Cafe entrance" })
+  const photo = page.getByRole("img", { name: "Person working beside a café window" })
   const logo = page.getByRole("img", { name: "A rounded bar" })
-  const link = page.getByRole("link", { name: "Sagyo Cafe entrance" })
+  const link = page.getByRole("link", { name: "Person working beside a café window" })
 
   const appearance = (picture) =>
     picture.evaluate((element) => {

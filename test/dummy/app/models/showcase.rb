@@ -44,7 +44,7 @@ module Showcase
     def note
       case specimen
       when :image
-        "Rails reads the asset's size from its file. In TypeScript, use connectHost(() => ({ image: resolveImage })). The resolver takes the logical name and returns { src, width, height } synchronously. Width and height can each be overridden. Use an empty alt for decoration and CSS to set the displayed size. The outline variant gives a photograph an inset edge."
+        "Rails reads the asset's size from its file. In TypeScript, use connectHost(() => ({ image: resolveImage })). The resolver takes the logical name and returns { src, width, height } synchronously. Width and height can each be overridden. Use an empty alt for decoration and CSS to set the displayed size. The outline variant gives a photograph an inset edge. The photograph is by Hannah Wei and is available under CC0."
       when :button_custom_icon
         'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
       when :badge_brands
