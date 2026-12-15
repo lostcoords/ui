@@ -193,7 +193,7 @@ function fail(session, failure) {
   if (retry) {
     const button = document.createElement("button")
     button.type = "button"
-    button.className = "lc-button lc-button--secondary lc-button--md"
+    button.className = "lc-button lc-button--secondary"
     button.textContent = frame.dataset.lcRetry
     button.addEventListener("click", retry)
     frame.append(button)

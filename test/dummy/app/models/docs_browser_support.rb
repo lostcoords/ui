@@ -26,7 +26,7 @@ module DocsBrowserSupport
       guards: [ "interpolate-size: allow-keywords", "interpolate-size" ],
       without: "Nothing you can see: a collapsible eases to its content's height in CSS where it can, and elsewhere the kit eases it between heights it measures."),
     Feature.new(id: "anchor-positioning", name: "Anchor positioning", since: "Chrome 125 (anchor-scope 131), Safari 26, Firefox 147",
-      guards: [ "anchor-name: --a", "anchor-scope: all", "top: anchor(--a bottom)", "anchor-name", "position-anchor", "anchor()" ],
+      guards: [ "anchor-name: --a", "anchor-scope: all", "top: anchor(--a bottom)", "anchor-name", "position-anchor", "anchor()", "transition-behavior: allow-discrete" ],
       without: "A menu, popover, tooltip, combobox list or emoji picker is placed beside its trigger by a script as it opens, and the page holds still while it is open. The indicator of a nav list's current link, of a segmented toggle group's choice and of the selected tab isn't a separate mark: the item draws its own."),
     Feature.new(id: "scroll-driven-animations", name: "Scroll-driven animations", since: "Chrome 115, Safari 26, Firefox 159",
       guards: [ "animation-timeline: scroll()", "animation-timeline: scroll(self inline)", "animation-timeline", "window.ScrollTimeline" ],

@@ -89,8 +89,8 @@ Rails:
 ```erb
 <%# In the layout's <head>, before the stylesheet: the stored choice applies before the first paint. %>
 <%= lc_theme_script storage_key: "lostcoords-ui:theme" %>
-<%= lc_stack gap: :inset, class: "items-center" do %>
-  <%= lc_theme_switcher data: { lc_transition_name: "theme-switcher" } %>
+<%= lc_stack gap: :inset, class: "min-w-0 items-center" do %>
+  <%= lc_theme_switcher class: "max-w-full overflow-x-auto", data: { lc_transition_name: "theme-switcher" } %>
   <%= lc_theme_switcher icon_only: true %>
 <% end %>
 ```
@@ -99,8 +99,8 @@ TypeScript:
 
 ```tsx
 <LcThemeScript storageKey="lostcoords-ui:theme" />
-<LcStack gap="inset" class="items-center">
-  <LcThemeSwitcher data-lc-transition-name="theme-switcher" />
+<LcStack gap="inset" class="min-w-0 items-center">
+  <LcThemeSwitcher class="max-w-full overflow-x-auto" data-lc-transition-name="theme-switcher" />
   <LcThemeSwitcher iconOnly />
 </LcStack>
 ```

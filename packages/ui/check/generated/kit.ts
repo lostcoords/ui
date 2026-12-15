@@ -4074,12 +4074,10 @@ export const kit = {
       ],
       "controllers": [],
       "looks": [
-        "border",
         "colour",
         "display",
         "padding",
-        "radius",
-        "shadow"
+        "radius"
       ]
     },
     "toggle_group_item": {

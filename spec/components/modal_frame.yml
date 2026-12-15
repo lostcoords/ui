@@ -54,5 +54,9 @@ events:
     status: HTTP status, or null when unavailable
     retry: Function that retries the current load, or null when a retry is unavailable
 - name: lc-remote-dialog:load
-  doc: The remote body was installed. detail carries url, duration since activation
-    or retry in milliseconds, decoded HTML bytes, and serverTiming when available
+  doc: The remote body was installed.
+  detail:
+    url: The URL requested
+    duration: Milliseconds from activation or retry to installation
+    bytes: Decoded HTML bytes
+    serverTiming: The Server-Timing header, or null when unavailable
