@@ -59,6 +59,12 @@
       <%= list.item "Wait" do %>Anything the server checks: a form with validations, a payment, a change other people see at once, or a create whose new record the next screen needs. Show it pending, then render the answer.<% end %>
       <%= list.item "Undo" do %>A delete or another change that is hard to reverse by hand: do it, then offer Undo. The person doesn't have to confirm first.<% end %>
     <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      For an archive in a scrolled list, hide the row optimistically, then update the list in place when the request succeeds. On failure, put the row back in its original position. Check that the heading and a surviving row stay put during both responses with the <%= lc_link "interaction layout assertion", testing_path(anchor: "interaction-layout") %>. Hold the response so the check also sees the pending state.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Sometimes a save should reveal a new row outside the viewport. Mark the saved row in the response and register its scroll behavior before the update arrives, so it can reveal the row in the first paint that shows it. Check with reduced motion that the page moves directly to that row and stays there.
+    <% end %>
   <% end %>
 
   <%= lc_section title: "Undo", id: "undo", anchor: true do %>

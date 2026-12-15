@@ -78,6 +78,10 @@ Choose for each action. `lc_form_with optimistic:` (`<LcFormWith optimistic>`) c
 - **Wait**: Anything the server checks: a form with validations, a payment, a change other people see at once, or a create whose new record the next screen needs. Show it pending, then render the answer.
 - **Undo**: A delete or another change that is hard to reverse by hand: do it, then offer Undo. The person doesn't have to confirm first.
 
+For an archive in a scrolled list, hide the row optimistically, then update the list in place when the request succeeds. On failure, put the row back in its original position. Check that the heading and a surviving row stay put during both responses with the [interaction layout assertion](https://ui.lostcoords.com/testing#interaction-layout). Hold the response so the check also sees the pending state.
+
+Sometimes a save should reveal a new row outside the viewport. Mark the saved row in the response and register its scroll behavior before the update arrives, so it can reveal the row in the first paint that shows it. Check with reduced motion that the page moves directly to that row and stays there.
+
 ## Undo
 
 `lc_toast undo:` (`<LcToast undo>`) adds an Undo button that posts to a path (`undo_method:` picks another verb, and `undo_params:` what it sends, such as `{ ids: [3, 4] }` for a bulk action). Turbo sends it on Rails. On TypeScript it is a plain form that htmx sends once the page boosts forms with `hx-boost`. The toast stays for 10 seconds, pauses while the pointer or focus is on it, and closes only by its own buttons. Screen readers hear the message and "Undo is available."
