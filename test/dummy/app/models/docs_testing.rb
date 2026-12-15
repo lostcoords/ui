@@ -152,6 +152,49 @@ module DocsTesting
     })
   TS
 
+  STABLE_LAYOUT = <<~TS.strip.freeze
+    import { assertStableLayout } from "@lostcoords/ui/testing"
+
+    // The list can adjust its scroll offset to keep the row in view.
+    await assertStableLayout(page, () => page.getByRole("button", { name: "Show new expenses" }).click(), {
+      elements: ["#expenses-heading", "#current-expense"],
+      scroll: false,
+      settle: () => page.getByText("New expense", { exact: true }).waitFor(),
+    })
+
+    // Open the loading dialog while its content request is held.
+    const response = Promise.withResolvers<void>()
+    await page.route("**/expenses/1/details", async (route) => {
+      await response.promise
+      await route.continue()
+    })
+    await page.getByRole("link", { name: "Open expense" }).click()
+    await page.getByRole("dialog").waitFor()
+
+    await assertStableLayout(page, async () => response.resolve(), {
+      elements: ["#expense-title", "#expense-close"],
+      settle: () => page.getByRole("dialog").getByText("Expense details").waitFor(),
+    })
+  TS
+
+  STABLE_LAYOUT_CAPYBARA = <<~RUBY.strip.freeze
+    require "lostcoords/ui/test/layout_assertions"
+
+    class ExpenseTest < ApplicationSystemTestCase
+      include Lostcoords::Ui::Test::LayoutAssertions
+
+      test "opening expense details keeps the controls in place" do
+        visit expenses_path
+        click_on "Open expense"
+
+        assert_lc_stable_layout(elements: ["#expense-title", "#expense-close"]) do
+          click_on "Load expense details"
+          assert_text "Expense details"
+        end
+      end
+    end
+  RUBY
+
   TS_STARTED = <<~TS.strip.freeze
     import { started } from "@lostcoords/ui/testing"
 

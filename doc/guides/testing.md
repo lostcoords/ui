@@ -377,6 +377,61 @@ end
 
 `traceWork(page, action)` (`lc_trace_work { … }` in Rails) returns the restyles and layouts an action caused, for checks of your own.
 
+## Interaction layout
+
+`assertStableLayout(page, action, options)` checks that selected elements stay in place across an update in the same document. It samples their top-left viewport positions and the page's scroll offset before, during and after the action, including shifts right after a click that page-load CLS omits. A failure names each anchor and its greatest movement on each axis.
+
+Give `elements` one CSS selector per anchor. Start with the anchors rendered and leave out rows or sections that should move. The default `tolerance` is one CSS pixel per axis. Pass a `scroll` selector to check a scroll container in addition to the page, or `scroll: false` to allow the offset to change while the selected elements stay still. Await the update in your action or its `settle` callback, using an observable result like the new content becoming visible.
+
+Import the check from `@lostcoords/ui/testing`, or from `lib/lostcoords/ui/test/testing.mjs` in the installed gem. Use it separately from work budgets, since sampling reads layout each frame.
+
+```typescript
+import { assertStableLayout } from "@lostcoords/ui/testing"
+
+// The list can adjust its scroll offset to keep the row in view.
+await assertStableLayout(page, () => page.getByRole("button", { name: "Show new expenses" }).click(), {
+  elements: ["#expenses-heading", "#current-expense"],
+  scroll: false,
+  settle: () => page.getByText("New expense", { exact: true }).waitFor(),
+})
+
+// Open the loading dialog while its content request is held.
+const response = Promise.withResolvers<void>()
+await page.route("**/expenses/1/details", async (route) => {
+  await response.promise
+  await route.continue()
+})
+await page.getByRole("link", { name: "Open expense" }).click()
+await page.getByRole("dialog").waitFor()
+
+await assertStableLayout(page, async () => response.resolve(), {
+  elements: ["#expense-title", "#expense-close"],
+  settle: () => page.getByRole("dialog").getByText("Expense details").waitFor(),
+})
+```
+
+Rails:
+
+With Capybara and `capybara-playwright-driver`, `assert_lc_stable_layout` takes the action as a block and shares the same sampler.
+
+```ruby
+require "lostcoords/ui/test/layout_assertions"
+
+class ExpenseTest < ApplicationSystemTestCase
+  include Lostcoords::Ui::Test::LayoutAssertions
+
+  test "opening expense details keeps the controls in place" do
+    visit expenses_path
+    click_on "Open expense"
+
+    assert_lc_stable_layout(elements: ["#expense-title", "#expense-close"]) do
+      click_on "Load expense details"
+      assert_text "Expense details"
+    end
+  end
+end
+```
+
 ## Strict options
 
 A helper raises on a keyword none of its options takes, unless it is an attribute of the element it renders (`id:`, `title:`, `data:`, `aria:` or any name with a hyphen), and on a value its option doesn't list. A renamed or removed option raises with its replacement. So a test that renders a view finds every option an upgrade renamed:

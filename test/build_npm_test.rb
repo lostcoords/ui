@@ -102,12 +102,13 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_includes (dist / "check/work_budget.mjs").read, '"../js/"'
   end
 
-  test "@lostcoords/ui/testing exports the budgets and the waits, with types" do
+  test "@lostcoords/ui/testing exports the budgets, layout check and waits, with types" do
     package = JSON.parse((dist / "package.json").read)
     assert_equal({ "types" => "./check/testing.d.mts", "default" => "./check/testing.mjs" }, package.dig("exports", "./testing"))
     assert (dist / "check/testing.mjs").file?
+    assert (dist / "check/interaction_layout.mjs").file?
     types = (dist / "check/testing.d.mts").read
-    %w[assertPage assertPageWork assertWork traceWork waitForFrames started settled].each do |name|
+    %w[assertPage assertPageWork assertWork assertStableLayout traceWork waitForFrames started settled].each do |name|
       assert_includes (dist / "check/testing.mjs").read, name
       assert_includes types, "function #{name}("
     end

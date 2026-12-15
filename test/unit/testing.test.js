@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as testing from "../../lib/lostcoords/ui/test/testing.mjs"
 
-test("@lostcoords/ui/testing exports the budgets and the waits", () => {
-  for (const name of ["assertPage", "assertPageWork", "assertWork", "traceWork", "waitForFrames", "started", "settled", "PAGE_BUDGET"])
+test("@lostcoords/ui/testing exports the budgets, layout check and waits", () => {
+  for (const name of ["assertPage", "assertPageWork", "assertWork", "assertStableLayout", "traceWork", "waitForFrames", "started", "settled", "PAGE_BUDGET"])
     assert.ok(name in testing, name)
 })
 

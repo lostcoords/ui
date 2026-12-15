@@ -229,6 +229,9 @@ end
   same answer on any machine: `assert_lc_page_work`, `assert_lc_work` and `lc_trace_work` in Ruby
   (`lostcoords/ui/test/work_assertions`), and `assertPageWork`, `assertWork` and `traceWork` in
   `lib/lostcoords/ui/test/work_budget.mjs` for Playwright.
+- `assertStableLayout` (`@lostcoords/ui/testing` or the gem's `lib/lostcoords/ui/test/testing.mjs`)
+  and `assert_lc_stable_layout` (`lostcoords/ui/test/layout_assertions`) check that chosen elements
+  stay in place across an interaction. They sample the elements and scroll offsets through the update.
 - `bin/rails g lostcoords_ui:agents` writes a marked block into the app's `AGENTS.md`, or replaces
   the one there, and leaves the rest of the file alone. The block, under 8 KB, tells an agent to read
   the installed version's Markdown before using a helper or option it hasn't used. It holds the

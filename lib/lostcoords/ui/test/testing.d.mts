@@ -45,6 +45,22 @@ export type Work = {
 
 export const PAGE_BUDGET: Required<Pick<PageBudget, "htmlBytes" | "elements" | "controllers" | "cls" | "longTasks" | "back" | "largestImage" | "work">>
 
+/** Holds selected anchors and scroll offsets steady across an in-place interaction. */
+export function assertStableLayout(
+  page: Page,
+  action: () => Promise<unknown>,
+  options: {
+    /** One selector per stable anchor, each matching one rendered element. */
+    elements: string[]
+    /** Wait for an observable result of the action while sampling continues. */
+    settle?: () => Promise<unknown>
+    /** Maximum change on either axis, in CSS pixels (1). */
+    tolerance?: number
+    /** Include a scroll container as well as the page, or pass false to allow scroll. */
+    scroll?: string | false
+  },
+): Promise<void>
+
 /** Holds the loaded page to its budgets in Chromium; throws one line per measure over. */
 export function assertPage(page: Page, budget?: PageBudget): Promise<void>
 /** Adds a node to the page in five ways and watches it at rest; throws when it restyles more than the budget. */
