@@ -1287,7 +1287,7 @@ test.describe("Optimistic", () => {
 })
 
 test.describe("A dialog delivered into a Turbo frame", () => {
-  const link = (page) => page.getByRole("link", { name: "Project settings" })
+  const link = (page) => page.getByRole("link", { name: "Project settings", exact: true })
   const dialog = (page) => page.locator("dialog#project-settings")
 
   test("opens as it arrives and leaves the frame when closed", async ({ page }) => {
