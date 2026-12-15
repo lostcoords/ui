@@ -20,6 +20,22 @@ export interface HtmxAttributes {
   [name: `hx-${string}`]: string | number | boolean | JsonValue | undefined
 }
 
+/**
+ * An app can merge its logical image names into this interface to type-check LcImage's source.
+ *
+ *     declare module "@lostcoords/ui/jsx" {
+ *       interface ImageSources {
+ *         "logo.svg": true
+ *       }
+ *     }
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: Apps augment this interface with their logical asset names.
+export interface ImageSources {}
+
+export type ImageSource = keyof ImageSources extends never
+  ? string
+  : Extract<keyof ImageSources, string>
+
 export { type Attrs, attributes, classNames, flat, lcClass, merge } from "./attributes.ts"
 export * from "./components/alert.tsx"
 export * from "./components/app_header.tsx"
@@ -61,6 +77,7 @@ export * from "./components/hotkeys_dialog.tsx"
 export * from "./components/icon.tsx"
 export * from "./components/icon_badge.tsx"
 export * from "./components/icon_button.tsx"
+export * from "./components/image.tsx"
 export * from "./components/infinite_scroll.tsx"
 export * from "./components/inline.tsx"
 export * from "./components/input.tsx"
@@ -125,7 +142,15 @@ export * from "./components/toggle_group_item.tsx"
 export * from "./components/tooltip.tsx"
 export * from "./components/view_transition.tsx"
 export type * from "./generated/types.ts"
-export { connectHost, type Host, hostOf, type Query, queryOf, resetHost } from "./host.ts"
+export {
+  connectHost,
+  type Host,
+  hostOf,
+  type ImageAsset,
+  type Query,
+  queryOf,
+  resetHost,
+} from "./host.ts"
 export {
   closesDialog,
   opensDialog,

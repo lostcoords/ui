@@ -1,7 +1,6 @@
-// What a server knows that a Rails helper reads from its request or the engine: the page's path and
-// query (a table's sort links), and the emoji catalog (a picker's names and where it is served). A
-// component that needs any of it takes it as its third argument; what holds for every render is
-// connected once with connectHost, and a render's own argument wins.
+// What a server knows that a Rails helper reads from its request or the engine: the page's path
+// and query, emoji catalog, or image assets. Connect shared settings with connectHost. The host
+// prop overrides them for one render.
 
 /** A query's values by name: a name that repeats (`?tag=a&tag=b`) holds all its values, in order. */
 export type Query = Record<string, string | string[]>
@@ -16,6 +15,13 @@ export function queryOf(pairs: Iterable<[string, string]>): Query {
   return query
 }
 
+/** The served URL and known intrinsic dimensions of an image asset. */
+export type ImageAsset = {
+  src: string
+  width?: number
+  height?: number
+}
+
 export type Host = {
   /** The page's path, as Rails' request.path: a sort link's target. "/" when absent. */
   path?: string
@@ -25,6 +31,8 @@ export type Host = {
   emojiName?: (emoji: string) => string
   /** Where the emoji catalog is served, for a picker given no catalog_url:. */
   catalogPath?: string
+  /** Resolves a logical image name synchronously. Return undefined when the asset is unknown. */
+  image?: (name: string) => ImageAsset | undefined
 }
 
 let connected: () => Host = () => ({})

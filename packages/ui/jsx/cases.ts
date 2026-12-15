@@ -5,6 +5,7 @@ import { setSystemTime } from "bun:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { specs } from "./generated/specs.ts"
+import type { ImageAsset } from "./host.ts"
 import { type Html, raw } from "./jsx.ts"
 import { normalize } from "./normalize.ts"
 import { connectLocale } from "./translate.ts"
@@ -27,10 +28,20 @@ const icons = Object.fromEntries(
     .map((file) => [file.slice(0, -4), readFileSync(join(appIcons, file), "utf8")]),
 )
 const { connectHost } = await import("./host.ts")
-/** Each suite supplies the dummy app's icons and emoji names independently of test order. */
+// The dummy app's Propshaft URLs and intrinsic sizes, supplied as a TypeScript host's asset manifest.
+export const caseImages = new Map<string, ImageAsset>([
+  ["sample-bar.svg", { src: "/assets/sample-bar-5ad0f1f7.svg", width: 120, height: 40 }],
+  ["cafe-400.webp", { src: "/assets/cafe-400-a97ba3e5.webp", width: 400, height: 300 }],
+])
+
+/** Each suite supplies the dummy app's assets independently of test order. */
 export const connectCaseHost = ({ catalogPath }: { catalogPath?: string } = {}) => {
   registerIcons(icons)
-  connectHost(() => ({ catalogPath, emojiName: (emoji: string) => emojiNames[emoji] ?? emoji }))
+  connectHost(() => ({
+    catalogPath,
+    emojiName: (emoji: string) => emojiNames[emoji] ?? emoji,
+    image: (source) => caseImages.get(source),
+  }))
 }
 
 export const casesDirectory = join(import.meta.dir, "../../../spec/cases")

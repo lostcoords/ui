@@ -1,12 +1,27 @@
 # image: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: image
-renderers:
-- rails
+needs: markup
 elements:
 - tags:
   - img
+host:
+- lc_image
 arguments:
 - name: source
-  doc: The asset's name, as image_tag takes it (logo.svg); its width and height are
-    read from the file (svg, png, gif, jpg, webp or avif)
+  doc: The asset's logical name, such as logo.svg. Rails reads its dimensions from
+    SVG, PNG, GIF, JPEG, WebP or AVIF. TypeScript takes the dimensions from the host's
+    image resolver
+  type: ImageSource
   required: true
+options:
+- name: alt
+  doc: Describes the image, or an empty string for a decorative one
+  required: true
+  values:
+  - type: string
+- name: width
+  doc: Overrides the asset's width in pixels
+  type: number
+- name: height
+  doc: Overrides the asset's height in pixels
+  type: number

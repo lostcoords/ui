@@ -154,13 +154,13 @@ module Lostcoords::Ui
           takers(data).each do |taker|
             fields = Array(data["options"]).select { takes?(it, taker, helpers) }.map { field(it) }
             fields.unshift(*argument_fields(data, taker, helpers, builders))
-            fields << "  /** What this render's request knows: the page's path and query, the emoji catalog's names */\n  host?: Host\n" if helpers.include?(taker) && Array(data["host"]).include?(taker)
+            fields << "  /** Host settings for this render, overriding those supplied by connectHost */\n  host?: Host\n" if helpers.include?(taker) && Array(data["host"]).include?(taker)
             element = Array(data["elements"]).select { takes?(it, taker, helpers) }
             body << "\n/** The props of #{taker_name(taker, helpers)}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
           end
         end
         imports = builders.uniq.sort.map { |type| "import type { #{type} } from \"../components/#{exported.fetch(type) { raise "No component exports #{type}; the builder types of spec/components/*.yml are exported from packages/ui/jsx/components" }}\"" }
-        "#{HEADER}import type { IconName } from \"../components/icon.tsx\"\nimport type { Host } from \"../host.ts\"\nimport type { Attributes, Child, ElementAttributes } from \"../spec.ts\"\n#{imports.join("\n").then { it.empty? ? '' : "#{it}\n" }}#{body}"
+        "#{HEADER}import type { IconName } from \"../components/icon.tsx\"\nimport type { Host } from \"../host.ts\"\nimport type { ImageSource } from \"../index.ts\"\nimport type { Attributes, Child, ElementAttributes } from \"../spec.ts\"\n#{imports.join("\n").then { it.empty? ? '' : "#{it}\n" }}#{body}"
       end
 
       # The attributes a taker's element takes beside its options, as ElementAttributes<tags, Rails via: helpers,

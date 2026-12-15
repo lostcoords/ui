@@ -15,6 +15,7 @@ import {
   LcDialog,
   LcIconButton,
   LcIconButtonLinkTo,
+  LcImage,
   LcListRow,
   LcMenu,
   LcMenuOption,
@@ -76,6 +77,9 @@ declare module "./index.ts" {
   interface HtmxAttributes {
     "hx-fixture-route"?: "/members" | "/projects"
   }
+  interface ImageSources {
+    "logo.svg": true
+  }
 }
 export const hxRoute = <LcButton hx-fixture-route="/members">Use</LcButton>
 // @ts-expect-error the merged type refuses a route that is not listed
@@ -92,6 +96,11 @@ export const noUrl = <LcButtonLinkTo>Start</LcButtonLinkTo>
 export const noUrl2 = <LcIconButtonLinkTo label="Back" />
 // @ts-expect-error a dialog needs its id
 export const noId = <LcDialog title="x" />
+export const sizedImage = <LcImage source="logo.svg" alt="" width={180} />
+// @ts-expect-error alt must describe the image or be empty for decoration
+export const noAlt = <LcImage source="logo.svg" />
+// @ts-expect-error the app's image sources restrict the logical names
+export const unknownAsset = <LcImage source="other.svg" alt="" />
 
 // Parts are static members of their component, typed by the YAML.
 export const dialog = (

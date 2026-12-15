@@ -12,7 +12,15 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import fc from "fast-check"
 import { kit } from "../check/generated/kit.ts"
-import { type Case, caseFiles, connectCaseHost, helperOf, renderCase, renders } from "./cases.ts"
+import {
+  type Case,
+  caseFiles,
+  caseImages,
+  connectCaseHost,
+  helperOf,
+  renderCase,
+  renders,
+} from "./cases.ts"
 import { specs } from "./generated/specs.ts"
 import { shared } from "./hosts.ts"
 import type { OptionSpec } from "./spec.ts"
@@ -100,6 +108,7 @@ const byType: Record<string, fc.Arbitrary<unknown> | undefined> = {
   string: words,
   "string | number | Date": words,
   IconName: fc.constantFrom("plus", "check", "x-mark"),
+  ImageSource: fc.constantFrom(...caseImages.keys()),
   Attributes: fc.constantFrom({ data: { probe: "1" } }, {}, { class: "extra" }),
   "string | number": fc.oneof(words, ints),
   "boolean | string": fc.oneof(fc.boolean(), words),

@@ -108,6 +108,14 @@ import { LcButton, LcToastRegion } from "@lostcoords/ui/jsx"
 [Installation guide](https://ui.lostcoords.com/installation#typescript) has each step, and the
 [htmx guide](https://ui.lostcoords.com/htmx) covers toasts, pending buttons, failures and confirms.
 
+`<LcImage source="logo.svg" alt="Studio logo" class="w-48 h-auto" />` reserves space for an
+asset while it loads. During server setup, pass a synchronous resolver to
+`connectHost(() => ({ image: resolveImage }))`. The resolver looks up the logical name in the
+app's asset manifest and returns `{ src, width, height }` or `undefined` for an unknown asset.
+Use `width` and `height` to override either dimension, and `alt=""` for a decorative image.
+For external URLs, use `<img>` with explicit dimensions.
+
+
 ### Astro with htmx
 
 ```sh

@@ -1,0 +1,20 @@
+# image: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: image
+cases:
+- name: svg-intrinsic-size
+  args: [sample-bar.svg]
+  props:
+    alt: ""
+    class: w-64 h-auto
+    fetchpriority: high
+- name: webp-width-override
+  args: [cafe-400.webp]
+  props:
+    alt: Cafe & garden
+    loading: lazy
+    width: 200
+- name: webp-height-override
+  args: [cafe-400.webp]
+  props:
+    alt: Cafe & garden
+    height: 150

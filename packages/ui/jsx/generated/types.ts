@@ -1,6 +1,7 @@
 // Written by bin/spec from spec/ and config/locales: do not edit.
 import type { IconName } from "../components/icon.tsx"
 import type { Host } from "../host.ts"
+import type { ImageSource } from "../index.ts"
 import type { Attributes, Child, ElementAttributes } from "../spec.ts"
 
 /** The props of LcAlert. */
@@ -669,7 +670,7 @@ export type LcEmojiPickerProps = ElementAttributes<"div"> & {
   triggerAttributes?: Attributes
   /** Attributes for the panel */
   panelAttributes?: Attributes
-  /** What this render's request knows: the page's path and query, the emoji catalog's names */
+  /** Host settings for this render, overriding those supplied by connectHost */
   host?: Host
 }
 
@@ -1005,8 +1006,16 @@ export type LcIconButtonToProps = ElementAttributes<"button", "button_to"> & {
 
 /** The props of LcImage. */
 export type LcImageProps = ElementAttributes<"img"> & {
-  /** The asset's name, as image_tag takes it (logo.svg); its width and height are read from the file (svg, png, gif, jpg, webp or avif) */
-  source: Child
+  /** The asset's logical name, such as logo.svg. Rails reads its dimensions from SVG, PNG, GIF, JPEG, WebP or AVIF. TypeScript takes the dimensions from the host's image resolver */
+  source: ImageSource
+  /** Describes the image, or an empty string for a decorative one */
+  alt: string
+  /** Overrides the asset's width in pixels */
+  width?: number
+  /** Overrides the asset's height in pixels */
+  height?: number
+  /** Host settings for this render, overriding those supplied by connectHost */
+  host?: Host
 }
 
 /** The props of LcReveal. */
@@ -2053,7 +2062,7 @@ export type LcTableProps = ElementAttributes<"div" | "table"> & {
   pageParam?: string
   /** The name each row's checkbox submits its value under */
   selectName?: string
-  /** What this render's request knows: the page's path and query, the emoji catalog's names */
+  /** Host settings for this render, overriding those supplied by connectHost */
   host?: Host
 }
 

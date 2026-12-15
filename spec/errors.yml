@@ -1,5 +1,17 @@
 # Each wrong call of a helper, and what each renderer says of it: Ruby's message and TypeScript's (TSX's words).
 # test/conformance_test.rb and packages/ui/jsx/errors.test.ts both read it.
+- helper: lc_image
+  args: [https://example.com/a.png]
+  props:
+    alt: ""
+  error: "lc_image takes an asset's name, not a URL: https://example.com/a.png"
+  tsx: "LcImage needs a logical asset name. To render https://example.com/a.png, use <img> with width and height"
+- helper: lc_image
+  args: [nope.png]
+  props:
+    alt: ""
+  error: "lc_image can't find nope.png in the asset pipeline or public/"
+  tsx: "LcImage can't find nope.png through Host.image"
 - helper: lc_badge
   args: [Sample]
   props:
