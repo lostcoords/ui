@@ -23,7 +23,7 @@ module DocsInstallation
   ERB
   FIRST_COMPONENT = '<%= lc_button "Create project", icon: "plus" %>'.freeze
   # The TypeScript path: JSX components rendered on a server, with htmx in the browser.
-  TS_INSTALL = "bun add @lostcoords/ui htmx.org".freeze
+  TS_INSTALL = "bun add @lostcoords/ui htmx.org @hotwired/stimulus".freeze
   TS_STYLESHEET = <<~CSS.strip.freeze
     @import "tailwindcss";
     @import "@lostcoords/ui/css";

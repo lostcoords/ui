@@ -36,7 +36,8 @@ class BuildNpmTest < ActiveSupport::TestCase
     package = JSON.parse((dist / "package.json").read)
     assert_equal "@lostcoords/ui", package["name"]
     refute package.key?("private")
-    assert_equal "3.2.2", package.dig("dependencies", "@hotwired/stimulus")
+    assert_equal "^3.2.2", package.dig("peerDependencies", "@hotwired/stimulus")
+    refute package.dig("dependencies", "@hotwired/stimulus")
     assert package.dig("peerDependenciesMeta", "@hotwired/turbo-rails", "optional")
   end
 

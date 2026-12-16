@@ -67,7 +67,7 @@
   <% end %>
   <%= lc_section title: "1. Install the package", id: "ts-install", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_INSTALL, language: :shell, id: "install-ts-packages", label: "Install the package" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>It is one package, and its version matches the gem's.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>It is one package, and its version matches the gem's. Stimulus is a peer dependency: the app owns it, so the kit's controllers and the app's share one copy.<% end %>
   <% end %>
   <%= lc_section title: "2. Add the stylesheet", id: "ts-styles", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_STYLESHEET, language: :css, id: "install-ts-styles", label: "Stylesheet" %>

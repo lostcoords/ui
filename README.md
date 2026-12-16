@@ -80,7 +80,7 @@ loading a page's modules in one round trip.
 ### TypeScript with htmx
 
 ```sh
-bun add @lostcoords/ui htmx.org
+bun add @lostcoords/ui htmx.org @hotwired/stimulus
 ```
 
 ```css
@@ -119,7 +119,7 @@ For external URLs, use `<img>` with explicit dimensions.
 ### Astro with htmx
 
 ```sh
-npm install @lostcoords/ui htmx.org tailwindcss @tailwindcss/vite
+npm install @lostcoords/ui htmx.org @hotwired/stimulus tailwindcss @tailwindcss/vite
 ```
 
 If npm installs a separate copy of Vite for the Tailwind plugin on Astro 6, add

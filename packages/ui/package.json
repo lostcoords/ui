@@ -54,10 +54,10 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@hotwired/stimulus": "3.2.2",
     "oxc-parser": ">=0.162"
   },
   "peerDependencies": {
+    "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": ">=8",
     "astro": "^6.0.0 || ^7.0.0",
     "htmx.org": ">=4"

@@ -115,10 +115,10 @@ Any TypeScript server that renders JSX to a string works. You need Tailwind CSS 
 ## 1. Install the package
 
 ```shell
-bun add @lostcoords/ui htmx.org
+bun add @lostcoords/ui htmx.org @hotwired/stimulus
 ```
 
-It is one package, and its version matches the gem's.
+It is one package, and its version matches the gem's. Stimulus is a peer dependency: the app owns it, so the kit's controllers and the app's share one copy.
 
 ## 2. Add the stylesheet
 
