@@ -42,6 +42,24 @@ class AgentsTest < Rails::Generators::TestCase
     assert_file "AGENTS.md", "# App\n\nOur rules.\n\n#{AGENTS.block}"
   end
 
+  test "setup preserves app whitespace and refresh handles CRLF and a closing marker at EOF" do
+    path = File.join(destination_root, "AGENTS.md")
+    local = "# App\r\n\r\nOur rules.  \r\n\r\n\r\n"
+    block = AGENTS.block.gsub("\n", "\r\n")
+
+    File.binwrite(path, local)
+    run_generator
+    assert_equal (local + block).b, File.binread(path)
+
+    stale = block.sub("lc_button", "lc_old_button").delete_suffix("\r\n")
+    File.binwrite(path, local + stale)
+    assert_lc_agents_fails "AGENTS.md's lostcoords-ui block is stale: run bin/rails g lostcoords_ui:agents"
+    assert_equal (local + stale).b, File.binread(path)
+    run_generator
+    assert_equal (local + block).b, File.binread(path)
+    assert_lc_agents(root: destination_root)
+  end
+
   test "the block fits in 8 KB and opens with where the installed version's docs are" do
     assert_operator AGENTS.block.bytesize, :<=, 8_000
     assert_match %r{\A<!-- lostcoords-ui #{Regexp.escape(Lostcoords::Ui::VERSION)}: .*-->\n\n## lostcoords-ui .*\n\nIMPORTANT: Prefer retrieval-led reasoning}, AGENTS.block

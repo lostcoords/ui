@@ -136,7 +136,12 @@ class BuildGemTest < ActiveSupport::TestCase
       assert status.success?, error
       assert_includes output, %(<button class="lc-button lc-button--primary lc-button--md")
       assert_includes output, "lc-badge--inline"
-      assert_includes File.read(File.join(directory, "AGENTS.md")), "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
+      guidance = File.read(File.join(directory, "AGENTS.md"))
+      assert_includes guidance, "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
+      assert_includes guidance, "/doc/guides/interface-design.md"
+      assert_includes guidance, "phone and desktop widths"
+      installed_guide = Dir[File.join(gems, "gems", "lostcoords-ui-*", "doc/guides/interface-design.md")].sole
+      assert_includes File.read(installed_guide), "write a short brief"
     end
   end
 end

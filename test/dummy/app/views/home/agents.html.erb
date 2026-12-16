@@ -1,5 +1,6 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Add the block", "#block" %>
+  <%= toc.link "Refresh with the dependency update", "#refresh" %>
   <%= toc.link "What the block holds", "#holds" %>
   <%= toc.link "Docs for agents", "#docs" %>
 <% end %>
@@ -12,9 +13,23 @@
 
   <%= lc_section title: "Add the block", id: "block", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>One command writes the kit's block into <code>AGENTS.md</code>, and creates the file if there is none. It replaces only the block.<% end %>
-    <%= render "showcase/source_code", rails: { source: "bin/rails g lostcoords_ui:agents", language: :shell }, typescript: { source: "bunx lc-check --agents", language: :shell }, id: "agents-block", label: "Write the block" %>
-    <%= lc_text size: :small, tone: :muted do %>Run the command again after each upgrade. Keep the check in your tests so the generated block includes the installed version’s rules and guides.<% end %>
-    <%= render "showcase/source_code", rails: { source: DocsTesting::AGENTS, language: :ruby }, typescript: { source: "bunx lc-check --agents --check", language: :shell }, id: "agents-check", label: "Check the block" %>
+    <%= render "showcase/source_code", rails: { source: "bin/rails g lostcoords_ui:agents", language: :shell }, typescript: { source: "bunx --no-install lc-check --agents", language: :shell }, id: "agents-block", label: "Write the block" %>
+    <%= lc_text size: :small, tone: :muted do %>Run the setup command once and commit <code>AGENTS.md</code>. Keep the check in CI so the file stays aligned with the installed version’s guidance.<% end %>
+    <%= render "showcase/source_code", rails: { source: DocsTesting::AGENTS, language: :ruby }, typescript: { source: "bunx --no-install lc-check --agents --check", language: :shell }, id: "agents-check", label: "Check the block" %>
+  <% end %>
+
+  <%= lc_section title: "Refresh with the dependency update", id: "refresh", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>Put the refresh command in the update job after the package manager installs the new lockfile. The commands work without a prompt. Run the check in the same change and include <code>AGENTS.md</code> with the dependency files. CI reports stale or missing guidance and leaves files as they are.<% end %>
+    <%= tag.div data: { host_panel: "rails" } do %>
+      <%= lc_stack gap: :related do %>
+        <%= lc_text size: :small, tone: :muted do %>In Wariwari and Sagyocafe, install the gem from the update’s lockfile and run the generator from the Rails app root. A dependency bot workflow that only changes the lockfile can run this refresh on the same update branch.<% end %>
+        <%= render "showcase/source_code", source: "bundle install\nbin/rails generate lostcoords_ui:agents", language: :shell, id: "agents-rails-refresh", label: "Refresh Rails guidance" %>
+        <%= lc_text size: :small, tone: :muted do %>Wariwari uses <code>bin/rails test test/lib/ui_checks_test.rb</code>. Sagyocafe uses <code>bin/rails test test/lib/lostcoords_ui_test.rb</code>. Both check the block with <code>assert_lc_checks</code>.<% end %>
+      <% end %>
+    <% end %>
+    <%= tag.div data: { host_panel: "typescript" } do %>
+      <%= render "showcase/source_code", source: "bun install --frozen-lockfile\nbunx --no-install lc-check --agents\nbunx --no-install lc-check --agents --check", language: :shell, id: "agents-ts-refresh", label: "Refresh TypeScript guidance" %>
+    <% end %>
   <% end %>
 
   <%= lc_section title: "What the block holds", id: "holds", anchor: true do %>
@@ -25,7 +40,8 @@
       <li>The checks to keep in your tests.</li>
       <li>An index of every component's Markdown.</li>
     </ul>
-    <%= lc_text size: :small, tone: :muted do %>It points agents to the installed version of the <%= lc_link "Interface design", interface_design_path %> guide when they build or review UI, and to the component docs for unfamiliar options.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>For ordinary UI work, start from <code>AGENTS.md</code> and follow the installed <%= lc_link "Interface design", interface_design_path %> guide for the design brief and browser review. Use the component docs for unfamiliar options.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>Keep app-owned visual conventions outside the marked block. Use a local skill when your app has a specific workflow, such as Wariwari’s localized UI copy review or Sagyocafe’s station-page scenarios. Link it from your own instructions and use the installed guide for the shared workflow.<% end %>
   <% end %>
 
   <%= lc_section title: "Docs for agents", id: "docs", anchor: true do %>

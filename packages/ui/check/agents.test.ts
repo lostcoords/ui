@@ -54,6 +54,15 @@ describe("updateAgents", () => {
       `# App\n\n${block}\n## Deploys\n`,
     )
   })
+
+  test("preserves app whitespace and handles a CRLF block ending at EOF", () => {
+    const local = "# App\r\n\r\nOur rules.  \r\n\r\n\r\n"
+    const current = block.replaceAll("\n", "\r\n")
+    expect(updateAgents(local, block)).toBe(local + current)
+    const stale = current.replace("1.2.3", "1.0.0").trimEnd()
+    expect(updateAgents(local + stale, block)).toBe(local + current)
+    expect(updateAgents(local + current, block)).toBe(local + current)
+  })
 })
 
 describe("lc-check --agents", () => {

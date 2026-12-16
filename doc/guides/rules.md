@@ -112,7 +112,7 @@ Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
 ## 9. Compose for the task.
 
-Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.
+Give each action, label, status and surface a job. Review real content at phone and desktop widths using the installed guide.
 
 Rails:
 

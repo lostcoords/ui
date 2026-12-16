@@ -170,6 +170,48 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert_equal %w[node:fs node:path oxc-parser], others.uniq.sort
   end
 
+  test "the installed lc-check refreshes app guidance and checks it without writing" do
+    Dir.mktmpdir("agents-consumer") do |app|
+      modules = Pathname(app) / "node_modules"
+      package = modules / "@lostcoords/ui"
+      FileUtils.mkdir_p([ package.dirname, modules / ".bin" ])
+      FileUtils.cp_r(dist, package)
+      File.symlink(ROOT / "node_modules/oxc-parser", modules / "oxc-parser")
+      File.symlink(package / "check/lc-check.ts", modules / ".bin/lc-check")
+
+      run = ->(*args) { Open3.capture2e("bunx", "--no-install", "lc-check", "--agents", *args, chdir: app) }
+      path = Pathname(app) / "AGENTS.md"
+      app_rules = "# App\n\nUse our project vocabulary.\n"
+      path.write(app_rules)
+      message, status = run.call("--check")
+      refute status.success?, message
+      assert_includes message, "run bunx lc-check --agents"
+      assert_equal app_rules, path.read
+
+      message, status = run.call
+      assert status.success?, message
+      current = path.read
+      assert_includes current, "@lostcoords/ui/doc/guides/interface-design.md"
+      assert_includes current, "phone and desktop widths"
+      assert_includes (package / "doc/guides/interface-design.md").read, "write a short brief"
+
+      old = current.sub(/<!-- lostcoords-ui \S+:/, "<!-- lostcoords-ui 0.0.1:") + "\n## Deployment\n"
+      path.write(old)
+      message, status = run.call("--check")
+      refute status.success?, message
+      assert_equal old, path.read
+      message, status = run.call
+      assert status.success?, message
+      expected = current + "\n## Deployment\n"
+      assert_equal expected, path.read
+      message, status = run.call
+      assert status.success?, message
+      assert_equal expected, path.read
+      message, status = run.call("--check")
+      assert status.success?, message
+    end
+  end
+
   test "the hosts are exports, and the htmx host's loaders name chunks the package holds" do
     exports = JSON.parse((dist / "package.json").read).fetch("exports")
     assert_equal "./js/index.js", exports.fetch("./hosts/turbo")

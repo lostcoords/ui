@@ -202,7 +202,7 @@ what they can:
 6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Checks and testing](https://ui.lostcoords.com/testing))
 7. **Keep pages fast.** Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions. ([Fast pages](https://ui.lostcoords.com/fast-pages))
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately. ([Motion](https://ui.lostcoords.com/motion))
-9. **Compose for the task.** Use real content and give each action, label, status and surface a job. Check the layout and states in a browser. ([Interface design](https://ui.lostcoords.com/interface-design))
+9. **Compose for the task.** Give each action, label, status and surface a job. Review real content at phone and desktop widths using the installed guide. ([Interface design](https://ui.lostcoords.com/interface-design))
 
 Taste stays in each app: its palette, radius, the rhythm of its pages and which sizes it allows.
 <!-- /rules -->

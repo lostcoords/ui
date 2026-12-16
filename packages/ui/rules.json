@@ -134,7 +134,7 @@
     {
       "id": "compose_for_the_task",
       "title": "Compose for the task.",
-      "text": "Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.",
+      "text": "Give each action, label, status and surface a job. Review real content at phone and desktop widths using the installed guide.",
       "guide": {
         "title": "Interface design",
         "href": "interface-design"

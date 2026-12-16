@@ -440,7 +440,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "compose_for_the_task",
-    "text": "Use real content and give each action, label, status and surface a job. Check the layout and states in a browser.",
+    "text": "Give each action, label, status and surface a job. Review real content at phone and desktop widths using the installed guide.",
     "checks": []
   }
 ]

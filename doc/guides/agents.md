@@ -15,10 +15,10 @@ bin/rails g lostcoords_ui:agents
 TypeScript:
 
 ```shell
-bunx lc-check --agents
+bunx --no-install lc-check --agents
 ```
 
-Run the command again after each upgrade. Keep the check in your tests so the generated block includes the installed version’s rules and guides.
+Run the setup command once and commit `AGENTS.md`. Keep the check in CI so the file stays aligned with the installed version’s guidance.
 
 Rails:
 
@@ -37,7 +37,28 @@ end
 TypeScript:
 
 ```shell
-bunx lc-check --agents --check
+bunx --no-install lc-check --agents --check
+```
+
+## Refresh with the dependency update
+
+Put the refresh command in the update job after the package manager installs the new lockfile. The commands work without a prompt. Run the check in the same change and include `AGENTS.md` with the dependency files. CI reports stale or missing guidance and leaves files as they are.
+
+In Wariwari and Sagyocafe, use the app’s regular dependency update to install the new gem, then run the generator from the Rails app root. Use the gem from that update’s lockfile when running it. For an update branch with the new lockfile already written, the commands are:
+
+```shell
+bundle install
+bin/rails generate lostcoords_ui:agents
+```
+
+Wariwari checks the block with `bin/rails test test/lib/ui_checks_test.rb`. Sagyocafe checks it with `bin/rails test test/lib/lostcoords_ui_test.rb`. Both use `assert_lc_checks`. A dependency bot workflow that only changes the lockfile can run this refresh on the same update branch before the check.
+
+In a TypeScript app, run the installed CLI after installing the update:
+
+```shell
+bun install --frozen-lockfile
+bunx --no-install lc-check --agents
+bunx --no-install lc-check --agents --check
 ```
 
 ## What the block holds
@@ -48,7 +69,9 @@ bunx lc-check --agents --check
 - The checks to keep in your tests.
 - An index of every component's Markdown.
 
-It points agents to the installed version of the [Interface design](https://ui.lostcoords.com/interface-design) guide when they build or review UI, and to the component docs for unfamiliar options.
+For ordinary UI work, start from `AGENTS.md` and follow its link to the installed [Interface design](https://ui.lostcoords.com/interface-design) guide. The guide covers the design brief, comparing the result with an adjacent screen and walking the important browser states. Use the component docs for unfamiliar options.
+
+Keep your app’s visual conventions, vocabulary and review shortcuts outside the marked block so updates preserve them. A local skill can capture a workflow specific to the app, such as Wariwari’s localized UI copy review or Sagyocafe’s station-page scenarios. Link it from your own instructions and use the installed guide for the shared workflow.
 
 ## Docs for agents
 
