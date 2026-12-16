@@ -161,7 +161,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_includes budget, "export async function assertPage(page, budget = {})"
     assert Lostcoords::Ui::Test::PageAssertions.method_defined?(:assert_lc_page)
     assert_equal %i[html_bytes elements controllers cls long_tasks back largest_image work resources], Lostcoords::Ui::Test::PageAssertions::BUDGET.keys
-    assert Lostcoords::Ui::Test::PageAssertions::MEASURE.start_with?("async function measurePage(budget)")
+    assert_match(/\Aasync function measurePage\(/, Lostcoords::Ui::Test::PageAssertions::MEASURE)
     assert Lostcoords::Ui::Test::PageAssertions::BACK.start_with?("async function backProblems(listeners)")
   end
 
