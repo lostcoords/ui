@@ -165,6 +165,40 @@ test.describe("lazy frame", () => {
     expect(await page.evaluate(() => window.reports)).toBe(0)
   })
 
+  test("A retry that comes before Turbo has finished the failed load still loads it", async ({
+    page,
+  }) => {
+    // Every wait is drawn at 0 ms, so the retry comes while Turbo is still on the 503.
+    await page.addInitScript(() => {
+      Math.random = () => 0
+    })
+    let n = 0
+    await page.route("**/examples/lazy-frame", (route) =>
+      n++ === 0
+        ? route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+        : route.continue(),
+    )
+    await visit(page, "components/lazy_frame")
+    await reportRequests(page)
+    await frame(page).scrollIntoViewIfNeeded()
+    await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
+  })
+
+  test("A frame that keeps failing with a 503 asks three times, once for each attempt", async ({
+    page,
+  }) => {
+    let n = 0
+    await page.route("**/examples/lazy-frame", (route) => {
+      n++
+      return route.fulfill({ status: 503, contentType: "text/html", body: "Down" })
+    })
+    await visit(page, "components/lazy_frame")
+    await reportRequests(page)
+    await frame(page).scrollIntoViewIfNeeded()
+    await expect(frame(page)).toHaveAttribute("data-state", "error", { timeout: 10_000 })
+    expect(n).toBe(3)
+  })
+
   test("A 503 that clears on the second try shows the content, never the message", async ({
     page,
   }) => {

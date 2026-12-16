@@ -21,7 +21,9 @@ import {
 const on = (type, handler) => document.addEventListener(type, handler)
 
 useHost({
-  reload: (frame) => frame.reload(),
+  // After Turbo has finished the last load: until then a lazy frame hasn't been loaded, by Turbo's
+  // count, and its new src loads nothing, so a retry that came at once would leave it empty.
+  reload: (frame) => frame.loaded.then(() => frame.reload()),
   busy: (element) => element.hasAttribute("busy"),
   press(loader) {
     loader.disabled = false
@@ -56,7 +58,8 @@ on("turbo:frame-missing", (event) => {
   if (event.detail.response.redirected && target.matches("[data-lc-poll], :has([data-lc-poll])"))
     return
   event.preventDefault()
-  failed(target, fail, event.detail.response.status >= 500)
+  // A failed status was counted at turbo:before-fetch-response: one answer is one attempt.
+  if (event.detail.response.ok) failed(target, fail, false)
 })
 on("turbo:fetch-request-error", ({ target, detail }) => {
   if (target.matches?.(LAZY)) failed(target, fail, true)
