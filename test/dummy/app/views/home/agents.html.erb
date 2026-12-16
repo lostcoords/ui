@@ -22,9 +22,9 @@
     <%= lc_text size: :small, tone: :muted do %>Put the refresh command in the update job after the package manager installs the new lockfile. The commands work without a prompt. Run the check in the same change and include <code>AGENTS.md</code> with the dependency files. CI reports stale or missing guidance and leaves files as they are.<% end %>
     <%= tag.div data: { host_panel: "rails" } do %>
       <%= lc_stack gap: :related do %>
-        <%= lc_text size: :small, tone: :muted do %>In Wariwari and Sagyocafe, install the gem from the update’s lockfile and run the generator from the Rails app root. A dependency bot workflow that only changes the lockfile can run this refresh on the same update branch.<% end %>
+        <%= lc_text size: :small, tone: :muted do %>From the Rails app root, install the gem from the updated lockfile and run the generator on the same branch as the dependency update.<% end %>
         <%= render "showcase/source_code", source: "bundle install\nbin/rails generate lostcoords_ui:agents", language: :shell, id: "agents-rails-refresh", label: "Refresh Rails guidance" %>
-        <%= lc_text size: :small, tone: :muted do %>Wariwari uses <code>bin/rails test test/lib/ui_checks_test.rb</code>. Sagyocafe uses <code>bin/rails test test/lib/lostcoords_ui_test.rb</code>. Both check the block with <code>assert_lc_checks</code>.<% end %>
+        <%= lc_text size: :small, tone: :muted do %>Run the test that calls <code>assert_lc_checks</code> to verify the refreshed block. For example, if you use the test file shown in the <%= lc_link "Testing guide", testing_path %>, run <code>bin/rails test test/lib/ui_checks_test.rb</code>.<% end %>
       <% end %>
     <% end %>
     <%= tag.div data: { host_panel: "typescript" } do %>
@@ -41,7 +41,7 @@
       <li>An index of every component's Markdown.</li>
     </ul>
     <%= lc_text size: :small, tone: :muted do %>For ordinary UI work, start from <code>AGENTS.md</code> and follow the installed <%= lc_link "Interface design", interface_design_path %> guide for the design brief and browser review. Use the component docs for unfamiliar options.<% end %>
-    <%= lc_text size: :small, tone: :muted do %>Keep app-owned visual conventions outside the marked block. Use a local skill when your app has a specific workflow, such as Wariwari’s localized UI copy review or Sagyocafe’s station-page scenarios. Link it from your own instructions and use the installed guide for the shared workflow.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.<% end %>
   <% end %>
 
   <%= lc_section title: "Docs for agents", id: "docs", anchor: true do %>

@@ -124,6 +124,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 
 ## The kit's examples
 
+- Keep shared guides, generated instructions and examples portable. Use generic app paths and
+  sample data. Put app-specific setup and conventions in the consuming app’s own instructions.
 - Every helper has a showcase example: `Showcase.sections` in `test/dummy/app/models/showcase.rb`,
   and specimens in `test/dummy/app/views/showcase/specimens/`. Each helper is documented on exactly
   one page.

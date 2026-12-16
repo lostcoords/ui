@@ -94,7 +94,7 @@ Rails:
       <tr><th scope="col">Project</th><th scope="col">Status</th><th scope="col" class="text-end">Members</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">WariWari</th><td>Active</td><td class="text-end tabular-nums">4</td></tr>
+      <tr><th scope="row">Team dashboard</th><td>Active</td><td class="text-end tabular-nums">4</td></tr>
       <tr><th scope="row">Personal site</th><td>Active</td><td class="text-end tabular-nums">1</td></tr>
     </tbody>
   <% end %>
@@ -114,7 +114,7 @@ TypeScript:
   </thead>
   <tbody>
     <tr>
-      <th scope="row">WariWari</th>
+      <th scope="row">Team dashboard</th>
       <td>Active</td>
       <td class="text-end tabular-nums">4</td>
     </tr>
