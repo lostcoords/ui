@@ -28,10 +28,11 @@ See the [page rhythm example](https://ui.lostcoords.com/components/foundations#e
 
 ## Check the result
 
-- Review phone and desktop widths with the longest realistic labels and amounts. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.
+- Review the screen at 320 CSS pixels and a representative desktop width. Use long names, realistic amounts and the longest labels in the supported languages. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.
+- At narrow widths, check for sideways page scrolling, clipped text, awkward word breaks and controls that cover other content. Read wrapped copy in context and check that labels fit inside their controls. Review both sides of any breakpoint the change affects.
 - For a redesign, compare before and after at the same viewport and state. For a new screen, compare the result with the brief and the adjacent screen. Check for repeated card grids, redundant headings or labels, and text emphasis that draws attention away from the task. Give each gradient, shadow, badge and animation a specific role in hierarchy, feedback or state.
 - Open the relevant empty, populated, pending and error states. Walk the keyboard path, reverse an interaction while it is running, and repeat with reduced motion where applicable. Check the resulting focus, value and position of persistent controls.
-- Take a screenshot for hierarchy, wrapping and optical alignment. Use a browser assertion for facts such as clipping, moving controls or a lost focus target. Report each finding with the affected state and the evidence.
+- Take a screenshot for hierarchy, wrapping and optical alignment. Wait for fonts to load before measuring text. Use a browser assertion for facts such as a label overflowing its control, moving controls or a lost focus target. Report each finding with the affected state and the evidence.
 
 Further reading includes [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb), [Anthropic’s frontend design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design), and [Details that make interfaces feel better](https://jakub.kr/writing/details-that-make-interfaces-feel-better).
 
