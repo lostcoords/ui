@@ -3,6 +3,17 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.27.2
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.27.2 and regenerate the kit’s `AGENTS.md` block.
+
+### Changes
+
+- The Interface Design guide adds a brief for new screens and review steps for layout, copy, and visual emphasis at matching browser widths and states (LCUI-167).
+- The Agents guide shows how Rails and TypeScript apps can refresh guidance during dependency updates and detect stale blocks in CI. Both updaters preserve app-owned whitespace and handle CRLF files and closing markers at the end of a file (LCUI-167).
+
 ## 0.27.1
 
 ### Upgrade
