@@ -1,5 +1,10 @@
 import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
-import { currentOpener, returnFocus, settleFocus } from "lostcoords/ui/helpers/focus"
+import {
+  currentOpener,
+  returnFocus,
+  settleFocus,
+  watchDialogFocusReturn,
+} from "lostcoords/ui/helpers/focus"
 import { host } from "lostcoords/ui/helpers/host"
 import { position } from "lostcoords/ui/helpers/place"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
@@ -161,6 +166,7 @@ export function registerDialog(
   }
 
   const handlers = { close: close ?? (() => dialog.close()), restoreFocus }
+  const stopWatchingFocus = watchDialogFocusReturn(dialog)
   const frame = dialog.closest("turbo-frame")
   opener = stepOpener(frame, opener)
   // A dialog closed and shown again in the same task fires close while it is already open again.
@@ -177,6 +183,7 @@ export function registerDialog(
     // visit removed while open keeps its mark for the snapshot.
     if (dialog.isConnected || !dialog.open) delete dialog.dataset[MARK]
     dialog.removeEventListener("close", unregisterOnClose)
+    stopWatchingFocus()
     unregisterDismissable()
     releaseMorph()
     if (dialog.open && dialog.isConnected) return

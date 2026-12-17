@@ -128,11 +128,11 @@
         }
       }
 
-      /* Anchor the full sheet at the top even before focus. A bottom inset
-         computed from 100% gives the same DOM rect but lets the browser move the
-         layer with the bottom edge while the keyboard is appearing. */
-      &[data-sheet-full] {
+      /* A large-only sheet starts at its final size as soon as it opens. Its
+         entrance and keyboard placement both use the same top-anchored frame. */
+      &:not(.lc-sheet--start, .lc-sheet--end):is([data-lc-sheet-detents="large"], [data-sheet-full]) {
         inset-block: calc(var(--_lc-sheet-gap) + var(--_lc-sheet-pan, --spacing(0))) auto;
+        block-size: var(--_lc-sheet-room, 100lvh);
       }
 
       &[data-keyboard] { --_lc-sheet-safe-bottom: --spacing(0); }

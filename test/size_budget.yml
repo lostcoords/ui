@@ -35,7 +35,8 @@ tolerance: 0.005
 # controller), the htmx halves, the LcController migrations, and the CSS of the chip choice, the nav
 # compact row and the glass, card and tile rules.
 css:
-  bytes: 338800
+  # LCUI-173: paint large sheets at their final height and suppress outlines on returned row controls.
+  bytes: 339100
   gzip: 42500
   rules: 2040
   selectors: 2460
@@ -95,7 +96,8 @@ js:
     # (about 8 KB, 3 KB gzip) and the slot lookups that replace their targets.
     # LCUI-140: lc-emoji-picker and lc-selection share helpers/form_reset so a later
     # listener can cancel a native reset without losing the current choice.
-    lc-emoji-picker: { bytes: 99000, gzip: 36700 }
+    # LCUI-173: the shared focus helper observes native dialog focus return during close.
+    lc-emoji-picker: { bytes: 99600, gzip: 36800 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     # 0.26.3: retire stale requests and links on edit and carry ArrowDown to the new

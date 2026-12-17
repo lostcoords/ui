@@ -15,6 +15,46 @@ test.describe("focus returns to the control that opened a panel", () => {
     await expect(locator).toBeFocused()
   }
 
+  test.describe("a sheet closed by touch", () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+    test("native focus return is quiet as the opener receives it @LCUI-173-touch-return", async ({
+      page,
+    }) => {
+      await visit(page, "fixtures/sheets")
+      const opener = page.locator('[data-lc-dialog-open="long-form"]')
+      const sheet = page.locator("#long-form")
+      // Give the native dialog a control to remember even on engines where a tap leaves
+      // focus on the body. The dock similarly focuses its trigger when its menu closes.
+      await opener.evaluate((button) => {
+        const row = document.createElement("div")
+        row.className = "lc-list-row"
+        button.classList.add("lc-link--stretch")
+        button.before(row)
+        row.append(button)
+        button.addEventListener("click", () => button.focus(), { once: true })
+      })
+      await opener.tap()
+      await expect(sheet).toBeVisible()
+      await opener.evaluate((button) => {
+        button.addEventListener(
+          "focus",
+          () => {
+            const row = button.closest(".lc-list-row")
+            button.dataset.returnedQuietly = String(
+              button.hasAttribute("data-lc-focus-quiet") &&
+                getComputedStyle(row).outlineStyle === "none",
+            )
+          },
+          { once: true },
+        )
+      })
+
+      await sheet.locator("[data-lc-dialog-close]").tap()
+      await expect(opener).toHaveAttribute("data-returned-quietly", "true")
+    })
+  })
+
   test.describe("a dialog", () => {
     const members = (page) => page.locator("dialog[id$='-members']")
     const opener = (page) => page.locator("[data-lc-dialog-open$='-members']").first()

@@ -115,7 +115,9 @@
     "@LCUI-165-drop-device",
     "@LCUI-165-drop-reduced",
     "@LCUI-165-drop-none",
-    "@LCUI-165-cancel"
+    "@LCUI-165-cancel",
+    "@LCUI-173-touch-return",
+    "@LCUI-173-large-frame"
   ],
   "htmx": [
     "@LCUI-138-save",

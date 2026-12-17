@@ -1,7 +1,7 @@
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
 import { holdScroll, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
-import { settleFocus } from "lostcoords/ui/helpers/focus"
+import { focusOnReturn } from "lostcoords/ui/helpers/focus"
 import { host } from "lostcoords/ui/helpers/host"
 import { anchorsWork, place } from "lostcoords/ui/helpers/place"
 import { afterExit, hidePopover, isPopoverOpen, showPopover } from "lostcoords/ui/helpers/top_layer"
@@ -142,7 +142,7 @@ export const panelBehaviour = (Base) =>
         registerDismissable({
           element: this.element,
           close: () => this.close(),
-          restoreFocus: () => this.focusOnClose?.focus({ preventScroll: true }),
+          restoreFocus: () => focusOnReturn(this.focusOnClose),
           leave: () => this.closeNow({ immediate: true }),
           // A stream or a morph took the host off the page while it was open.
           removed: () => this.closeNow({ immediate: true }),
@@ -173,13 +173,10 @@ export const panelBehaviour = (Base) =>
       const heldFocus = !immediate && panel.contains(document.activeElement)
       // The panel stays where it was placed while it leaves.
       this.release()
+      if (heldFocus) focusOnReturn(this.focusOnClose)
       if (immediate) hidePopover(panel)
       else afterExit(panel, () => hidePopover(panel))
 
-      if (heldFocus) {
-        this.focusOnClose?.focus({ preventScroll: true })
-        settleFocus()
-      }
       this.setExpanded(false)
       this.dispatch("close", { cancelable: false })
     }

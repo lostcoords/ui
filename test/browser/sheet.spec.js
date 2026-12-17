@@ -1,6 +1,36 @@
 import { expect, settled, test, visit } from "./support.js"
 
 test.describe("sheets", () => {
+  test("a large sheet has its final frame before its remote form arrives @LCUI-173-large-frame", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await visit(page, "fixtures/sheets")
+
+    const sheet = page.locator("#long-form")
+    const opening = await sheet.evaluate((dialog) => {
+      const position = () => {
+        const { top, height } = dialog.getBoundingClientRect()
+        return { top, height }
+      }
+      const form = dialog.querySelector("form")
+      const pending = document.createElement("p")
+      pending.textContent = "Loading…"
+      form.before(pending)
+      form.remove()
+      dialog.showModal()
+      const shell = position()
+      pending.replaceWith(form)
+      return { shell, filled: position() }
+    })
+
+    await expect(sheet).toHaveAttribute("data-sheet-full", "")
+    const { y, height } = await sheet.boundingBox()
+    expect(opening.shell).toEqual({ top: y, height })
+    expect(opening.filled).toEqual(opening.shell)
+  })
+
   // Presses the mouse at the sheet's top edge, moves to toY in 40px steps and lets go there.
   const dragFromTop = async (page, box, toY) => {
     const x = box.x + box.width / 2
