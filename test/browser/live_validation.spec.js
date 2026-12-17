@@ -1,5 +1,5 @@
 import { fieldComposition } from "./ime.js"
-import { expect, test, visit } from "./support.js"
+import { example, expect, test, visit } from "./support.js"
 
 // lc_form_with(validate: true) on the Field page. The docs are static, so a route stands in for
 // the action: it answers with the page's own form, marked invalid as the kit's form builder marks
@@ -92,12 +92,15 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test("Leaving a changed field validates it and shows only its error", async ({ page }) => {
+test("Live validation keeps other forms’ summaries @LCUI-177-summary", async ({ page }) => {
   const server = await serve(page)
   await visit(page, "components/field")
   const form = page.locator(FORM)
   const name = form.getByLabel("Name")
   const email = form.getByLabel("Email")
+
+  const otherSummary = example(page, "Form builder").locator("[data-slot=error-summary]")
+  await expect(otherSummary).toHaveCount(1)
 
   await email.fill("nope")
   await name.focus()
@@ -114,6 +117,7 @@ test("Leaving a changed field validates it and shows only its error", async ({ p
     { validate: [EMAIL], touched: [EMAIL], values: { [NAME]: "", [EMAIL]: "nope" } },
   ])
   expect(await page.evaluate(() => window.validated)).toEqual([{ names: [EMAIL], success: true }])
+  await expect(otherSummary).toHaveCount(1)
 
   // Fixed, the error goes.
   await email.fill("ada@example.com")

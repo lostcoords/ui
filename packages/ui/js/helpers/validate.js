@@ -10,7 +10,7 @@ import { host } from "lostcoords/ui/helpers/host"
 //
 // A field's error that the answer makes appear, or change, is said once in a polite status region
 // the kit adds to the form (data-lc-validate-status); an error that stays is not said again. An
-// error summary on the page loses the errors the answer no longer has, and goes when none is left.
+// error summary inside that form loses the errors the answer no longer has, and goes when none is left.
 //
 // One request at a time per form: what changes meanwhile goes in the next one. A real submit cancels
 // a validation. The host morphs the groups (host.morph: Turbo.morphElements, which needs Turbo 8.0.18 or newer, or
@@ -204,9 +204,9 @@ function announce(form, text) {
 // error shows at its field and in the status region, not in the summary, an alert that would
 // interrupt.
 function pruneSummary(form, next) {
-  const summary = form.querySelector(SUMMARY) ?? document.querySelector(SUMMARY)
+  const summary = form.querySelector(SUMMARY)
   if (!summary) return
-  const answer = next.querySelector(SUMMARY) ?? next.ownerDocument.querySelector(SUMMARY)
+  const answer = next.querySelector(SUMMARY)
   const listed = new Set([...(answer?.querySelectorAll(SUMMARY_ITEM) ?? [])].map(textOf))
   for (const item of summary.querySelectorAll(SUMMARY_ITEM)) {
     if (!listed.has(textOf(item))) item.remove()

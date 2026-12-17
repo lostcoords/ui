@@ -117,7 +117,8 @@
     "@LCUI-165-drop-none",
     "@LCUI-165-cancel",
     "@LCUI-173-touch-return",
-    "@LCUI-173-large-frame"
+    "@LCUI-173-large-frame",
+    "@LCUI-177-summary"
   ],
   "htmx": [
     "@LCUI-138-save",
