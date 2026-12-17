@@ -50,26 +50,55 @@ export function returnFocus(opener, overlay) {
     active === document.body ||
     overlay.contains(active) ||
     (opener && active !== opener && active.contains(opener))
-  if (lost && opener?.isConnected && opener.getClientRects().length > 0)
-    opener.focus({ preventScroll: true })
+  if (lost && opener?.isConnected && opener.getClientRects().length > 0) focusOnReturn(opener)
+}
+
+// A native dialog restores focus synchronously, before its queued close event.
+// Observe it in capture so the returning outline is quiet before the browser can paint it.
+export function watchDialogFocusReturn(dialog) {
+  const returned = (event) => {
+    if (dialog.open || dialog.contains(event.target)) return
+    stop()
+    settleFocus()
+  }
+  const stop = () => document.removeEventListener("focus", returned, true)
+  document.addEventListener("focus", returned, true)
+  return stop
+}
+
+// For overlays that hand focus back themselves, mark the target before focusing it.
+export function focusOnReturn(element) {
+  if (!element) return
+  const release = quietFocus(element)
+  element.focus({ preventScroll: true })
+  if (document.activeElement !== element) release?.()
 }
 
 // Call after focus has come back from a closed dialog, menu or panel. Unless the person is moving
 // focus by keyboard, the element that has it keeps it without the ring until focus moves on.
 // A text field always shows its ring, as it does on a click.
 export function settleFocus() {
-  const element = document.activeElement
-  if (byKeyboard || !element || element === document.body || isTextEntry(element)) return
+  quietFocus(document.activeElement)
+}
+
+function quietFocus(element) {
+  if (
+    byKeyboard ||
+    !element ||
+    element === document.body ||
+    isTextEntry(element) ||
+    element.hasAttribute(QUIET)
+  )
+    return
 
   // A same-URL refresh morphs the page against server HTML, which never carries the mark.
   const release = host.keep(element, [QUIET])
+  const clear = () => {
+    element.removeEventListener("blur", clear)
+    element.removeAttribute(QUIET)
+    release()
+  }
   element.setAttribute(QUIET, "")
-  element.addEventListener(
-    "blur",
-    () => {
-      element.removeAttribute(QUIET)
-      release()
-    },
-    { once: true },
-  )
+  element.addEventListener("blur", clear, { once: true })
+  return clear
 }

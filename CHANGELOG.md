@@ -3,6 +3,23 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.28.0
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.28.0 and regenerate the kit’s `AGENTS.md` block.
+- If installing the npm package, include `@hotwired/stimulus` in the host dependencies so the app and kit share one Stimulus instance.
+- Review app overrides for neutral surfaces, secondary action fills, compact section headings and phone sheet corners. Use the kit defaults where the app shares these roles, and keep your product’s accent and status colors in its theme.
+
+### Changes
+
+- Shared mobile defaults use softer light surfaces, warm charcoal layers in dark mode and readable text over cards and sheets (LCUI-176).
+- Compact headings use 20px text on phones and can grow at a larger breakpoint. Secondary buttons and toggles change fill inside cards, and each touch segment has a 44px target (LCUI-176).
+- Grouped fields, list rows and phone sheets use continuous corners in supporting browsers. Phone sheets share their surface with the sticky header and use a compact title (LCUI-176).
+- Dialogs, overlays and fields restore keyboard focus without painting a spurious outline around an entire field group (LCUI-176).
+- Turbo lazy frame retries wait for the failed load to finish and count each 503 once. Stimulus is a peer dependency of the npm package (LCUI-176).
+- The Interface Design guide adds standards for mobile density and surfaces, with examples for review at narrow widths, in both themes and with longer translations (LCUI-176).
+
 ## 0.27.2
 
 ### Upgrade

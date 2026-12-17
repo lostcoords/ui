@@ -53,7 +53,7 @@
         calc(var(--_lc-snap-sheet-viewport, 1000lvh) - var(--_lc-snap-sheet-gap))
       );
       --_lc-snap-sheet-rest: var(--_lc-snap-sheet-peek);
-      --lc-surface: var(--lc-sheet-bg, var(--background));
+      --lc-surface: var(--_lc-sheet-fill);
 
       position: fixed;
 

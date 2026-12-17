@@ -127,12 +127,15 @@ export const kit = {
       "lc-glass--panel",
       "lc-glass--picker",
       "lc-heading",
+      "lc-heading--compact",
       "lc-heading--destructive",
       "lc-heading--display",
+      "lc-heading--lg-compact",
       "lc-heading--lg-display",
       "lc-heading--lg-heading",
       "lc-heading--lg-subheading",
       "lc-heading--lg-title",
+      "lc-heading--md-compact",
       "lc-heading--md-display",
       "lc-heading--md-heading",
       "lc-heading--md-subheading",
@@ -140,6 +143,7 @@ export const kit = {
       "lc-heading--muted",
       "lc-heading--on-primary",
       "lc-heading--primary",
+      "lc-heading--sm-compact",
       "lc-heading--sm-display",
       "lc-heading--sm-heading",
       "lc-heading--sm-subheading",
@@ -1447,12 +1451,15 @@ export const kit = {
     "lc-glass--panel",
     "lc-glass--picker",
     "lc-heading",
+    "lc-heading--compact",
     "lc-heading--destructive",
     "lc-heading--display",
+    "lc-heading--lg-compact",
     "lc-heading--lg-display",
     "lc-heading--lg-heading",
     "lc-heading--lg-subheading",
     "lc-heading--lg-title",
+    "lc-heading--md-compact",
     "lc-heading--md-display",
     "lc-heading--md-heading",
     "lc-heading--md-subheading",
@@ -1460,6 +1467,7 @@ export const kit = {
     "lc-heading--muted",
     "lc-heading--on-primary",
     "lc-heading--primary",
+    "lc-heading--sm-compact",
     "lc-heading--sm-display",
     "lc-heading--sm-heading",
     "lc-heading--sm-subheading",
@@ -2582,6 +2590,7 @@ export const kit = {
       ],
       "classes": [
         "lc-heading",
+        "lc-heading--compact",
         "lc-heading--display",
         "lc-heading--subheading",
         "lc-heading--title",
@@ -2590,14 +2599,17 @@ export const kit = {
         "lc-heading--sm-heading",
         "lc-heading--sm-display",
         "lc-heading--sm-title",
+        "lc-heading--sm-compact",
         "lc-heading--sm-subheading",
         "lc-heading--md-heading",
         "lc-heading--md-display",
         "lc-heading--md-title",
+        "lc-heading--md-compact",
         "lc-heading--md-subheading",
         "lc-heading--lg-heading",
         "lc-heading--lg-display",
         "lc-heading--lg-title",
+        "lc-heading--lg-compact",
         "lc-heading--lg-subheading",
         "lc-heading--destructive",
         "lc-heading--muted",
@@ -4125,16 +4137,16 @@ export const kit = {
       "calc(100% + 2rem)"
     ],
     "--accent": [
-      "color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4))",
-      "color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5))",
-      "var(--lc-gray-3)"
+      "#2b2928",
+      "#2e2b29",
+      "#edf0f3"
     ],
     "--accent-foreground": [
       "var(--foreground)"
     ],
     "--background": [
-      "color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2))",
-      "oklch(100% 0 0deg)"
+      "#181716",
+      "#fff"
     ],
     "--border": [
       "color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7))",
@@ -4156,7 +4168,6 @@ export const kit = {
       "80rem"
     ],
     "--card": [
-      "color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4))",
       "var(--muted)"
     ],
     "--card-foreground": [
@@ -4277,8 +4288,8 @@ export const kit = {
       "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", ui-sans-serif, system-ui, sans-serif"
     ],
     "--foreground": [
-      "color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11))",
-      "var(--lc-gray-12)"
+      "#1b1d22",
+      "#e8e6e2"
     ],
     "--input": [
       "color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10))",
@@ -4535,16 +4546,16 @@ export const kit = {
       "color-mix(in oklab, var(--foreground) 9%, transparent)"
     ],
     "--muted": [
-      "color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3))",
-      "color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4))",
-      "var(--lc-gray-2)"
+      "#21201e",
+      "#272523",
+      "#f6f7f9"
     ],
     "--muted-foreground": [
-      "color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12))",
-      "var(--lc-gray-11)"
+      "#5e626c",
+      "#bcb9b3"
     ],
     "--popover": [
-      "color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3))",
+      "#211f1e",
       "var(--background)"
     ],
     "--popover-foreground": [
@@ -4581,9 +4592,8 @@ export const kit = {
       "calc(var(--radius) * 1.5 * var(--_lc-squircle, 1))"
     ],
     "--secondary": [
-      "color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5))",
-      "color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6))",
-      "var(--lc-gray-4)"
+      "#383533",
+      "#e9edf2"
     ],
     "--secondary-foreground": [
       "var(--foreground)"
@@ -4648,6 +4658,18 @@ export const kit = {
     ],
     "--text-caption--line-height": [
       "1rem"
+    ],
+    "--text-compact-heading": [
+      "1.25rem"
+    ],
+    "--text-compact-heading--font-weight": [
+      "700"
+    ],
+    "--text-compact-heading--letter-spacing": [
+      "-0.015em"
+    ],
+    "--text-compact-heading--line-height": [
+      "1.625rem"
     ],
     "--text-display": [
       "clamp(2.25rem, 1.92rem + 1.35vw, 3rem)"

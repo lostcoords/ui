@@ -1,6 +1,6 @@
 # Fast pages
 
-What makes your app's pages feel fast, in the order a person notices it: a tap, the next page, the first load, then a page that stays still. Each part names what the kit does for it and the check that proves it. The numbers come from sagyocafe, an app built on the kit, measured on a phone at four times slower CPU; its blocked main thread at load went from 291 to 57 ms. What the kit's own components cost is in the [Performance guide](https://ui.lostcoords.com/performance).
+What makes your app's pages feel fast, in the order a person notices it: a tap, the next page, the first load, then a page that stays still. Each part names what the kit does for it and the check that proves it. The example measurements come from one Rails app using the kit, with a 4× CPU slowdown. Its main thread blocking time at load fell from 291 to 57 ms. What the kit's own components cost is in the [Performance guide](https://ui.lostcoords.com/performance).
 
 ## A tap answers at once
 
@@ -65,7 +65,7 @@ config.active_record.strict_loading_by_default = true
 
 Rails 8 runs Puma behind Thruster, which compresses responses with gzip. The default `production.rb` gives every file in `public/` a cache lifetime of a year, and Propshaft's digested names change when a file does. Thruster has no Early Hints option, so test that a 103 reaches the browser (`curl -v`) before you count on it. Rails' tag helpers send their hints while the layout renders, which is after your view has rendered: send early ones from a `before_action` with `request.send_early_hints`.
 
-Render the first screen and load the rest when it is needed. sagyocafe's home rendered 60 result cards, 490 KB of HTML and 2,946 elements. It now renders 20 and loads the rest in a lazy frame: the server answers in 53 ms instead of 106, and the page has 54% fewer elements. `lc_lazy_frame` and `lc_infinite_scroll` load as the reader nears them. A frame needs a box to load: a common `turbo-frame { display: contents }` rule, which sagyocafe had, stops a lazy `turbo_frame_tag` from ever loading. `lc_lazy_frame` sets `display: block` on its frame, so it loads either way. A long list that stays on the page gets `content-visibility: auto` with a `contain-intrinsic-size` on each item, so the browser skips the items off screen ([Off-screen cards](https://ui.lostcoords.com/performance#restyles)).
+Render the first screen and load the rest when it is needed. The example app’s results page rendered 60 result cards, 490 KB of HTML and 2,946 elements. It now renders 20 and loads the rest in a lazy frame: the server answers in 53 ms instead of 106, and the page has 54% fewer elements. `lc_lazy_frame` and `lc_infinite_scroll` load as the reader nears them. A frame needs a box to load: a `turbo-frame { display: contents }` rule stops a lazy `turbo_frame_tag` from ever loading. `lc_lazy_frame` sets `display: block` on its frame, so it loads either way. A long list that stays on the page gets `content-visibility: auto` with a `contain-intrinsic-size` on each item, so the browser skips the items off screen ([Off-screen cards](https://ui.lostcoords.com/performance#restyles)).
 
 ```erb
 <%# app/views/places/index.html.erb: 20 cards a page, read from the cache in one go, each
@@ -75,7 +75,7 @@ Render the first screen and load the rest when it is needed. sagyocafe's home re
 <% end %>
 ```
 
-Scripts: `lc_module_preload_tags` asks for every module `application.js` imports at once, rather than one round trip after another, and sagyocafe's Stimulus started about 300 ms sooner. A heavy library, such as a map, loads after the first paint with `after: :first_paint` ([Load modules at once](https://ui.lostcoords.com/performance#modules)).
+Scripts: `lc_module_preload_tags` asks for every module `application.js` imports at once, without waiting for each preceding import. In the example app, Stimulus started about 300 ms sooner. A heavy library, such as a map, loads after the first paint with `after: :first_paint` ([Load modules at once](https://ui.lostcoords.com/performance#modules)).
 
 Images: give each one its width and height (`lc_image` reads them from the asset, and CSS still sets the size), offer sizes with `srcset` and `sizes`, and AVIF or WebP. The largest image in the first screen is usually what the browser counts as the page's largest paint: give it `fetchpriority="high"` and never `loading="lazy"`. Every image below the first screen gets `loading="lazy"`.
 
@@ -92,7 +92,7 @@ Images: give each one its width and height (`lc_image` reads them from the asset
 <%= lc_image "cafe-400.webp", alt: "Kohi Kobo", class: "w-48 h-auto", loading: "lazy" %>
 ```
 
-Fonts: serve your own copy, cut to the characters you use, preload the one the first screen needs, and give the fallback the same size so the swap moves nothing. Before you blame fonts for a slow paint, block them and measure again: with every font blocked, sagyocafe's first paint didn't move, since it waited for the stylesheet and one layout of the page.
+Fonts: serve your own copy, cut to the characters you use, preload the one the first screen needs, and give the fallback the same size so the swap moves nothing. Before you blame fonts for a slow paint, block them and measure again: the example app’s first paint stayed at the same time with every font blocked. The browser was waiting for the stylesheet and the first layout.
 
 ```css
 /* Your own copy of the font, cut to the characters the pages use. */
@@ -127,9 +127,9 @@ Check: `assertPage` fails on HTML bytes, elements or controllers over the page's
 
 - **Nothing moves**: Keep the layout shift score at 0: reserve the space of anything that arrives late, such as an image (its `width` and `height`), a lazy frame (a `min-height`) or a banner. A shift that follows a tap within half a second doesn't count, since the person caused it.
 - **Animate transform and opacity**: They animate without laying out the page. A height, a width or a margin lays out the element and everything after it in every frame.
-- **Selectors with a key**: A `:has()` on `html` or `body`, a rule like `.toolbar > *`, and Tailwind's `group-*` variants on a large container make the browser restyle the whole page when one element changes. A root `:has()` fixed in sagyocafe cut its blocked time 19% and took scrolling from 30 to 60 frames a second. `assert_lc_stylesheet` finds each one.
+- **Selectors with a key**: A `:has()` on `html` or `body`, a rule like `.toolbar > *`, and Tailwind's `group-*` variants on a large container make the browser restyle the whole page when one element changes. Replacing a root `:has()` in the example reduced main thread blocking time by 19% and raised scrolling from 30 to 60 frames per second. `assert_lc_stylesheet` finds each one.
 - **Reads before writes**: Read sizes and positions before you change the page; a read after a write lays the page out again. Follow the scroll with an `IntersectionObserver`, not by measuring in a scroll listener.
-- **One listener for many rows**: A Stimulus controller on each of 60 cards is 60 sets of actions and observers, built again on every visit and Back. One listener on the document serves them all; sagyocafe's Back went from 243 to 192 ms when the kit's tooltips, copy buttons and collapsibles did this.
+- **One listener for many rows**: A Stimulus controller on each of 60 cards is 60 sets of actions and observers, built again on every visit and Back. One listener on the document can serve all the cards. After sharing listeners for tooltips, copy buttons and collapsibles, the example app’s Back navigation went from 243 to 192 ms.
 - **No write of the same value**: Chromium restyles the whole page when `lang` or `dir` is written, even to the value it has. Turbo writes `<html lang>` on every visit; the kit skips the write when the value is the same. Do the same in your own scripts.
 
 Check: `assertPage` fails on a layout shift as the page loads and names what moved. It also runs `assertPageWork`, which fails when an added element restyles more than 10 elements or the page restyles while nothing animates.

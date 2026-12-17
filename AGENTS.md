@@ -124,6 +124,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 
 ## The kit's examples
 
+- Keep shared guides, generated instructions and examples portable. Use generic app paths and
+  sample data. Put app-specific setup and conventions in the consuming app’s own instructions.
 - Every helper has a showcase example: `Showcase.sections` in `test/dummy/app/models/showcase.rb`,
   and specimens in `test/dummy/app/views/showcase/specimens/`. Each helper is documented on exactly
   one page.
@@ -154,7 +156,7 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 
 ## Release
 
-1. Bump `lib/lostcoords/ui/version.rb` and the README's install line.
+1. Bump `lib/lostcoords/ui/version.rb` and the README's install line. Run `bin/spec` to refresh the versioned guides.
 2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
 3. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
 4. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow

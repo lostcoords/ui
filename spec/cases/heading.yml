@@ -11,6 +11,20 @@ cases:
   content: Sample
   props:
     size: heading
+- name: compact-section-heading
+  content: Recent activity
+  props:
+    level: 3
+    size: compact
+    size_from:
+      md: heading
+- name: compact-heading-from-sm
+  content: Recent activity
+  props:
+    size_from:
+      sm: compact
+      md: compact
+      lg: compact
 - name: tone-default
   content: Sample
   props:

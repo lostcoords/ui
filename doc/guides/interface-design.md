@@ -19,6 +19,27 @@ For a new screen or a substantial redesign, write a short brief before changing 
 
 See the [page rhythm example](https://ui.lostcoords.com/components/foundations#examples) for a section with a primary action and a list of comparable amounts.
 
+## Mobile app defaults
+
+- Use the compact heading for a section that shares its row with controls. It starts at 20 px bold with 26 px leading. Use the standard 22 px heading for a section with room to stand on its own. Keep semantic heading levels in order regardless of size.
+- Start with 16 px for row titles and values, 14 px for dates and control labels, and 12–13 px for supplementary details. Keep the information people compare, such as amounts, aligned at the same edge. Give long values room to grow and test them in the app’s fonts.
+- Use 16 px along phone edges, 8–12 px between items that belong together, and 24–32 px between distinct sections. Keep list rows visually quiet so the page’s main value or action has space around it.
+- Keep 44 px tap targets for frequent standalone phone controls. A pill can look smaller within its target. Check adjacent targets for overlap, especially in a segmented control. When a header runs out of room, move the whole switch or filter group to another row and keep the section’s main action next to its title.
+- Use continuous corners for rectangular cards, fields, and panels, concentric corners for segmented controls, capsules for short text actions, and circles for avatars and round icon buttons. The kit uses CSS squircles on supported browsers and rounded corners elsewhere. Apply the shape to the element that paints the fill and any child that paints over its edges. Use the same shape roles in a native companion app.
+- In a scrolling sheet, keep its title, close action and primary action within reach. At larger text sizes, let the middle of the sheet scroll before squeezing its controls. When the current role cannot change a setting, show the current value and any step available to unlock it.
+- Keep a visible field label when a value leaves the field’s purpose ambiguous. A clearly identified field in a group can use its own accessible label and a short example prompt. Measure placeholder contrast against the field fill, and check that focus still reaches the control after the prompt is replaced.
+
+[CSS corner shapes and browser support](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape) · [Apple typography and Dynamic Type](https://developer.apple.com/design/human-interface-guidelines/typography)
+
+## Light and dark surfaces
+
+- Give the page, grouped content, and controls distinct roles. A card groups information. A subtle fill identifies an available action. Use the accent action color for the main task and semantic colors for outcomes and warnings.
+- On the same surface, secondary buttons, icon buttons, chips, and filled selects share a resting fill. They use `--accent` on the page and `--secondary` on a tinted card, row, or overlay. A segmented track uses a translucent ink wash so the moving selection stays distinct.
+- Choose dark-mode colors by role. Separate the page, cards, controls, and overlays with their own contrast steps. Check enabled labels, placeholders, icons, selection, focus, and required field edges over the surface they are actually drawn on. Use stronger label ink when a muted token has insufficient contrast.
+- When upgrading a custom theme, set `--accent` for subtle page controls and `--secondary` for controls on filled surfaces. Set `--lc-pill-bg` on a surface to share a different resting fill there. Check the text and focus colours against both fills.
+
+[Text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Contrast for controls and meaningful graphics](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
 ## Polish the details
 
 - The kit balances headings and improves wrapping in reading paragraphs. Check the actual line breaks with the app’s fonts and languages. Choose font smoothing with the app’s type on the target platform.
@@ -28,10 +49,12 @@ See the [page rhythm example](https://ui.lostcoords.com/components/foundations#e
 
 ## Check the result
 
-- Review phone and desktop widths with the longest realistic labels and amounts. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.
-- For a redesign, compare before and after at the same viewport and state. For a new screen, compare the result with the brief and the adjacent screen. Check for repeated card grids, redundant headings or labels, and text emphasis that draws attention away from the task. Give each gradient, shadow, badge and animation a specific role in hierarchy, feedback or state.
+- Review the screen at 320 CSS pixels and a representative desktop width. Use long names, realistic amounts and the longest labels in the supported languages. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.
+- At narrow widths, check for sideways page scrolling, clipped text, awkward word breaks and controls that cover other content. Read wrapped copy in context and check that labels fit inside their controls. Review both sides of any breakpoint the change affects.
+- For a redesign, compare before and after with the same data, viewport, density, and state. For a new screen, compare the result with the brief and the adjacent screen. Check for repeated card grids, redundant headings or labels, and text emphasis that draws attention away from the task. Give each gradient, shadow, badge and animation a specific role in hierarchy, feedback or state.
+- Check corners on the elements that paint the fill, including sticky headers and grouped rows. Compare an engine with `corner-shape` support and one using the rounded fallback.
 - Open the relevant empty, populated, pending and error states. Walk the keyboard path, reverse an interaction while it is running, and repeat with reduced motion where applicable. Check the resulting focus, value and position of persistent controls.
-- Take a screenshot for hierarchy, wrapping and optical alignment. Use a browser assertion for facts such as clipping, moving controls or a lost focus target. Report each finding with the affected state and the evidence.
+- Take a screenshot for hierarchy, wrapping and optical alignment. Wait for fonts to load before measuring text. Use a browser assertion for facts such as a label overflowing its control, moving controls or a lost focus target. Report each finding with the affected state and the evidence.
 
 Further reading includes [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb), [Anthropic’s frontend design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design), and [Details that make interfaces feel better](https://jakub.kr/writing/details-that-make-interfaces-feel-better).
 

@@ -71,6 +71,11 @@
 
       @apply text-label lc-press lc-target;
 
+      @media (pointer: coarse) {
+        /* Give each tap area its own inline space. Adjacent expanded areas would overlap. */
+        min-inline-size: var(--spacing-target);
+      }
+
       & svg {
         flex-shrink: 0;
         inline-size: var(--spacing-icon);

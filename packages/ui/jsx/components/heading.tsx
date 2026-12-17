@@ -9,7 +9,7 @@ import { rootAttrs } from "../root.ts"
 import { parse } from "../spec.ts"
 
 const BREAKPOINTS = ["sm", "md", "lg"]
-const SIZES = ["heading", "display", "title", "subheading"]
+const SIZES = ["heading", "display", "title", "compact", "subheading"]
 
 /** sizeFrom={{ sm: "title" }} is the class lc-heading--sm-title, which sets the role from sm up. */
 function headingSizes(sizeFrom: Record<string, unknown> | null | undefined): string[] {

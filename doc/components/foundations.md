@@ -170,7 +170,7 @@ TypeScript:
 - `anchor:` true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it
 - `as:` Sets text in a heading role without making it a heading, such as an amount in a row (:span)
 - `level:` (2, 1, 3, 4, 5, 6) Its place in the outline, 1 to 6
-- `size:` (:heading, :display, :title, :subheading) Its look, apart from its level
+- `size:` (:heading, :display, :title, :compact, :subheading) Its look, apart from its level
 - `size_from:` (HTML) A look from a breakpoint up, such as { sm: :title } for a heading that grows from sm; the keys are sm, md and lg
 - `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role, as lc_text's tone:; default is the foreground
 

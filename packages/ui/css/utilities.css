@@ -49,16 +49,26 @@
   /* Its edge is its top's alone, drawn inside it: a line down each side of a sheet as wide as
      the screen reads as a panel short of the edges. */
   border: 0;
-  border-radius: var(--lc-sheet-radius, --spacing(9)) var(--lc-sheet-radius, --spacing(9)) 0 0;
-  background: var(--lc-sheet-bg, var(--background));
-  box-shadow: inset 0 --spacing(0.25) 0 var(--lc-glass-edge), var(--lc-shadow-sheet);
+  --_lc-sheet-default-radius: --spacing(9);
+  --_lc-sheet-top-radius: var(--lc-sheet-radius, var(--_lc-sheet-default-radius));
+  border-radius: var(--_lc-sheet-top-radius) var(--_lc-sheet-top-radius) 0 0;
+
+  @supports (corner-shape: squircle) {
+    --_lc-sheet-default-radius: --spacing(12);
+    corner-shape: squircle;
+  }
+
+  --_lc-sheet-fill: var(--lc-sheet-bg, var(--popover));
+  background: var(--_lc-sheet-fill);
+  --_lc-sheet-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: inset 0 --spacing(0.25) 0 var(--_lc-sheet-edge), var(--lc-shadow-sheet);
 
   /* The surface goes on for a screen's height under the sheet's bottom edge, off the screen at
      rest. A drag that stretches the sheet past its top, the keyboard rising or leaving under
      it, and a browser's own toolbar folding away then show more sheet, never the page. It is
      a border image and not a pseudo-element because the sheet scrolls, which would clip one;
      it is painted only, so nothing is laid out. */
-  border-image: linear-gradient(var(--lc-sheet-bg, var(--background)), var(--lc-sheet-bg, var(--background))) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
+  border-image: linear-gradient(var(--_lc-sheet-fill), var(--_lc-sheet-fill)) 0 0 100% 0 / 0 0 100lvh 0 / 0 0 100lvh 0;
 
   /* Forced colours repaint the surface and not an image: the edge returns as a border. */
   @media (forced-colors: active) {

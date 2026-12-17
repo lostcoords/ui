@@ -2,7 +2,7 @@ import { composing } from "lostcoords/ui/helpers/composing"
 import { LcController } from "lostcoords/ui/helpers/controller"
 import { registerDialog } from "lostcoords/ui/helpers/dialog"
 import { topModalElement } from "lostcoords/ui/helpers/dismiss_stack"
-import { currentOpener, settleFocus } from "lostcoords/ui/helpers/focus"
+import { currentOpener, focusOnReturn } from "lostcoords/ui/helpers/focus"
 import { keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { fieldKeydown, filterRows, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import {
@@ -210,9 +210,8 @@ export default class extends LcController {
     // A close event from an exit that open() called off, arriving after the new open.
     if (this.#dialog.open) return
     this.reset()
-    this.returnFocus?.focus({ preventScroll: true })
+    focusOnReturn(this.returnFocus)
     this.returnFocus = null
-    settleFocus()
   }
 
   // A click anywhere on the backdrop closes search: on the dialog itself or on the bare column

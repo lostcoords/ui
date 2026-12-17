@@ -36,6 +36,8 @@
       border: 0;
       border-radius: --theme(--radius-3xl inline);
 
+      @supports (corner-shape: squircle) { corner-shape: squircle; }
+
       /* A sheet's fill (sheet.css): the page's for a modal, --popover for one that floats. */
       background: var(--_lc-modal-bg, var(--popover));
       box-shadow: 0 0 0 --spacing(0.25) var(--lc-glass-edge), var(--lc-glass-rim), var(--lc-shadow-lg);
@@ -194,7 +196,7 @@
       min-block-size: --spacing(14);
       margin-inline: calc(var(--spacing-inset) * -1);
       padding: --spacing(2) --spacing(14);
-      background: var(--lc-sheet-bg);
+      background: var(--_lc-modal-bg);
       text-align: center;
 
       & [data-slot="dialog-description"] { text-wrap: balance; }
@@ -203,8 +205,8 @@
 
   .lc-heading[data-slot="dialog-title"] {
     font-family: var(--lc-dialog-title-font, var(--font-display));
-    font-size: var(--lc-dialog-title-size, var(--text-subheading));
-    line-height: var(--lc-dialog-title-leading, var(--text-subheading--line-height));
+    font-size: var(--lc-dialog-title-size, var(--_lc-dialog-default-title-size, var(--text-subheading)));
+    line-height: var(--lc-dialog-title-leading, var(--_lc-dialog-default-title-leading, var(--text-subheading--line-height)));
   }
 
   /* Children keep their height, so a long body scrolls instead of squashing a fixed-height button. */

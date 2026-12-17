@@ -239,11 +239,11 @@ You only need to override the roles you want to change. Status colors control bo
 | `--popover-foreground` | Text on menus, popovers and dialogs |
 | `--primary` | Primary actions, links, selected states and keyboard focus |
 | `--primary-foreground` | Text and icons on a solid primary background |
-| `--secondary` | Secondary buttons and pills; a card turns them to --accent |
+| `--secondary` | Filled controls on cards, list groups, dialogs and popovers |
 | `--secondary-foreground` | Text on secondary buttons |
 | `--muted` | Subtle backgrounds: badges and code |
 | `--muted-foreground` | Secondary text, hints and placeholders |
-| `--accent` | Hovered rows, menu items and inline code |
+| `--accent` | Filled controls on the page, hovered rows, menu items and inline code |
 | `--accent-foreground` | Text on accent backgrounds |
 | `--destructive` | Errors and destructive actions |
 | `--success` | Successful actions and positive feedback |
@@ -410,9 +410,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-docs-shell-sidebar-width` | `13rem` | Width of the sidebar, from lg |
 | `--lc-docs-shell-contents-width` | `11rem` | Width of the contents column, from xl |
 | Sheet |  |  |
-| `--lc-sheet-bg` | `var(--popover)` | Fill of a sheet; on a phone, --background |
+| `--lc-sheet-bg` | `var(--popover)` | Fill of a phone sheet or floating dialog; a wide modal uses --background |
 | `--lc-sheet-padding-block-end` | `env(safe-area-inset-bottom)` | Padding under a sheet and a drawer; 0 where a sticky action bar of yours clears the home indicator |
-| `--lc-sheet-radius` | `2.25rem` | Top corners of a sheet on a phone |
+| `--lc-sheet-radius` | `3rem / 2.25rem` | Phone sheet top corners with continuous shape support / rounded fallback |
 | Snap sheet |  |  |
 | `--lc-snap-sheet-*` | `6rem, 50dvh, the screen less its top edge` | Visible height at each rest, in a length: --lc-snap-sheet-peek, --lc-snap-sheet-half and --lc-snap-sheet-full |
 | Dock |  |  |

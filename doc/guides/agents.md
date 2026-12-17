@@ -46,14 +46,14 @@ Put the refresh command in the update job after the package manager installs the
 
 Rails:
 
-In Wariwari and Sagyocafe, install the gem from the update’s lockfile and run the generator from the Rails app root. A dependency bot workflow that only changes the lockfile can run this refresh on the same update branch.
+From the Rails app root, install the gem from the updated lockfile and run the generator on the same branch as the dependency update.
 
 ```shell
 bundle install
 bin/rails generate lostcoords_ui:agents
 ```
 
-Wariwari uses `bin/rails test test/lib/ui_checks_test.rb`. Sagyocafe uses `bin/rails test test/lib/lostcoords_ui_test.rb`. Both check the block with `assert_lc_checks`.
+Run the test that calls `assert_lc_checks` to verify the refreshed block. For example, if you use the test file shown in the [Testing guide](https://ui.lostcoords.com/testing), run `bin/rails test test/lib/ui_checks_test.rb`.
 
 TypeScript:
 
@@ -73,7 +73,7 @@ bunx --no-install lc-check --agents --check
 
 For ordinary UI work, start from `AGENTS.md` and follow the installed [Interface design](https://ui.lostcoords.com/interface-design) guide for the design brief and browser review. Use the component docs for unfamiliar options.
 
-Keep app-owned visual conventions outside the marked block. Use a local skill when your app has a specific workflow, such as Wariwari’s localized UI copy review or Sagyocafe’s station-page scenarios. Link it from your own instructions and use the installed guide for the shared workflow.
+Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.
 
 ## Docs for agents
 

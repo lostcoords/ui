@@ -458,13 +458,7 @@ export default class extends LcController {
     this.detent = detent
     this.unlift()
     this.element.toggleAttribute("data-sheet-full", detent.large)
-    const resizes = detents.length > 1 || detent.large
-    // CSS tracks the large height even during a toolbar or keyboard resize.
-    this.element.style.blockSize = detent.large
-      ? "var(--_lc-sheet-room, 100lvh)"
-      : resizes
-        ? `${detent.height}px`
-        : ""
+    this.element.style.blockSize = !detent.large && detents.length > 1 ? `${detent.height}px` : ""
     this.markGrabber(detents)
     if (!detent.large) this.scrollRoom(0)
     this.element.style.touchAction = this.scrollsAt(detent, detents) ? "" : "none"
@@ -699,13 +693,16 @@ export default class extends LcController {
     // Read before fitHeight writes: a phone's innerHeight waits on a clean layout.
     const screen = window.innerHeight
     const large = Number.parseFloat(getComputedStyle(this.element).maxBlockSize) || screen
+    const hasLarge = names.includes("large")
+    // A large-only sheet can enter without measuring or resizing its loading content.
+    // A half sheet above the keyboard also leaves too little room to type.
+    if (hasLarge && (!names.includes("medium") || this.keyboard))
+      return [{ height: large, large: true }]
+
     const fit = Math.min(this.fitHeight(), large)
     const medium = Math.round(screen * MEDIUM_FRACTION)
 
-    if (!names.includes("large")) return [{ height: fit, large: false }]
-    // A half sheet above the keyboard leaves too little room to type.
-    if (!names.includes("medium") || this.keyboard) return [{ height: large, large: true }]
-    if (fit <= medium) return [{ height: fit, large: false }]
+    if (!hasLarge || fit <= medium) return [{ height: fit, large: false }]
     return [
       { height: medium, large: false },
       { height: large, large: true },

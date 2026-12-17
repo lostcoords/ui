@@ -118,7 +118,7 @@
     }
   }
 
-  dialog:focus-visible, [data-lc-focus-quiet]:focus-visible { outline: none; }
+  dialog:focus-visible { outline: none; }
 
   code:not(:where(pre code)) {
     @apply lc-inline-code;
@@ -149,4 +149,17 @@
      the window's edges: 100vw is the whole window. A dialog's and a popover's: a bare ::backdrop
      would be tried on every element. */
   :where(dialog)::backdrop, :where([popover])::backdrop { inset-inline: calc(100% - 100vw); }
+}
+
+/* A returned control can draw its outline on a row, card or action icon. Override those along
+   with the outline on the control itself, after the components' focus styles. */
+@layer components.lc-context {
+  [data-lc-focus-quiet]:focus-visible,
+  [data-lc-focus-quiet]:focus-visible > [data-slot="dock-action-icon"],
+  .lc-row-link:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  .lc-list-row:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  .lc-card:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  label:focus-within:has([data-lc-focus-quiet]:focus-visible) {
+    outline-style: none;
+  }
 }

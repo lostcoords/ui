@@ -147,6 +147,10 @@
   --text-heading--line-height: 1.75rem;
   --text-heading--letter-spacing: -0.02em;
   --text-heading--font-weight: 700;
+  --text-compact-heading: 1.25rem;
+  --text-compact-heading--line-height: 1.625rem;
+  --text-compact-heading--letter-spacing: -0.015em;
+  --text-compact-heading--font-weight: 700;
   --text-subheading: 1.125rem;
   --text-subheading--line-height: 1.5rem;
   --text-subheading--letter-spacing: -0.015em;
@@ -242,28 +246,27 @@
     --lc-gray-11: oklch(50.32% 0 0deg);
     --lc-gray-12: oklch(24.35% 0 0deg);
 
-    /* Surfaces. The light page is white, as in Radix Themes, so a step 2 card reads as a
-       card; the dark page sits between steps 1 and 2 (the dark token block). */
-    --background: oklch(100% 0 0deg);
+    /* Cool secondary surfaces distinguish content and controls on the white page. */
+    --background: #fff;
     --card: var(--muted);
     --popover: var(--background);
-    --muted: var(--lc-gray-2);
-    --accent: var(--lc-gray-3);
+    --muted: #f6f7f9;
+    --accent: #edf0f3;
 
     /* Text. */
-    --foreground: var(--lc-gray-12);
-    --muted-foreground: var(--lc-gray-11);
+    --foreground: #1b1d22;
+    --muted-foreground: #5e626c;
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
     --accent-foreground: var(--foreground);
 
     /* Controls. Fields are filled, not outlined: the tiles' fill on a card, --lc-field-fill
        elsewhere, and --input (step 9, 3:1 against the page and a card) is the edge a hovered
-       field shows. Secondary buttons, chips and select triggers fill with --secondary, one step
-       above --accent, so a resting chip never matches a hovered row. */
+       field shows. Secondary buttons, chips and select triggers use --accent on the page and
+       --secondary on a tinted surface (context.css). */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
-    --secondary: var(--lc-gray-4);
+    --secondary: #e9edf2;
     --secondary-foreground: var(--foreground);
     --input: var(--lc-gray-9);
 
@@ -425,20 +428,18 @@
       --lc-gray-11: oklch(76.99% 0 0deg);
       --lc-gray-12: oklch(94.91% 0 0deg);
 
-      /* Dark surfaces sit halfway (in OKLab) between their step and the next one up, and text
-         eases off step 12, so the page is a softer near-black and its text doesn't glow: page
-         #151515, card #1d1d1d, border #414141, text #e5e5e5, secondary text #bcbdbd. Text keeps
-         APCA Lc 88 or more on the page, a card and a card in a sheet; secondary text Lc 60 or more. */
-      --background: color-mix(in oklab, var(--lc-gray-1), var(--lc-gray-2));
-      --muted: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-      --popover: color-mix(in oklab, var(--lc-gray-2), var(--lc-gray-3));
-      --accent: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-      --secondary: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
+      /* Warm dark surfaces step from the canvas to cards, controls and overlays. Main ink
+         keeps APCA Lc 88 on the page and cards; muted ink keeps Lc 60 on all these surfaces. */
+      --background: #181716;
+      --muted: #21201e;
+      --popover: #211f1e;
+      --accent: #2b2928;
+      --secondary: #383533;
       --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
       --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
       --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
-      --foreground: color-mix(in oklab, var(--lc-gray-12) 85%, var(--lc-gray-11));
-      --muted-foreground: color-mix(in oklab, var(--lc-gray-11) 85%, var(--lc-gray-12));
+      --foreground: #e8e6e2;
+      --muted-foreground: #bcb9b3;
       --destructive: oklch(78% 0.120 41.4deg);
       --success: oklch(78% 0.089 144.3deg);
       --warning: oklch(80% 0.110 86deg);
@@ -492,10 +493,10 @@
          card or list group in a dialog still shows, and so do hover and pills on it. Each role is
          set here, since a role that points at another is resolved where it's set. */
       & :where(dialog), & :where([popover]) {
-        --muted: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-        --card: color-mix(in oklab, var(--lc-gray-3), var(--lc-gray-4));
-        --accent: color-mix(in oklab, var(--lc-gray-4), var(--lc-gray-5));
-        --secondary: color-mix(in oklab, var(--lc-gray-5), var(--lc-gray-6));
+        --muted: #272523;
+        --card: var(--muted);
+        --accent: #2e2b29;
+        --secondary: #383533;
       }
     }
   }

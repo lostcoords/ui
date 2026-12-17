@@ -14,8 +14,8 @@
     border-width: 0;
   }
 
-  /* Chips and filled select triggers rest on --accent on the page (toggle.css). A filled surface
-     takes them one step darker, so they stand off it; a page-coloured card is the page. */
+  /* Secondary buttons, chips and filled select triggers rest on --accent on the page. A filled
+     surface uses --secondary for separation; a page-coloured card uses the page fill rule. */
   :where(dialog), :where([popover]), :where(.lc-card), :where(.lc-list-group), :where(.lc-list-row) { --lc-pill-bg: var(--secondary); }
   :where(.lc-card--page) { --lc-pill-bg: initial; }
 
