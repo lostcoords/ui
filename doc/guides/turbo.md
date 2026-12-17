@@ -196,6 +196,23 @@ The kit sets the CSS `view-transition-name` only while Turbo captures a page, on
 
 A transition draws the page from pictures, so an element that stays through the visit, such as a map that is `data-turbo-permanent`, would freeze and take no clicks for its length. Give it an id and `data-lc-transition-live`: when the page Turbo renders holds an element of that id, the live page shows under the named elements while the old page's picture goes at once, and the map keeps working.
 
+A snap sheet over that map can change its content while keeping its surface visible. Render `lc_snap_sheet` with the same id on both pages and leave the sheet and its contents unnamed for view transitions. The map stays permanent, and the kit uses the outgoing sheet's height to start the incoming sheet. It only slides when the height changes. Fading both sheet snapshots to transparent at the same time exposes the map for a frame.
+
+```erb
+<%# Put the view transition tag in the layout's head. %>
+<%= lc_view_transition_meta_tag crossfade: true %>
+
+<%# Use :peek for results or :half for a place. %>
+<div id="places-map" data-turbo-permanent data-lc-transition-live></div>
+<%= lc_snap_sheet id: "places-sheet", until: :lg, snap: rest,
+  handle_attributes: { aria: { label: "Resize the sheet" } } do |sheet| %>
+  <%= sheet.body class: "p-inset" do %>
+    <%= lc_heading heading, level: 1, size: :heading %>
+    <%= yield %>
+  <% end %>
+<% end %>
+```
+
 ## lang and dir
 
 Turbo writes the new page's `lang` and `dir` on `<html>` on every render. Chromium restyles the whole page for each of those writes, even when the value doesn't change. `import "lostcoords/ui"` skips a write of the value the element already has; a real change goes through. You need no code for this. If your app has its own guard for it, delete it.

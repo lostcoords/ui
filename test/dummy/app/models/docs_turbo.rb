@@ -127,6 +127,21 @@ module DocsTurbo
     <h1 data-lc-transition-name="project-<%= @project.id %>"><%= @project.name %></h1>
   ERB
 
+  LIVE_SNAP_SHEET = <<~ERB.strip.freeze
+    <%# Put the view transition tag in the layout's head. %>
+    <%= lc_view_transition_meta_tag crossfade: true %>
+
+    <%# Use :peek for results or :half for a place. %>
+    <div id="places-map" data-turbo-permanent data-lc-transition-live></div>
+    <%= lc_snap_sheet id: "places-sheet", until: :lg, snap: rest,
+      handle_attributes: { aria: { label: "Resize the sheet" } } do |sheet| %>
+      <%= sheet.body class: "p-inset" do %>
+        <%= lc_heading heading, level: 1, size: :heading %>
+        <%= yield %>
+      <% end %>
+    <% end %>
+  ERB
+
   # A controller that connects after its dialog opened: the kit opened it (a frame's answer with
   # open: true, data-lc-dialog-open) before the controller's module arrived.
   LATE_DIALOG = <<~JS.strip.freeze

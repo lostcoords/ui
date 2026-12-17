@@ -301,6 +301,71 @@ test.describe("view transitions across Turbo visits", () => {
       await expect.poll(() => page.evaluate(() => window.hits.length)).toBeGreaterThan(0)
       expect(await page.evaluate(() => window.hits)).toContain("html")
     })
+
+    test("a snap sheet over a permanent map stays visible while its content changes", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 760 })
+      await watchTransitions(page)
+      await visit(page, FROM)
+      test.skip(!(await supported(page)), "no view transitions in this browser")
+
+      const incoming = await page.evaluate(async (probe) => {
+        document.body.insertAdjacentHTML("beforeend", probe)
+        const map = document.getElementById("live-probe")
+        map.dataset.turboPermanent = ""
+        window.mapBeforeVisit = map
+        const example = await fetch("/components/snap_sheet.html").then((response) =>
+          response.text(),
+        )
+        const sheet = new DOMParser()
+          .parseFromString(example, "text/html")
+          .querySelector("#example-0-sheet")
+        sheet.id = "places-sheet"
+        sheet.dataset.snap = "half"
+        document.body.append(sheet)
+        const next = sheet.cloneNode(true)
+        next.querySelector("h3").textContent = "Komorebi Coffee"
+        return map.outerHTML + next.outerHTML
+      }, PROBE)
+      await ready(page)
+      await page.route("**/components/theme{,.html}", async (route) => {
+        const response = await route.fetch()
+        const body = (await response.text()).replace("</body>", `${incoming}</body>`)
+        await route.fulfill({ response, body })
+      })
+
+      const sheet = page.locator("#places-sheet")
+      const top = Math.round((await sheet.boundingBox()).y)
+      await page.evaluate(() => {
+        document.head.querySelector("meta[data-lc-view-transition]").dataset.lcViewTransition =
+          "crossfade"
+        window.sheetFrames = []
+        const sample = () => {
+          if (document.documentElement.matches(":active-view-transition")) {
+            const sheet = document.getElementById("places-sheet")
+            const hit = document.elementFromPoint(16, innerHeight - 16)
+            window.sheetFrames.push({
+              top: sheet && Math.round(sheet.getBoundingClientRect().top),
+              visible:
+                sheet?.contains(hit) && getComputedStyle(sheet).viewTransitionName === "none",
+            })
+          }
+          requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+      })
+
+      await openTheme(page)
+      await transition(page)
+      await expect(sheet.getByRole("heading", { name: "Komorebi Coffee" })).toBeVisible()
+      await expect.poll(() => page.evaluate(() => window.sheetFrames.length)).toBeGreaterThan(0)
+      const frames = await page.evaluate(() => window.sheetFrames)
+      expect(frames).toEqual(frames.map(() => ({ top, visible: true })))
+      expect(
+        await page.evaluate(() => document.getElementById("live-probe") === window.mapBeforeVisit),
+      ).toBe(true)
+    })
   })
 
   test.describe("under reduced motion", () => {

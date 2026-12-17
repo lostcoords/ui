@@ -128,6 +128,10 @@
     <%= lc_text size: :small, tone: :muted do %>
       A transition draws the page from pictures, so an element that stays through the visit, such as a map that is <code>data-turbo-permanent</code>, would freeze and take no clicks for its length. Give it an id and <code>data-lc-transition-live</code>: when the page Turbo renders holds an element of that id, the live page shows under the named elements while the old page's picture goes at once, and the map keeps working.
     <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A snap sheet over that map can change its content while keeping its surface visible. Render <code>lc_snap_sheet</code> with the same id on both pages and leave the sheet and its contents unnamed for view transitions. The map stays permanent, and the kit uses the outgoing sheet's height to start the incoming sheet. It only slides when the height changes. Fading both sheet snapshots to transparent at the same time exposes the map for a frame.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::LIVE_SNAP_SHEET, id: "turbo-live-snap-sheet", label: "A snap sheet over a live map" %>
   <% end %>
 
   <%= lc_section title: "lang and dir", id: "language", anchor: true do %>
