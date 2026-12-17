@@ -7,8 +7,8 @@ document.addEventListener("turbo:before-prefetch", (event) => {
 })
 
 useHost({
-  load(url, frame, signal) {
-    return fetchBody(url, frame, signal, { "Turbo-Frame": frame.id }, "turbo-frame")
+  load(url, frameId, signal) {
+    return fetchBody(url, frameId, signal, { "Turbo-Frame": frameId }, "turbo-frame")
   },
   fill(frame, content) {
     host.leave({ target: frame, kind: "frame" })

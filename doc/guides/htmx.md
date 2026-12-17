@@ -222,6 +222,8 @@ A link with `hx-target="#modal"` swaps a dialog into `LcModalFrame`, and the dia
 
 To open the dialog while its body loads, put `LcModalFrame remoteDialog` inside it and use an ordinary link with `data-lc-remote-dialog` naming the dialog. The GET sends the body's id as `HX-Target`. Return a div with that id around the content. Links and forms in the loaded body can use htmx as usual. See the [dialog examples](https://ui.lostcoords.com/components/dialog).
 
+Import `prepareRemoteDialog` and `invalidateRemoteDialog` from `@lostcoords/ui/helpers/remote_dialog` to prepare the same body before opening. The [Add expense example](https://ui.lostcoords.com/turbo#prepare-remote-dialog) shows the intent signals and when to invalidate. htmx sends the same `HX-Target` and expects the same response as a normal open.
+
 ### Other triggers
 
 A search that waits for the typing to stop needs no kit code: `delay:` debounces it.

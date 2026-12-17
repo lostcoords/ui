@@ -7,15 +7,105 @@ const BODY = "[data-lc-remote-dialog-body]"
 export const REMOTE_OPENER = "a[href][data-lc-remote-dialog]:not([target]):not([download])"
 const LOADING_DELAY = 150
 const TIMEOUT = 40_000
+const PREPARE_TTL = 5_000
 const placeholders = new WeakMap()
 const sessions = new Map()
+const preparations = new Map()
 let driver
+let listening = false
 
 export function useHost(adapter) {
   driver = adapter
 }
 
+function bodyFor(opener) {
+  const dialog = document.getElementById(opener.dataset.lcRemoteDialog)
+  if (!(dialog instanceof HTMLDialogElement)) return null
+  const frame = dialog.querySelector(BODY)
+  return frame?.id && frame.closest("dialog") === dialog ? frame : null
+}
+
+function eligible(opener) {
+  return (
+    opener?.matches?.(REMOTE_OPENER) &&
+    opener.origin === location.origin &&
+    /^https?:$/.test(opener.protocol) &&
+    !isDisabled(opener)
+  )
+}
+
+function removePreparation(frame, entry, { abort = true } = {}) {
+  if (preparations.get(frame) !== entry) return
+  preparations.delete(frame)
+  clearTimeout(entry.timer)
+  if (abort) entry.request.abort()
+}
+
+export function invalidateRemoteDialog(opener) {
+  const frame = opener?.matches?.(REMOTE_OPENER) && bodyFor(opener)
+  const entry = preparations.get(frame)
+  if (entry && entry.url === opener.href) removePreparation(frame, entry)
+}
+
+function matchesPreparation(entry, frame, url) {
+  return (
+    entry.url === url &&
+    entry.page === location.href &&
+    entry.frameId === frame.id &&
+    entry.expires > performance.now()
+  )
+}
+
+export async function prepareRemoteDialog(opener, { ttl = PREPARE_TTL } = {}) {
+  if (!eligible(opener) || !opener.isConnected) return false
+  const frame = bodyFor(opener)
+  if (!frame || isDialogOpen(frame.closest("dialog"))) return false
+  if (!Number.isFinite(ttl) || ttl <= 0 || ttl > TIMEOUT) return false
+  delegateRemoteDialogs()
+  const url = opener.href
+  const previous = preparations.get(frame)
+  if (previous) {
+    if (matchesPreparation(previous, frame, url)) return previous.ready
+    removePreparation(frame, previous)
+  }
+
+  const request = new AbortController()
+  const entry = {
+    url,
+    page: location.href,
+    frameId: frame.id,
+    request,
+    expires: performance.now() + ttl,
+  }
+  entry.timer = setTimeout(() => removePreparation(frame, entry), ttl)
+  preparations.set(frame, entry)
+  entry.response = (async () => {
+    try {
+      if (!driver) await host.adapter("lostcoords/ui/helpers/remote_dialog")
+      request.signal.throwIfAborted()
+      return await driver.load(url, entry.frameId, request.signal)
+    } catch {
+      return requestFailure(request)
+    }
+  })()
+  entry.ready = entry.response.then((response) => {
+    if (!response.content) removePreparation(frame, entry)
+    return Boolean(response.content) && !request.signal.aborted
+  })
+  return entry.ready
+}
+
+function claimPreparation(frame, url) {
+  const entry = preparations.get(frame)
+  if (!entry) return null
+  const matches = matchesPreparation(entry, frame, url)
+  removePreparation(frame, entry, { abort: !matches })
+  return matches ? entry : null
+}
+
 export function delegateRemoteDialogs() {
+  if (listening) return
+  listening = true
   document.addEventListener("click", activate, { capture: true })
   // A refresh preserves the loaded body. Links and forms inside it still belong to the host.
   host.watch((element) => element.matches?.(BODY))
@@ -24,6 +114,7 @@ export function delegateRemoteDialogs() {
     if (kind === "morph" && [...sessions.values()].some(({ frame }) => frame === target)) {
       event.preventDefault()
     } else if (kind === "render" || kind === "cache" || kind === "unload") {
+      for (const [frame, entry] of preparations) removePreparation(frame, entry)
       for (const session of sessions.values()) finish(session)
     }
   })
@@ -33,7 +124,7 @@ function activate(event) {
   if (!driver || event.defaultPrevented || event.button !== 0) return
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const opener = event.target.closest?.(REMOTE_OPENER)
-  if (!opener || opener.origin !== location.origin || isDisabled(opener)) return
+  if (!eligible(opener)) return
   const url = opener.href
   const prepared = opener.dispatchEvent(
     new CustomEvent("lc-remote-dialog:before-open", {
@@ -43,10 +134,9 @@ function activate(event) {
     }),
   )
   if (!prepared) return
-  const dialog = document.getElementById(opener.dataset.lcRemoteDialog)
-  if (!(dialog instanceof HTMLDialogElement)) return
-  const frame = dialog.querySelector(BODY)
-  if (!frame?.id || frame.closest("dialog") !== dialog) return
+  const frame = bodyFor(opener)
+  if (!frame) return
+  const dialog = frame.closest("dialog")
 
   event.preventDefault()
   // A host may bind a link on the target, ahead of its delegated listener.
@@ -112,11 +202,16 @@ function restorePlaceholder(frame) {
   frame.scrollLeft = 0
 }
 
+function requestFailure(request) {
+  return { kind: request.signal.aborted ? "timeout" : "network", status: null, retry: true }
+}
+
 async function load(session) {
   if (session.request || !current(session)) return
   const { dialog, frame, url } = session
   const started = performance.now()
-  const request = new AbortController()
+  const preparation = claimPreparation(frame, url)
+  const request = preparation?.request ?? new AbortController()
   session.request = request
 
   const bodyFocused = frame.contains(document.activeElement)
@@ -132,9 +227,9 @@ async function load(session) {
 
   let response
   try {
-    response = await driver.load(url, frame, request.signal)
+    response = await (preparation?.response ?? driver.load(url, frame.id, request.signal))
   } catch {
-    response = { kind: request.signal.aborted ? "timeout" : "network", status: null, retry: true }
+    response = requestFailure(request)
   } finally {
     clearTimeout(delay)
     clearTimeout(timeout)
@@ -203,7 +298,7 @@ function fail(session, failure) {
 
 // This GET owns only the body it asked for. A redirect, unrelated page or stream is not content
 // for that body. Leave it to an ordinary visit. Later requests from installed forms are native.
-export async function fetchBody(url, frame, signal, headers, tag) {
+export async function fetchBody(url, frameId, signal, headers, tag) {
   const response = await fetch(url, {
     signal,
     redirect: "manual",
@@ -217,7 +312,7 @@ export async function fetchBody(url, frame, signal, headers, tag) {
   const type = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase()
   if (type !== "text/html" && type !== "application/xhtml+xml") return unexpected
   const html = await response.text()
-  const received = new DOMParser().parseFromString(html, "text/html").getElementById(frame.id)
+  const received = new DOMParser().parseFromString(html, "text/html").getElementById(frameId)
   if (received?.localName !== tag) return unexpected
   return {
     content: received,

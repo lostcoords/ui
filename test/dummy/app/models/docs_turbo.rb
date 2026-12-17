@@ -67,6 +67,26 @@ module DocsTurbo
     <%= turbo_frame_request? ? lc_modal_frame { yield :modal } : render(template: "projects/show") %>
   ERB
 
+  PREPARE_REMOTE_DIALOG = <<~JS.freeze
+    import {
+      invalidateRemoteDialog,
+      prepareRemoteDialog,
+    } from "lostcoords/ui/helpers/remote_dialog"
+
+    // Pass the Add expense link and the page controller's lifetime signal.
+    export function prepareExpenseSheet(addExpense, signal) {
+      const prepare = () => prepareRemoteDialog(addExpense, { ttl: 3000 })
+      addExpense.addEventListener("pointerenter", prepare, { signal })
+      addExpense.addEventListener("focus", prepare, { signal })
+
+      // The app dispatches these when its mobile menu opens or a write succeeds.
+      document.addEventListener("expenses:actions-open", prepare, { signal })
+      document.addEventListener("expenses:saved", () => invalidateRemoteDialog(addExpense), {
+        signal,
+      })
+    }
+  JS
+
   CACHE = <<~ERB.strip.freeze
     <%# A flash message Turbo leaves out of the copy it keeps for Back. %>
     <%= tag.div notice, data: { turbo_temporary: true } if notice %>

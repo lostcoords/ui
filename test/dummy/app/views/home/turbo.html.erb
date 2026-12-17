@@ -2,6 +2,7 @@
   <%= toc.link "The layout", "#layout" %>
   <%= toc.link "Page refreshes that morph", "#morphs" %>
   <%= toc.link "Dialogs in frames", "#dialogs" %>
+  <%= toc.link "Prepare a remote body", "#prepare-remote-dialog" %>
   <%= toc.link "The cache and Back", "#cache" %>
   <%= toc.link "Lazy frames", "#lazy-frames" %>
   <%= toc.link "Infinite scroll", "#infinite-scroll" %>
@@ -52,6 +53,19 @@
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. When a frame's answer replaces the dialog with the next step of the same task, each step hands focus back to what opened the first. The <%= lc_link "dialog page", component_path(:dialog) %> has a live example.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Prepare a remote body", id: "prepare-remote-dialog", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      An Add expense sheet can start its body GET when someone opens the actions menu, points to Add expense or tabs to the link. Call <code>prepareRemoteDialog(opener, { ttl })</code> after the closed shell and its opener are on the page. The kit uses the same host response as a normal open. Ready content fills the opened shell immediately. While a claimed request is still pending, the shell shows its usual placeholder.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTurbo::PREPARE_REMOTE_DIALOG, language: :javascript, id: "prepare-expense-dialog", label: "Prepare the Add expense sheet" %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The same page, destination and body can reuse a preparation once. Repeated intent for the same destination shares its request. Preparing another destination for the same shell replaces it. The lifetime is measured from the first preparation, defaults to 5,000 milliseconds and accepts positive durations up to 40,000. The promise resolves to true when usable HTML is ready, or false if preparation was skipped, canceled or failed.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Call <code>invalidateRemoteDialog(opener)</code> after a successful write that changes the body the link would load. It discards any unclaimed preparation for that destination. Expiry, a page change or a failed speculative GET leaves the next open free to load normally. A request that fails after the open claims it uses the shell's usual error handling. Use preparation only for same-origin reads and keep authorizing requests and validating writes on the server.
     <% end %>
   <% end %>
 

@@ -2,14 +2,14 @@ import { host } from "lostcoords/ui/helpers/host"
 import { fetchBody, useHost } from "lostcoords/ui/helpers/remote_dialog"
 
 useHost({
-  load(url, frame, signal) {
+  load(url, frameId, signal) {
     return fetchBody(
       url,
-      frame,
+      frameId,
       signal,
       {
         "HX-Request": "true",
-        "HX-Target": frame.id,
+        "HX-Target": frameId,
         "HX-Current-URL": location.href,
       },
       "div",

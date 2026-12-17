@@ -8,3 +8,5 @@ import "htmx.org/dist/ext/hx-sse.js"
 
 export { host } from "lostcoords/ui/helpers/host"
 export { started } from "lostcoords/ui/htmx"
+
+export const remoteDialogs = () => import("lostcoords/ui/helpers/remote_dialog")

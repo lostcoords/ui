@@ -38,6 +38,7 @@ module Lostcoords::Ui
       "lostcoords/ui/helpers/modal_frame" => %w[showAddress],
       "lostcoords/ui/helpers/panels" => %w[delegatePanels panelFor],
       "lostcoords/ui/helpers/place" => %w[place],
+      "lostcoords/ui/helpers/remote_dialog" => %w[invalidateRemoteDialog prepareRemoteDialog],
       "lostcoords/ui/helpers/requests" => %w[delegateRequests reportRequestFailure showRevertedToast],
       "lostcoords/ui/helpers/root_language" => %w[guardRootLanguage],
       "lostcoords/ui/helpers/snap_sheet" => %w[isDrawnAsSheet restingHeight settleSheet],

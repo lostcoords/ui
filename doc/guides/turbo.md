@@ -89,6 +89,34 @@ On a visit of the dialog's own address, render the page behind it with the frame
 
 A morph keeps the dialog open and modal. Back brings the page back with the dialog closed, and the frame doesn't load it again. When a frame's answer replaces the dialog with the next step of the same task, each step hands focus back to what opened the first. The [dialog page](https://ui.lostcoords.com/components/dialog) has a live example.
 
+## Prepare a remote body
+
+An Add expense sheet can start its body GET when someone opens the actions menu, points to Add expense or tabs to the link. Call `prepareRemoteDialog(opener, { ttl })` after the closed shell and its opener are on the page. The kit uses the same host response as a normal open. Ready content fills the opened shell immediately. While a claimed request is still pending, the shell shows its usual placeholder.
+
+```javascript
+import {
+  invalidateRemoteDialog,
+  prepareRemoteDialog,
+} from "lostcoords/ui/helpers/remote_dialog"
+
+// Pass the Add expense link and the page controller's lifetime signal.
+export function prepareExpenseSheet(addExpense, signal) {
+  const prepare = () => prepareRemoteDialog(addExpense, { ttl: 3000 })
+  addExpense.addEventListener("pointerenter", prepare, { signal })
+  addExpense.addEventListener("focus", prepare, { signal })
+
+  // The app dispatches these when its mobile menu opens or a write succeeds.
+  document.addEventListener("expenses:actions-open", prepare, { signal })
+  document.addEventListener("expenses:saved", () => invalidateRemoteDialog(addExpense), {
+    signal,
+  })
+}
+```
+
+The same page, destination and body can reuse a preparation once. Repeated intent for the same destination shares its request. Preparing another destination for the same shell replaces it. The lifetime is measured from the first preparation, defaults to 5,000 milliseconds and accepts positive durations up to 40,000. The promise resolves to true when usable HTML is ready, or false if preparation was skipped, canceled or failed.
+
+Call `invalidateRemoteDialog(opener)` after a successful write that changes the body the link would load. It discards any unclaimed preparation for that destination. Expiry, a page change or a failed speculative GET leaves the next open free to load normally. A request that fails after the open claims it uses the shell's usual error handling. Use preparation only for same-origin reads and keep authorizing requests and validating writes on the server.
+
 ## The cache and Back
 
 Turbo keeps a copy of each page it leaves and shows it on Back, and as a preview before a visit to the same page. The kit prepares that copy:

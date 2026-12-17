@@ -8,3 +8,5 @@ import "lostcoords/ui/helpers/core"
 
 export { started } from "lostcoords/ui/helpers/features"
 export { host } from "lostcoords/ui/helpers/host"
+
+export const remoteDialogs = () => import("lostcoords/ui/helpers/remote_dialog")
