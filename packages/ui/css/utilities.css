@@ -150,9 +150,10 @@
    variant): a tapped control on a phone would otherwise stay filled. Neither answers while the
    control is disabled.
 
-   lc-press-fill: a filled control paints --lc-button-bg and darkens it by 6% of its ink
-   (--lc-button-ink, else its text colour) while hovered, pressed or open (aria-expanded). A control
-   with no fill to darken names its hover fill in --lc-button-hover-bg. One whose ink changes then
+   lc-press-fill: a filled control paints --lc-button-bg and mixes in 6% of its ink
+   (--lc-button-ink, else its text colour) while hovered, pressed or open (aria-expanded). A secondary
+   action uses a lighter idle hover. A control with no fill to darken names its hover fill in
+   --lc-button-hover-bg. One whose ink changes then
    names it in --lc-button-hover-ink and paints color: var(--_lc-press-ink, var(--lc-button-ink)),
    so the rule never touches the text colour of a control that names no ink. */
 @utility lc-press-fill {
@@ -166,10 +167,10 @@
   }
 
   @variant hover {
-    &:not(:disabled, [aria-disabled="true"]) {
+    &:not(:disabled, [aria-disabled="true"], [aria-expanded="true"], :active) {
       --_lc-press-ink: var(--lc-button-hover-ink);
 
-      background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+      background: var(--lc-button-hover-bg, var(--_lc-button-idle-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor))));
       transition-duration: 0s;
     }
   }

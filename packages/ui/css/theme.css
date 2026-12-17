@@ -228,12 +228,10 @@
        --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */
     --lc-toast-offset: var(--spacing-gutter);
 
-    /* One 12-step gray scale, Radix Colors' gray 3.0 converted exactly to OKLCH (each renders
-       its published hex). The dark token block swaps in the dark scale; the roles below map
-       onto it once, the same way in both themes.
-       Each step has one job: 1 the page, 2 cards and subtle fills, 3 hover and secondary
-       buttons, 4–5 stronger fills, 6 borders and dividers, 7 field borders, 9–10 solid fills,
-       11 secondary text, 12 text. Step 8 has no job here, so it is left out. */
+    /* Eleven steps from Radix Colors gray 3.0, converted to OKLCH. The default theme uses
+       steps 1 and 12 for the primary pair, step 6 for borders, and step 9 for field edges.
+       Dark mode mixes in steps 7 and 10 for those edges. Surfaces and text have their own
+       light and dark values. Step 8 is unused and omitted. */
     --lc-gray-1: oklch(99.11% 0 0deg);
     --lc-gray-2: oklch(98.21% 0 0deg);
     --lc-gray-3: oklch(95.51% 0 0deg);

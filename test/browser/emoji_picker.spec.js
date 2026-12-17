@@ -49,6 +49,28 @@ test.describe("emoji picker focus", () => {
     await visit(page, "components/emoji")
   })
 
+  test("the grouped search draws one ring around its capsule @LCUI-179-picker-ring", async ({
+    page,
+  }) => {
+    await openByMouse(page)
+    const field = openPanel(page).getByRole("searchbox")
+    const ring = () =>
+      field.evaluate((input) => {
+        const outline = (element) => getComputedStyle(element).outlineStyle
+        return [outline(input), outline(input.closest(".lc-input-group"))]
+      })
+
+    await expect(field).toBeFocused()
+    await expect(field).toHaveCSS("flex-grow", "1")
+    await expect.poll(ring).toEqual(["none", "solid"])
+    await field.press("Tab")
+    await expect(field).not.toBeFocused()
+    await expect.poll(ring).toEqual(["none", "none"])
+    await page.keyboard.press("Shift+Tab")
+    await expect(field).toBeFocused()
+    await expect.poll(ring).toEqual(["none", "solid"])
+  })
+
   // The options are one listbox of options marked aria-selected, in labelled groups.
   test("a catalog picker's options are one named listbox of options in labelled groups", async ({
     page,

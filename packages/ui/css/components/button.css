@@ -2,7 +2,8 @@
 
    A button paints --lc-button-bg and --lc-button-ink, which its variant sets and a host may set on
    any one button. One hover model: a filled button darkens its own fill by 6% of its ink on hover and
-   press, and keeps that fill while what it opens is open (aria-expanded). A variant with no fill to
+   press, and keeps that fill while what it opens is open (aria-expanded). Secondary buttons use a
+   lighter fill on hover. A variant with no fill to
    darken names its hover fill in --lc-button-hover-bg. A disabled button (:disabled or
    aria-disabled="true") drops its colours for a faint tint and dim ink, so it reads as unavailable on
    any surface. A pending one (lc_button busy:, the submit button of a form Turbo is sending, or a
@@ -165,6 +166,7 @@
   .lc-button--secondary, .lc-icon-button--secondary {
     --lc-button-bg: var(--lc-pill-bg, var(--accent));
     --lc-button-ink: var(--secondary-foreground);
+    --_lc-button-idle-hover-bg: color-mix(in oklab, var(--lc-button-bg) 96%, var(--lc-button-ink));
     --lc-button-hover-bg: initial;
     --lc-button-hover-ink: initial;
   }

@@ -83,7 +83,13 @@
   <% end %>
   <%= lc_section title: "Stack surfaces", id: "surfaces", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Both themes take their grays from one 12-step scale, <code>--lc-gray-1</code> to <code>--lc-gray-12</code> (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow. A surface of yours that holds kit components sets <code>--lc-surface</code> to its own colour, so cutouts (an avatar's ring) and sticky parts match it.
+      The default palette uses cool light surfaces and warm dark surfaces. The page uses <code>--background</code>, grouped content uses <code>--card</code> (from <code>--muted</code>), and floating content uses <code>--popover</code>. Secondary buttons and chips rest on <code>--accent</code> on the page and <code>--secondary</code> on a card, row, dialog or popover. Set <code>--lc-pill-bg</code> on your own surface to give those controls a shared fill.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The kit includes eleven Radix Gray steps in each theme and omits step 8. The primary pair uses steps 12 and 1. Light borders use step 6 and field edges use step 9. Dark borders mix steps 6 and 7, and field edges mix steps 9 and 10. Surfaces and text have their own theme values. Segmented tracks use a translucent tint of the foreground, and the focus ring uses <code>--ring</code> or <code>--primary</code>. Theme the named roles to preserve their purpose across components.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      A custom surface can set <code>--lc-surface</code> to its fill so details such as avatar cutouts match the surface beneath them.
     <% end %>
   <% end %>
   <%= lc_stack do %>

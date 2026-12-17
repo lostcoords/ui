@@ -322,7 +322,11 @@ html {
 
 ## Stack surfaces
 
-Both themes take their grays from one 12-step scale, `--lc-gray-1` to `--lc-gray-12` (Radix gray), and every neutral role points at a step: the page 1, cards 2, hover 3, secondary buttons and chips 4, borders 6, field borders 9, text 11 and 12. Reach for a step, such as 7 for a stronger border, rather than mixing a new gray. In dark mode the page is darkest and each raised surface a step lighter; each surface and border sits halfway between its step and the next one up, and text eases a little toward step 11, for a softer dark that doesn't glow. A surface of yours that holds kit components sets `--lc-surface` to its own colour, so cutouts (an avatar's ring) and sticky parts match it.
+The default palette uses cool light surfaces and warm dark surfaces. The page uses `--background`, grouped content uses `--card` (from `--muted`), and floating content uses `--popover`. Secondary buttons and chips rest on `--accent` on the page and `--secondary` on a card, row, dialog or popover. Set `--lc-pill-bg` on your own surface to give those controls a shared fill.
+
+The kit includes eleven Radix Gray steps in each theme and omits step 8. The primary pair uses steps 12 and 1. Light borders use step 6 and field edges use step 9. Dark borders mix steps 6 and 7, and field edges mix steps 9 and 10. Surfaces and text have their own theme values. Segmented tracks use a translucent tint of the foreground, and the focus ring uses `--ring` or `--primary`. Theme the named roles to preserve their purpose across components.
+
+A custom surface can set `--lc-surface` to its fill so details such as avatar cutouts match the surface beneath them.
 
 ## Fonts, corners and shadows
 
@@ -374,7 +378,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Button |  |  |
 | `--lc-button-bg` | `the variant's fill` | Button and icon button fill |
 | `--lc-button-ink` | `the variant's text` | Button and icon button text and icon |
-| `--lc-button-hover-bg` | `the fill mixed 6% toward the text` | Fill while hovered or open |
+| `--lc-button-hover-bg` | `the fill mixed 6% toward the text, or 4% for secondary hover` | Fill while hovered, pressed or open |
 | `--lc-button-hover-ink` | `var(--lc-button-ink)` | Text while hovered or open |
 | `--lc-button-padding` | `4 spacing steps (3 at sm, 5 at lg)` | Inline padding of a button, an icon trimming half a step on its side; a chip that holds more takes less |
 | `--lc-button-radius` | `a pill` | Corners of a button and an icon button |

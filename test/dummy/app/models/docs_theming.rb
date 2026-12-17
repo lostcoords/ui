@@ -107,7 +107,7 @@ module DocsTheming
     Setting.new("Badge", "--lc-badge-ink", "the tone's text", "Badge text and icon"),
     Setting.new("Button", "--lc-button-bg", "the variant's fill", "Button and icon button fill"),
     Setting.new("Button", "--lc-button-ink", "the variant's text", "Button and icon button text and icon"),
-    Setting.new("Button", "--lc-button-hover-bg", "the fill mixed 6% toward the text", "Fill while hovered or open"),
+    Setting.new("Button", "--lc-button-hover-bg", "the fill mixed 6% toward the text, or 4% for secondary hover", "Fill while hovered, pressed or open"),
     Setting.new("Button", "--lc-button-hover-ink", "var(--lc-button-ink)", "Text while hovered or open"),
     Setting.new("Button", "--lc-button-padding", "4 spacing steps (3 at sm, 5 at lg)", "Inline padding of a button, an icon trimming half a step on its side; a chip that holds more takes less"),
     Setting.new("Button", "--lc-button-radius", "a pill", "Corners of a button and an icon button"),

@@ -32,6 +32,17 @@ test.describe("forced colors", () => {
     expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
   })
 
+  test("the grouped picker search outlines the capsule in Highlight", async ({ page }) => {
+    await visit(page, "components/emoji")
+    await page.locator("[data-slot=picker-panel-trigger]").first().click()
+    const group = page.locator("dialog[open] .lc-emoji-picker-search")
+    const field = group.getByRole("searchbox")
+    await expect(field).toBeFocused()
+    await expect(field).toHaveCSS("outline-style", "none")
+    await expect(group).toHaveCSS("outline-style", "solid")
+    await expect(group).toHaveCSS("outline-color", await resolveColor(page, "Highlight"))
+  })
+
   test("every select trigger keeps a visible edge", async ({ page }) => {
     await visit(page, "components/button")
     const all = await triggers(page)

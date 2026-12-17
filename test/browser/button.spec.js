@@ -642,6 +642,24 @@ test.describe("button surfaces", () => {
     })
   }
 
+  test("a secondary menu trigger has a quieter hover than its open state", async ({ page }) => {
+    await visit(page, "")
+    const trigger = page.getByRole("button", { name: "Project actions" })
+    const fill = () => trigger.evaluate((element) => getComputedStyle(element).backgroundColor)
+    const rest = await fill()
+    await trigger.hover()
+    const hover = await fill()
+    expect(hover).not.toBe(rest)
+    await trigger.click()
+    await expect(trigger).toHaveAttribute("aria-expanded", "true")
+    const open = await fill()
+    expect(open).not.toBe(hover)
+    await page.mouse.move(0, 0)
+    await expect.poll(fill).toBe(open)
+    await page.keyboard.press("Escape")
+    await expect.poll(fill).toBe(rest)
+  })
+
   // One hover model: a ghost has no fill of its own to darken, so it takes --accent, the hover fill
   // of rows and menu items; secondary buttons darken their own fill.
   for (const component of ["button", "icon_button"]) {

@@ -189,7 +189,6 @@ end %>
             <div class="flex items-center gap-related">
               <%= lc_avatar name, initials: initials, style: "--lc-avatar-bg: var(--color-#{tone}-soft); --lc-avatar-color: var(--foreground)" %>
               <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium"><%= name %></p><p class="text-xs text-muted-foreground"><%= role %></p></div>
-              <%= lc_badge "Available", tone: :primary, shape: :round %>
             </div>
           <% end %>
           <div class="flex items-center justify-between pt-related"><%= lc_icon_badge icon: "user-group" %><%= render_example.call(:avatar, :avatar_stack, "bento-team-stack") %><%= lc_badge "3 people" %></div>
