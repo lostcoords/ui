@@ -1,6 +1,6 @@
 module Lostcoords
   module Ui
-    VERSION = "0.28.0"
+    VERSION = "0.28.1"
 
     # A gem version as semver, for npm: "0.26.0.rc1" is "0.26.0-rc.1", "0.26.0" stays. RubyGems reads
     # the prerelease as segments (0, 26, 0, "rc", 1).

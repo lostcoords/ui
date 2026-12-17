@@ -47,7 +47,7 @@ Pick the path for your host. Each uses the same stylesheet and writes the same H
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.28.0"
+gem "lostcoords-ui", "~> 0.28.1"
 ```
 
 ```css
@@ -356,6 +356,7 @@ other module and export is the kit's own and may change in any release.
 | `lostcoords/ui/helpers/modal_frame` | `showAddress(url)` |
 | `lostcoords/ui/helpers/panels` | `panelFor(element)`, `delegatePanels()` |
 | `lostcoords/ui/helpers/place` | `place(panel, anchor, options)` |
+| `lostcoords/ui/helpers/remote_dialog` | `prepareRemoteDialog(opener, { ttl })`, `invalidateRemoteDialog(opener)` |
 | `lostcoords/ui/helpers/requests` | `delegateRequests()`, `reportRequestFailure(element, { kind, status, url, retry })`, `showRevertedToast()` |
 | `lostcoords/ui/helpers/root_language` | `guardRootLanguage()` |
 | `lostcoords/ui/helpers/snap_sheet` | `isDrawnAsSheet(element)`, `restingHeight(element)`, `settleSheet(element, rest, { from })` |

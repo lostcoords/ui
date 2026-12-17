@@ -41,6 +41,7 @@ function removePreparation(frame, entry, { abort = true } = {}) {
   if (abort) entry.request.abort()
 }
 
+/** @param {Element | null} opener */
 export function invalidateRemoteDialog(opener) {
   const frame = opener?.matches?.(REMOTE_OPENER) && bodyFor(opener)
   const entry = preparations.get(frame)
@@ -56,6 +57,11 @@ function matchesPreparation(entry, frame, url) {
   )
 }
 
+/**
+ * @param {Element | null} opener
+ * @param {{ ttl?: number }} [options]
+ * @returns {Promise<boolean>}
+ */
 export async function prepareRemoteDialog(opener, { ttl = PREPARE_TTL } = {}) {
   if (!eligible(opener) || !opener.isConnected) return false
   const frame = bodyFor(opener)

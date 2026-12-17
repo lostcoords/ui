@@ -141,6 +141,7 @@ The host import is all most apps need: `import "lostcoords/ui"` on Rails, `impor
 | `lostcoords/ui/helpers/modal_frame` | showAddress(url): the address bar and Turbo take url as the page shown |
 | `lostcoords/ui/helpers/panels` | panelFor(element): the menu or popover around element (open, close, toggle, isOpen); delegatePanels() |
 | `lostcoords/ui/helpers/place` | place(panel, anchor, options): places a panel beside its anchor; returns the release |
+| `lostcoords/ui/helpers/remote_dialog` | prepareRemoteDialog(opener, { ttl }), invalidateRemoteDialog(opener): prepare or discard a remote body GET |
 | `lostcoords/ui/helpers/requests` | reportRequestFailure(element, { kind, status, url, retry }); showRevertedToast(); delegateRequests() |
 | `lostcoords/ui/helpers/root_language` | guardRootLanguage() |
 | `lostcoords/ui/helpers/snap_sheet` | isDrawnAsSheet(element), restingHeight(element), settleSheet(element, rest, { from }): moves a snap sheet to a rest, only from the rests in from |

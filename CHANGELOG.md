@@ -3,6 +3,18 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.28.1
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.28.1 and regenerate the kit's `AGENTS.md` block.
+
+### Changes
+
+- Turbo and htmx apps can prepare a remote dialog or sheet body before opening it, then reuse the ready or pending request once (LCUI-171).
+- The Turbo guide shows how a permanent map and snap sheet keep their place as navigation replaces the sheet's contents (LCUI-175).
+- Live validation keeps each form's error summary scoped to that form, avoiding a page-wide restyle when another summary is present (LCUI-177).
+
 ## 0.28.0
 
 ### Upgrade
