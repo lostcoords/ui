@@ -3,6 +3,18 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.28.2
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.28.2 and regenerate the kit's `AGENTS.md` block.
+
+### Changes
+
+- Grouped inputs with a custom picker slot fill their available width and draw one focus ring around the control. This fixes search in the emoji picker and app pickers such as WariWari's currency picker (LCUI-179).
+- Secondary buttons and icon buttons use a quieter hover while keeping a stronger fill when pressed or open (LCUI-179).
+- Theme documentation identifies the neutral surfaces, control fills and gray steps used by the defaults (LCUI-179).
+
 ## 0.28.1
 
 ### Upgrade
