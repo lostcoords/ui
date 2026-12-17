@@ -3,6 +3,7 @@ component: heading
 needs: markup
 classes:
 - lc-heading
+- lc-heading--compact
 - lc-heading--display
 - lc-heading--subheading
 - lc-heading--title
@@ -11,14 +12,17 @@ classes:
 - lc-heading--sm-heading
 - lc-heading--sm-display
 - lc-heading--sm-title
+- lc-heading--sm-compact
 - lc-heading--sm-subheading
 - lc-heading--md-heading
 - lc-heading--md-display
 - lc-heading--md-title
+- lc-heading--md-compact
 - lc-heading--md-subheading
 - lc-heading--lg-heading
 - lc-heading--lg-display
 - lc-heading--lg-title
+- lc-heading--lg-compact
 - lc-heading--lg-subheading
 - lc-heading--destructive
 - lc-heading--muted
@@ -67,6 +71,7 @@ options:
   - heading
   - display
   - title
+  - compact
   - subheading
 - name: size_from
   doc: 'A look from a breakpoint up, such as { sm: :title } for a heading that grows

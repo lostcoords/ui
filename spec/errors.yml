@@ -784,9 +784,9 @@
   props:
     size: body
   error: 'Invalid size: "body" for lc_heading. Expected one of: :heading, :display,
-    :title, :subheading'
+    :title, :compact, :subheading'
   tsx: 'Invalid size: "body" for LcHeading. Expected one of: "heading", "display", "title",
-    "subheading"'
+    "compact", "subheading"'
 - helper: lc_heading
   args:
   - x
@@ -859,9 +859,9 @@
     size_from:
       sm: body
   error: 'Invalid size_from: "body". Expected one of: :heading, :display, :title,
-    :subheading'
+    :compact, :subheading'
   tsx: 'LcHeading: invalid sizeFrom value "body". Expected one of: "heading", "display",
-    "title", "subheading"'
+    "title", "compact", "subheading"'
 - helper: lc_heading
   args:
   - x

@@ -156,7 +156,10 @@
 @layer components.lc-context {
   [data-lc-focus-quiet]:focus-visible,
   [data-lc-focus-quiet]:focus-visible > [data-slot="dock-action-icon"],
-  :is(.lc-row-link, .lc-list-row, .lc-card, label):focus-within:has([data-lc-focus-quiet]:focus-visible) {
+  .lc-row-link:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  .lc-list-row:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  .lc-card:focus-within:has([data-lc-focus-quiet]:focus-visible),
+  label:focus-within:has([data-lc-focus-quiet]:focus-visible) {
     outline-style: none;
   }
 }

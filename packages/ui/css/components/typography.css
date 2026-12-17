@@ -16,20 +16,24 @@
 
   .lc-heading--display { @apply text-display; }
   .lc-heading--title { @apply text-title; }
+  .lc-heading--compact { @apply text-compact-heading; }
   .lc-heading--subheading { @apply text-subheading; }
 
   /* size_from: { sm: :title } sets the role from sm up. */
   .lc-heading--sm-heading { @variant sm { @apply text-heading; } }
   .lc-heading--sm-display { @variant sm { @apply text-display; } }
   .lc-heading--sm-title { @variant sm { @apply text-title; } }
+  .lc-heading--sm-compact { @variant sm { @apply text-compact-heading; } }
   .lc-heading--sm-subheading { @variant sm { @apply text-subheading; } }
   .lc-heading--md-heading { @variant md { @apply text-heading; } }
   .lc-heading--md-display { @variant md { @apply text-display; } }
   .lc-heading--md-title { @variant md { @apply text-title; } }
+  .lc-heading--md-compact { @variant md { @apply text-compact-heading; } }
   .lc-heading--md-subheading { @variant md { @apply text-subheading; } }
   .lc-heading--lg-heading { @variant lg { @apply text-heading; } }
   .lc-heading--lg-display { @variant lg { @apply text-display; } }
   .lc-heading--lg-title { @variant lg { @apply text-title; } }
+  .lc-heading--lg-compact { @variant lg { @apply text-compact-heading; } }
   .lc-heading--lg-subheading { @variant lg { @apply text-subheading; } }
 
   .lc-text {

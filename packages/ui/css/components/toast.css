@@ -184,6 +184,7 @@
     --secondary: var(--lc-toast-action-fill);
     --secondary-foreground: var(--lc-toast-ink);
     --accent: var(--lc-toast-action-fill);
+    --lc-pill-bg: var(--lc-toast-action-fill);
 
     padding-block: --spacing(2.5);
     padding-inline: --spacing(4) --spacing(2.5);

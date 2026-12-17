@@ -35,11 +35,14 @@ tolerance: 0.005
 # controller), the htmx halves, the LcController migrations, and the CSS of the chip choice, the nav
 # compact row and the glass, card and tile rules.
 css:
-  # LCUI-173: paint large sheets at their final height and suppress outlines on returned row controls.
-  bytes: 339100
-  gzip: 42500
-  rules: 2040
-  selectors: 2460
+  # The compact heading and its responsive roles, contextual fills and coarse-pointer segment sizing
+  # add 1,673 bytes and 100 gzip bytes to the measured sheet.
+  # Forwarding the corner shape to the painted rows and sheet frames adds 1,292 bytes
+  # and 98 gzip bytes. Keep the existing rounded fallback.
+  bytes: 354100
+  gzip: 44100
+  rules: 2120
+  selectors: 2560
 
 # The modules as importmap serves them, one file each, unminified.
 js:

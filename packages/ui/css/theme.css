@@ -147,6 +147,10 @@
   --text-heading--line-height: 1.75rem;
   --text-heading--letter-spacing: -0.02em;
   --text-heading--font-weight: 700;
+  --text-compact-heading: 1.25rem;
+  --text-compact-heading--line-height: 1.625rem;
+  --text-compact-heading--letter-spacing: -0.015em;
+  --text-compact-heading--font-weight: 700;
   --text-subheading: 1.125rem;
   --text-subheading--line-height: 1.5rem;
   --text-subheading--letter-spacing: -0.015em;
@@ -259,8 +263,8 @@
 
     /* Controls. Fields are filled, not outlined: the tiles' fill on a card, --lc-field-fill
        elsewhere, and --input (step 9, 3:1 against the page and a card) is the edge a hovered
-       field shows. Secondary buttons, chips and select triggers fill with --secondary, one step
-       above --accent, so a resting chip never matches a hovered row. */
+       field shows. Secondary buttons, chips and select triggers use --accent on the page and
+       --secondary on a tinted surface (context.css). */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
     --secondary: var(--lc-gray-4);

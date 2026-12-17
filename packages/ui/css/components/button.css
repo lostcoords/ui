@@ -163,7 +163,7 @@
   }
 
   .lc-button--secondary, .lc-icon-button--secondary {
-    --lc-button-bg: var(--secondary);
+    --lc-button-bg: var(--lc-pill-bg, var(--accent));
     --lc-button-ink: var(--secondary-foreground);
     --lc-button-hover-bg: initial;
     --lc-button-hover-ink: initial;

@@ -6,7 +6,7 @@ module Lostcoords::Ui
   module Heading
     extend Component
     BREAKPOINTS = %i[sm md lg].freeze
-    SIZES = %i[heading display title subheading].freeze
+    SIZES = %i[heading display title compact subheading].freeze
   end
 
   module TypographyHelper

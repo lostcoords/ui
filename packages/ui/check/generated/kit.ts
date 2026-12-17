@@ -127,12 +127,15 @@ export const kit = {
       "lc-glass--panel",
       "lc-glass--picker",
       "lc-heading",
+      "lc-heading--compact",
       "lc-heading--destructive",
       "lc-heading--display",
+      "lc-heading--lg-compact",
       "lc-heading--lg-display",
       "lc-heading--lg-heading",
       "lc-heading--lg-subheading",
       "lc-heading--lg-title",
+      "lc-heading--md-compact",
       "lc-heading--md-display",
       "lc-heading--md-heading",
       "lc-heading--md-subheading",
@@ -140,6 +143,7 @@ export const kit = {
       "lc-heading--muted",
       "lc-heading--on-primary",
       "lc-heading--primary",
+      "lc-heading--sm-compact",
       "lc-heading--sm-display",
       "lc-heading--sm-heading",
       "lc-heading--sm-subheading",
@@ -1447,12 +1451,15 @@ export const kit = {
     "lc-glass--panel",
     "lc-glass--picker",
     "lc-heading",
+    "lc-heading--compact",
     "lc-heading--destructive",
     "lc-heading--display",
+    "lc-heading--lg-compact",
     "lc-heading--lg-display",
     "lc-heading--lg-heading",
     "lc-heading--lg-subheading",
     "lc-heading--lg-title",
+    "lc-heading--md-compact",
     "lc-heading--md-display",
     "lc-heading--md-heading",
     "lc-heading--md-subheading",
@@ -1460,6 +1467,7 @@ export const kit = {
     "lc-heading--muted",
     "lc-heading--on-primary",
     "lc-heading--primary",
+    "lc-heading--sm-compact",
     "lc-heading--sm-display",
     "lc-heading--sm-heading",
     "lc-heading--sm-subheading",
@@ -2582,6 +2590,7 @@ export const kit = {
       ],
       "classes": [
         "lc-heading",
+        "lc-heading--compact",
         "lc-heading--display",
         "lc-heading--subheading",
         "lc-heading--title",
@@ -2590,14 +2599,17 @@ export const kit = {
         "lc-heading--sm-heading",
         "lc-heading--sm-display",
         "lc-heading--sm-title",
+        "lc-heading--sm-compact",
         "lc-heading--sm-subheading",
         "lc-heading--md-heading",
         "lc-heading--md-display",
         "lc-heading--md-title",
+        "lc-heading--md-compact",
         "lc-heading--md-subheading",
         "lc-heading--lg-heading",
         "lc-heading--lg-display",
         "lc-heading--lg-title",
+        "lc-heading--lg-compact",
         "lc-heading--lg-subheading",
         "lc-heading--destructive",
         "lc-heading--muted",
@@ -4648,6 +4660,18 @@ export const kit = {
     ],
     "--text-caption--line-height": [
       "1rem"
+    ],
+    "--text-compact-heading": [
+      "1.25rem"
+    ],
+    "--text-compact-heading--font-weight": [
+      "700"
+    ],
+    "--text-compact-heading--letter-spacing": [
+      "-0.015em"
+    ],
+    "--text-compact-heading--line-height": [
+      "1.625rem"
     ],
     "--text-display": [
       "clamp(2.25rem, 1.92rem + 1.35vw, 3rem)"

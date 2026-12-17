@@ -865,7 +865,7 @@ export type LcHeadingProps = ElementAttributes<string> & {
   /** Its place in the outline, 1 to 6 */
   level?: 2 | 1 | 3 | 4 | 5 | 6
   /** Its look, apart from its level */
-  size?: "heading" | "display" | "title" | "subheading"
+  size?: "heading" | "display" | "title" | "compact" | "subheading"
   /** A look from a breakpoint up, such as { sm: :title } for a heading that grows from sm; the keys are sm, md and lg */
   sizeFrom?: Attributes | null
   /** Its colour role, as lc_text's tone:; default is the foreground */
