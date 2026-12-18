@@ -7,7 +7,9 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Upgrade
 
-- On a TSX component, find `hx-vals={{ … }}` (or `hx-headers`, `hx-config` given an object) and replace it with `hx-vals={JSON.stringify({ … })}`. The type took an object, but rendering one threw.
+- Review each `lc_form_with` and `<LcFormWith>` given attributes beside `id`, `class`, `data`, `aria` and `style`: they used to be dropped and now reach the `<form>`, so an `hx-post`, `title` or `target` given there now acts.
+- On a TSX component, find `hx-vals={{ … }}` (or `hx-headers`, `hx-config` given an object) and replace it with `hx-vals={JSON.stringify({ … })}`. An object no longer type-checks; it type-checked before, but rendering one threw.
+- On a TSX component, find a bare `hx-disable` (or `hx-disable={true}`) and replace it with `hx-ignore`, which turns htmx off for the element and its children. `hx-disable` now takes a string only: in htmx 4 it is the selector of the elements to disable during the request (htmx 2's `hx-disabled-elt`).
 - Find a number given to an `hx-*` attribute and replace it with a string, and `hx-preserve={false}` (or another htmx flag) with no attribute: a flag takes only `true`, since htmx reads it by its presence.
 - Find a props object that holds an `hx-*` name htmx 4 doesn't read, such as an extension's, and merge that name into `HtmxAttributes` (`declare module "@lostcoords/ui/jsx"`). A swap style of an extension goes in `HtmxSwapStyles`.
 - In a tsf app, add `plugins: [lostcoordsUi()]` (from `@lostcoords/ui/tsf`) to `new App({ … })` in `config/app.ts` once tsf takes plugins, and remove any `connectLocale` or `connectHost` call the app made for the kit.
@@ -16,8 +18,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 - The TSX components type htmx 4's attributes themselves: `hx-swap` takes a swap style (`HtmxSwap`), `hx-method` a request method, `hx-boost` and `hx-validate` a boolean, and `hx-on:*`, `hx-status:*`, `hx-live:*` and the `:inherited` and `:append` forms are known. `HtmxAttributes` and `HtmxSwapStyles` stay open for a host or an app to merge into (LCUI-182).
 - `@lostcoords/ui/tsf` exports `lostcoordsUi()`, the kit as a tsf plugin: it connects the request's locale, path and query, reads `X-Lc-Validate` and `X-Lc-Touched` for `ctx.validating` and `ctx.touchedFields` as `lc_touched_fields` does, and leaves the `lc-*` controllers out of the check of the app's views. It declares tsf's plugin types itself, so the package depends on no tsf (LCUI-182).
-
-- `lc_form_with` and `<LcFormWith>` put every attribute that is not one of form_with's own options on the `<form>`, such as `hx-post` or `title`. Before, only `class`, `data`, `aria`, `id` and `style` reached it and the rest were dropped, as form_with drops them (LCUI-181).
+- `lc_form_with` and `<LcFormWith>` put every attribute that is not one of form_with's own options on the `<form>`, such as `hx-post` or `title`. Before, only `class`, `data`, `aria`, `id` and `style` reached it and the rest were dropped, as form_with drops them. `lc_form_with` also takes form_with's `builder:` (a subclass of the kit's builder), `allow_method_names_outside_object:` and `enforce_utf8:`, which it refused (LCUI-181, LCUI-183).
 
 ## 0.28.2
 
