@@ -54,6 +54,25 @@ module Lostcoords::Ui
       assert_equal %w[second_docs_project_name second_docs_project_public], html.css("label").map { it["for"] }
     end
 
+    test "form_with's own options reach form_with and none becomes an attribute of the form" do
+      builder = Class.new(Lostcoords::Ui::FormBuilder) { def probe = "built" }
+      options = {
+        model: DocsProject.new, scope: :entry, url: "/projects", format: :json, method: :patch, local: true, skip_enforcing_utf8: false,
+        authenticity_token: "token", namespace: "second", multipart: true, skip_default_ids: false, index: 4, builder:,
+        allow_method_names_outside_object: false
+      }
+      html = fragment(view.lc_form_with(**options) { |f| view.safe_join([ f.probe, f.text_field(:name) ]) })
+      form = html.at_css("form")
+
+      assert_equal %w[accept-charset action class enctype method], form.attributes.keys.sort
+      assert_equal [ "/projects", "multipart/form-data" ], [ form["action"], form["enctype"] ]
+      assert_equal %w[patch ✓], %w[_method utf8].map { html.at_css("input[name=#{it}]")["value"] }
+      assert_equal [ "built", "entry[4][name]", "second_entry_4_name" ], [ form.text.strip, html.at_css("input[type=text]")["name"], html.at_css("input[type=text]")["id"] ]
+      assert_nil fragment(view.lc_form_with(url: "/projects", enforce_utf8: false) { "" }).at_css("input[name=utf8]")
+      error = assert_raises(ArgumentError) { view.lc_form_with(url: "/projects", builder: ActionView::Helpers::FormBuilder) { "" } }
+      assert_equal "builder: takes Lostcoords::Ui::FormBuilder or a subclass of it", error.message
+    end
+
     test "hidden_field track: true marks the value a custom control writes, and keeps Rails' own otherwise" do
       html = form(DocsProject.new(name: "Atlas")) do |f|
         view.safe_join([ f.hidden_field(:name, track: true), f.hidden_field(:email, track: true, value: "a@example.com", data: { x: "1" }), f.hidden_field(:owner_id, track: true), f.hidden_field(:public) ])

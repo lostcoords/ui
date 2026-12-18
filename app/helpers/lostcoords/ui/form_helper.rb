@@ -13,8 +13,14 @@ module Lostcoords::Ui
     # form_with's own options. The rest are the form's attributes: form_with itself keeps only id:, class: and data:
     # of them, and drops the others, such as an hx-post: or a title:.
     FORM_WITH_OPTIONS = [ *Component::Html::VIA.fetch("form_with").map(&:to_sym), :method ].freeze
+    # form_with's options that only Ruby has, taken before the kit's options are checked: TSX builds no fields
+    # (so it has no builder), and its LcFormWith takes modelErrors where Ruby reads the errors from model:.
+    RUBY_FORM_WITH_OPTIONS = %i[builder allow_method_names_outside_object enforce_utf8].freeze
 
     def lc_form_with(**options, &block)
+      rails = options.extract!(*RUBY_FORM_WITH_OPTIONS)
+      builder = rails.delete(:builder) || Lostcoords::Ui::FormBuilder
+      raise ArgumentError, "builder: takes Lostcoords::Ui::FormBuilder or a subclass of it" unless builder.is_a?(Class) && builder <= Lostcoords::Ui::FormBuilder
       Form.parse(options) => [ { variant:, padding:, gap:, html:, validate:, warn_unsaved:, draft:, auto_submit:, optimistic: }, options ]
       card = variant == :card
       raise ArgumentError, "auto_submit: takes true or a nonnegative number of milliseconds" if auto_submit.is_a?(Integer) && auto_submit.negative?
@@ -32,7 +38,7 @@ module Lostcoords::Ui
         lc_optimistic: optimistic&.to_json, **lc_form_behaviour(validate, warn_unsaved, draft, options[:model])
       }
       attributes = lc_attributes(lc_attributes({ class: classes, data: data }, html), options.except(*FORM_WITH_OPTIONS))
-      form_with(**options.slice(*FORM_WITH_OPTIONS), html: attributes, builder: Lostcoords::Ui::FormBuilder, &block)
+      form_with(**options.slice(*FORM_WITH_OPTIONS), **rails, html: attributes, builder:, &block)
     end
 
     private

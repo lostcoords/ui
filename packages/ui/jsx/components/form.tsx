@@ -9,7 +9,10 @@ import { parse } from "../spec.ts"
 import { formWith, toJson } from "../support.tsx"
 import { t } from "../translate.ts"
 
-/** form_with's own options: the rest of the props are the form's attributes. */
+/**
+ * form_with's own options: the rest of the props are the form's attributes. modelErrors is the kit's: Ruby has no
+ * such option, since it reads the errors from the model it is given.
+ */
 const FORM_WITH_OPTIONS: readonly string[] = [...viaOptions.form_with, "method", "modelErrors"]
 
 /** The data attributes the kit's scripts act on. */
