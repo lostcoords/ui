@@ -13,6 +13,13 @@
     "rootDir": ".",
     "types": []
   },
-  "include": ["jsx", "locales", "icons/icons.json"],
-  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/**/*.fixture.tsx", "jsx/cases.ts"]
+  "include": ["jsx", "locales", "tsf", "icons/icons.json"],
+  "exclude": [
+    "jsx/**/*.test.ts",
+    "jsx/**/*.test.tsx",
+    "jsx/**/*.fixture.tsx",
+    "jsx/cases.ts",
+    "tsf/**/*.test.ts",
+    "tsf/**/*.fixture.ts"
+  ]
 }

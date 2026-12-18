@@ -25,6 +25,7 @@
       "default": "./astro/index.js"
     },
     "./astro/server": "./astro/server.js",
+    "./tsf": "./tsf/index.ts",
     "./css": "./css/index.css",
     "./css/*": "./css/*",
     "./helpers/*": "./js/helpers/*.js",
@@ -44,6 +45,7 @@
     "css",
     "js",
     "astro",
+    "tsf",
     "jsx",
     "locales",
     "icons",

@@ -262,6 +262,34 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert status.success?, out + error
   end
 
+  test "the tsf plugin is built, needs no tsf, and connects the request's page to a render" do
+    package = JSON.parse((dist / "package.json").read)
+    assert (dist / package.dig("exports", "./tsf", "types")).file?
+    dependencies = %w[dependencies peerDependencies optionalDependencies devDependencies].flat_map { package.fetch(it, {}).keys }
+    refute_includes dependencies, "tsf"
+    assert_equal %w[../jsx/host.js ../jsx/translate.js], specifiers(dist / "tsf/index.js").sort
+
+    out, error, status = Open3.capture3("node", "--input-type=module", stdin_data: <<~'JS', chdir: dist.to_s)
+      import assert from "node:assert/strict"
+      import { lostcoordsUi } from "@lostcoords/ui/tsf"
+      import { hostOf, LcBadge } from "@lostcoords/ui/jsx"
+
+      const registered = {}
+      lostcoordsUi().setup({
+        request: () => new Request("https://example.test/projects?sort=name&page=2"),
+        locale: () => undefined,
+        validation: (reader) => { registered.reader = reader },
+        stimulusControllers: (options) => { registered.prefix = options.prefix },
+      })
+      assert.equal(registered.prefix, "lc-")
+      const request = new Request("https://example.test/", { headers: { "X-Lc-Validate": "post%5Btitle%5D" } })
+      assert.deepEqual(registered.reader(request), ["post[title]"])
+      assert.deepEqual(hostOf(), { path: "/projects", query: { sort: "name", page: "2" } })
+      assert.match(LcBadge({ children: "New" }).toString(), /New/)
+    JS
+    assert status.success?, out + error
+  end
+
   # Node refuses to strip types inside node_modules, so the package ships compiled ESM: no loader, no Bun.
   test "the built @lostcoords/ui/jsx imports and renders under plain node, and tsc reads its declarations" do
     Dir.mktmpdir("jsx-consumer") do |app|

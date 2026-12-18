@@ -14,6 +14,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["jsx", "locales"],
-  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/cases.ts"]
+  "include": ["jsx", "locales", "tsf"],
+  "exclude": ["jsx/**/*.test.ts", "jsx/**/*.test.tsx", "jsx/cases.ts", "tsf/**/*.test.ts"]
 }

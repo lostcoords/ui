@@ -16,6 +16,7 @@
 #                  and every browser resolves with no configuration
 #   dist/astro/    the server-side Astro integration for the shared JSX components
 #   dist/jsx/      packages/ui/jsx, compiled to ESM with declarations and source maps
+#   dist/tsf/      the tsf plugin (packages/ui/tsf), compiled as jsx is
 #   dist/icons/    packages/ui/icons
 #   dist/doc/      doc/, the Markdown of each guide and component with its TypeScript signature and examples, which
 #                  an agent reads in node_modules/@lostcoords/ui/doc
@@ -218,7 +219,7 @@ module BuildNpm
       compile_jsx(output)
     end
 
-    # jsx and locales ship compiled: ESM with declarations and source maps (the sources inlined), since Node refuses to
+    # jsx, locales and tsf ship compiled: ESM with declarations and source maps (the sources inlined), since Node refuses to
     # strip types inside node_modules. A source file beside its declaration would be read by tsc in place of it.
     def compile_jsx(output)
       built = Dir.mktmpdir("lc-jsx")
@@ -227,7 +228,7 @@ module BuildNpm
       ok = system(File.join(ROOT, "node_modules/.bin/tsc"), "-p", File.join(PACKAGE, "tsconfig.build.json"),
         "--outDir", built, "--sourceRoot", source)
       abort "tsc failed to build @lostcoords/ui/jsx" unless ok
-      Dir[File.join(built, "{jsx,locales}/**/*.{js,d.ts,js.map,d.ts.map}")].each do |path|
+      Dir[File.join(built, "{jsx,locales,tsf}/**/*.{js,d.ts,js.map,d.ts.map}")].each do |path|
         target = File.join(output, path.delete_prefix("#{built}/"))
         FileUtils.mkdir_p(File.dirname(target))
         if path.end_with?(".d.ts")
@@ -266,7 +267,7 @@ module BuildNpm
       package["version"] = npm_version(Lostcoords::Ui::VERSION)
       package.delete("private")
       # Built files first: the sources of the repo are what a checkout uses, the compiled ones what Node can load.
-      %w[jsx locales].each do |entry|
+      %w[jsx locales tsf].each do |entry|
         package["exports"]["./#{entry}"] = { "types" => "./#{entry}/index.d.ts", "default" => "./#{entry}/index.js" }
       end
       package["exports"]["./jsx-runtime"] = { "types" => "./jsx/jsx-runtime.d.ts", "default" => "./jsx/jsx-runtime.js" }

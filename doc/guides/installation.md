@@ -140,6 +140,15 @@ connectLocale(() => request.locale)
 connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))
 ```
 
+A tsf app adds the kit's plugin instead, in `config/app.ts`. It connects the request's locale, path and query, tells `ctx.validating` and `ctx.touchedFields` about live validation, and leaves the kit's `lc-*` controllers out of the check of your views.
+
+```typescript
+// config/app.ts
+import { lostcoordsUi } from "@lostcoords/ui/tsf"
+
+export const application = new App({ routes: router, root: `${import.meta.dir}/..`, plugins: [lostcoordsUi()] })
+```
+
 ## 4. Load the htmx host
 
 The browser entry imports htmx first and the kit's host second. The host starts Stimulus, and loads each controller and behaviour the first time its markup is on the page.
