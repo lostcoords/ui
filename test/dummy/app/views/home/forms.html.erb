@@ -46,6 +46,9 @@
     <% end %>
     <%= render "showcase/source_code", rails: { source: DocsForms::VALIDATE_CONTROLLER, language: :ruby }, typescript: DocsForms::VALIDATE_HANDLER_TS, id: "forms-validate-controller", label: "Validating before saving" %>
     <%= lc_text size: :small, tone: :muted do %>
+      In a tsf app with the kit's plugin (<code>plugins: [lostcoordsUi()]</code> from <code>@lostcoords/ui/tsf</code>), <code>ctx.validating</code> and <code>ctx.touchedFields</code> read these headers.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
       While a request validates, the form shows errors only on the touched fields: the ones the person has changed, and the ones that already showed an error. Every other field stays quiet. On Rails, <code>lc_touched_fields</code> lists them, as the form names them (<code>"project[name]"</code>); on TypeScript they are the names in <code>X-Lc-Validate</code> and <code>X-Lc-Touched</code>, separated by spaces and percent-encoded. The kit morphs only the changed fields from the answer and keeps every value, the focus and the caret. A new error is said once in a polite status region.
     <% end %>
     <%= lc_description_list do |list| %>

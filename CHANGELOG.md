@@ -3,10 +3,11 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
-## Unreleased
+## 0.29.0
 
 ### Upgrade
 
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.29.0 and regenerate the kit's `AGENTS.md` block.
 - Review each `lc_form_with` and `<LcFormWith>` given attributes beside `id`, `class`, `data`, `aria` and `style`: they used to be dropped and now reach the `<form>`, so an `hx-post`, `title` or `target` given there now acts.
 - On a TSX component, find `hx-vals={{ … }}` (or `hx-headers`, `hx-config` given an object) and replace it with `hx-vals={JSON.stringify({ … })}`. An object no longer type-checks; it type-checked before, but rendering one threw.
 - On a TSX component, find a bare `hx-disable` (or `hx-disable={true}`) and replace it with `hx-ignore`, which turns htmx off for the element and its children. `hx-disable` now takes a string only: in htmx 4 it is the selector of the elements to disable during the request (htmx 2's `hx-disabled-elt`).

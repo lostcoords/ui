@@ -51,6 +51,12 @@ module DocsInstallation
     connectLocale(() => request.locale)
     connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))
   TS
+  TS_TSF = <<~TS.strip.freeze
+    // config/app.ts
+    import { lostcoordsUi } from "@lostcoords/ui/tsf"
+
+    export const application = new App({ routes: router, root: `${import.meta.dir}/..`, plugins: [lostcoordsUi()] })
+  TS
   TS_CHECK = "bunx lc-check".freeze
   TS_AGENTS = "bunx lc-check --agents".freeze
   ALLOW_BROWSER = <<~RUBY.strip.freeze
