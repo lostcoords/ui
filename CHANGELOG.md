@@ -7,7 +7,13 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Upgrade
 
+- On a TSX component, find `hx-vals={{ … }}` (or `hx-headers`, `hx-config` given an object) and replace it with `hx-vals={JSON.stringify({ … })}`. The type took an object, but rendering one threw.
+- Find a number given to an `hx-*` attribute and replace it with a string, and `hx-preserve={false}` (or another htmx flag) with no attribute: a flag takes only `true`, since htmx reads it by its presence.
+- Find a props object that holds an `hx-*` name htmx 4 doesn't read, such as an extension's, and merge that name into `HtmxAttributes` (`declare module "@lostcoords/ui/jsx"`). A swap style of an extension goes in `HtmxSwapStyles`.
+
 ### Changes
+
+- The TSX components type htmx 4's attributes themselves: `hx-swap` takes a swap style (`HtmxSwap`), `hx-method` a request method, `hx-boost` and `hx-validate` a boolean, and `hx-on:*`, `hx-status:*`, `hx-live:*` and the `:inherited` and `:append` forms are known. `HtmxAttributes` and `HtmxSwapStyles` stay open for a host or an app to merge into (LCUI-182).
 
 - `lc_form_with` and `<LcFormWith>` put every attribute that is not one of form_with's own options on the `<form>`, such as `hx-post` or `title`. Before, only `class`, `data`, `aria`, `id` and `style` reached it and the rest were dropped, as form_with drops them (LCUI-181).
 

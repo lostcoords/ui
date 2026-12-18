@@ -1,23 +1,151 @@
 // @lostcoords/ui/jsx: the kit's markup in TypeScript, as JSX components named for their Ruby helpers
 // (`lc_button` is `<LcButton>`) that write the same HTML the Ruby helper does (spec/cases holds both to it).
 
-import type { JsonValue } from "./spec.ts"
+/**
+ * htmx 4's swap styles, with the aliases it reads (`before`, `after`, `prepend`, `append`). An extension that
+ * swaps in its own way (`handle_swap`) adds its style here:
+ *
+ *     declare module "@lostcoords/ui/jsx" {
+ *       interface HtmxSwapStyles {
+ *         "slide": true
+ *       }
+ *     }
+ */
+export interface HtmxSwapStyles {
+  innerHTML: true
+  outerHTML: true
+  innerMorph: true
+  outerMorph: true
+  outerSync: true
+  textContent: true
+  beforebegin: true
+  afterbegin: true
+  beforeend: true
+  afterend: true
+  before: true
+  after: true
+  prepend: true
+  append: true
+  delete: true
+  none: true
+}
+
+/** A swap style of htmx 4. */
+export type HtmxSwapStyle = Extract<keyof HtmxSwapStyles, string>
+
+/** A swap style, with or without modifiers, such as `"outerHTML transition:true"`. */
+export type HtmxSwap = HtmxSwapStyle | `${HtmxSwapStyle} ${string}`
+
+type HtmxMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "QUERY"
+
+/** An attribute that htmx reads as the text "true" or "false". */
+type HtmxBoolean = boolean | "true" | "false"
 
 /**
- * The hx-* attributes of the kit's components. Any `hx-` name takes a string, a number, a boolean or a JSON value
- * (`hx-vals`, `hx-headers`) until an app says more: its htmx types are merged in, and a component then checks them.
+ * The hx-* attributes of htmx 4 (4.0.2's list), as a component takes them. A value is checked where htmx reads a
+ * fixed set (`hx-swap`, `hx-method`, `hx-boost`), and a props object refuses a name outside them (TypeScript checks
+ * no hyphenated JSX name a component lacks). A flag such as `hx-preserve` takes `true`: htmx reads it by its
+ * presence, so `false` would still set it.
+ *
+ * An app or a host adds what an extension reads by merging into it:
  *
  *     declare module "@lostcoords/ui/jsx" {
  *       interface HtmxAttributes {
  *         "hx-get"?: Path
- *         "hx-swap"?: "innerHTML" | "outerHTML"
+ *         "hx-ext-thing"?: string
  *       }
  *     }
  *
  * It is declared here, not re-exported, because TypeScript merges only into the module that declares an interface.
  */
 export interface HtmxAttributes {
-  [name: `hx-${string}`]: string | number | boolean | JsonValue | undefined
+  /** Issues a GET request to the URL and swaps the response. */
+  "hx-get"?: string
+  "hx-post"?: string
+  "hx-put"?: string
+  "hx-patch"?: string
+  "hx-delete"?: string
+  "hx-query"?: string
+  /** The URL of a request whose method is `hx-method`. */
+  "hx-action"?: string
+  "hx-method"?: HtmxMethod | Lowercase<HtmxMethod>
+  /** Which events trigger the request, such as `"click once"` or `"keyup changed delay:300ms"`. */
+  "hx-trigger"?: string
+  /** How the response goes into the target. */
+  "hx-swap"?: HtmxSwap
+  /** Where the response goes: a CSS selector, `this`, or `closest …`, `find …`, `next …`, `previous …`. */
+  "hx-target"?: string
+  /** Swaps the same response into each element that the selector matches. */
+  "hx-targets"?: string
+  /** The part of the response to swap. */
+  "hx-select"?: string
+  /** Elements of the response to swap into the page out of band. */
+  "hx-select-oob"?: string
+  /** Swaps this element of a response out of band: `true`, a swap style, or `style:selector`. */
+  "hx-swap-oob"?: true | "true" | HtmxSwap | `${HtmxSwapStyle}:${string}`
+  /** Inline JavaScript on an event: prefer `hx-on:click` and the other `hx-on:` names. */
+  "hx-on"?: string
+  /** Values to add to the request, as HCON or JSON text. */
+  "hx-vals"?: string
+  /** Headers to add to the request, as HCON or JSON text. */
+  "hx-headers"?: string
+  /** Request config, as HCON or JSON text. */
+  "hx-config"?: string
+  /** Other elements whose values go with the request. */
+  "hx-include"?: string
+  /** Pushes a URL into history after the request: `true`, `false`, or a URL. */
+  "hx-push-url"?: HtmxBoolean | string
+  /** Replaces the URL in history after the request: `true`, `false`, or a URL. */
+  "hx-replace-url"?: HtmxBoolean | string
+  "hx-encoding"?: "multipart/form-data" | "application/x-www-form-urlencoded"
+  /** The elements that get the `htmx-request` class during the request. */
+  "hx-indicator"?: string
+  /** Turns links and forms into htmx requests. */
+  "hx-boost"?: HtmxBoolean
+  /** How requests of elements wait for each other: `drop`, `abort`, `replace`, `queue first`, … */
+  "hx-sync"?: string
+  /** A question to confirm before the request. */
+  "hx-confirm"?: string
+  /** A question whose answer goes in the HX-Prompt header. */
+  "hx-prompt"?: string
+  /** Runs HTML constraint validation before the request. */
+  "hx-validate"?: HtmxBoolean
+  /** The elements to disable during the request, as a selector. */
+  "hx-disable"?: string
+  /** No htmx on this element and its children. */
+  "hx-ignore"?: true
+  /** Keeps this element, by its id, across swaps. */
+  "hx-preserve"?: true
+  /** A morph swap leaves this element as it is. */
+  "hx-morph-skip"?: true
+  /** A morph swap changes this element's attributes, not its children. */
+  "hx-morph-skip-children"?: true
+  /** The element that a history restore swaps. */
+  "hx-history-elt"?: true
+  "hx-preload"?: string
+  "hx-pending"?: string
+  /** Swap behaviour for status codes; prefer `hx-status:404` and the other `hx-status:` names. */
+  "hx-status"?: string
+  "hx-sse:connect"?: string
+  "hx-sse:close"?: string
+  "hx-ws:connect"?: string
+  "hx-ws:send"?: true | string
+  "hx-head"?: string
+  "hx-browser-indicator"?: HtmxBoolean
+  "hx-ptag"?: string
+  /** `false` keeps the page out of the history cache. */
+  "hx-history"?: HtmxBoolean
+  "hx-nonce"?: string
+  /** A reactive expression of the hx-live extension. */
+  "hx-live"?: string
+  /** JavaScript to run on an event, as `hx-on:click` or `hx-on::after-request`. */
+  [name: `hx-on:${string}`]: string | undefined
+  /** A binding of the hx-live extension, such as `hx-live:text`. */
+  [name: `hx-live:${string}`]: string | undefined
+  /** The swap of a status code, such as `hx-status:404`. */
+  [name: `hx-status:${string}`]: string | undefined
+  /** An attribute that children inherit (`hx-target:inherited`), or that adds to an inherited one (`hx-vals:append`). */
+  [name: `hx-${string}:inherited` | `hx-${string}:append`]: string | boolean | undefined
 }
 
 /**

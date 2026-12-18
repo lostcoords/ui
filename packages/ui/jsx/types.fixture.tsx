@@ -68,20 +68,46 @@ export const href = <LcButton href="/search">Use</LcButton>
 // @ts-expect-error hx- attributes are written as in HTML: hx-post, not hxPost
 export const hx = <LcButton hxPost="/x">Use</LcButton>
 export const hxValues = (
-  <LcButton hx-post="/x" hx-vals={{ id: 3, tags: ["a"] }} hx-disable hx-push-url={true}>
+  <LcButton
+    hx-post="/x"
+    hx-vals='{"id": 3}'
+    hx-swap="outerHTML transition:true"
+    hx-method="patch"
+    hx-boost={false}
+    hx-preserve
+    hx-push-url={true}
+    hx-on:click="go()"
+    hx-target:inherited="#main"
+    {...{ "hx-on::after-request": "done()", "hx-status:404": "none" }}
+  >
     Use
   </LcButton>
 )
+// @ts-expect-error hx-vals is text: a component writes no JSON for it
+export const hxHash = <LcButton hx-vals={{ id: 3 }}>Use</LcButton>
+// @ts-expect-error hx-swap takes a swap style
+export const hxSwap = <LcButton hx-swap="inner">Use</LcButton>
+// @ts-expect-error hx-method takes a request method
+export const hxMethod = <LcButton hx-method="fetch">Use</LcButton>
+// @ts-expect-error a flag that htmx reads by its presence takes only true
+export const hxFlag = <LcButton hx-preserve={false}>Use</LcButton>
+// TypeScript checks no hyphenated JSX name a component lacks, but a props object holds to the names htmx 4 reads.
+// @ts-expect-error htmx 4 reads no hx-tagret
+export const hxTypo: Parameters<typeof LcButton>[0] = { "hx-tagret": "#main" }
 // An app types its htmx attributes by merging into HtmxAttributes (from "@lostcoords/ui/jsx" in an app).
 declare module "./index.ts" {
   interface HtmxAttributes {
     "hx-fixture-route"?: "/members" | "/projects"
+  }
+  interface HtmxSwapStyles {
+    "fixture-slide": true
   }
   interface ImageSources {
     "logo.svg": true
   }
 }
 export const hxRoute = <LcButton hx-fixture-route="/members">Use</LcButton>
+export const hxOwnSwap = <LcButton hx-swap="fixture-slide swap:100ms">Use</LcButton>
 // @ts-expect-error the merged type refuses a route that is not listed
 export const hxOtherRoute = <LcButton hx-fixture-route="/nowhere">Use</LcButton>
 // @ts-expect-error an option of another component
