@@ -2,13 +2,15 @@
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
 import { type Attrs, lcClass, merge, normalizeAttributes } from "../attributes.ts"
+import { viaOptions } from "../generated/html.ts"
 import type { LcFormWithProps } from "../generated/types.ts"
 import type { Html } from "../jsx.ts"
 import { parse } from "../spec.ts"
 import { formWith, toJson } from "../support.tsx"
 import { t } from "../translate.ts"
 
-const FORM_ATTRIBUTES = ["class", "data", "aria", "id", "style"]
+/** form_with's own options: the rest of the props are the form's attributes. */
+const FORM_WITH_OPTIONS: readonly string[] = [...viaOptions.form_with, "method", "modelErrors"]
 
 /** The data attributes the kit's scripts act on. */
 function behaviour(validate: unknown, warnUnsaved: unknown, draft: unknown, dirty: boolean): Attrs {
@@ -75,10 +77,10 @@ export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
     lc_optimistic: optimistic == null ? null : toJson(optimistic),
     ...behaviour(validate, warnUnsaved, draft, Boolean(dirty)),
   }
-  const own = Object.fromEntries(
-    Object.entries(normalizeAttributes(options as Attrs)).filter(([key]) =>
-      FORM_ATTRIBUTES.includes(key),
-    ),
+  const own = normalizeAttributes(
+    Object.fromEntries(
+      Object.entries(options).filter(([key]) => !FORM_WITH_OPTIONS.includes(key)),
+    ) as Attrs,
   )
   const attributes = merge(merge({ class: classes.filter(Boolean).join(" "), data }, html), own)
   return formWith(

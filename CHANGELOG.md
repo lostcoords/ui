@@ -3,6 +3,14 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## Unreleased
+
+### Upgrade
+
+### Changes
+
+- `lc_form_with` and `<LcFormWith>` put every attribute that is not one of form_with's own options on the `<form>`, such as `hx-post` or `title`. Before, only `class`, `data`, `aria`, `id` and `style` reached it and the rest were dropped, as form_with drops them (LCUI-181).
+
 ## 0.28.2
 
 ### Upgrade

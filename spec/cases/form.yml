@@ -9,6 +9,9 @@ cases:
 - name: method-and-attributes
   props: { url: /signups/1, method: patch, class: wide, data: { probe: "1" }, html: { id: signup } }
   content: Fields
+- name: top-level-attributes
+  props: { url: /signups, hx-post: /signups, hx-confirm: Sign up?, title: Sign up, data-probe: "1" }
+  content: Fields
 - name: card
   props: { url: /signups, variant: card, padding: sm }
   content: Fields

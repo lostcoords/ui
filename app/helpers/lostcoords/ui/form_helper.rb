@@ -10,7 +10,9 @@ module Lostcoords::Ui
     # form_with with Lostcoords::Ui::FormBuilder, so form.text_field, form.field and form.submit
     # render the kit's controls. Everything else is form_with's. auto_submit: and optimistic: mark
     # it for `import "lostcoords/ui"` (data-lc-autosubmit, data-lc-optimistic).
-    FORM_ATTRIBUTES = %i[class data aria id style].freeze
+    # form_with's own options. The rest are the form's attributes: form_with itself keeps only id:, class: and data:
+    # of them, and drops the others, such as an hx-post: or a title:.
+    FORM_WITH_OPTIONS = [ *Component::Html::VIA.fetch("form_with").map(&:to_sym), :method ].freeze
 
     def lc_form_with(**options, &block)
       Form.parse(options) => [ { variant:, padding:, gap:, html:, validate:, warn_unsaved:, draft:, auto_submit:, optimistic: }, options ]
@@ -24,13 +26,13 @@ module Lostcoords::Ui
         (lc_class("lc-stack", (gap unless gap == :content)) if gap)
       ]
       # form_with's own options (model:, url:, scope:) pass through; the form's attributes, given
-      # as html: or at the top level as form_with takes them, add to the kit's.
+      # as html: or at the top level, add to the kit's.
       data = {
         slot: ("card" if card), lc_autosubmit: ((auto_submit.is_a?(Symbol) ? auto_submit.to_s : "") if auto_submit), lc_autosubmit_delay: (auto_submit if auto_submit.is_a?(Integer)),
         lc_optimistic: optimistic&.to_json, **lc_form_behaviour(validate, warn_unsaved, draft, options[:model])
       }
-      attributes = lc_attributes(lc_attributes({ class: classes, data: data }, html), options.slice(*FORM_ATTRIBUTES))
-      form_with(**options.except(*FORM_ATTRIBUTES), html: attributes, builder: Lostcoords::Ui::FormBuilder, &block)
+      attributes = lc_attributes(lc_attributes({ class: classes, data: data }, html), options.except(*FORM_WITH_OPTIONS))
+      form_with(**options.slice(*FORM_WITH_OPTIONS), html: attributes, builder: Lostcoords::Ui::FormBuilder, &block)
     end
 
     private
