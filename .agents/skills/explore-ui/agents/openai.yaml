@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explore UI"
+  short_description: "Compare interactive designs across screens and states"
+  default_prompt: "Use $explore-ui to try different styles for these screens and make the main interaction playable before we pick a direction."
