@@ -21,6 +21,7 @@ For a kit app, read the installed version's design guide and relevant component 
 - Use the same plausible fictional records, dates, language, progress and permissions in each direction. Include enough content to pressure the layout. Seed just before the most revealing interaction. Provide an empty or reset state. Keep real user data, writes and external side effects out of the demo.
 - Prefer one working prototype with a small review switch outside the product navigation. Preserve screen, records and edits on switch. Support direct entry to a particular comparison. Walk the requested pages as a connected journey. Give secondary screens the same typography, imagery and interaction logic. Identify simulated boundaries.
 - Use rendered text, real controls and responsive layout. Still mockups can choose a mood. Give uncertain gestures, transitions and navigation a playable test.
+- Try each screen without its eyebrow or repeated page title. Skip decorative labels, translations that echo the heading and titles the app header already shows. Open the page directly on a phone. Keep the heading people need to tell where they are and preserve the semantic heading hierarchy.
 
 ## Art-direct the part that belongs to the product
 
