@@ -7,6 +7,8 @@ description: Explore alternative visual styles and flows for one or more product
 
 Help the user make a design decision by letting them try the product. Match the scope they asked for. If they want to choose the vision first, keep the work in a separate local prototype and leave production files alone. Retain the previous round so they can compare.
 
+For a reusable brief, the [prompt library](references/prompts.md) covers a full exploration, a Shirabe walkthrough, original art, iteration and implementation. Read only the relevant section.
+
 ## Find what has to stay true
 
 Read the host project's working agreement, adjacent screens, assets and the code that owns the behavior. Walk the existing UI when available. Trace entry, action, result, repeat and reversal. Identify the rules the artwork could accidentally break, such as private dates on a shared image or a second reward for a retry.
@@ -22,6 +24,12 @@ For a kit app, read the installed version's design guide and relevant component 
 - Prefer one working prototype with a small review switch outside the product navigation. Preserve screen, records and edits on switch. Support direct entry to a particular comparison. Walk the requested pages as a connected journey. Give secondary screens the same typography, imagery and interaction logic. Identify simulated boundaries.
 - Use rendered text, real controls and responsive layout. Still mockups can choose a mood. Give uncertain gestures, transitions and navigation a playable test.
 - Try each screen without its eyebrow or repeated page title. Skip decorative labels, translations that echo the heading and titles the app header already shows. Open the page directly on a phone. Keep the heading people need to tell where they are and preserve the semantic heading hierarchy.
+
+## Give each screen a reason to exist
+
+Compare neighboring views with the same records and with photos removed. If two views repeat the same items and action, test one destination with complementary ways to read it. A collection can show each place once while its journal keeps every date. Let one action update both. Check how the same item appears in someone else's shared collection.
+
+Open the secondary surfaces at the same fidelity as the main screen. A calendar timeline can explain repeat visits. A chapter of related stickers can show the next goal. A uniform stack of gray rows can hide both relationships. Choose a structure that makes the difference visible at a glance, including when the record has no illustration.
 
 ## Art-direct the part that belongs to the product
 
