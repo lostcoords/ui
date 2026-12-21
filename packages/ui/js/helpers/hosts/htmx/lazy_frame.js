@@ -49,7 +49,12 @@ on("htmx:response:error", ({ detail: { ctx } }) => {
   if (!tracked(element)) return
   ctx.hx ??= {}
   ctx.hx.reswap = "none"
-  failed(element, element.matches(LAZY) ? fail : failNextOf, ctx.response.status >= 500)
+  failed(
+    element,
+    element.matches(LAZY) ? fail : failNextOf,
+    ctx.response.status >= 500,
+    ctx.response.headers,
+  )
 })
 on("htmx:after:request", ({ detail: { ctx } }) => {
   const loader = ctx.sourceElement

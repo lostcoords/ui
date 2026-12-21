@@ -19,8 +19,8 @@
 // - A list rendered with start: :manual has its first link's frame disabled: it loads when pressed,
 //   and every page after it loads as it comes into view.
 // - A load that failed with no answer, a 5xx or a timeout tries twice more by itself before it shows
-//   its message, after a wait drawn at random up to 1 s and then up to 2 s (full jitter, so frames
-//   that failed together don't come back together). A 4xx doesn't retry. A frame or page that
+//   its message. After any Retry-After, wait a random delay up to 1 s and then up to 2 s, so frames
+//   that failed together don't come back together. A 4xx doesn't retry. A frame or page that
 //   failed loads again by itself when the browser comes back online.
 // - Both show their own failure, so they keep the request-failure toast away (lc-request:failed),
 //   and the rejection Turbo leaves unhandled for a request that never got an answer.
@@ -31,6 +31,7 @@
 // the page (helpers/features); calling it again does nothing.
 
 import { host } from "lostcoords/ui/helpers/host"
+import { retryAfterOf } from "lostcoords/ui/helpers/requests"
 
 export const LAZY = ".lc-lazy-frame"
 export const ROOT = '[data-slot="infinite-scroll"]'
@@ -256,19 +257,17 @@ function keepPages(root, incoming) {
   )
 }
 
-// A load that failed. One that may work another time (no answer, a 5xx, a timeout) is tried again
-// up to twice, after a wait drawn between nothing and 1 s, then 2 s; any other, and the third
-// failure, shows its message.
-export function failed(frame, show, retriable) {
+export function failed(frame, show, retriable, headers) {
   const tried = attempts.get(frame) ?? 0
   // A polled frame has its own backoff (helpers/poll).
   if (!retriable || polled(frame) || tried >= RETRIES || !frame.isConnected) return show(frame)
   attempts.set(frame, tried + 1)
   clearTimeout(timers.get(frame))
-  const wait = Math.random() * Math.min(LONGEST_WAIT, 1000 * 2 ** tried)
+  const wait = (retryAfterOf(headers) ?? 0) * 1000
+  const jitter = Math.random() * Math.min(LONGEST_WAIT, 1000 * 2 ** tried)
   timers.set(
     frame,
-    setTimeout(() => again(frame), wait),
+    setTimeout(() => again(frame), wait + jitter),
   )
 }
 

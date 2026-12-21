@@ -55,6 +55,30 @@ test.describe("a lazy frame", () => {
     expect((await seen(request))["/fx/frame/missing"]).toBe(1)
   })
 
+  test("a frame removed during Retry-After never sends the scheduled retry", async ({ page }) => {
+    await page.clock.install()
+    const release = Promise.withResolvers()
+    let requests = 0
+    await page.route("**/fx/frame/activity", async (route) => {
+      await release.promise
+      requests++
+      await route.fulfill({ status: 503, headers: { "Retry-After": "1" }, body: "Busy" })
+    })
+    await reveal(page, "#activity")
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+    await page.evaluate(() => {
+      Math.random = () => 0
+    })
+    release.resolve()
+    const frame = page.locator("#activity")
+    await expect(frame).not.toHaveAttribute("aria-busy")
+    await page.clock.runFor(999)
+    expect(requests).toBe(1)
+    await frame.evaluate((element) => element.remove())
+    await page.clock.runFor(5000)
+    expect(requests).toBe(1)
+  })
+
   test("data-lc-poll reloads it, and the answer replaces the last", async ({ page }) => {
     await reveal(page, "#status")
     await expect(page.locator("#status")).toContainText("Poll 1")

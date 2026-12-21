@@ -184,6 +184,41 @@ test.describe("lazy frame", () => {
     await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
   })
 
+  test("A lazy frame waits for Retry-After on both retries, then offers a manual retry", async ({
+    page,
+  }) => {
+    await page.clock.install()
+    const release = Promise.withResolvers()
+    let requests = 0
+    await page.route("**/examples/lazy-frame", async (route) => {
+      await release.promise
+      if (++requests > 3) return route.continue()
+      await route.fulfill({ status: 503, headers: { "Retry-After": "1" }, body: "Busy" })
+    })
+    await visit(page, "components/lazy_frame")
+    await frame(page).scrollIntoViewIfNeeded()
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+    await page.evaluate(() => {
+      Math.random = () => 0
+    })
+    release.resolve()
+
+    for (const count of [1, 2]) {
+      await expect.poll(() => requests).toBe(count)
+      await expect(frame(page)).not.toHaveAttribute("aria-busy")
+      await page.clock.runFor(999)
+      expect(requests).toBe(count)
+      await page.clock.runFor(1)
+    }
+    await expect(frame(page)).toHaveAttribute("data-state", "error")
+    await page.clock.runFor(5000)
+    expect(requests).toBe(3)
+    await page.clock.resume()
+    await frame(page).getByRole("button", { name: "Try again" }).click()
+    await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
+    await expect(frame(page)).toBeFocused()
+  })
+
   test("A frame that keeps failing with a 503 asks three times, once for each attempt", async ({
     page,
   }) => {

@@ -44,7 +44,7 @@ on("turbo:before-fetch-response", (event) => {
   const { fetchResponse } = event.detail
   // Turbo renders nothing for a failed answer that isn't a page with the frame.
   if (target.matches?.(LAZY) && !fetchResponse.succeeded)
-    failed(target, fail, fetchResponse.statusCode >= 500)
+    failed(target, fail, fetchResponse.statusCode >= 500, fetchResponse.response.headers)
   const root = target.matches?.(NEXT) && target.closest(ROOT)
   if (!root) return
   event.preventDefault()
@@ -84,7 +84,13 @@ async function append(root, loader, fetchResponse) {
   const items = root.querySelector(`:scope > ${ITEMS}`)
   if (!loader.isConnected) return
   if (fetchResponse.succeeded && !answer) return end(root, loader)
-  if (!incoming || !items) return failed(loader, failNextOf, fetchResponse.statusCode >= 500)
+  if (!incoming || !items)
+    return failed(
+      loader,
+      failNextOf,
+      fetchResponse.statusCode >= 500,
+      fetchResponse.response.headers,
+    )
   const streams = [...answer.querySelectorAll("turbo-stream")].filter(
     (stream) => !incoming.contains(stream),
   )
