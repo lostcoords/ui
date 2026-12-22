@@ -300,9 +300,20 @@ function retryFor({ kind, target, visit }) {
             restorers.delete(target)
             restore()
           }
-          target.requestSubmit(
-            submitter?.isConnected && submitter.form === target ? submitter : null,
-          )
+          // Native validation can stop a retry before Turbo sees a submit event.
+          let submitted = false
+          const mark = () => {
+            submitted = true
+          }
+          target.addEventListener("submit", mark, true)
+          try {
+            target.requestSubmit(
+              submitter?.isConnected && submitter.form === target ? submitter : null,
+            )
+            return submitted
+          } finally {
+            target.removeEventListener("submit", mark, true)
+          }
         }
   retryTargets.set(retry, target)
   return retry

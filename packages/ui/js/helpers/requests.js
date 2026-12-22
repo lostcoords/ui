@@ -286,7 +286,7 @@ function retryFromToast(event) {
   retrying.set(target, toast)
   button.setAttribute("aria-disabled", "true")
   button.setAttribute("aria-busy", "true")
-  retry()
+  if (retry() === false) finishRetry(target, toast.dataset.lcRequestToast)
 }
 
 function wentOffline() {

@@ -451,6 +451,29 @@ test.describe("Pending", () => {
 })
 
 test.describe("Failed requests", () => {
+  test("Retry stays available when a newly invalid field stops submission", async ({ page }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      route.fulfill(n === 0 ? failure() : stream()),
+    )
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const retry = requestToasts(page, "server").getByRole("button", { name: "Retry" })
+    const note = page.locator("#fixture-form input")
+    await note.evaluate((input) => {
+      input.required = true
+    })
+    await retry.click()
+    await expect(note).toBeFocused()
+    await expect(retry).toBeEnabled()
+    expect(save.count()).toBe(1)
+    await note.fill("Ready")
+    await retry.click()
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    await expect(retry).toHaveCount(0)
+  })
+
   test("Retry holds one button in place through repeated failures and closes on success", async ({
     page,
   }) => {
