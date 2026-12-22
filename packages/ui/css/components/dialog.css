@@ -257,10 +257,9 @@
   /* A fitted frame shares the surrounding scrollport. Only a reserved body needs its own. */
   [data-lc-remote-dialog-body=""] {
     /* This second scrollport can clip all four sides. Keep the original content box. */
-    block-size: calc(min(var(--lc-remote-dialog-body-size, 24rem), 55dvh) + 2 * var(--lc-focus-clearance));
-    margin: calc(-1 * var(--lc-focus-clearance));
-    padding: var(--lc-focus-clearance);
-    overflow-y: auto;
+    @apply lc-scroll-y;
+
+    block-size: calc(min(var(--lc-remote-dialog-body-size, 24rem), 55dvh) + 2 * var(--_lc-scroll-room));
     overscroll-behavior: contain;
   }
 

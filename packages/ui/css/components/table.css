@@ -6,6 +6,8 @@
   /* The table scrolls inside its own region, never the page. */
   .lc-table-scroll {
     max-inline-size: 100%;
+
+    /* exception: cells have padding or draw their focus ring inside the flush edge. */
     overflow-x: auto;
     overscroll-behavior-x: contain;
 
@@ -27,6 +29,11 @@
     & th:first-child, & td:first-child { padding-inline-start: 0; }
     & th:last-child, & td:last-child { padding-inline-end: 0; }
     & caption { padding-inline: 0; }
+
+    & :is(th, td):is(:first-child, :last-child), & caption {
+      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+      --_lc-focus-ink: currentcolor;
+    }
   }
 
   .lc-table {

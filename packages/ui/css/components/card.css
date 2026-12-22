@@ -93,6 +93,9 @@
   .lc-card--padding-lg { --spacing-inset: calc(var(--spacing) * 6); }
 
   .lc-card--padding-none {
+    --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+    --_lc-focus-ink: currentcolor;
+
     gap: 0;
     padding: 0;
     overflow: clip;
