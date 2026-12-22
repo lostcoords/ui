@@ -409,6 +409,14 @@ end
 
 `traceWork(page, action)` (`lc_trace_work { … }` in Rails) returns the restyles and layouts an action caused, for checks of your own.
 
+## Focus rings
+
+After a Tab or arrow key and any opening animation, call `await assertFocusRing(page)` from `@lostcoords/ui/testing` or `assert_lc_focus_ring` from Rails’ `Lostcoords::Ui::Test::LayoutAssertions`. The check leaves focus in place. It needs a rendered outline on the control, an ancestor or a label. Pass `target` with a CSS selector for a separate ring owner.
+
+To scan a form, open it in a fresh test, press Tab, then call `await assertFocusRing(page, { scope: "#editor" })` or `assert_lc_focus_ring(scope: "#editor")`. This moves focus and scrolls through descendants, checking the outlines they draw. It fails if none are found. Exercise menus, dialogs and content loaded later in their open states.
+
+A failure names the clipping ancestor, edge and missing pixels. Leave `var(--lc-focus-clearance)` inside a scrollport for the default ring. Check flush rows with `lc-focus-ring-inset`. The check compares rectangles. Inspect rounded corners, fades, overlapping siblings and custom shadows visually.
+
 ## Interaction layout
 
 `assertStableLayout(page, action, options)` checks that selected elements stay in place across an update in the same document. It samples their top-left viewport positions and the page's scroll offset before, during and after the action, including shifts right after a click that page-load CLS omits. A failure names each anchor and its greatest movement on each axis.

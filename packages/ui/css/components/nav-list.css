@@ -254,6 +254,8 @@
       mask-image: linear-gradient(to left, transparent, black var(--_lc-nav-fade-start), black calc(100% - var(--_lc-nav-fade-end)), transparent);
     }
 
+    &:has(:focus-visible) { mask-image: none; }
+
     & > ul {
       flex-direction: row;
       align-items: center;

@@ -102,6 +102,8 @@
   .lc-code-block [data-slot="code-block-copy"] { display: inline-flex; border-radius: --theme(--radius-pill inline); background: var(--color-tile); }
   .lc-code-block [data-slot="code-block-title"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  .lc-code-block pre:focus-visible { @apply lc-focus-ring-inset; }
+
   .lc-code-block pre {
     margin: 0;
     padding: var(--spacing-inset);

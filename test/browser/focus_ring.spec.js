@@ -1,0 +1,65 @@
+import { focusRingProblems } from "../../lib/lostcoords/ui/test/focus_ring.mjs"
+import { assertFocusRing } from "../../lib/lostcoords/ui/test/testing.mjs"
+import { COMPONENT_PAGES, expect, settled, test, visit } from "./support.js"
+
+test("a late form keeps the first outline inside the dialog @LCUI-189-dialog", async ({ page }) => {
+  await visit(page, "components/dialog")
+  await page.getByRole("button", { name: "Open compact dialog" }).click()
+  const body = page.locator('dialog[open] [data-slot="dialog-body"]')
+  await settled(page, "dialog[open]")
+  for (const remote of [false, true]) {
+    await body.evaluate((node, remote) => {
+      node.innerHTML = `<div ${remote ? "data-lc-remote-dialog-body" : ""}><form><textarea class="lc-textarea" aria-label="Message"></textarea></form></div>`
+    }, remote)
+    const field = body.locator("textarea")
+    await field.focus()
+    await expect(field).toBeFocused()
+    await assertFocusRing(page)
+  }
+})
+
+test("an open collapsible releases its content clip for keyboard focus", async ({ page }) => {
+  await visit(page, "components/collapsible")
+  const summary = page.locator("summary").filter({ hasText: "Invite people" })
+  await summary.focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Tab")
+  const panel = summary.locator("..")
+  await expect(panel.locator("input")).toBeFocused()
+  await settled(page, "details[open]:has(input:focus)")
+  await assertFocusRing(page)
+  expect(
+    await panel.evaluate((node) => getComputedStyle(node, "::details-content").overflowY),
+  ).not.toBe("clip")
+})
+
+test("the check identifies the clipping ancestor and edge of a delegated ring", async ({
+  page,
+}) => {
+  await page.setContent(`<style>
+    #clip {overflow:hidden;padding:0 8px 8px}
+    label {display:block}
+    label:focus-within {outline:2px solid blue;outline-offset:2px}
+    input {outline:none}
+  </style><div id="clip"><form><label><input id="query"></label></form></div>`)
+  await page.keyboard.press("Tab")
+  await expect(assertFocusRing(page)).rejects.toThrow(/#query.*label.*#clip at top by 4.0px/)
+  await page.locator("#clip").evaluate((node) => {
+    node.style.paddingTop = "4px"
+  })
+  await assertFocusRing(page)
+})
+
+for (const path of COMPONENT_PAGES) {
+  test(`focus outlines in ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+      await visit(page, path)
+      await page.keyboard.press("Tab")
+      const scope = "main [data-example-preview]"
+      const problems = await page.evaluate(focusRingProblems, { scope, allowEmpty: true })
+      expect.soft(problems, String(width)).toEqual([])
+    }
+  })
+}

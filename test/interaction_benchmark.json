@@ -1,5 +1,6 @@
 {
   "kit": [
+    "@LCUI-189-dialog",
     "@LCUI-107-Android-B3",
     "@LCUI-107-ime",
     "@LCUI-156",

@@ -3,6 +3,18 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.28.3
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.28.3 and regenerate the kit's `AGENTS.md` block. No markup changes are required.
+
+### Changes
+
+- Dialogs, remote forms and docs columns reserve room for the keyboard outline without moving their content. Open collapsibles let focused controls paint beyond the panel (LCUI-189).
+- Code blocks and linked rows draw their ring inside the edge. Choice tiles and chips leave the ring to the label. Scrolling pickers and navigation stop fading focused items (LCUI-189).
+- Playwright’s `assertFocusRing` and Rails’ `assert_lc_focus_ring` check a focused outline or scan a region for clipping. Component previews run the check at phone and desktop widths (LCUI-189).
+
 ## 0.28.2
 
 ### Upgrade

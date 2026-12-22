@@ -47,7 +47,7 @@ Pick the path for your host. Each uses the same stylesheet and writes the same H
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.28.2"
+gem "lostcoords-ui", "~> 0.28.3"
 ```
 
 ```css
@@ -307,6 +307,10 @@ end
   same answer on any machine: `assert_lc_page_work`, `assert_lc_work` and `lc_trace_work` in Ruby
   (`lostcoords/ui/test/work_assertions`), and `assertPageWork`, `assertWork` and `traceWork` in
   `lib/lostcoords/ui/test/work_budget.mjs` for Playwright.
+- `assertFocusRing(page)` from `@lostcoords/ui/testing` and `assert_lc_focus_ring` from
+  `lostcoords/ui/test/layout_assertions` check the focused outline against clipping ancestors.
+  After keyboard input, pass `{ scope: "#editor" }` or `scope: "#editor"` to focus and scroll
+  through rendered controls. See [Focus rings](doc/guides/testing.md#focus-rings).
 - `assertStableLayout` (`@lostcoords/ui/testing` or the gem's `lib/lostcoords/ui/test/testing.mjs`)
   and `assert_lc_stable_layout` (`lostcoords/ui/test/layout_assertions`) check that chosen elements
   stay in place across an interaction. They sample the elements and scroll offsets through the update.

@@ -84,6 +84,8 @@
       overscroll-behavior: contain;
       mask-image: linear-gradient(to bottom, transparent, black --spacing(2), black calc(100% - --spacing(5)), transparent);
 
+      &:has(:focus-visible) { mask-image: none; }
+
       @variant motion-safe { scroll-behavior: smooth; }
     }
 

@@ -246,8 +246,8 @@
    color and owns its contrast. lc-focus-ring-inset draws it 2px inside instead, for a row that
    touches its neighbours or a control inside a scroller that would clip it. */
 @utility lc-focus-ring {
-  outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
-  outline-offset: calc(var(--spacing) * 0.5);
+  outline: calc(var(--lc-focus-clearance) * 0.5) solid var(--ring, var(--primary));
+  outline-offset: calc(var(--lc-focus-clearance) * 0.5);
 }
 @utility lc-focus-ring-inset {
   outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
@@ -351,6 +351,8 @@
     mask-image: linear-gradient(to right, transparent, black var(--_lc-scroll-fade-start), black calc(100% - var(--_lc-scroll-fade-end)), transparent);
     animation: lc-scroll-fade-x linear both;
     animation-timeline: scroll(self inline);
+
+    &:has(:focus-visible) { mask-image: none; }
   }
   /* stylelint-enable no-invalid-position-declaration */
 }

@@ -25,6 +25,12 @@ class LayoutAssertionsTest < Minitest::Test
         end
         assert_includes failure.message, "#heading moved up to 24px vertically"
         assert_lc_stable_layout(elements: [ "#heading" ], playwright: page) { page.locator("#heading").text_content }
+        page.set_content('<div id="panel" style="overflow:hidden"><input style="outline:2px solid blue"></div>')
+        page.keyboard.press("Tab")
+        error = assert_raises(Minitest::Assertion) { assert_lc_focus_ring(playwright: page) }
+        assert_includes error.message, "#panel at top"
+        page.evaluate("() => document.querySelector('#panel').style.padding = '4px'")
+        assert_lc_focus_ring(scope: "#panel", playwright: page)
       end
     end
   end

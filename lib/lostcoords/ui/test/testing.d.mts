@@ -101,3 +101,6 @@ export function waitForFrames(page: Page, count: number): Promise<void>
 export function started(page: Page, options?: { entry?: string }): Promise<void>
 /** Waits until every animation and transition inside `selector` (the page) has finished. */
 export function settled(page: Page, selector?: string): Promise<void>
+
+/** Check the current keyboard outline. Use target for a separate ring owner. */
+export function assertFocusRing(page: Page, options?: { target?: string } | { scope: string }): Promise<void>
