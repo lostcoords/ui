@@ -18,6 +18,11 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Selective CSS builds now include the dock positioning and safe-area rules needed by a mobile navigation list. The last control can scroll clear of the dock (LCUI-188).
+- Turbo keeps a cached preview from flashing as it hands off to the fresh response (LCUI-191).
+- Lazy frames respect the server’s Retry-After delay before automatic retries on Turbo and htmx.
+- Retry keeps its place while a request runs, blocks duplicate presses and becomes available again after a failed request or blocked form submission.
+- Tooltips use popover colors and appear immediately on keyboard focus, with a 600 ms delay on hover.
 - `<LcFormWith modelErrors>` now marks a tracked form dirty after a failed save, as documented. The flag stays off the HTML element.
 - The TSX components type htmx 4's attributes themselves: `hx-swap` takes a swap style (`HtmxSwap`), `hx-method` a request method, `hx-boost` and `hx-validate` a boolean, and `hx-on:*`, `hx-status:*`, `hx-live:*` and the `:inherited` and `:append` forms are known. `HtmxAttributes` and `HtmxSwapStyles` stay open for a host or an app to merge into (LCUI-182).
 - `@lostcoords/ui/tsf` exports `lostcoordsUi()`, the kit as a tsf plugin: it connects the request's locale, path and query, reads `X-Lc-Validate` and `X-Lc-Touched` for `ctx.validating` and `ctx.touchedFields` as `lc_touched_fields` does, and leaves the `lc-*` controllers out of the check of the app's views. It declares tsf's plugin types itself, so the package depends on no tsf (LCUI-182).

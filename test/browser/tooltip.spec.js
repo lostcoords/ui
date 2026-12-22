@@ -32,7 +32,9 @@ test.describe("tooltip layer", () => {
     await visit(page, "components/tooltip")
   })
 
-  test("hover waits for the pointer to settle and keyboard focus skips the wait", async ({ page }) => {
+  test("hover waits for the pointer to settle and keyboard focus skips the wait", async ({
+    page,
+  }) => {
     await hoverOpen(page)
     await expect(tip(page)).toHaveCSS("transition-delay", "0.6s")
     await trigger(page).focus()
