@@ -1,5 +1,7 @@
 {
   "kit": [
+    "@LCUI-190-picker",
+    "@LCUI-190-popover",
     "@LCUI-189-dialog",
     "@LCUI-107-Android-B3",
     "@LCUI-107-ime",
@@ -96,6 +98,7 @@
     "@LCUI-155-arrows",
     "@LCUI-155-hotkey",
     "@LCUI-160-travel",
+    "@LCUI-190-fit",
     "@LCUI-161-shell",
     "@LCUI-161-sheet",
     "@LCUI-161-stale-response",
@@ -129,6 +132,7 @@
   "htmx": [
     "@LCUI-138-save",
     "@LCUI-155-autosave",
+    "@LCUI-190-fit",
     "@LCUI-161-shell",
     "@LCUI-161-sheet",
     "@LCUI-161-stale-response",

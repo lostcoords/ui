@@ -1,5 +1,7 @@
 # modal_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: modal_frame
+slots:
+- remote-dialog-error
 variables:
 - "--lc-remote-dialog-body-size"
 attributes:
@@ -28,9 +30,14 @@ options:
   default:
     string: modal
 - name: remote_dialog
-  doc: Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog
-    naming that dialog opens it and loads this body's content.
-  flag: true
+  doc: A link with data-lc-remote-dialog naming the dialog opens it and loads this
+    body. Use true to reserve a scrolling body or fit to let the content set its height
+    and the surrounding dialog scroll. A skeleton keeps the loading announcement for
+    screen readers only.
+  values:
+  - false
+  - true
+  - fit
 aria:
 - name: role=dialog
   doc: 'What it holds: an lc_dialog with open:, named by its title. The frame adds

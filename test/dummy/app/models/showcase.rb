@@ -56,7 +56,7 @@ module Showcase
       when :form_validate
         "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
       when :dialog_remote
-        "The link opens the shell immediately and fetches the body from its href. Return a frame with the same body id in the response, using lc_modal_frame or LcModalFrame. A direct visit can still show the full page. Set --lc-remote-dialog-body-size to reserve your intended body height, and keep the title and Close control in the shell."
+        "The link opens the shell immediately and fetches the body from its href. Return a frame with the same body id in the response, using lc_modal_frame or LcModalFrame. A direct visit can still show the full page. Keep the title and Close control in the shell. Reserve a height with --lc-remote-dialog-body-size or use remote_dialog: :fit (remoteDialog=\"fit\") to scroll with the surrounding dialog. With a skeleton, only screen readers hear the loading message."
       end
     end
 

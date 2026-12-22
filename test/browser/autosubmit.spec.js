@@ -108,6 +108,37 @@ test.describe("auto_submit: :change", () => {
 })
 
 test.describe("A custom control", () => {
+  test("leaving a picker search saves only the selected value @LCUI-190-picker", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save")
+    await withFixture(
+      page,
+      `<form id="fixture-form" action="/lc-test/save" method="post" data-lc-autosubmit="change">
+        <input type="search" aria-label="Currency">
+        <input type="hidden" name="currency" value="JPY">
+        <button type="button" id="result">EUR</button>
+      </form>`,
+    )
+    const search = form(page).getByRole("searchbox")
+    const result = form(page).getByRole("button")
+    await result.evaluate((button) => {
+      button.addEventListener("click", () => {
+        const field = button.form.elements.currency
+        field.value = button.textContent
+        field.dispatchEvent(new Event("change", { bubbles: true }))
+      })
+    })
+    await search.fill("EU")
+    await search.press("Enter")
+    await result.focus()
+    await expect(result).toBeFocused()
+    await result.press("Enter")
+    await expect.poll(() => save.body(0)).toBe("currency=EUR")
+    await expect(form(page)).not.toHaveAttribute("aria-busy")
+    expect(save.count()).toBe(1)
+  })
+
   test("Its change event from the hidden field it writes sends the form", async ({ page }) => {
     const save = await server(page, "/lc-test/save")
     await withFixture(

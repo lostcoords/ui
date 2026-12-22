@@ -323,6 +323,38 @@ test.describe("a snap sheet over a page", () => {
 test.describe("a snap sheet with until: :lg", () => {
   test.use({ reducedMotion: "reduce" })
 
+  test("editing in a popover leaves the sheet at its chosen rest @LCUI-190-popover", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await visit(page, "components/snap_sheet")
+    await addSheet(page)
+    const added = page.locator("#added-sheet")
+    await added.locator("[data-slot=snap-sheet-body]").evaluate((body) => {
+      body.innerHTML = `<input aria-label="Search">
+        <button popovertarget="save">Save</button>
+        <div popover id="save"><input aria-label="List name"></div>`
+    })
+    const trigger = added.getByRole("button", { name: "Save" })
+    const field = added.getByLabel("List name")
+    await trigger.click()
+    await field.fill("Weekend")
+    await expect(field).toBeFocused()
+    await expect(added).toHaveAttribute("data-snap", "half")
+    await trigger.click()
+    await expect(field).toBeHidden()
+    await expect(added).toHaveAttribute("data-snap", "half")
+
+    // A field in the sheet itself still needs the extra room. Passing focus
+    // straight into the popover should release that room.
+    await added.getByLabel("Search").focus()
+    await expect(added).toHaveAttribute("data-snap", "full")
+    await field.evaluate((input) => input.parentElement.showPopover())
+    await field.focus()
+    await expect(added).toHaveAttribute("data-snap", "half")
+    await expect(field).toHaveValue("Weekend")
+  })
+
   test("is a sheet on the bottom edge below lg", async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 700 })
     await visit(page, "components/snap_sheet")

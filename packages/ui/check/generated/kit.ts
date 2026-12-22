@@ -731,6 +731,7 @@ export const kit = {
       "rating-clear",
       "rating-items",
       "rating-star",
+      "remote-dialog-error",
       "reorder",
       "reorder-chip",
       "reorder-form",
@@ -3116,7 +3117,9 @@ export const kit = {
         "lc_modal_frame"
       ],
       "classes": [],
-      "slots": [],
+      "slots": [
+        "remote-dialog-error"
+      ],
       "controllers": [],
       "looks": []
     },

@@ -225,6 +225,7 @@ async function load(session) {
   if (bodyFocused) focusBody(frame)
   const status = document.createElement("p")
   status.setAttribute("role", "status")
+  if (frame.querySelector('[data-slot="skeleton"]')) status.className = "lc-sr-only"
   frame.prepend(status)
   const delay = setTimeout(() => {
     if (current(session)) status.textContent = frame.dataset.lcLoading
@@ -290,14 +291,17 @@ function fail(session, failure) {
   const message = document.createElement("p")
   message.setAttribute("role", "alert")
   message.textContent = frame.dataset.lcLoadError
-  frame.replaceChildren(message)
+  const error = document.createElement("div")
+  error.dataset.slot = "remote-dialog-error"
+  error.append(message)
+  frame.replaceChildren(error)
   if (retry) {
     const button = document.createElement("button")
     button.type = "button"
     button.className = "lc-button lc-button--secondary"
     button.textContent = frame.dataset.lcRetry
     button.addEventListener("click", retry)
-    frame.append(button)
+    error.append(button)
     if (bodyFocused) button.focus({ preventScroll: true })
   } else if (bodyFocused) focusBody(frame)
 }

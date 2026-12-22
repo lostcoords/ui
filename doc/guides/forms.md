@@ -223,7 +223,7 @@ TypeScript:
 
 No TypeScript example for this yet.
 
-`auto_submit: :change` sends a text field only once it changed, when it loses focus or on Enter, never while the person types, so a required field isn't saved half-typed or blank. `auto_submit: :connect` sends the form once as it arrives, as an action to resume after signing in, and not when Back brings the page back. A `change` event your script dispatches from a field of the form, such as a picker's hidden field, sends it too.
+`auto_submit: :change` sends a text field only once it changed, when it loses focus or on Enter, never while the person types, so a required field isn't saved half-typed or blank. `auto_submit: :connect` sends the form once as it arrives, as an action to resume after signing in, and not when Back brings the page back. For a picker, leave the search input unnamed so typing and leaving the field stay local. Dispatch `change` from the named hidden field when the person chooses a result.
 
 A POST, PATCH or DELETE form sends one request at a time: a change made while one is in flight waits for its answer, so answers can't arrive out of order. A GET form, such as a filter, sends at once, and the host drops the answer the next one replaces.
 

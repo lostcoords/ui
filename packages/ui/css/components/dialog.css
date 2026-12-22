@@ -252,16 +252,26 @@
     }
   }
 
-  /* Keep the shell's size while its remote body changes from placeholder to content. */
-  [data-lc-remote-dialog-body] {
-    display: block;
+  [data-lc-remote-dialog-body] { display: block; }
 
+  /* A fitted frame shares the surrounding scrollport. Only a reserved body needs its own. */
+  [data-lc-remote-dialog-body=""] {
     /* This second scrollport can clip all four sides. Keep the original content box. */
     block-size: calc(min(var(--lc-remote-dialog-body-size, 24rem), 55dvh) + 2 * var(--lc-focus-clearance));
     margin: calc(-1 * var(--lc-focus-clearance));
     padding: var(--lc-focus-clearance);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  [data-slot="remote-dialog-error"] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--spacing-related);
+    min-block-size: --spacing(28);
+    padding: var(--spacing-inset);
+    text-align: center;
   }
 
   /* lc_confirm_dialog: the question, then Cancel and the answer side by side. */
