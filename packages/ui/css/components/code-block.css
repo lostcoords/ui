@@ -42,6 +42,8 @@
 
     /* Reserve the copy button's place at the end of the header. */
     margin-inline-end: min(40%, calc(var(--_lc-code-chip) + var(--spacing-related)));
+
+    /* exception: The tabs draw inset focus rings. */
     overflow-x: auto;
   }
 
@@ -77,7 +79,8 @@
   @media (hover: hover) { .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"]:hover .lc-icon-badge { opacity: 1; } }
 
   /* A source: its chip floats over it. */
-  .lc-code-block > :is([data-slot="code-block-source"], [role="tabpanel"]) { position: relative; min-inline-size: 0; }
+  .lc-code-block > [data-slot="code-block-source"],
+  .lc-code-block > [role="tabpanel"] { position: relative; min-inline-size: 0; }
 
   .lc-code-block [data-slot="code-block-actions"] {
     position: absolute;
@@ -117,6 +120,8 @@
   .lc-code-block pre {
     margin: 0;
     padding: var(--spacing-inset);
+
+    /* exception: The focusable pre draws its own inset ring. */
     overflow-x: auto;
     font-family: "LC Japanese Mono", var(--font-mono);
     font-size: var(--_lc-code-size);

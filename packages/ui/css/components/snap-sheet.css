@@ -107,6 +107,8 @@
       & .lc-snap-sheet-body {
         flex: 1;
         min-block-size: 0;
+
+        /* exception: The sheet body is a full-width slot. Linked rows use inset outlines and forms supply their own gutters. */
         overflow-y: auto;
         overscroll-behavior: contain;
 

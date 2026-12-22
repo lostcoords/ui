@@ -20,6 +20,9 @@ utilities:
 - lc-press-fill
 - lc-row-press
 - lc-scroll-fade-x
+- lc-scroll-room
+- lc-scroll-x
+- lc-scroll-y
 - lc-selected-fill
 - lc-selected-mark
 - lc-squircle

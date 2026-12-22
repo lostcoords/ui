@@ -12,6 +12,8 @@
 
     /* Preflight's `margin: 0` clobbers the UA `margin: auto` that centres a modal dialog. */
     margin: auto;
+
+    /* exception: The padded header and scrolling body keep the controls clear of the rounded shell. */
     overflow: hidden;
     overscroll-behavior: contain;
     color: var(--popover-foreground);

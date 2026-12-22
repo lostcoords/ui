@@ -109,7 +109,7 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert (dist / "check/testing.mjs").file?
     assert (dist / "check/interaction_layout.mjs").file?
     types = (dist / "check/testing.d.mts").read
-    %w[assertFocusRing assertPage assertPageWork assertWork assertStableLayout traceWork waitForFrames started settled].each do |name|
+    %w[assertScreenLayout assertTabWalk assertFocusRing assertPage assertPageWork assertWork assertStableLayout traceWork waitForFrames started settled].each do |name|
       assert_includes (dist / "check/testing.mjs").read, name
       assert_includes types, "function #{name}("
     end

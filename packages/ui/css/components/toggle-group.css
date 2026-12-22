@@ -74,6 +74,9 @@
       @media (pointer: coarse) {
         /* Give each tap area its own inline space. Adjacent expanded areas would overlap. */
         min-inline-size: var(--spacing-target);
+
+        /* A scrolling track clips the touch layer beyond its padding. */
+        min-block-size: calc(var(--spacing-target) - 2 * var(--spacing));
       }
 
       & svg {

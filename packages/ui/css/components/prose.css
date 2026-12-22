@@ -183,6 +183,8 @@
 
     & :where(pre):not(:where(.not-prose, .not-prose *)) {
       padding: 0.857em 1.143em;
+
+      /* exception: The pre has more than a full line of combined block padding around the code. */
       overflow-x: auto;
       border-radius: --theme(--radius-md inline);
       background: var(--muted);

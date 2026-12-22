@@ -482,6 +482,31 @@ findings:
         good: |
           export const a = <div tabindex="0"></div>
 
+  - id: focus_clearance
+    rule: web_rules
+    check: views
+    message: "A clipping container can cut off keyboard focus"
+    text: "leave room for focus rings in scroll containers"
+    hosts: [rails, typescript]
+    severity: warning
+    fixtures:
+      rails:
+        path: app/assets/tailwind/x.css
+        bad:
+          - ".feed { overflow-y: auto }"
+          - ".feed { @media (width > 40rem) { overflow: hidden scroll; } }"
+          - "form { overflow: clip }"
+          - ".feed { @apply flex overflow-x-auto; }"
+        good: ".feed { @apply lc-scroll-x; } .list { overflow: auto; padding: var(--lc-focus-clearance); } .title { overflow: hidden; text-overflow: ellipsis; }"
+      typescript:
+        path: app/assets/x.css
+        bad:
+          - ".feed { overflow-y: auto }"
+          - ".feed { @media (width > 40rem) { overflow: hidden scroll; } }"
+          - "form { overflow: clip }"
+          - ".feed { @apply flex overflow-x-auto; }"
+        good: ".feed { @apply lc-scroll-x; } .list { overflow: auto; padding: var(--lc-focus-clearance); } .title { overflow: hidden; text-overflow: ellipsis; }"
+
   - id: transition_all
     rule: web_rules
     check: views

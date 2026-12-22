@@ -92,6 +92,7 @@
         "viewport_zoom",
         "paste_blocked",
         "tabindex",
+        "focus_clearance",
         "transition_all",
         "unload",
         "no_store"

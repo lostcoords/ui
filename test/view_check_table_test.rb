@@ -27,7 +27,7 @@ module Lostcoords::Ui
 
     test "every finding ViewCheck reports is a row, and a row's severity is its warning" do
       assert_equal ViewCheckTable.check("views").select { it.hosts.include?(HOST) }.map(&:id).sort, ViewCheck::RULES.keys.sort
-      assert_equal %i[hand_built_widget hand_rolled_stack page_event rebuilt spacing_step], ViewCheck::WARNINGS.sort
+      assert_equal %i[focus_clearance hand_built_widget hand_rolled_stack page_event rebuilt spacing_step], ViewCheck::WARNINGS.sort
     end
 
     ViewCheckTable.findings.select { it.hosts.include?(HOST) }.each do |finding|

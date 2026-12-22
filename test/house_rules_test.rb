@@ -2,6 +2,20 @@ require "test_helper"
 require_relative "house_rules"
 
 class HouseRulesTest < ActiveSupport::TestCase
+  test "scrolling containers must make room for keyboard focus, including in variants" do
+    css = <<~CSS
+      .menu {
+        @variant sm { overflow-y: auto; }
+        @apply lc-scroll-x;
+      }
+      /* overflow-x: scroll; */
+      .feed { overflow: hidden auto; padding: var(--lc-focus-clearance); }
+      .rail { @apply overflow-x-auto; } /* exception: links have inset rings */
+      @utility tray { overflow: auto; }
+    CSS
+    assert_equal [ 2, 8 ], focus_clearance_violations_in("x.css", css).map(&:line)
+  end
+
   def hover_lines(css) = hover_violations_in("x.css", css).map(&:line)
 
   # A phone keeps :hover on the tapped element, so a hover look must sit where only a pointer that hovers

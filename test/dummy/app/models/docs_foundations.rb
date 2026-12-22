@@ -8,6 +8,7 @@ module DocsFoundations
   APPEARANCE = [
     Token.new("Shape and density", "--radius", "0.5rem", "Every corner radius; rounded-sm to rounded-3xl and rounded-pill scale from it"),
     Token.new("Shape and density", "--spacing-inset", "1.25rem", "Card, dialog and popover padding"),
+    Token.new("Controls", "--lc-focus-clearance", "var(--spacing)", "Room outside a control for its keyboard outline and offset, 4px at the default spacing"),
     Token.new("Controls", "--spacing-control-sm", "2rem", "Small control height (h-control-sm), on every pointer"),
     Token.new("Controls", "--spacing-control-md", "2.5rem", "Default control height (h-control-md), on every pointer"),
     Token.new("Controls", "--spacing-control-lg", "3rem", "Large control height (h-control-lg), on every pointer"),

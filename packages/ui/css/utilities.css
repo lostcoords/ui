@@ -238,6 +238,11 @@
    fade of colour or opacity is no movement and needs neither; under data-motion="none" the kit's
    duration tokens are 0s too (theme.css), so its fades go as well. */
 
+/* Only the immediate control or ring owner is flush. A nested padded form
+   inside an edge-to-edge surface still gets the regular outside outline. */
+@property --_lc-focus-offset { syntax: "*"; inherits: false; }
+@property --_lc-focus-ink { syntax: "*"; inherits: false; }
+
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
    applies it through a variant. It is full --primary, 2px, set 2px off the control, so it sits on
@@ -343,6 +348,7 @@
 
   min-inline-size: 0;
   min-block-size: 0;
+  gap: max(var(--lc-focus-clearance), --theme(--spacing-related inline));
   margin: calc(-1 * var(--_lc-scroll-room));
   padding: var(--_lc-scroll-room);
   scroll-padding: var(--_lc-scroll-room);

@@ -345,7 +345,7 @@ def exception_noted?(lines, index)
 
   first = last
   first -= 1 until first.zero? || lines[first].include?("/*")
-  lines[first..last].join(" ").include?("exception:")
+  lines[first].lstrip.start_with?("/*") && lines[first..last].join(" ").include?("exception:")
 end
 
 def breakpoint_violations(files)
@@ -432,6 +432,23 @@ def hover_violations_in(path, source)
   found.uniq
 end
 
+# Include Tailwind's own utility and variant bodies, which the app's selector
+# checks normally leave out. Keep the lines so exceptions apply to one declaration.
+def focus_clearance_violations_in(path, source)
+  require_relative "../lib/lostcoords/ui/view_check"
+  lines = source.lines
+  css = source.gsub(/@utility\s+/, ".").gsub(/@variant\b/, "@media")
+  Lostcoords::Ui::ViewCheck::Stylesheet.new(path, css).focus_clearance.filter_map do |finding|
+    next if exception_noted?(lines, finding.line - 1)
+
+    Violation.new(path, finding.line, finding.message)
+  end
+end
+
+def focus_clearance_violations(files)
+  files.grep(%r{\Apackages/ui/css/.*\.css\z}).flat_map { |path| focus_clearance_violations_in(path, File.read(path)) }
+end
+
 def hover_violations(files)
   files.grep(%r{\Apackages/ui/css/.*\.css\z}).flat_map { |path| hover_violations_in(path, File.read(path)) }
 end
@@ -475,7 +492,7 @@ end
 
 if $PROGRAM_NAME == __FILE__
   files = tracked_files
-  violations = turbo_reference_violations(files) + breakpoint_violations(files) + hover_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
+  violations = focus_clearance_violations(files) + turbo_reference_violations(files) + breakpoint_violations(files) + hover_violations(files) + animated_layout_violations(files) + scroll_listener_violations(files) +
     stylesheet_import_violations(files) + authored_state_class_violations(files) +
     js_state_class_violations(files) + css_literal_violations(files) +
     showcase_coverage_violations + theming_table_violations + helper_namespace_violations + vocabulary_violations + emitted_class_violations + z_index_violations(files) +

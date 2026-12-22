@@ -24,13 +24,23 @@
       flex-shrink: 0;
     }
 
+    /* The colour picker and photo picker are separate controls. A camera
+       badge on top of the colour button covers part of its keyboard outline. */
+    & > [data-slot="avatar-upload-avatar"]:has(> button.lc-avatar) {
+      align-items: center;
+      gap: --theme(--spacing-related inline);
+
+      & .lc-avatar-badge { position: static; }
+    }
+
     /* The menu's host steps aside, so its badge sits on the avatar like the label badge. */
     & [data-slot="avatar-upload-menu"] { display: contents; }
     &[data-state="empty"] [data-slot="avatar-upload-menu"] { display: none; }
 
     /* A custom Choose button or a photo menu already puts the picker in the tab order. */
     & > [data-slot="avatar-upload-avatar"]:has(button[data-action~="lc-avatar-upload#choose"]) + [data-slot="avatar-upload-input"],
-    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ :is([data-slot="avatar-upload-icon"], [data-slot="avatar-upload-input"]) {
+    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-icon"],
+    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-input"] {
       display: none;
     }
 

@@ -34,6 +34,8 @@
       inset-block-start: var(--_lc-docs-shell-top);
       display: none;
       block-size: calc(100dvh - var(--_lc-docs-shell-top));
+
+      /* exception: Each column borrows space from the page gutter on its outer edge. */
       overflow-y: auto;
     }
 
@@ -85,7 +87,8 @@
       /* The navigation scrolls inside the open menu, so a long one never pushes the page away. */
       & [data-slot="collapsible-content"] {
         max-block-size: 60dvh;
-        padding: 0 --spacing(3) --spacing(3);
+        margin-block-start: calc(-1 * var(--lc-focus-clearance));
+        padding: var(--lc-focus-clearance) --spacing(3) --spacing(3);
         overflow-y: auto;
       }
     }

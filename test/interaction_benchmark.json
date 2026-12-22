@@ -1,5 +1,7 @@
 {
   "kit": [
+    "@LCUI-190-scroll",
+    "@LCUI-190-tab-walk",
     "@LCUI-190-picker",
     "@LCUI-190-popover",
     "@LCUI-189-dialog",

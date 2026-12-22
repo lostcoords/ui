@@ -93,13 +93,16 @@
   .lc-card--padding-lg { --spacing-inset: calc(var(--spacing) * 6); }
 
   .lc-card--padding-none {
-    --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
-    --_lc-focus-ink: currentcolor;
-
     gap: 0;
     padding: 0;
     overflow: clip;
     border: 0;
+
+
+    & > :focus-visible, & > [data-slot]:focus-within {
+      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+      --_lc-focus-ink: currentcolor;
+    }
 
     /* Its content runs to the edge, so the border that outlines a card returns only where fills go. */
     @media (forced-colors: active) { border: thin solid transparent; }

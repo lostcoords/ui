@@ -14,6 +14,12 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Dialogs, remote forms and docs columns reserve room for the keyboard outline without moving their content. Open collapsibles let focused controls paint beyond the panel (LCUI-189).
 - Code blocks and linked rows draw their ring inside the edge. Choice tiles and chips leave the ring to the label. Scrolling pickers and navigation stop fading focused items (LCUI-189).
 - Playwright’s `assertFocusRing` and Rails’ `assert_lc_focus_ring` check a focused outline or scan a region for clipping. Component previews run the check at phone and desktop widths (LCUI-189).
+- Use `lc-scroll-x` and `lc-scroll-y` inside padded containers to preserve keyboard and touch clearance. Flush controls get inset rings and the CSS checks warn about unprotected scrolling regions (LCUI-190).
+- `assertTabWalk` checks keyboard navigation and samples rings for overlap. `assertScreenLayout` checks clipping, touch targets and nested scroll areas. Both ship with Rails equivalents (LCUI-190).
+- Segmented controls preserve their 44px touch area inside scrollers. Avatar controls, code tabs and split buttons leave space for keyboard focus (LCUI-190).
+- Long words can wrap in headings, paragraphs and list items. Reduced motion disables smooth document scrolling (LCUI-190).
+- `remote_dialog: :fit` or `remoteDialog="fit"` sizes a remote frame to its content. A skeleton keeps the loading announcement available to screen readers without a second visible message (LCUI-190).
+- Editing an unnamed picker search no longer triggers autosave. Focusing a popover over a snap sheet leaves the sheet at its chosen height (LCUI-190).
 
 ## 0.28.2
 

@@ -25,6 +25,9 @@ test("nested scrollers preserve alignment and reveal outlines on Tab and back @L
   await before.focus()
   const start = await before.boundingBox()
   const first = await page.locator("#first").boundingBox()
+  const left = await page.locator("#left").boundingBox()
+  const right = await page.locator("#right").boundingBox()
+  expect(right.x - left.x - left.width).toBeGreaterThanOrEqual(4)
   expect(first.x).toBe(start.x)
   expect(first.y).toBe(start.y + start.height)
   for (const [key, target] of [

@@ -31,8 +31,10 @@
     & caption { padding-inline: 0; }
 
     & :is(th, td):is(:first-child, :last-child), & caption {
-      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
-      --_lc-focus-ink: currentcolor;
+      & > :focus-visible, & > [data-slot]:focus-within {
+        --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+        --_lc-focus-ink: currentcolor;
+      }
     }
   }
 

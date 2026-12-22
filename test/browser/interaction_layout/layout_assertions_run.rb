@@ -25,6 +25,9 @@ class LayoutAssertionsTest < Minitest::Test
         end
         assert_includes failure.message, "#heading moved up to 24px vertically"
         assert_lc_stable_layout(elements: [ "#heading" ], playwright: page) { page.locator("#heading").text_content }
+        page.set_content('<div id="wide" style="width:150vw;height:3px"></div>')
+        overflow = assert_raises(Minitest::Assertion) { assert_lc_screen_layout(playwright: page) }
+        assert_includes overflow.message, "#wide"
         page.set_content('<div id="panel" style="overflow:hidden"><input style="outline:2px solid blue"></div>')
         page.keyboard.press("Tab")
         error = assert_raises(Minitest::Assertion) { assert_lc_focus_ring(playwright: page) }

@@ -25,13 +25,15 @@
   }
 
   [data-slot="carousel-slide"] {
-    --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
-    --_lc-focus-ink: currentcolor;
-
     flex: 0 0 var(--lc-carousel-slide-size, 100%);
     min-inline-size: 0;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+
+    & > :focus-visible, & > [data-slot]:focus-within {
+      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+      --_lc-focus-ink: currentcolor;
+    }
   }
 
   [data-slot="carousel-controls"] {

@@ -122,6 +122,7 @@ config.lostcoords_ui.allow = {
 | `viewport_zoom` | A viewport that stops zooming |
 | `paste_blocked` | Paste blocked |
 | `tabindex` | tabindex above 0 |
+| `focus_clearance` | A clipping container can cut off keyboard focus |
 | `transition_all` | transition: all |
 | `unload` | An unload listener |
 | `no_store` | Cache-Control: no-store on a page |
@@ -415,7 +416,17 @@ After a Tab or arrow key and any opening animation, call `await assertFocusRing(
 
 To scan a form, open it in a fresh test, press Tab, then call `await assertFocusRing(page, { scope: "#editor" })` or `assert_lc_focus_ring(scope: "#editor")`. This moves focus and scrolls through descendants, checking the outlines they draw. It fails if none are found. Exercise menus, dialogs and content loaded later in their open states.
 
-A failure names the clipping ancestor, edge and missing pixels. Leave `var(--lc-focus-clearance)` inside a scrollport for the default ring. Check flush rows with `lc-focus-ring-inset`. The check compares rectangles. Inspect rounded corners, fades, overlapping siblings and custom shadows visually.
+To follow the keyboard path, call `await assertTabWalk(page)` or `assert_lc_tab_walk`. Run it on a fresh screen, then separately with a dialog open. Pass `scope` to exercise one region. Check menus and fields that use arrow keys with `assertFocusRing` after the relevant key.
+
+Failures identify a missing outline, a clipping edge or a covering element. The check samples the outline for overlaps with siblings and sticky bars. Inspect fades, shadows, rounded corners and transparent layers visually.
+
+Use `lc-scroll-x` or `lc-scroll-y` in a padded parent. Each borrows space from the gutter on all sides so content stays aligned. Flex and grid children get a gap for the outline unless you set your own. Allow at least one spacing step for the outline and, on touch screens, half the difference between the target and small control sizes (6px by default). Use `lc-scroll-room` if you already set overflow. On a flush edge with no gutter, use `focus-visible:lc-focus-ring-inset` on the control instead. The `focus_clearance` warning flags raw CSS scrollers and clipping control groups for review.
+
+## Screen layout
+
+After content settles, call `await assertScreenLayout(page)` or `assert_lc_screen_layout`. It checks the visible document or open modal for horizontal overflow, clipped text and nested scroll areas without keyboard access. Intentional ellipses and line clamps are allowed. Pass `scope` with a CSS selector to check one region.
+
+Test long translations at 320px and on a desktop. Use a touch device profile to include button and choice target sizes and spacing. Pass `touch: true` to measure the current layout regardless of pointer type. This option does not simulate a touch device.
 
 ## Interaction layout
 

@@ -1,6 +1,9 @@
 // The types of testing.mjs (@lostcoords/ui/testing). A page is Playwright's Page.
 import type { Page } from "playwright-core"
 
+/** Check rendered text, overflow, nested scrolling and (on coarse pointers) touch targets. */
+export function assertScreenLayout(page: Page, options?: { scope?: string; touch?: boolean }): Promise<void>
+
 type PageResourceKind = "scripts" | "stylesheets" | "images" | "fonts" | "other"
 
 export type PageBudget = {

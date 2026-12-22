@@ -26,8 +26,8 @@ test("an open collapsible releases its content clip for keyboard focus", async (
   await page.keyboard.press("Tab")
   const panel = summary.locator("..")
   await expect(panel.locator("input")).toBeFocused()
-  await settled(page, "details[open]:has(input:focus)")
-  await assertFocusRing(page)
+  // The pseudo-element can still be fading in after the details box has settled.
+  await expect(() => assertFocusRing(page)).toPass({ timeout: 5000 })
   expect(
     await panel.evaluate((node) => getComputedStyle(node, "::details-content").overflowY),
   ).not.toBe("clip")

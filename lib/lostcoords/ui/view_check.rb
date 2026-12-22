@@ -1251,8 +1251,31 @@ module Lostcoords::Ui
         @own = own
       end
 
+      # A scrollport clips both axes. A plain crop only warrants a warning where the
+      # selector identifies a group of controls (images and ellipses use it too).
+      def focus_clearance
+        rules.filter_map do |rule|
+          next if rule.declarations.any? { |key, value, _|
+            (key.start_with?("padding") && value.include?("--lc-focus-clearance")) ||
+              (key == "@apply" && value.match?(/\blc-(?:scroll-(?:x|y|room)|focus-ring-inset)\b/))
+          }
+
+          group = rule.selectors.any? { it.match?(/\b(?:form|fieldset|dialog|nav)\b|\[role=["']?(?:toolbar|menu|tablist|dialog)\b/) }
+          clip = rule.declarations.find do |key, value, _|
+            if key == "@apply"
+              value.match?(/\boverflow(?:-[xy])?-(?:auto|scroll)\b/) || (group && value.match?(/\boverflow(?:-[xy])?-(?:hidden|clip)\b/))
+            elsif key.match?(/\Aoverflow(?:-[xy]|-block|-inline)?\z/)
+              value.match?(/\b(?:auto|scroll)\b/) || (group && value.match?(/\b(?:clip|hidden)\b/))
+            end
+          end
+          next unless clip
+
+          finding(clip.last, :focus_clearance, "A clipping container can cut off keyboard focus in `#{rule.selectors.first}`. Use lc-scroll-x or lc-scroll-y, reserve --lc-focus-clearance, or check inset rings", token: rule.selectors.first)
+        end
+      end
+
       def findings
-        rules.flat_map do |rule|
+        focus_clearance + rules.flat_map do |rule|
           found = rule.declarations.filter_map do |property, value, line|
             finding(line, :transition_all, "transition: all animates every property, layout ones too; name the properties") if property.match?(/\Atransition(?:-property)?\z/) && value.match?(/(?:\A|,)\s*all\b/)
           end

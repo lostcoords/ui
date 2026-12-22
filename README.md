@@ -199,7 +199,7 @@ what they can:
 3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders. ([Checks and testing](https://ui.lostcoords.com/testing))
 4. **Use the kit’s behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events. ([JavaScript](https://ui.lostcoords.com/javascript))
 5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`). ([Checks and testing](https://ui.lostcoords.com/testing))
-6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Checks and testing](https://ui.lostcoords.com/testing))
+6. **Follow the web rules.** From WCAG, the HTML spec and Vercel's Web Interface Guidelines: images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, leave room for focus rings in scroll containers, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML. ([Checks and testing](https://ui.lostcoords.com/testing))
 7. **Keep pages fast.** Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions. ([Fast pages](https://ui.lostcoords.com/fast-pages))
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately. ([Motion](https://ui.lostcoords.com/motion))
 9. **Compose for the task.** Give each action, label, status and surface a job. Review real content at phone and desktop widths, including 320 CSS px, using the installed guide. ([Interface design](https://ui.lostcoords.com/interface-design))
@@ -307,6 +307,9 @@ end
   same answer on any machine: `assert_lc_page_work`, `assert_lc_work` and `lc_trace_work` in Ruby
   (`lostcoords/ui/test/work_assertions`), and `assertPageWork`, `assertWork` and `traceWork` in
   `lib/lostcoords/ui/test/work_budget.mjs` for Playwright.
+- Run `assertScreenLayout(page)` after content settles and `assertTabWalk(page)` to exercise the
+  keyboard path. Rails has `assert_lc_screen_layout` and `assert_lc_tab_walk`. Use `lc-scroll-x` or
+  `lc-scroll-y` in a padded parent to keep room for outlines and touch targets.
 - `assertFocusRing(page)` from `@lostcoords/ui/testing` and `assert_lc_focus_ring` from
   `lostcoords/ui/test/layout_assertions` check the focused outline against clipping ancestors.
   After keyboard input, pass `{ scope: "#editor" }` or `scope: "#editor"` to focus and scroll
