@@ -62,6 +62,20 @@ module Lostcoords::Ui
       end
     end
 
+    test "a nav list alone includes the dock offsets and responsive room for the last control" do
+      Dir.mktmpdir do |root|
+        entry = Stylesheets.write(root, %i[lc_nav_list])
+        css = build(%(@import "tailwindcss";\n@import "#{entry}";))
+
+        assert_match(/--lc-dock-bottom: [^;]*env\(safe-area-inset-bottom\)/, css)
+        assert_match(/--lc-dock-edge: [^;]*env\(safe-area-inset-left\)/, css)
+        assert_includes css, "--lc-dock-size:"
+        assert_match(/:root\[data-lc-dock~="?lg"?\][^{]*\{\s*--lc-dock-room: var\(--_lc-dock-room\)/, css)
+        assert_includes css, "scroll-padding-block-end: var(--lc-dock-room, 0)"
+        assert_match(/body\s*\{\s*padding-block-end: var\(--lc-dock-room, 0\)/, css)
+      end
+    end
+
     test "tailwindcss:build writes the entry first, from the app's config" do
       Rails.application.load_tasks unless Rake::Task.task_defined?("lostcoords_ui:components")
 

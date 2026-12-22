@@ -49,7 +49,8 @@ module Lostcoords::Ui
         styled_by(names_of(methods_named(helper.to_s)) + surface(Component.for(helper)))
       end
       chosen = core + unclaimed + needed
-      chosen.each { |file| chosen |= applied.fetch(file, []) }
+      # A dependency may itself use a utility or variable from another component.
+      chosen.each { |file| chosen.concat(dependencies.fetch(file) - chosen) }
       all & chosen
     end
 
@@ -152,15 +153,23 @@ module Lostcoords::Ui
         own ? [ own ] : stylesheets.select { |_, css| css.fetch(:starts).include?(name) }.keys
       end
 
-      # For each stylesheet, the component stylesheets whose @utility its @apply uses (base.css
-      # applies typography.css's lc-inline-code).
-      def applied
-        @applied ||= begin
+      # An @apply needs the stylesheet defining its utility. A var() without a fallback
+      # likewise needs its root definition: nav-list.css positions its dock with dock.css's
+      # offsets. Local overrides and optional variables don't pull in unrelated components.
+      def dependencies
+        @dependencies ||= begin
           sources = all.to_h { |file| [ file, ROOT.join("#{file}.css").read.gsub(%r{/\*.*?\*/}m, "") ] }
-          defined = sources.flat_map { |file, css| css.scan(/@utility ([\w-]+)/).flatten.map { [ it, file ] } }.to_h
+          defined = sources.flat_map do |file, css|
+            utilities = css.scan(/@utility ([\w-]+)/).flatten
+            roots = css.scan(/:root\s*\{([^{}]*)\}/).flatten
+            variables = roots.flat_map { it.scan(/(--lc-[\w-]+)\s*:/).flatten }
+            (utilities + variables).map { [ it, file ] }
+          end.to_h
           sources.to_h do |file, css|
             utilities = css.scan(/@apply ([^;}]+)/).flatten.flat_map(&:split).map { it.split(":").last.delete_prefix("!").delete_suffix("!") }
-            [ file, (utilities.filter_map { defined[it] }.uniq - [ file ]).select { it.start_with?("components/") } ]
+            variables = css.scan(/var\(\s*(--lc-[\w-]+)\s*\)/).flatten
+            needed = (utilities + variables).filter_map { defined[it] }.uniq - [ file ]
+            [ file, needed.select { it.start_with?("components/") } ]
           end
         end
       end
