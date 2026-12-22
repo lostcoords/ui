@@ -39,6 +39,9 @@
     display: flex;
     gap: --theme(--spacing-group inline);
     min-inline-size: 0;
+
+    /* Reserve the copy button's place at the end of the header. */
+    margin-inline-end: min(40%, calc(var(--_lc-code-chip) + var(--spacing-related)));
     overflow-x: auto;
   }
 
@@ -74,7 +77,7 @@
   @media (hover: hover) { .lc-code-block [data-slot="tabs-trigger"][aria-selected="false"]:hover .lc-icon-badge { opacity: 1; } }
 
   /* A source: its chip floats over it. */
-  .lc-code-block [data-slot="code-block-source"] { position: relative; min-inline-size: 0; }
+  .lc-code-block > :is([data-slot="code-block-source"], [role="tabpanel"]) { position: relative; min-inline-size: 0; }
 
   .lc-code-block [data-slot="code-block-actions"] {
     position: absolute;
@@ -90,10 +93,17 @@
     font-size: 0.875rem;
   }
 
+  .lc-code-block > [role="tabpanel"] [data-slot="code-block-language"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* In the header's row, the chip is as tall as the header, and ends at the inset the code does. The
      header comes first, so a sibling combinator finds it where a :has() on the block would have
      Chromium restyle the block's whole subtree whenever anything in it changed. */
-  .lc-code-block > [data-slot="code-block-header"] ~ [data-slot="code-block-source"] [data-slot="code-block-actions"] {
+  .lc-code-block > [data-slot="code-block-header"] ~ [role="tabpanel"] [data-slot="code-block-actions"] {
+    max-inline-size: min(var(--_lc-code-chip), calc(40% - var(--spacing-inset)));
     inset-block-start: calc(var(--_lc-code-header) * -1);
     inset-inline-end: var(--spacing-inset);
     block-size: var(--_lc-code-header);
@@ -123,7 +133,7 @@
     block-size: 1lh;
   }
 
-  .lc-code-block > [data-slot="code-block-header"] ~ [data-slot="code-block-source"] pre::before { content: none; }
+  .lc-code-block > [data-slot="code-block-header"] ~ [role="tabpanel"] pre::before { content: none; }
 
   /* exception: on a phone a long first line doesn't wrap around the float (a line of preformatted
      text that doesn't fit stays beside it, under the chip), so the chip gets a row of its own above

@@ -13,6 +13,21 @@ module Lostcoords::Ui
         assert problems.empty?, "Focus ring on #{playwright.url}:\n- #{problems.join("\n- ")}"
       end
 
+      def assert_lc_tab_walk(scope: nil, playwright: nil)
+        playwright ||= page.driver.with_playwright_page(&:itself)
+        engine = playwright.context.browser.browser_type.name
+        walk = playwright.evaluate_handle(FOCUS_RING, arg: { scope:, walk: true, firefox: engine == "firefox" })
+        loop do
+          playwright.keyboard.press(engine == "webkit" ? "Alt+Tab" : "Tab")
+          problems = walk.evaluate("(step) => step()")
+          next unless problems
+          assert problems.empty?, "Tab walk on #{playwright.url}:\n- #{problems.join("\n- ")}"
+          break
+        end
+      ensure
+        walk&.dispose
+      end
+
       def assert_lc_stable_layout(elements:, settle: nil, tolerance: 1, scroll: nil, playwright: nil)
         playwright ||= page.driver.with_playwright_page(&:itself)
         monitor = playwright.evaluate_handle(MONITOR, arg: { elements:, tolerance:, scroll: })

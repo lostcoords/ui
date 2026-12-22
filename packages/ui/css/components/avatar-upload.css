@@ -27,7 +27,12 @@
     /* The menu's host steps aside, so its badge sits on the avatar like the label badge. */
     & [data-slot="avatar-upload-menu"] { display: contents; }
     &[data-state="empty"] [data-slot="avatar-upload-menu"] { display: none; }
-    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ [data-slot="avatar-upload-icon"] { display: none; }
+
+    /* A custom Choose button or a photo menu already puts the picker in the tab order. */
+    & > [data-slot="avatar-upload-avatar"]:has(button[data-action~="lc-avatar-upload#choose"]) + [data-slot="avatar-upload-input"],
+    &[data-state="photo"] [data-slot="avatar-upload-menu"] ~ :is([data-slot="avatar-upload-icon"], [data-slot="avatar-upload-input"]) {
+      display: none;
+    }
 
     & [data-slot="avatar-upload-icon"]:has(+ :disabled) {
       opacity: 0.5;

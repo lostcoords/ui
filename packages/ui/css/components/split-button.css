@@ -5,6 +5,9 @@
     min-inline-size: 0;
     max-inline-size: 100%;
 
+    /* Keep the ring over the neighbouring half at the seam. */
+    & > .lc-button:focus-visible { z-index: 1; }
+
     /* Neither half lifts on its own. */
     & > .lc-button:active, & > .lc-button:active::after { translate: none; }
     @media (hover: hover) {

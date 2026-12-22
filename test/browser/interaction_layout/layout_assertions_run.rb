@@ -29,8 +29,11 @@ class LayoutAssertionsTest < Minitest::Test
         page.keyboard.press("Tab")
         error = assert_raises(Minitest::Assertion) { assert_lc_focus_ring(playwright: page) }
         assert_includes error.message, "#panel at top"
+        walk = assert_raises(Minitest::Assertion) { assert_lc_tab_walk(playwright: page) }
+        assert_includes walk.message, "#panel at top"
         page.evaluate("() => document.querySelector('#panel').style.padding = '4px'")
         assert_lc_focus_ring(scope: "#panel", playwright: page)
+        assert_lc_tab_walk(scope: "#panel", playwright: page)
       end
     end
   end

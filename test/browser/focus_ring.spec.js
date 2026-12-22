@@ -63,3 +63,28 @@ for (const path of COMPONENT_PAGES) {
     }
   })
 }
+
+for (const [edge, style] of [
+  ["right", "position:relative;margin-left:1px"],
+  ["top", "position:sticky;top:0;margin-bottom:-2px"],
+  ["bottom", "position:sticky;bottom:0;margin-top:-2px"],
+]) {
+  test(`a painted neighbour over the ${edge} of an outline is identified`, async ({ page }) => {
+    const cover = `<div id="cover" style="${style}"></div>`
+    await page.setContent(`<style>
+      body {display:flex;flex-direction:${edge === "right" ? "row" : "column"}}
+      button, #cover { width:100px; height:30px }
+      button { outline:2px solid blue;outline-offset:2px }
+      #cover { z-index:2;background:white }
+    </style>
+    ${edge === "top" ? cover : ""}
+    <button id="save">Save</button>
+    ${edge === "top" ? "" : cover}`)
+    await page.locator("#save").focus()
+    await expect(assertFocusRing(page)).rejects.toThrow(new RegExp(`#save.*#cover at ${edge}`))
+    await page.locator("#cover").evaluate((cover) => {
+      cover.style.visibility = "hidden"
+    })
+    await assertFocusRing(page)
+  })
+}

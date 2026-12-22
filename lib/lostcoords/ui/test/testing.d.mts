@@ -104,3 +104,6 @@ export function settled(page: Page, selector?: string): Promise<void>
 
 /** Check the current keyboard outline. Use target for a separate ring owner. */
 export function assertFocusRing(page: Page, options?: { target?: string } | { scope: string }): Promise<void>
+
+/** Press Tab through the page, open modal or named container and check each outline. */
+export function assertTabWalk(page: Page, options?: { scope?: string }): Promise<void>
