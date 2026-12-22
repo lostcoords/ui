@@ -61,6 +61,25 @@ TypeScript:
 - `size:` (:page, :reading, :form) page pads its sides with the gutter or the safe-area inset, whichever is wider; reading and form are narrower measures
 - As above: `as:`
 
+## lc_page
+
+Rails:
+
+```ruby
+lc_page(layout: :directory, as: :main, **attributes, &block)
+```
+
+TypeScript:
+
+`LcPage`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
+
+```tsx
+<LcPage layout="directory" as="main" {...attributes}>{children}</LcPage>
+```
+
+- `as:` The element. Use div inside an existing main
+- `layout:` (:directory, :article, :settings, :dashboard) Directory stacks results, article limits line length, settings groups fields and dashboard arranges panels in a responsive grid
+
 ## lc_split
 
 Rails:
@@ -77,8 +96,8 @@ TypeScript:
 <LcSplit aside="md" as="div" {...attributes}>{children}</LcSplit>
 ```
 
+- `as:` The element
 - `aside:` (:sm, :md, :lg) The aside's width from lg: 16rem, 20rem or 24rem
-- As above: `as:`
 
 ## lc_columns
 
@@ -146,7 +165,7 @@ TypeScript:
 Rails:
 
 ```ruby
-lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :default, anchor: false, as: nil, **attributes, &block)
+lc_heading(content = nil, level: 2, size: :heading, size_from: nil, tone: :default, typeface: :functional, anchor: false, as: nil, **attributes, &block)
 ```
 
 TypeScript:
@@ -159,6 +178,7 @@ TypeScript:
   size="heading"
   sizeFrom?
   tone="default"
+  typeface="functional"
   anchor={false}
   as?
   {...attributes}
@@ -173,6 +193,7 @@ TypeScript:
 - `size:` (:heading, :display, :title, :compact, :subheading) Its look, apart from its level
 - `size_from:` (HTML) A look from a breakpoint up, such as { sm: :title } for a heading that grows from sm; the keys are sm, md and lg
 - `tone:` (:default, :muted, :primary, :success, :warning, :destructive, :on_primary) Its colour role, as lc_text's tone:; default is the foreground
+- `typeface:` (:functional, :expressive, :brand) Functional for everyday headings, expressive for feature titles and brand for the wordmark. Size and heading level stay independent
 
 ## lc_text
 

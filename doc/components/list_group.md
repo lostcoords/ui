@@ -73,7 +73,7 @@ TypeScript:
 
 - `as:` The row's element otherwise, such as :label around a switch or :button for a row that is one action
 - `collapsible:` Makes a titled row a disclosure: the row is its summary with a chevron that turns, and the block opens below it
-- `href:` Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>
+- `href:` Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>. For a linked row, add one class to the row. On hover or keyboard focus, lc-feedback-quiet underlines the title, lc-feedback-standard fills the surface and lc-feedback-elevated adds a shadow to the fill. All three deepen the fill on press and leave trailing actions independent.
 - `icon:` A Heroicon name, or your own markup such as a logo
 - `link_attributes:` With a title and href:, attributes for the title's link, such as data: { turbo_frame: "_top" }
 - `open:` Starts a collapsible row open

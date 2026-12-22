@@ -7,13 +7,15 @@
   .lc-heading {
     margin: 0;
     color: var(--foreground);
-    font-family: var(--font-display);
+    font-family: var(--lc-font-functional, var(--font-display));
     overflow-wrap: anywhere;
     text-wrap: balance;
 
     @apply text-heading;
   }
 
+  .lc-heading--brand { font-family: var(--lc-font-brand, var(--lc-font-functional, var(--font-display))); }
+  .lc-heading--expressive { font-family: var(--lc-font-expressive, var(--lc-font-functional, var(--font-display))); }
   .lc-heading--display { @apply text-display; }
   .lc-heading--title { @apply text-title; }
   .lc-heading--compact { @apply text-compact-heading; }

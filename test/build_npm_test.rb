@@ -109,7 +109,7 @@ class BuildNpmTest < ActiveSupport::TestCase
     assert (dist / "check/testing.mjs").file?
     assert (dist / "check/interaction_layout.mjs").file?
     types = (dist / "check/testing.d.mts").read
-    %w[assertScreenLayout assertTabWalk assertFocusRing assertPage assertPageWork assertWork assertStableLayout traceWork waitForFrames started settled].each do |name|
+    %w[assertScreenLayout assertTabWalk assertFocusRing assertPage assertPageWork assertWork assertStableLayout assertSharedLayout traceWork waitForFrames started settled].each do |name|
       assert_includes (dist / "check/testing.mjs").read, name
       assert_includes types, "function #{name}("
     end
@@ -179,6 +179,10 @@ class BuildNpmTest < ActiveSupport::TestCase
       FileUtils.cp_r(dist, package)
       File.symlink(ROOT / "node_modules/oxc-parser", modules / "oxc-parser")
       File.symlink(package / "check/lc-check.ts", modules / ".bin/lc-check")
+
+      message, status = Open3.capture2e("bunx", "--no-install", "lc-check", "--gallery", chdir: app)
+      assert status.success?, message
+      assert_includes (Pathname(app) / "ui_gallery.tsx").read, "<LcPage"
 
       run = ->(*args) { Open3.capture2e("bunx", "--no-install", "lc-check", "--agents", *args, chdir: app) }
       path = Pathname(app) / "AGENTS.md"

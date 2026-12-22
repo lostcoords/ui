@@ -26,7 +26,7 @@
 
   /* The page's measure, centred. Its sides pad with the gutter, or with the safe-area inset where
      that is wider, so content clears a notch in landscape. */
-  .lc-container {
+  .lc-container, .lc-page {
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: var(--container-page);
@@ -38,6 +38,35 @@
   .lc-container--reading, .lc-container--form { padding-inline: 0; }
   .lc-container--reading { max-inline-size: var(--container-reading); }
   .lc-container--form { max-inline-size: var(--container-form); }
+
+  /* Keep the header on the same edges across routes. Only the content below it changes measure. */
+  .lc-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: --theme(--spacing-content inline);
+    padding-block: var(--spacing-gutter) --theme(--spacing-section inline);
+
+    & > header { grid-column: 1 / -1; }
+  }
+
+  .lc-page--article, .lc-page--settings {
+    container-type: inline-size;
+    gap: --theme(--spacing-group inline);
+
+    & > header { inline-size: 100cqi; }
+  }
+  .lc-page--article {
+    grid-template-columns: min(100%, var(--container-reading));
+    justify-content: center;
+
+    & > header { justify-self: center; }
+  }
+  .lc-page--settings { grid-template-columns: min(100%, var(--container-form)); }
+  .lc-page--dashboard {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+  }
 
   /* One column, and from lg a flexible main beside an aside of fixed width. */
   .lc-split {

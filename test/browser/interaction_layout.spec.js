@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { assertStableLayout } from "../../lib/lostcoords/ui/test/testing.mjs"
+import { assertSharedLayout, assertStableLayout } from "../../lib/lostcoords/ui/test/testing.mjs"
 import { expect, test } from "./support.js"
 
 test("a transient jump after a click fails even when the final position matches @LCUI-162-transient-layout-shift", async ({
@@ -130,4 +130,36 @@ test("the Capybara assertion runs the same sampler", async ({ browserName }) => 
   )
   expect(run.status, `${run.stdout}\n${run.stderr}`).toBe(0)
   expect(run.stdout).toMatch(/1 runs, \d+ assertions, 0 failures, 0 errors, 0 skips/)
+})
+
+test("sibling pages share selected edges even when content heights differ", async ({ page }) => {
+  const anchors = { main: ["left", "right"], h1: ["top"] }
+  await page.route("**/siblings/*", (route) => {
+    const name = route.request().url().split("/").pop()
+    const inset = { first: 8, second: 9, shifted: 13 }[name]
+    return route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><main style="padding-top:${inset}px"><h1>${name}</h1>${"more ".repeat(inset)}</main>`,
+    })
+  })
+  const visit = (name) => () => page.goto(`/siblings/${name}`)
+  await visit("first")()
+  await assertSharedLayout(page, visit("second"), { anchors })
+  await expect(
+    assertSharedLayout(page, visit("shifted"), { anchors, tolerance: 2 }),
+  ).rejects.toThrow(/second .*shifted: h1 top changed by 4px .*tolerance 2px/)
+})
+
+test("shared layout rejects missing anchors and mismatched viewports", async ({ page }) => {
+  const anchors = { main: ["left"], h1: ["top"] }
+  await page.setContent("<main><h1>First</h1></main>")
+  await expect(
+    assertSharedLayout(page, () => page.setContent("<h1>Second</h1>"), { anchors }),
+  ).rejects.toThrow(/expected one visible main, found 0/)
+  await page.setViewportSize({ width: 390, height: 700 })
+  await expect(
+    assertSharedLayout(page, () => page.setViewportSize({ width: 320, height: 700 }), {
+      anchors: { h1: ["top"] },
+    }),
+  ).rejects.toThrow(/different viewports .*390×700 .*320×700/)
 })

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // bunx lc-check [root] [--include <glob>]... [--warnings=false]
 // bunx lc-check --agents [path] [--check]   writes the kit's block into AGENTS.md (or fails with --check while it is stale)
+// bunx lc-check --gallery [path.tsx]        creates an editable gallery for a development route
 //
 // Reads an app's .tsx, scripts and stylesheets for the kit's rules and the general web rules (checkViews), prints one
 // line per finding (path:line: rule: message), and exits 1 when any fails. root defaults to the working directory. The
@@ -8,7 +9,7 @@
 //
 //   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [],
 //     stylesheet: "public/assets/app.css" }   // the built stylesheet: its motion ("motion:kind:selector" keys) and the rules that restyle the page ("stylesheet:selector" keys)
-import { existsSync } from "node:fs"
+import { constants, copyFileSync, existsSync } from "node:fs"
 import { resolve } from "node:path"
 import { keepAgents } from "./agents.ts"
 import { allowKey } from "./finding.ts"
@@ -29,13 +30,31 @@ for (let index = 0; index < args.length; index++) {
   const arg = args[index] as string
   if (arg === "--include") include.push(args[++index] as string)
   else if (arg.startsWith("--include=")) include.push(arg.slice("--include=".length))
-  else if (arg !== "--warnings=false" && arg !== "--agents" && arg !== "--check")
+  else if (
+    arg !== "--warnings=false" &&
+    arg !== "--gallery" &&
+    arg !== "--agents" &&
+    arg !== "--check"
+  )
     positional.push(arg)
 }
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    "Usage: lc-check [root] [--include <glob>]... [--warnings=false]\n       lc-check --agents [path] [--check]",
+    "Usage: lc-check [root] [--include <glob>]... [--warnings=false]\n       lc-check --agents [path] [--check]\n       lc-check --gallery [path.tsx]",
   )
+  process.exit(0)
+}
+if (args.includes("--gallery")) {
+  const path = resolve(positional[0] ?? "ui_gallery.tsx")
+  if (existsSync(path)) console.log(`Keeping existing ${path}`)
+  else {
+    copyFileSync(
+      new URL("./templates/gallery.tsx.template", import.meta.url),
+      path,
+      constants.COPYFILE_EXCL,
+    )
+    console.log(`Created ${path}. Mount UiGallery in development only.`)
+  }
   process.exit(0)
 }
 if (args.includes("--agents")) {

@@ -3,6 +3,21 @@ component: heading
 cases:
 - name: default
   content: Sample
+- name: functional
+  content: Saved places
+  props:
+    typeface: functional
+- name: expressive
+  content: Places to study
+  props:
+    typeface: expressive
+    level: 1
+    size: title
+- name: brand
+  content: Fieldnotes
+  props:
+    typeface: brand
+    as: span
 - name: level-2
   content: Sample
   props:

@@ -244,7 +244,7 @@ module BuildNpm
 
     # The TSX ViewCheck's sources: they import ../jsx/generated and read ../jsx/components, compiled.
     def copy_view_check(output)
-      Dir[File.join(PACKAGE, "check/**/*.ts")].reject { it.end_with?(".test.ts") }.each do |path|
+      Dir[File.join(PACKAGE, "check/**/*.{ts,tsx.template}")].reject { it.end_with?(".test.ts") }.each do |path|
         target = File.join(output, "check", path.delete_prefix("#{PACKAGE}/check/"))
         FileUtils.mkdir_p(File.dirname(target))
         # The check reads the core as the package ships it, compiled: ../jsx/x.ts is ../jsx/x.js there.

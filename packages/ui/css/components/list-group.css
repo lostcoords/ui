@@ -144,7 +144,7 @@
   /* A row that is a link, or that holds a stretched link, presses like a menu item. */
 
   /* The class is outside the :is(), so Chromium files the rule under it; the weight is the same. */
-  .lc-list-row:is(a, :has(.lc-link--stretch)) { @apply lc-row-press; }
+  .lc-list-row:is(a, :has(.lc-link--stretch)):where(:not(.lc-feedback-quiet, .lc-feedback-standard, .lc-feedback-elevated)) { @apply lc-row-press; }
   a.lc-list-row:focus-visible, .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring-inset; }
 
   /* A row that deletes or leaves. */

@@ -127,9 +127,11 @@ export const kit = {
       "lc-glass--panel",
       "lc-glass--picker",
       "lc-heading",
+      "lc-heading--brand",
       "lc-heading--compact",
       "lc-heading--destructive",
       "lc-heading--display",
+      "lc-heading--expressive",
       "lc-heading--lg-compact",
       "lc-heading--lg-display",
       "lc-heading--lg-heading",
@@ -246,6 +248,10 @@ export const kit = {
       "lc-nav-list--sm-until-md",
       "lc-nav-list--sm-until-sm",
       "lc-nav-list--underline",
+      "lc-page",
+      "lc-page--article",
+      "lc-page--dashboard",
+      "lc-page--settings",
       "lc-pager",
       "lc-pager--icons",
       "lc-pagination",
@@ -387,6 +393,10 @@ export const kit = {
     ],
     "utilities": [
       "lc-copy-icon",
+      "lc-feedback-elevated",
+      "lc-feedback-press",
+      "lc-feedback-quiet",
+      "lc-feedback-standard",
       "lc-field-states",
       "lc-focus-ring",
       "lc-focus-ring-inset",
@@ -397,6 +407,7 @@ export const kit = {
       "lc-hairline-sides",
       "lc-hairline-t",
       "lc-inline-code",
+      "lc-link-feedback",
       "lc-nav-compact",
       "lc-nav-dock",
       "lc-press",
@@ -917,6 +928,9 @@ export const kit = {
       "--lc-field-fill",
       "--lc-field-font-size",
       "--lc-focus-clearance",
+      "--lc-font-brand",
+      "--lc-font-expressive",
+      "--lc-font-functional",
       "--lc-glass-bar-edge",
       "--lc-glass-bar-fill",
       "--lc-glass-blur",
@@ -1456,9 +1470,11 @@ export const kit = {
     "lc-glass--panel",
     "lc-glass--picker",
     "lc-heading",
+    "lc-heading--brand",
     "lc-heading--compact",
     "lc-heading--destructive",
     "lc-heading--display",
+    "lc-heading--expressive",
     "lc-heading--lg-compact",
     "lc-heading--lg-display",
     "lc-heading--lg-heading",
@@ -1575,6 +1591,10 @@ export const kit = {
     "lc-nav-list--sm-until-md",
     "lc-nav-list--sm-until-sm",
     "lc-nav-list--underline",
+    "lc-page",
+    "lc-page--article",
+    "lc-page--dashboard",
+    "lc-page--settings",
     "lc-pager",
     "lc-pager--icons",
     "lc-pagination",
@@ -2621,7 +2641,9 @@ export const kit = {
         "lc-heading--on-primary",
         "lc-heading--primary",
         "lc-heading--success",
-        "lc-heading--warning"
+        "lc-heading--warning",
+        "lc-heading--brand",
+        "lc-heading--expressive"
       ],
       "slots": [
         "heading-anchor"
@@ -3170,6 +3192,23 @@ export const kit = {
         "lc-nav"
       ],
       "looks": []
+    },
+    "page": {
+      "helpers": [
+        "lc_page"
+      ],
+      "classes": [
+        "lc-page",
+        "lc-page--article",
+        "lc-page--dashboard",
+        "lc-page--settings"
+      ],
+      "slots": [],
+      "controllers": [],
+      "looks": [
+        "display",
+        "padding"
+      ]
     },
     "pager": {
       "helpers": [

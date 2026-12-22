@@ -7,6 +7,10 @@ helpers:
 classes:
 - lc-sr-only
 utilities:
+- lc-feedback-elevated
+- lc-feedback-press
+- lc-feedback-quiet
+- lc-feedback-standard
 - lc-focus-ring
 - lc-focus-ring-inset
 - lc-hairline

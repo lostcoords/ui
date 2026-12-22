@@ -135,7 +135,7 @@
     {
       "id": "compose_for_the_task",
       "title": "Compose for the task.",
-      "text": "Give each action, label, status and surface a job. Review real content at phone and desktop widths, including 320 CSS px, using the installed guide.",
+      "text": "Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.",
       "guide": {
         "title": "Interface design",
         "href": "interface-design"

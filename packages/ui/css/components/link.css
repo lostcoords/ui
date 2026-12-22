@@ -46,7 +46,7 @@
   .lc-list-row:has(.lc-link--stretch) { position: relative; }
 
   /* Plain lists, so Chromium files each selector under its class or element. */
-  .lc-card--interactive, .lc-list-item--link {
+  .lc-card--interactive, .lc-list-item--link, .lc-feedback-quiet, .lc-feedback-standard, .lc-feedback-elevated {
     & a:not(.lc-link--stretch), & button:not(.lc-link--stretch), & input:not(.lc-link--stretch),
     & select:not(.lc-link--stretch), & textarea:not(.lc-link--stretch), & label:not(.lc-link--stretch),
     & summary:not(.lc-link--stretch) {
@@ -57,4 +57,53 @@
 
   /* List rows own their inset ring in list-group.css. */
   .lc-card:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
+}
+
+/* Generate only the feedback treatments a host uses. A trailing action never activates the link. */
+@utility lc-feedback-press {
+  transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard), box-shadow var(--lc-duration-hover-out) var(--lc-ease-standard);
+
+  &:is(a:active, :has(.lc-link--stretch:active)) {
+    --lc-surface: color-mix(in oklab, var(--foreground) 6%, var(--accent));
+
+    background: var(--lc-surface);
+    transition-duration: 0s;
+  }
+}
+
+@utility lc-feedback-quiet {
+  @apply lc-feedback-press;
+
+  &[data-hovered] .lc-link--stretch, & .lc-link--stretch:focus-visible, &:is(a):focus-visible { text-decoration: underline; }
+
+  @media (hover: hover) {
+    & .lc-link--stretch:hover, &:is(a):hover { text-decoration: underline; }
+  }
+}
+
+@utility lc-link-feedback {
+  --lc-surface: var(--lc-card-hover-surface, var(--lc-row-hover-bg, var(--accent)));
+
+  background: var(--lc-surface);
+  transition-duration: 0s;
+
+  &.lc-feedback-elevated {
+    --lc-card-shadow: var(--lc-shadow);
+
+    &.lc-list-row { box-shadow: var(--lc-shadow); }
+  }
+}
+
+@utility lc-feedback-standard {
+  &:is([data-hovered], a:focus-visible, :has(.lc-link--stretch:focus-visible)) { @apply lc-link-feedback; }
+
+  @media (hover: hover) {
+    &:is(a:hover, :has(.lc-link--stretch:hover)) { @apply lc-link-feedback; }
+  }
+
+  @apply lc-feedback-press;
+}
+
+@utility lc-feedback-elevated {
+  @apply lc-feedback-standard;
 }

@@ -448,7 +448,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "compose_for_the_task",
-    "text": "Give each action, label, status and surface a job. Review real content at phone and desktop widths, including 320 CSS px, using the installed guide.",
+    "text": "Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.",
     "checks": []
   }
 ]

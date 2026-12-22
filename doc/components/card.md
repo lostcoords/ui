@@ -25,7 +25,7 @@ TypeScript:
 - `as:` The element
 - `padding:` (:md, :sm, :lg, :none) Its padding, and the gap between its children: md is --lc-card-padding (the theme's --spacing-inset by default), sm a step less and lg a step more, for a card that holds one roomy block; none drops the padding, the gap and the border and clips to the corners, so rows meet the edge
 - `tone:` (:default, :destructive) destructive tints the edge, for a danger zone
-- `variant:` (:default, :page, :interactive) page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered
+- `variant:` (:default, :page, :interactive) page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered. For an interactive card with a stretched title link, add one class to the card. On hover or keyboard focus, lc-feedback-quiet underlines the title, lc-feedback-standard fills the surface and lc-feedback-elevated adds a shadow to the fill. All three deepen the fill on press and leave trailing actions independent.
 
 ## Examples
 
@@ -92,31 +92,5 @@ TypeScript:
     <LcText size="small" tone="muted">Padding and gaps tighten together.</LcText>
   </LcStack>
   <LcText size="small">A compact summary.</LcText>
-</LcCard>
-```
-
-Linked card:
-
-Rails:
-
-```erb
-<%= lc_card variant: :interactive, class: "w-full" do %>
-  <%= lc_stack gap: :tight do %>
-    <%= lc_heading level: 3, size: :subheading do %><%= lc_link "Design system", "/components/card.html", stretch: true %><% end %>
-    <%= lc_text "Open the project.", size: :small, tone: :muted %>
-  <% end %>
-<% end %>
-```
-
-TypeScript:
-
-```tsx
-<LcCard variant="interactive" class="w-full">
-  <LcStack gap="tight">
-    <LcHeading level={3} size="subheading">
-      <LcLink url="/components/card.html" stretch>Design system</LcLink>
-    </LcHeading>
-    <LcText size="small" tone="muted">Open the project.</LcText>
-  </LcStack>
 </LcCard>
 ```

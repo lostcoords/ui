@@ -4,11 +4,28 @@ Build the screen around what someone came to do. Use the same guidance before yo
 
 ## Start with the task
 
-Identify the person, their first decision and what they need to see. Find an adjacent screen that already handles a similar task. Use the app’s names, type, spacing and colours. Start with believable data, including a long name and a missing value.
+Identify the person, their first decision and what they need to see. Open a screen with a similar task and follow the route a person takes into or out of this one. Trace their shared layout and components. Reuse the app’s names, page width, spacing, type, colours and interaction states. Start with believable data, including a long name and a missing value.
 
 Find the part of the page that deserves the most attention. On a product page that may be a worked example or a live demo. In an expense list it may be the amounts and who paid. Design that part first.
 
-For a new screen or a substantial redesign, write a short brief before changing the markup. Name the audience, their task, the primary action, the adjacent screen you would reuse, and the content that should stand out. Describe how the app’s palette, type and layout serve this task. If the same plan would fit an unrelated product, revise it around the real content and the app’s own patterns.
+For a new screen or a substantial redesign, write a short brief before changing the markup. Name the audience, their task, the primary action, the reference screens and the patterns you would reuse, and the content that should stand out. Describe how the app’s palette, type and layout serve this task. If the same plan would fit an unrelated product, revise it around the real content and the app’s own patterns.
+
+## Design related pages together
+
+For a new app, build a directory and its detail view together. Choose the shared frame, title hierarchy and feedback for opening an item before styling either screen. Include both in the [development gallery](https://ui.lostcoords.com/agents#gallery). Use real app partials with sample data, including a long title and a missing image.
+
+Use `lc_page` or `LcPage` once, in place of a page container. Put a `header` directly inside for the full-width title and actions. The four layouts share page width, safe-area gutters and top spacing.
+
+- `directory` stacks filters and results across the frame.
+- `article` centres the reading column below the header.
+- `settings` keeps forms on the starting edge at the form measure.
+- `dashboard` fits as many panels as the available width allows. Give each panel its own element.
+
+Give a heading a `typeface` independently of its level and size. Set `--lc-font-functional` for everyday headings, `--lc-font-expressive` for feature titles and `--lc-font-brand` for the wordmark. Both special roles fall back to the functional face. Check the longest title in every supported script.
+
+Pick one feedback treatment for the same action across cards and rows. Use `lc-feedback-quiet` to emphasise the linked title, `lc-feedback-standard` to fill the surface or `lc-feedback-elevated` to add depth. Verify that an adjacent edit button acts independently.
+
+Capture the same viewport and theme on each route. With `assert_lc_shared_layout` or `assertSharedLayout`, compare the header edges across the visit. Measure the shared frame even when one page has a narrower reading column. Record which screens you reviewed, any intentional differences and the reason for a proposed change to the wider pattern.
 
 ## Compose the screen
 
@@ -54,7 +71,8 @@ See the [page rhythm example](https://ui.lostcoords.com/components/foundations#e
 
 - Review the screen at 320 CSS pixels and a representative desktop width. Use long names, realistic amounts and the longest labels in the supported languages. Compare both themes when presentation is shared. Check whether the heading, first action and state have the intended order of attention.
 - At narrow widths, check for sideways page scrolling, clipped text, awkward word breaks and controls that cover other content. Read wrapped copy in context and check that labels fit inside their controls. Review both sides of any breakpoint the change affects.
-- For a redesign, compare before and after with the same data, viewport, density, and state. For a new screen, compare the result with the brief and the adjacent screen. Check for repeated card grids, redundant headings or labels, and text emphasis that draws attention away from the task. Give each gradient, shadow, badge and animation a specific role in hierarchy, feedback or state.
+- Compare the result side by side with the reference screens. Navigate between them and watch for shifts in page edges, headings and controls. For a redesign, also compare before and after with the same data, viewport and state. Check for repeated card grids, redundant headings or labels, and text emphasis that draws attention away from the task. Give each gradient, shadow, badge and animation a specific role in hierarchy, feedback or state.
+- Explain departures from a shared pattern by the user need they serve. If a change would help other screens, name them and show what improves and what it costs. Update the shared pattern and its uses together when in scope. Otherwise keep the existing pattern and propose the wider change as a follow-up.
 - Check corners on the elements that paint the fill, including sticky headers and grouped rows. Compare an engine with `corner-shape` support and one using the rounded fallback.
 - Open the relevant empty, populated, pending and error states. Walk the keyboard path, reverse an interaction while it is running, and repeat with reduced motion where applicable. Check the resulting focus, value and position of persistent controls.
 - Take a screenshot for hierarchy, wrapping and optical alignment. Wait for fonts to load before measuring text. Use a browser assertion for facts such as a label overflowing its control, moving controls or a lost focus target. Report each finding with the affected state and the evidence.

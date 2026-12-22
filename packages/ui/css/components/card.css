@@ -56,7 +56,7 @@
      --accent, takes the shadow and lifts. The lift moves the card, so the pointer resting on its
      bottom edge would leave it and drop it back every frame: while hovered a ::before, which lifts
      with the card, covers the strip the card left. */
-  .lc-card--interactive {
+  .lc-card--interactive:where(:not(.lc-feedback-quiet, .lc-feedback-standard, .lc-feedback-elevated)) {
     cursor: pointer;
 
     &[data-hovered] {

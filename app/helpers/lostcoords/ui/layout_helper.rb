@@ -23,6 +23,10 @@ module Lostcoords::Ui
     extend Component
   end
 
+  module Page
+    extend Component
+  end
+
   module Section
     extend Component
   end
@@ -48,6 +52,9 @@ module Lostcoords::Ui
 
     # The page's width, centred.
     def lc_container(**options, &block) = lc_wrapper(Container, options, &block)
+
+    # A shared page frame with a layout for its contents.
+    def lc_page(**options, &block) = lc_wrapper(Page, options, &block)
 
     # A titled section: the heading row, then the block in a stack.
     def lc_section(**options, &block)

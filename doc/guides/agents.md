@@ -75,6 +75,34 @@ For ordinary UI work, start from `AGENTS.md` and follow the installed [Interface
 
 Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.
 
+## Review the app’s components together
+
+Start with an optional development gallery. Both commands keep existing files, so you can edit the examples.
+
+Rails:
+
+```shell
+bin/rails g lostcoords_ui:gallery
+```
+
+TypeScript:
+
+```shell
+bunx --no-install lc-check --gallery ui_gallery.tsx
+```
+
+Rails:
+
+Visit `/__development__/ui` in development. The page uses your application layout. Edit `app/views/ui_gallery/show.html.erb`.
+
+TypeScript:
+
+Import `UiGallery` and render `<UiGallery />` inside your normal layout on a development-only route. Keep the file outside directories that automatically publish pages. The command registers no route.
+
+Replace the workshop examples with app partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.
+
+Switch between light and dark, follow the card link with the keyboard and check the narrowest phone width. Compare the result with the actual screen before shipping.
+
 ## Docs for agents
 
 - [llms.txt](https://ui.lostcoords.com/llms.txt) is the index of every page.

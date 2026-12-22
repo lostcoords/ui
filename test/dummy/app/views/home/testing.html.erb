@@ -7,6 +7,7 @@
   <%= toc.link "Work budgets", "#work" %>
   <%= toc.link "Focus rings", "#focus-rings" %>
   <%= toc.link "Screen layout", "#screen-layout" %>
+  <%= toc.link "Shared layout", "#shared-layout" %>
   <%= toc.link "Interaction layout", "#interaction-layout" %>
   <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
@@ -220,6 +221,19 @@
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       Test long translations at 320px and on a desktop. Use a touch device profile to include button and choice target sizes and spacing. Pass <code>touch: true</code> to measure the current layout regardless of pointer type. This option does not simulate a touch device.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Shared layout", id: "shared-layout", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Visit two sibling pages at the same viewport size and scroll position. Choose the edges that should line up across the visit. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      The check waits for fonts on both pages. Wait for any dynamic content before starting and again inside the navigation callback. Choose any of <code>left</code>, <code>right</code>, <code>top</code> and <code>bottom</code>. The default <code>tolerance</code> is one CSS pixel per edge. A failure names both URLs and shows how far the edge moved.
+    <% end %>
+    <%= render "showcase/source_code", source: DocsTesting::SHARED_LAYOUT, language: :typescript, id: "testing-shared-layout", label: "Compare two pages in Playwright" %>
+    <%= lc_stack gap: :content, data: { host_panel: :rails } do %>
+      <%= render "showcase/source_code", source: DocsTesting::SHARED_LAYOUT_CAPYBARA, language: :ruby, id: "testing-shared-layout-capybara", label: "Compare two pages in a system test" %>
     <% end %>
   <% end %>
 

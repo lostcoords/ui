@@ -252,7 +252,7 @@ export type LcCardProps = ElementAttributes<string> & {
   padding?: "md" | "sm" | "lg" | "none"
   /** destructive tints the edge, for a danger zone */
   tone?: "default" | "destructive"
-  /** page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered */
+  /** page fills it with the page's colour, for a card on a muted band; its tiles and fields then take the page's fills; interactive is a card that is one link or button, which fills, takes a shadow and lifts under the pointer and while it has data-hovered. For an interactive card with a stretched title link, add one class to the card. On hover or keyboard focus, lc-feedback-quiet underlines the title, lc-feedback-standard fills the surface and lc-feedback-elevated adds a shadow to the fill. All three deepen the fill on press and leave trailing actions independent. */
   variant?: "default" | "page" | "interactive"
   /** The element */
   as?: string
@@ -872,6 +872,8 @@ export type LcHeadingProps = ElementAttributes<string> & {
   sizeFrom?: Attributes | null
   /** Its colour role, as lc_text's tone:; default is the foreground */
   tone?: "default" | "muted" | "primary" | "success" | "warning" | "destructive" | "on_primary"
+  /** Functional for everyday headings, expressive for feature titles and brand for the wordmark. Size and heading level stay independent */
+  typeface?: "functional" | "expressive" | "brand"
   /** true links it to itself (it needs id:); an id links it to an element around it, such as its <section>, which a plain element takes as data-lc-anchor-target to keep sticky chrome off its top edge when the link scrolls to it */
   anchor?: boolean | string
   /** Sets text in a heading role without making it a heading, such as an amount in a row (:span) */
@@ -1224,7 +1226,7 @@ export type LcListRowProps = ElementAttributes<string> & {
   subtitle?: Child
   /** A Heroicon name, or your own markup such as a logo */
   icon?: IconName
-  /** Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a> */
+  /** Makes it a link: with a title the title is the link and covers the row, so the block can hold controls of its own; without one the row is the <a>. For a linked row, add one class to the row. On hover or keyboard focus, lc-feedback-quiet underlines the title, lc-feedback-standard fills the surface and lc-feedback-elevated adds a shadow to the fill. All three deepen the fill on press and leave trailing actions independent. */
   href?: string
   /** With a title and href:, attributes for the title's link, such as data: { turbo_frame: "_top" } */
   linkAttributes?: Attributes
@@ -1460,6 +1462,16 @@ export type LcNavListGroupProps = ElementAttributes<"li"> & {
   title: Child
   /** Its links, or a block that gets the builder and adds them */
   children?: Child
+}
+
+/** The props of LcPage. */
+export type LcPageProps = ElementAttributes<string> & {
+  /** An optional full-width header followed by the sections of the page */
+  children?: Child
+  /** Directory stacks results, article limits line length, settings groups fields and dashboard arranges panels in a responsive grid */
+  layout?: "directory" | "article" | "settings" | "dashboard"
+  /** The element. Use div inside an existing main */
+  as?: string
 }
 
 /** The props of LcPager. */

@@ -116,6 +116,11 @@ class BuildGemTest < ActiveSupport::TestCase
     puts ActionController::Base.render(inline: %(<%= lc_badge "Codex", inline: true, icon: "brand-codex" %>))
     require "generators/lostcoords_ui/agents/agents_generator"
     LostcoordsUi::Generators::AgentsGenerator.start([], destination_root: __dir__)
+    require "generators/lostcoords_ui/gallery/gallery_generator"
+    Dir.mkdir("config") unless Dir.exist?("config")
+    File.write("config/routes.rb", "Rails.application.routes.draw do\nend\n")
+    LostcoordsUi::Generators::GalleryGenerator.start([], destination_root: __dir__)
+    puts ActionController::Base.render(inline: File.read("app/views/ui_gallery/show.html.erb"))
     require "lostcoords/ui/view_check"
     abort "ViewCheck rules missing" unless Lostcoords::Ui::ViewCheck::RULES.key?(:img_size)
   RUBY
@@ -136,6 +141,7 @@ class BuildGemTest < ActiveSupport::TestCase
       assert status.success?, error
       assert_includes output, %(<button class="lc-button lc-button--primary lc-button--md")
       assert_includes output, "lc-badge--inline"
+      assert_includes output, "lc-page"
       guidance = File.read(File.join(directory, "AGENTS.md"))
       assert_includes guidance, "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
       assert_includes guidance, "/doc/guides/interface-design.md"

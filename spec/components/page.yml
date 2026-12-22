@@ -1,0 +1,33 @@
+# page: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: page
+needs: markup
+classes:
+- lc-page
+- lc-page--article
+- lc-page--dashboard
+- lc-page--settings
+elements:
+- tags:
+  - main
+  option: as
+root:
+  class: lc-page
+modifiers:
+- option: layout
+  omit: directory
+arguments:
+- name: block
+  doc: An optional full-width header followed by the sections of the page
+options:
+- name: layout
+  doc: Directory stacks results, article limits line length, settings groups fields
+    and dashboard arranges panels in a responsive grid
+  values:
+  - directory
+  - article
+  - settings
+  - dashboard
+- name: as
+  doc: The element. Use div inside an existing main
+  type: string
+  default: main

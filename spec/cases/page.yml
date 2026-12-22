@@ -1,0 +1,22 @@
+# page: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: page
+cases:
+- name: default
+  content: Directory
+- name: directory
+  props:
+    layout: directory
+    as: div
+  content: Results
+- name: article
+  props:
+    layout: article
+  content: Article
+- name: settings
+  props:
+    layout: settings
+  content: Settings
+- name: dashboard
+  props:
+    layout: dashboard
+  content: Dashboard

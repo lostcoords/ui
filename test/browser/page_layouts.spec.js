@@ -1,0 +1,54 @@
+import { expect, test, visit } from "./support.js"
+
+for (const width of [320, 390, 1440]) {
+  test(`page layouts keep a common header at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await visit(page, "components/foundations")
+    const sample = page.locator("[data-example-preview] .lc-page--dashboard").first()
+    await sample.waitFor({ state: "attached" })
+    const measures = await sample.evaluate(async (node) => {
+      const frame = node.cloneNode(true)
+      document.body.replaceChildren(frame)
+      frame.style.setProperty("--lc-font-brand", "monospace")
+      frame.style.setProperty("--lc-font-expressive", "serif")
+      frame.style.setProperty("--lc-font-functional", "sans-serif")
+      await document.fonts.ready
+      const [header, first, second] = frame.children
+      const bounds = (element) => {
+        const { left, right, top, width } = element.getBoundingClientRect()
+        return { left, right, top, width }
+      }
+      return ["directory", "article", "settings", "dashboard"].map((layout) => {
+        frame.className = layout === "directory" ? "lc-page" : `lc-page lc-page--${layout}`
+        return {
+          header: bounds(header),
+          first: bounds(first),
+          second: bounds(second),
+          fonts: Array.from(
+            frame.querySelectorAll(".lc-heading"),
+            (el) => getComputedStyle(el).fontFamily,
+          ),
+          scrollWidth: document.documentElement.scrollWidth,
+        }
+      })
+    })
+    const [directory, article, settings, dashboard] = measures
+    for (const result of measures) {
+      for (const [edge, value] of Object.entries(directory.header)) {
+        expect(result.header[edge]).toBeCloseTo(value, 1)
+      }
+      expect(result.scrollWidth).toBe(width)
+      expect(result.fonts).toEqual(["monospace", "serif", "sans-serif", "sans-serif"])
+    }
+    expect(directory.header.width).toBeCloseTo(directory.first.width, 1)
+    expect(settings.first.left).toBeCloseTo(directory.header.left, 1)
+    expect(article.first.left + article.first.right).toBeCloseTo(width, 0)
+    if (width === 1440) {
+      expect(article.first.width).toBeLessThan(directory.header.width)
+      expect(settings.first.width).toBeLessThan(directory.header.width)
+      expect(dashboard.first.top).toBe(dashboard.second.top)
+    } else {
+      expect(dashboard.first.top).toBeLessThan(dashboard.second.top)
+    }
+  })
+}

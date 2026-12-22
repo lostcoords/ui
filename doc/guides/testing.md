@@ -428,6 +428,38 @@ After content settles, call `await assertScreenLayout(page)` or `assert_lc_scree
 
 Test long translations at 320px and on a desktop. Use a touch device profile to include button and choice target sizes and spacing. Pass `touch: true` to measure the current layout regardless of pointer type. This option does not simulate a touch device.
 
+## Shared layout
+
+Visit two sibling pages at the same viewport size and scroll position. Choose the edges that should line up across the visit. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
+
+The check waits for fonts on both pages. Wait for any dynamic content before starting and again inside the navigation callback. Choose any of `left`, `right`, `top` and `bottom`. The default `tolerance` is one CSS pixel per edge. A failure names both URLs and shows how far the edge moved.
+
+```typescript
+import { assertSharedLayout } from "@lostcoords/ui/testing"
+
+await page.goto("/groups")
+await assertSharedLayout(page, () => page.goto("/expenses"), {
+  anchors: { main: ["left", "right"], h1: ["left", "top"] },
+})
+```
+
+Rails:
+
+```ruby
+require "lostcoords/ui/test/layout_assertions"
+
+class SharedLayoutTest < ApplicationSystemTestCase
+  include Lostcoords::Ui::Test::LayoutAssertions
+
+  test "the heading and gutters line up" do
+    visit groups_path
+    assert_lc_shared_layout(anchors: { "main" => %w[left right], "h1" => %w[left top] }) do
+      visit expenses_path
+    end
+  end
+end
+```
+
 ## Interaction layout
 
 `assertStableLayout(page, action, options)` checks that selected elements stay in place across an update in the same document. It samples their top-left viewport positions and the page's scroll offset before, during and after the action, including shifts right after a click that page-load CLS omits. A failure names each anchor and its greatest movement on each axis.

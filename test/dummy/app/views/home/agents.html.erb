@@ -2,6 +2,7 @@
   <%= toc.link "Add the block", "#block" %>
   <%= toc.link "Refresh with the dependency update", "#refresh" %>
   <%= toc.link "What the block holds", "#holds" %>
+  <%= toc.link "Review the app’s components together", "#gallery" %>
   <%= toc.link "Docs for agents", "#docs" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
@@ -42,6 +43,19 @@
     </ul>
     <%= lc_text size: :small, tone: :muted do %>For ordinary UI work, start from <code>AGENTS.md</code> and follow the installed <%= lc_link "Interface design", interface_design_path %> guide for the design brief and browser review. Use the component docs for unfamiliar options.<% end %>
     <%= lc_text size: :small, tone: :muted do %>Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.<% end %>
+  <% end %>
+
+  <%= lc_section title: "Review the app’s components together", id: "gallery", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>Start with an optional development gallery. Both commands keep existing files, so you can edit the examples.<% end %>
+    <%= render "showcase/source_code", rails: { source: "bin/rails g lostcoords_ui:gallery", language: :shell }, typescript: { source: "bunx --no-install lc-check --gallery ui_gallery.tsx", language: :shell }, id: "agents-gallery", label: "Create a gallery" %>
+    <%= tag.div data: { host_panel: "rails" } do %>
+      <%= lc_text size: :small, tone: :muted do %>Visit <code>/__development__/ui</code> in development. The page uses your application layout. Edit <code>app/views/ui_gallery/show.html.erb</code>.<% end %>
+    <% end %>
+    <%= tag.div data: { host_panel: "typescript" } do %>
+      <%= lc_text size: :small, tone: :muted do %>Import <code>UiGallery</code> and render <code>&lt;UiGallery /&gt;</code> inside your normal layout on a development-only route. Keep the file outside directories that automatically publish pages. The command registers no route.<% end %>
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>Replace the workshop examples with app partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.<% end %>
+    <%= lc_text size: :small, tone: :muted do %>Switch between light and dark, follow the card link with the keyboard and check the narrowest phone width. Compare the result with the actual screen before shipping.<% end %>
   <% end %>
 
   <%= lc_section title: "Docs for agents", id: "docs", anchor: true do %>

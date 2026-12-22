@@ -112,7 +112,7 @@ Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
 ## 9. Compose for the task.
 
-Give each action, label, status and surface a job. Review real content at phone and desktop widths, including 320 CSS px, using the installed guide.
+Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.
 
 Rails:
 

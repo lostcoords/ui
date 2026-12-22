@@ -58,7 +58,11 @@ options:
   doc: page fills it with the page's colour, for a card on a muted band; its tiles
     and fields then take the page's fills; interactive is a card that is one link
     or button, which fills, takes a shadow and lifts under the pointer and while it
-    has data-hovered
+    has data-hovered. For an interactive card with a stretched title link, add one
+    class to the card. On hover or keyboard focus, lc-feedback-quiet underlines the
+    title, lc-feedback-standard fills the surface and lc-feedback-elevated adds a
+    shadow to the fill. All three deepen the fill on press and leave trailing actions
+    independent.
   values:
   - default
   - page

@@ -11,6 +11,17 @@ module Lostcoords::Ui
         assert problems.empty?, "Screen layout on #{playwright.url}:\n- #{problems.join("\n- ")}"
       end
 
+      SHARED = File.read(File.expand_path("shared_layout.mjs", __dir__))[/^export (async function sharedLayout\(.*?^\})$/m, 1].freeze
+
+      def assert_lc_shared_layout(anchors:, tolerance: 1, playwright: nil)
+        playwright ||= page.driver.with_playwright_page(&:itself)
+        before = playwright.evaluate(SHARED, arg: { anchors:, tolerance: })
+        assert before.fetch("problems").empty?, before.fetch("problems").join("\n")
+        yield
+        after = playwright.evaluate(SHARED, arg: { anchors:, tolerance:, before: })
+        assert after.fetch("problems").empty?, after.fetch("problems").join("\n")
+      end
+
       MONITOR = File.read(File.expand_path("interaction_layout.mjs", __dir__))[/^export (function monitorLayout\(.*?^\})$/m, 1].freeze
 
       FOCUS_RING = File.read(File.expand_path("focus_ring.mjs", __dir__))[/^export (function focusRingProblems\(.*?^\})$/m, 1].freeze

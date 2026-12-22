@@ -14,7 +14,7 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning for lo
 6. **Follow the web rules.** Check for images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, leave room for focus rings in scroll containers, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
 7. **Keep pages fast.** Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.
-9. **Compose for the task.** Give each action, label, status and surface a job. Review real content at phone and desktop widths, including 320 CSS px, using the installed guide.
+9. **Compose for the task.** Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.
 
 Taste stays in this app: its palette, radius, the rhythm of its pages and which sizes it allows.
 

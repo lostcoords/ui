@@ -30,10 +30,15 @@ classes:
 - lc-heading--primary
 - lc-heading--success
 - lc-heading--warning
+- lc-heading--brand
+- lc-heading--expressive
 slots:
 - heading-anchor
 variables:
 - "--lc-anchor-gap"
+- "--lc-font-brand"
+- "--lc-font-expressive"
+- "--lc-font-functional"
 attributes:
 - data-lc-anchor-target
 elements:
@@ -52,6 +57,8 @@ modifiers:
   omit: heading
 - option: tone
   omit: default
+- option: typeface
+  omit: functional
 arguments:
 - name: content
   doc: Its text; or pass a block
@@ -89,6 +96,13 @@ options:
   - warning
   - destructive
   - on_primary
+- name: typeface
+  doc: Functional for everyday headings, expressive for feature titles and brand for
+    the wordmark. Size and heading level stay independent
+  values:
+  - functional
+  - expressive
+  - brand
 - name: anchor
   doc: true links it to itself (it needs id:); an id links it to an element around
     it, such as its <section>, which a plain element takes as data-lc-anchor-target

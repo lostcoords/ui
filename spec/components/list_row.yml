@@ -38,7 +38,11 @@ options:
   type: IconName
 - name: href
   doc: 'Makes it a link: with a title the title is the link and covers the row, so
-    the block can hold controls of its own; without one the row is the <a>'
+    the block can hold controls of its own; without one the row is the <a>. For a
+    linked row, add one class to the row. On hover or keyboard focus, lc-feedback-quiet
+    underlines the title, lc-feedback-standard fills the surface and lc-feedback-elevated
+    adds a shadow to the fill. All three deepen the fill on press and leave trailing
+    actions independent.'
   type: string
 - name: link_attributes
   doc: 'With a title and href:, attributes for the title''s link, such as data: {

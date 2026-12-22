@@ -66,6 +66,17 @@ export type Work = {
 
 export const PAGE_BUDGET: Required<Omit<PageBudget, "app" | "navigate">>
 
+/** Compare selected viewport edges of shared elements before and after a visit. */
+export function assertSharedLayout(
+  page: Page,
+  navigate: () => Promise<unknown>,
+  options: {
+    anchors: Record<string, readonly ("left" | "right" | "top" | "bottom")[]>
+    /** Maximum difference in CSS pixels (1). */
+    tolerance?: number
+  },
+): Promise<void>
+
 /** Holds selected anchors and scroll offsets steady across an in-place interaction. */
 export function assertStableLayout(
   page: Page,

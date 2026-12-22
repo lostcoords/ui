@@ -152,6 +152,30 @@ module DocsTesting
     })
   TS
 
+  SHARED_LAYOUT = <<~TS.strip.freeze
+    import { assertSharedLayout } from "@lostcoords/ui/testing"
+
+    await page.goto("/groups")
+    await assertSharedLayout(page, () => page.goto("/expenses"), {
+      anchors: { main: ["left", "right"], h1: ["left", "top"] },
+    })
+  TS
+
+  SHARED_LAYOUT_CAPYBARA = <<~RUBY.strip.freeze
+    require "lostcoords/ui/test/layout_assertions"
+
+    class SharedLayoutTest < ApplicationSystemTestCase
+      include Lostcoords::Ui::Test::LayoutAssertions
+
+      test "the heading and gutters line up" do
+        visit groups_path
+        assert_lc_shared_layout(anchors: { "main" => %w[left right], "h1" => %w[left top] }) do
+          visit expenses_path
+        end
+      end
+    end
+  RUBY
+
   STABLE_LAYOUT = <<~TS.strip.freeze
     import { assertStableLayout } from "@lostcoords/ui/testing"
 

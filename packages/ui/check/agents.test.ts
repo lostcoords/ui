@@ -1,7 +1,7 @@
 // The AGENTS.md block lc-check keeps: rendered from rules.json, the same text Ruby writes to doc/agents/typescript.md,
 // and replaced (never duplicated) by a block from another host or version.
 import { afterAll, describe, expect, test } from "bun:test"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { renderAgents, updateAgents } from "./agents.ts"
@@ -98,4 +98,25 @@ describe("lc-check --agents", () => {
     expect(made.exitCode).toBe(0)
     expect(readFileSync(join(root, "AGENTS.md"), "utf8")).toContain("lostcoords-ui")
   })
+})
+
+test("lc-check --gallery creates a renderable component and preserves local changes", () => {
+  const root = directory()
+  const path = join(root, "gallery.tsx")
+  expect(lcCheck("--gallery", path).exitCode).toBe(0)
+  expect(lcCheck(root).exitCode).toBe(0)
+  mkdirSync(join(root, "node_modules/@lostcoords"), { recursive: true })
+  symlinkSync(join(import.meta.dir, ".."), join(root, "node_modules/@lostcoords/ui"))
+  const render = Bun.spawnSync(
+    ["bun", "-e", 'import { UiGallery } from "./gallery.tsx"; console.log(String(UiGallery()))'],
+    { cwd: root },
+  )
+  expect(render.stderr.toString()).toBe("")
+  const html = render.stdout.toString()
+  expect(html).toContain('href="#workshop"')
+  expect(html).toContain('id="workshop"')
+  expect(html).toContain("lc-theme-switcher")
+  writeFileSync(path, "Local examples")
+  expect(lcCheck("--gallery", path).exitCode).toBe(0)
+  expect(readFileSync(path, "utf8")).toBe("Local examples")
 })
