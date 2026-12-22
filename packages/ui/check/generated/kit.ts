@@ -912,6 +912,7 @@ export const kit = {
       "--lc-field-edge",
       "--lc-field-fill",
       "--lc-field-font-size",
+      "--lc-focus-clearance",
       "--lc-glass-bar-edge",
       "--lc-glass-bar-fill",
       "--lc-glass-blur",

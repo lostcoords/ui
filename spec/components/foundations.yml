@@ -50,6 +50,7 @@ variables:
 - "--lc-ease-spring-subtle"
 - "--lc-ease-standard"
 - "--lc-field-fill"
+- "--lc-focus-clearance"
 - "--lc-gray-1"
 - "--lc-gray-2"
 - "--lc-gray-3"
