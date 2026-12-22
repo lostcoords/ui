@@ -2,6 +2,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import {
   carriesFile,
   durationOf,
+  finishRetry,
   idempotencyKeyFor,
   receipts,
   reported,
@@ -283,7 +284,9 @@ function owner(target, request = null) {
 function retryFor({ kind, target, visit }) {
   if (kind === "visit") {
     const { location, action } = visit
-    return () => Turbo.visit(location.href, { action })
+    const retry = () => Turbo.visit(location.href, { action })
+    retryTargets.set(retry, target)
+    return retry
   }
   if (!target.isConnected) return null
   const submitter = submitters.get(target)
@@ -333,13 +336,13 @@ function responded(event) {
   unwatch(target)
   askers.set(fetchResponse.response, target)
   const status = fetchResponse.statusCode
-  if (status < 400 || !reportsRequests()) return
+  if (status < 400 || !reportsRequests()) return finishRetry(target)
   const request = owner(target)
   if (!request) return
 
   if (status === 409 && stillProcessing(fetchResponse) && request.kind === "form")
     return processing(event, request, fetchResponse)
-  if (status < 500) return refused(event, request, fetchResponse)
+  if (status < 500) return refused(event, request, fetchResponse).finally(() => finishRetry(target))
   event.preventDefault()
   keepScreen(request)
   const retryAfter = retryAfterOf(fetchResponse.response.headers)

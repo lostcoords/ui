@@ -72,6 +72,7 @@ test.describe("failures", () => {
     await expect(page.locator("#flaky input")).toHaveValue("typed")
     await toasts(page).first().getByRole("button", { name: "Retry" }).click()
     await expect(result(page)).toHaveText("Saved")
+    await expect(toasts(page)).toHaveCount(0)
   })
 
   test("a request that outlasts data-lc-timeout is cancelled and reported with Retry", async ({

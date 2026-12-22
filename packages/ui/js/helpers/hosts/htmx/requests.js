@@ -23,6 +23,7 @@
 import {
   carriesFile,
   durationOf,
+  finishRetry,
   idempotencyKeyFor,
   receipts,
   reportRequestFailure,
@@ -225,7 +226,10 @@ on("htmx:finally:request", ({ detail: { ctx } }) => {
     if (!processing) reprocessed.delete(form)
   }
   const failure = failures.get(ctx)
-  if (!failure || (ctx.status === "swapped" && ctx.swap !== "none")) return
+  if (!failure || (ctx.status === "swapped" && ctx.swap !== "none")) {
+    if (!reprocessed.has(form)) finishRetry(form ?? ctx.sourceElement)
+    return
+  }
   if (failure.kind !== "network") return report(ctx, failure)
   if (reportsRequests()) toasted.add(ctx)
   setTimeout(() => {

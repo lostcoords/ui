@@ -21,6 +21,7 @@ const retries = new WeakMap()
 // Per toast, the timer that shows its Retry once the wait is over.
 const waits = new WeakMap()
 export const retryTargets = new WeakMap()
+const retrying = new WeakMap()
 // Watches the page while a toast's Retry belongs to a form or a frame, for it to leave.
 let targetWatch = null
 // Per form, what puts back the change its failed submission sent, which Retry sends again: an
@@ -60,6 +61,7 @@ export function reportRequestFailure(
 ) {
   const form = target instanceof HTMLFormElement ? target : null
   const event = announceRequestFailure(target, { kind, status, url, retry, retryAfter })
+  finishRetry(target, event.defaultPrevented ? null : kind)
   return (
     !event.defaultPrevented &&
     showRequestToast(kind, retry, { retryAfter, draft: form?.hasAttribute("data-lc-draft") })
@@ -154,6 +156,9 @@ export function restoreOnRetry(form, restore) {
 // A Retry whose form or frame has already left has nothing to send.
 function offerRetry(toast, retry) {
   if (retryTargets.get(retry)?.isConnected === false) retry = null
+  const previous = retryTargets.get(retries.get(toast))
+  if (previous && retrying.get(previous) === toast)
+    finishRetry(previous, toast.dataset.lcRequestToast)
   retries.set(toast, retry)
   const action = toast.querySelector(RETRY)?.closest('[data-slot="toast-action"]')
   if (action && action.hidden !== !retry) action.hidden = !retry
@@ -257,10 +262,31 @@ export function retryAfterOf(headers) {
     : null
 }
 
+// Keep the button's width and focus through a retry. Only the same failure reuses this toast.
+export function finishRetry(target, failure = null) {
+  const toast = retrying.get(target)
+  if (!toast) return
+  retrying.delete(target)
+  const button = toast.querySelector(RETRY)
+  button.removeAttribute("aria-busy")
+  button.removeAttribute("aria-disabled")
+  if (toast.dataset.lcRequestToast !== failure) leave(toast)
+}
+
 function retryFromToast(event) {
-  const button = event.target.closest?.("[data-lc-request-retry]")
+  const button = event.target.closest?.(RETRY)
   const toast = button?.closest('[data-slot="toast"]')
-  if (toast) retries.get(toast)?.()
+  const retry = retries.get(toast)
+  if (!retry || !showing(toast) || button.hasAttribute("aria-busy")) return
+  const target = retryTargets.get(retry)
+  if (!target) {
+    leave(toast)
+    return retry()
+  }
+  retrying.set(target, toast)
+  button.setAttribute("aria-disabled", "true")
+  button.setAttribute("aria-busy", "true")
+  retry()
 }
 
 function wentOffline() {

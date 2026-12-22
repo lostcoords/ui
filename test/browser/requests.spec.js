@@ -451,6 +451,39 @@ test.describe("Pending", () => {
 })
 
 test.describe("Failed requests", () => {
+  test("Retry holds one button in place through repeated failures and closes on success", async ({
+    page,
+  }) => {
+    const save = await server(page, "/lc-test/save", (route, n) =>
+      route.fulfill(n < 2 ? failure() : stream()),
+    )
+    await withFixture(page, FORM)
+    await page.locator("#fixture-form button").click()
+    save.release()
+    const toast = requestToasts(page, "server")
+    const retry = toast.getByRole("button", { name: "Retry" })
+    await retry.hover()
+    await settled(page)
+    const regionBox = await toast.boundingBox()
+    const original = await retry.elementHandle()
+    const box = await retry.boundingBox()
+    await retry.click()
+    await expect(retry).toHaveAttribute("aria-busy", "true")
+    await expect(retry).toBeDisabled()
+    expect(await toast.boundingBox()).toEqual(regionBox)
+    await retry.evaluate((button) => button.click())
+    await expect.poll(() => save.count()).toBe(2)
+    save.release()
+    await expect(retry).toBeEnabled()
+    expect(await original.evaluate((button) => button.isConnected)).toBe(true)
+    await settled(page)
+    expect(await retry.boundingBox()).toEqual(box)
+    await retry.click()
+    save.release()
+    await expect(page.locator('[data-lc-request-toast="server"]')).toHaveCount(0)
+    expect(save.count()).toBe(3)
+  })
+
   test("A frame's 503 keeps the frame and shows one toast, whose Retry loads it again", async ({
     page,
   }) => {

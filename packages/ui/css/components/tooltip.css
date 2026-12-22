@@ -5,6 +5,10 @@
   .lc-tooltip {
     position: relative;
     display: inline-flex;
+    --_lc-tooltip-delay: 600ms;
+
+    /* Keyboard users have already chosen the trigger. */
+    &:focus-within { --_lc-tooltip-delay: 0s; }
   }
 
   .lc-tooltip > [data-slot="tooltip-content"] {
@@ -19,8 +23,9 @@
     /* Forced-colors mode drops the fill, so the tooltip takes an edge. */
     border: thin solid transparent;
     border-radius: var(--radius-md);
-    background: var(--foreground);
-    color: var(--background);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 0 0 var(--lc-hairline) var(--border), var(--lc-shadow);
     font-weight: 500;
     text-align: center;
     opacity: 0;
@@ -46,7 +51,7 @@
       opacity: 1;
       transition-duration: var(--lc-duration-enter-sm);
       transition-timing-function: var(--lc-ease-decelerate);
-      transition-delay: 300ms;
+      transition-delay: var(--_lc-tooltip-delay);
 
       @starting-style { opacity: 0; }
     }

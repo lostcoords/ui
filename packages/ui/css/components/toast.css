@@ -149,6 +149,21 @@
 
     & > [data-slot="toast-action"] { flex-shrink: 0; }
 
+    /* A long Retry label can squeeze the message down to a few characters per line. */
+    @variant max-sm {
+      &[data-lc-request-toast]:has(> [data-slot="toast-action"]:not([hidden])) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start;
+
+        & > [data-slot="toast-action"] {
+          grid-column: 2 / -1;
+          grid-row: 2;
+          justify-self: start;
+        }
+      }
+    }
+
     & > [data-slot="toast-close"] {
       flex-shrink: 0;
       margin-block: --spacing(-1);

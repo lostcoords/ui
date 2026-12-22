@@ -39,7 +39,9 @@ export default class extends LcController {
     this.stop()
   }
 
-  press() {
+  press(event) {
+    // A request owns its Retry until the answer comes back.
+    if (event.target.closest("[data-lc-request-retry]")) return
     if (!this.part("toast-undo")) this.dismiss()
   }
 
