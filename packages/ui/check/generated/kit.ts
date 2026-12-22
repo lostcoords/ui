@@ -686,6 +686,7 @@ export const kit = {
       "meter-header",
       "meter-label",
       "meter-value",
+      "modal-frame-error",
       "nav-list",
       "nav-list-count",
       "nav-list-glass",
@@ -734,7 +735,6 @@ export const kit = {
       "rating-clear",
       "rating-items",
       "rating-star",
-      "remote-dialog-error",
       "reorder",
       "reorder-chip",
       "reorder-form",
@@ -3121,7 +3121,7 @@ export const kit = {
       ],
       "classes": [],
       "slots": [
-        "remote-dialog-error"
+        "modal-frame-error"
       ],
       "controllers": [],
       "looks": []

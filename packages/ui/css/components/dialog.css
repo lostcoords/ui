@@ -265,7 +265,7 @@
     overscroll-behavior: contain;
   }
 
-  [data-slot="remote-dialog-error"] {
+  [data-slot="modal-frame-error"] {
     display: grid;
     place-content: center;
     justify-items: center;

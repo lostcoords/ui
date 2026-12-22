@@ -227,7 +227,9 @@ export function LcEmojiPicker({ host: passed, ...props }: LcEmojiPickerProps): H
         name,
         value: custom ? selected : "",
         checked: custom ? true : null,
-        hidden: true,
+        ...(quick.length
+          ? { class: "lc-sr-only", aria: { label: custom ? selectedName : label } }
+          : { hidden: true }),
         data: { slot: "emoji-picker-custom" },
       })}
     />

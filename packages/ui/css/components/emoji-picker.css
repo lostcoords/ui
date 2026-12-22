@@ -47,6 +47,10 @@
     &:is(:has(:checked), [aria-pressed="true"]) { @apply lc-selected-fill; }
   }
 
+  /* The selected custom radio shares the trigger's visible face. */
+  [data-slot="emoji-picker-custom"]:not(:checked) { display: none; }
+  [data-slot="emoji-picker-custom"]:focus-visible + .lc-emoji-picker-choice { @apply lc-focus-ring; }
+
   button.lc-emoji-picker-choice { color: var(--muted-foreground); }
 
   /* Without quick choices the trigger is never pressed: it is the field itself, as tall as the

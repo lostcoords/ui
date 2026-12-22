@@ -30,7 +30,7 @@
     scroll-snap-align: start;
     scroll-snap-stop: always;
 
-    & > :focus-visible, & > [data-slot]:focus-within {
+    & > :focus-visible, & > [data-slot] {
       --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
       --_lc-focus-ink: currentcolor;
     }

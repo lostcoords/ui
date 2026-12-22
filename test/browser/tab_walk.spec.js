@@ -68,3 +68,10 @@ test("a walk reports missing rings, unreachable controls and empty scopes", asyn
   })
   await assertTabWalk(page, { scope: "#editor" })
 })
+
+test("a walk follows a replacement button and drops the detached stop", async ({ page }) => {
+  await page.setContent(`<div id="feed"><button onfocus="this.nextElementSibling.replaceWith(document.createElement('button'))">Feed</button>
+    <button>Load more</button></div>`)
+  await assertTabWalk(page, { scope: "#feed" })
+  await expect(page.locator("button").last()).toBeFocused()
+})

@@ -292,7 +292,7 @@ function fail(session, failure) {
   message.setAttribute("role", "alert")
   message.textContent = frame.dataset.lcLoadError
   const error = document.createElement("div")
-  error.dataset.slot = "remote-dialog-error"
+  error.dataset.slot = "modal-frame-error"
   error.append(message)
   frame.replaceChildren(error)
   if (retry) {

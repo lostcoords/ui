@@ -1,7 +1,7 @@
 # modal_frame: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
 component: modal_frame
 slots:
-- remote-dialog-error
+- modal-frame-error
 variables:
 - "--lc-remote-dialog-body-size"
 attributes:

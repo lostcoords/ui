@@ -128,16 +128,16 @@ export default class extends CatalogPicker {
     // Only the options that change are written: each write restyles its option.
     for (const button of this.body.querySelectorAll("button[data-emoji]")) {
       const selected = String(this.tonedValue(button) === value)
-      if (button.getAttribute("aria-selected") !== selected)
-        button.setAttribute("aria-selected", selected)
+      if (button.ariaSelected !== selected) button.ariaSelected = selected
     }
 
     const trigger = this.trigger
     const picked = this.custom.checked && value !== ""
     trigger.textContent = picked ? value : trigger.dataset.defaultLabel
-    if (trigger.hasAttribute("aria-pressed")) trigger.setAttribute("aria-pressed", String(picked))
+    if (trigger.ariaPressed !== null) trigger.ariaPressed = String(picked)
     const name = picked ? this.names.get(value) : null
-    trigger.setAttribute("aria-label", [trigger.dataset.label, name].filter(Boolean).join(": "))
+    if (picked && !this.custom.hidden) this.custom.ariaLabel = name || value
+    trigger.ariaLabel = [trigger.dataset.label, name].filter(Boolean).join(": ")
   }
 
   resultButton(entry) {
@@ -232,7 +232,7 @@ export default class extends CatalogPicker {
     if (this.toneGlyph && this.toneGlyph.textContent !== glyph) this.toneGlyph.textContent = glyph
     this.toneItems.forEach((tone, index) => {
       const checked = String(index === this.tone)
-      if (tone.getAttribute("aria-checked") !== checked) tone.setAttribute("aria-checked", checked)
+      if (tone.ariaChecked !== checked) tone.ariaChecked = checked
     })
   }
 

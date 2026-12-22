@@ -396,7 +396,7 @@ for (const prepared of [false, true]) {
     } finally {
       failed?.release()
     }
-    const error = dialog.locator('[data-slot="remote-dialog-error"]')
+    const error = dialog.locator('[data-slot="modal-frame-error"]')
     await expect(error.getByRole("alert")).toHaveText("This couldn't load.")
     await expect(error.getByRole("button", { name: "Try Again" })).toBeInViewport()
     await expect(dialog.getByRole("textbox")).toHaveCount(0)
