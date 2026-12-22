@@ -214,7 +214,10 @@ test.describe("lazy frame", () => {
     await page.clock.runFor(5000)
     expect(requests).toBe(3)
     await page.clock.resume()
-    await frame(page).getByRole("button", { name: "Try again" }).click()
+    // WebKit leaves focus on the page when clicking a button. Exercise the
+    // keyboard path where replacing the retry control needs to restore focus.
+    await frame(page).getByRole("button", { name: "Try again" }).focus()
+    await page.keyboard.press("Enter")
     await expect(frame(page).getByText("added 3 photos to Kyoto")).toBeVisible()
     await expect(frame(page)).toBeFocused()
   })
