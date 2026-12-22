@@ -129,7 +129,8 @@
     "@LCUI-173-touch-return",
     "@LCUI-173-large-frame",
     "@LCUI-177-summary",
-    "@LCUI-179-picker-ring"
+    "@LCUI-179-picker-ring",
+    "@LCUI-191-preview"
   ],
   "htmx": [
     "@LCUI-138-save",

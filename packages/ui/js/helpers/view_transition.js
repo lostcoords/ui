@@ -36,6 +36,7 @@ const NAMED = "[data-lc-transition-name]"
 const PRESSED_ONLY = "data-lc-transition-pressed-only"
 const LIVE = "data-lc-transition-live"
 const META = 'meta[name="view-transition"]'
+const kitMeta = () => document.head.querySelector(`${META}[data-lc-view-transition]`)
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)")
 
 let delegated = false
@@ -57,8 +58,13 @@ export function delegateViewTransitions() {
   })
   document.addEventListener("lc:leave", ({ detail: { kind, incoming } }) => {
     if (kind !== "render") return
-    if (held?.content === "none") held.content = "same-origin"
-    held = null
+    // Turbo has merged the new head. Restore the old meta for Back, then carry the same
+    // decision onto a preview: Turbo checks its meta again before rendering the response.
+    const suppressed = held?.content === "none"
+    if (suppressed) held.content = "same-origin"
+    held =
+      suppressed && document.documentElement.hasAttribute("data-turbo-preview") ? kitMeta() : null
+    if (held) held.content = "none"
     document.documentElement.toggleAttribute(LIVE, Boolean(incoming && keepsLive(incoming)))
   })
   document.addEventListener("lc:arrive", ({ detail: { kind, renderMethod } }) => {
@@ -107,7 +113,7 @@ function name(ahead, pressed = undefined) {
 // The kit's meta reads "none" for this visit when nothing is named and it asks for no crossfade,
 // or under reduced motion; lc:leave "render" gives it back.
 function decide(count) {
-  const meta = document.head.querySelector(`${META}[data-lc-view-transition]`)
+  const meta = kitMeta()
   if (!meta) return undefined
   const crossfade = meta.dataset.lcViewTransition === "crossfade"
   const content = !reducedMotion() && (count > 0 || crossfade) ? "same-origin" : "none"

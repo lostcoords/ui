@@ -1,8 +1,7 @@
 import { expect, ready, test, visit } from "./support.js"
 
-// The docs layout carries lc_view_transition_meta_tag, so Turbo runs every visit in a view
-// transition. The view transitions page has a heading named "theme-switcher" that links to the
-// theme page, whose first switcher has the same name.
+// The docs layout carries lc_view_transition_meta_tag. The view transitions page has a heading
+// named "theme-switcher" that links to the theme page, whose first switcher has the same name.
 const FROM = "components/view_transition"
 
 // Before any script of the page: every view transition Turbo starts, with the pseudo-elements it
@@ -140,7 +139,9 @@ test.describe("view transitions across Turbo visits", () => {
     expect(await page.evaluate(() => scrollY)).toBe(0)
   })
 
-  test("A visit from a page with nothing named on screen runs no transition", async ({ page }) => {
+  test("A visit with nothing named runs no transition, even after a cached preview @LCUI-191-preview", async ({
+    page,
+  }) => {
     await watchTransitions(page)
     await visit(page, FROM)
     test.skip(!(await supported(page)), "no view transitions in this browser")
@@ -156,6 +157,21 @@ test.describe("view transitions across Turbo visits", () => {
     expect(await meta()).toBe("same-origin")
     await page.goBack()
     await page.waitForFunction(() => document.title.startsWith("View transitions"))
+    await expect(page.locator("html")).not.toHaveAttribute("aria-busy")
+    expect(await meta()).toBe("same-origin")
+
+    // Hold the response until Turbo shows the cached theme page. Neither render may fade it in.
+    await page.evaluate(() => (window.transitions = []))
+    const release = Promise.withResolvers()
+    await page.route("**/components/theme", async (route) => {
+      await release.promise
+      await route.continue()
+    })
+    await openTheme(page)
+    await expect(page.locator("html")).toHaveAttribute("data-turbo-preview", "")
+    release.resolve()
+    await expect(page.locator("html")).not.toHaveAttribute("data-turbo-preview")
+    expect(await page.evaluate(() => window.transitions)).toEqual([])
     expect(await meta()).toBe("same-origin")
   })
 
