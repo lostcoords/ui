@@ -22,6 +22,9 @@
         translate var(--lc-duration-exit-sm) var(--lc-ease-accelerate);
     }
 
+    /* The animation clips the panel. Release it when a child takes focus. */
+    &[open]:not([data-closing]):focus-within::details-content { overflow-y: visible; }
+
     &[open]::details-content {
       block-size: auto;
       opacity: 1;

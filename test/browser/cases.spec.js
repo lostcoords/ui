@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { test as base, expect } from "@playwright/test"
 import { checkImeKey } from "./ime.js"
+import { tab } from "./tab.js"
 
 const test = base.extend({
   host: ["turbo", { option: true }],
@@ -140,6 +141,7 @@ async function run(page, step) {
       const key = typeof argument === "string" ? argument : argument.key
       if (argument.on) await locate(page, argument.on).focus()
       await checkImeKey(page, key)
+      if (key === "Tab" || key === "Shift+Tab") return tab(page, { shift: key === "Shift+Tab" })
       return page.keyboard.press(key)
     }
     case "fill":

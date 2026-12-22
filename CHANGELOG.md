@@ -13,13 +13,26 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - On a TSX component, find a bare `hx-disable` (or `hx-disable={true}`) and replace it with `hx-ignore`, which turns htmx off for the element and its children. `hx-disable` now takes a string only: in htmx 4 it is the selector of the elements to disable during the request (htmx 2's `hx-disabled-elt`).
 - Find a number given to an `hx-*` attribute and replace it with a string, and `hx-preserve={false}` (or another htmx flag) with no attribute: a flag takes only `true`, since htmx reads it by its presence.
 - Find a props object that holds an `hx-*` name htmx 4 doesn't read, such as an extension's, and merge that name into `HtmxAttributes` (`declare module "@lostcoords/ui/jsx"`). A swap style of an extension goes in `HtmxSwapStyles`.
-- In a tsf app, add `plugins: [lostcoordsUi()]` (from `@lostcoords/ui/tsf`) to `new App({ … })` in `config/app.ts` once tsf takes plugins, and remove any `connectLocale` or `connectHost` call the app made for the kit.
+- Remove declarations that narrow a built-in attribute such as `"hx-get"?: Path` in `HtmxAttributes`. Type the route in your app before passing it to the component.
+- Keep `connectHost` and `connectLocale` until tsf supports App plugins. When switching, pass your host getter and translation overrides to `lostcoordsUi({ host, packs })` from `@lostcoords/ui/tsf`. The plugin reads the locale from tsf. Keep your existing setup if you need a different locale source.
 
 ### Changes
 
+- `<LcFormWith modelErrors>` now marks a tracked form dirty after a failed save, as documented. The flag stays off the HTML element.
 - The TSX components type htmx 4's attributes themselves: `hx-swap` takes a swap style (`HtmxSwap`), `hx-method` a request method, `hx-boost` and `hx-validate` a boolean, and `hx-on:*`, `hx-status:*`, `hx-live:*` and the `:inherited` and `:append` forms are known. `HtmxAttributes` and `HtmxSwapStyles` stay open for a host or an app to merge into (LCUI-182).
 - `@lostcoords/ui/tsf` exports `lostcoordsUi()`, the kit as a tsf plugin: it connects the request's locale, path and query, reads `X-Lc-Validate` and `X-Lc-Touched` for `ctx.validating` and `ctx.touchedFields` as `lc_touched_fields` does, and leaves the `lc-*` controllers out of the check of the app's views. It declares tsf's plugin types itself, so the package depends on no tsf (LCUI-182).
 - `lc_form_with` and `<LcFormWith>` put every attribute that is not one of form_with's own options on the `<form>`, such as `hx-post` or `title`. Before, only `class`, `data`, `aria`, `id` and `style` reached it and the rest were dropped, as form_with drops them. `lc_form_with` also takes form_with's `builder:` (a subclass of the kit's builder), `allow_method_names_outside_object:` and `enforce_utf8:`, which it refused (LCUI-181, LCUI-183).
+
+- Dialogs, remote forms and docs columns reserve room for the keyboard outline without moving their content. Open collapsibles let focused controls paint beyond the panel (LCUI-189).
+- Code blocks and linked rows draw their ring inside the edge. Choice tiles and chips leave the ring to the label. Scrolling pickers and navigation stop fading focused items (LCUI-189).
+- Playwright’s `assertFocusRing` and Rails’ `assert_lc_focus_ring` check a focused outline or scan a region for clipping. Component previews run the check at phone and desktop widths (LCUI-189).
+- Use `lc-scroll-x` and `lc-scroll-y` inside padded containers to preserve keyboard and touch clearance. Flush controls get inset rings and the CSS checks warn about unprotected scrolling regions (LCUI-190).
+- `assertTabWalk` checks keyboard navigation and samples rings for overlap. `assertScreenLayout` checks clipping, touch targets and nested scroll areas. Both ship with Rails equivalents (LCUI-190).
+- Emoji quick choices stay keyboard-accessible in WebKit when the current emoji came from the full picker (LCUI-190).
+- Segmented controls preserve their 44px touch area inside scrollers. Avatar controls, code tabs and split buttons leave space for keyboard focus (LCUI-190).
+- Long words can wrap in headings, paragraphs and list items. Reduced motion disables smooth document scrolling (LCUI-190).
+- `remote_dialog: :fit` or `remoteDialog="fit"` sizes a remote frame to its content. A skeleton keeps the loading announcement available to screen readers without a second visible message (LCUI-190).
+- Editing an unnamed picker search no longer triggers autosave. Focusing a popover over a snap sheet leaves the sheet at its chosen height (LCUI-190).
 
 ## 0.28.2
 

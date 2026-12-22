@@ -9,6 +9,8 @@
     /* A tab list too long for its place scrolls sideways. */
     & > [role="tablist"] {
       max-inline-size: 100%;
+
+      /* exception: The segmented track surrounds its controls with an inset. */
       overflow-x: auto;
 
       @apply lc-scroll-fade-x;

@@ -1,7 +1,7 @@
 // @lostcoords/ui/tsf: the kit as a tsf plugin, `new App({ routes, plugins: [lostcoordsUi()] })`. The types below are
-// tsf's plugin contract (src/http/plugin.ts), declared here so the kit needs no tsf package: an app's tsc checks that
+// the plugin contract this adapter expects, declared here so the kit needs no tsf package: an app's tsc checks that
 // they match.
-import { connectHost, queryOf } from "../jsx/host.ts"
+import { connectHost, type Host, queryOf } from "../jsx/host.ts"
 import { connectLocale } from "../jsx/translate.ts"
 
 /** The names of the fields a request validates, or undefined when it doesn't only validate. */
@@ -56,18 +56,24 @@ function touchedFields(request: Request): readonly string[] | undefined {
  * ctx.validating and ctx.touchedFields, and the check of the app's views leaves the kit's lc-* controllers to the kit.
  * @returns {Plugin}
  */
-export function lostcoordsUi(): Plugin {
+export function lostcoordsUi({
+  host,
+  packs,
+}: {
+  host?: () => Host
+  packs?: Parameters<typeof connectLocale>[1]
+} = {}): Plugin {
   return {
     name: "@lostcoords/ui",
 
     setup(api: PluginApi): void {
-      connectLocale(() => api.locale() ?? "en")
+      connectLocale(() => api.locale() ?? "en", packs)
 
       connectHost(() => {
         const request = api.request()
-        if (!request) return {}
+        if (!request) return host?.() ?? {}
         const url = new URL(request.url)
-        return { path: url.pathname, query: queryOf(url.searchParams) }
+        return { path: url.pathname, query: queryOf(url.searchParams), ...host?.() }
       })
 
       api.validation(touchedFields)

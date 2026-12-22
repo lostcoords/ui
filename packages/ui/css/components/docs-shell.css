@@ -34,12 +34,15 @@
       inset-block-start: var(--_lc-docs-shell-top);
       display: none;
       block-size: calc(100dvh - var(--_lc-docs-shell-top));
+
+      /* exception: Each column borrows space from the page gutter on its outer edge. */
       overflow-y: auto;
     }
 
     & > [data-slot="docs-shell-sidebar"] {
       padding-block: --spacing(8);
-      padding-inline-end: --spacing(4);
+      margin-inline-start: calc(-1 * var(--lc-focus-clearance));
+      padding-inline: var(--lc-focus-clearance) --spacing(4);
 
       @variant lg { display: block; }
     }
@@ -49,7 +52,8 @@
       flex-direction: column;
       gap: var(--spacing-section);
       padding-block: --spacing(12);
-      padding-inline-start: --spacing(4);
+      margin-inline-end: calc(-1 * var(--lc-focus-clearance));
+      padding-inline: --spacing(4) var(--lc-focus-clearance);
 
       @variant xl { display: flex; }
     }
@@ -83,7 +87,8 @@
       /* The navigation scrolls inside the open menu, so a long one never pushes the page away. */
       & [data-slot="collapsible-content"] {
         max-block-size: 60dvh;
-        padding: 0 --spacing(3) --spacing(3);
+        margin-block-start: calc(-1 * var(--lc-focus-clearance));
+        padding: var(--lc-focus-clearance) --spacing(3) --spacing(3);
         overflow-y: auto;
       }
     }

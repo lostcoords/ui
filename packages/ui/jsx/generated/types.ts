@@ -796,6 +796,8 @@ export type LcFormWithProps = ElementAttributes<"form", "form_with"> & {
   autoSubmit?: false | true | number | "change" | "connect"
   /** Attributes to set as it submits and put back if it fails, { selector => { attribute => value } }; :scope is the form, nil removes. A second submit waits */
   optimistic?: Attributes
+  /** Start a tracked form dirty after a failed save */
+  modelErrors?: boolean
 }
 
 /** The props of LcFormSteps. */
@@ -1396,8 +1398,8 @@ export type LcModalFrameProps = ElementAttributes<"turbo-frame" | "div"> & {
   children?: Child
   /** The frame's id, which links name in data-turbo-frame, or in hx-target under htmx */
   id?: string
-  /** Reserves a scrolling body inside a named dialog or sheet. A link with data-lc-remote-dialog naming that dialog opens it and loads this body's content. */
-  remoteDialog?: boolean
+  /** A link with data-lc-remote-dialog naming the dialog opens it and loads this body. Use true to reserve a scrolling body or fit to let the content set its height and the surrounding dialog scroll. A skeleton keeps the loading announcement for screen readers only. */
+  remoteDialog?: false | true | "fit"
 }
 
 /** The props of LcModulePreloadTags. */
@@ -1904,7 +1906,7 @@ export type LcSnapSheetProps = ElementAttributes<"div"> & {
   children?: Child
   /** The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width */
   until?: "sm" | "md" | "lg" | false
-  /** The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet. */
+  /** The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest unless the field is in a popover or modal dialog. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet. */
   rests?: readonly ["peek", "half", "full"] | readonly ["peek", "full"] | readonly ["half", "full"]
   /** The rest it shows as the page loads; the lowest by default */
   snap?: "peek" | "half" | "full" | null

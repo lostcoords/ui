@@ -3,7 +3,38 @@ module Lostcoords::Ui
     # Holds selected elements and scroll offsets steady during an in-place update. The browser
     # runs the same sampler as the Playwright Test assertion in @lostcoords/ui/testing.
     module LayoutAssertions
+      SCREEN = File.read(File.expand_path("screen_layout.mjs", __dir__))[/^export (function screenLayoutProblems\(.*?^\})$/m, 1].freeze
+
+      def assert_lc_screen_layout(scope: nil, touch: nil, playwright: nil)
+        playwright ||= page.driver.with_playwright_page(&:itself)
+        problems = playwright.evaluate(SCREEN, arg: { scope:, touch: }.compact)
+        assert problems.empty?, "Screen layout on #{playwright.url}:\n- #{problems.join("\n- ")}"
+      end
+
       MONITOR = File.read(File.expand_path("interaction_layout.mjs", __dir__))[/^export (function monitorLayout\(.*?^\})$/m, 1].freeze
+
+      FOCUS_RING = File.read(File.expand_path("focus_ring.mjs", __dir__))[/^export (function focusRingProblems\(.*?^\})$/m, 1].freeze
+
+      def assert_lc_focus_ring(target: nil, scope: nil, playwright: nil)
+        playwright ||= page.driver.with_playwright_page(&:itself)
+        problems = playwright.evaluate(FOCUS_RING, arg: { target:, scope: })
+        assert problems.empty?, "Focus ring on #{playwright.url}:\n- #{problems.join("\n- ")}"
+      end
+
+      def assert_lc_tab_walk(scope: nil, playwright: nil)
+        playwright ||= page.driver.with_playwright_page(&:itself)
+        engine = playwright.context.browser.browser_type.name
+        walk = playwright.evaluate_handle(FOCUS_RING, arg: { scope:, walk: true, firefox: engine == "firefox" })
+        loop do
+          playwright.keyboard.press(engine == "webkit" ? "Alt+Tab" : "Tab")
+          problems = walk.evaluate("(step) => step()")
+          next unless problems
+          assert problems.empty?, "Tab walk on #{playwright.url}:\n- #{problems.join("\n- ")}"
+          break
+        end
+      ensure
+        walk&.dispose
+      end
 
       def assert_lc_stable_layout(elements:, settle: nil, tolerance: 1, scroll: nil, playwright: nil)
         playwright ||= page.driver.with_playwright_page(&:itself)

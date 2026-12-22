@@ -113,6 +113,9 @@ export default class extends LcController {
   // Remember the chosen rest across focus changes, including keyboard arrows.
   reveal({ target }) {
     if (!isDrawnAsSheet(this.element)) return
+    // A nested top-layer panel positions its own fields. Moving its trigger
+    // between pointerdown and click can prevent the click altogether.
+    if (this.element.contains(target.closest(":popover-open, :modal"))) return this.endEdit()
     const highest = this.names.at(-1)
     if (target.matches(TYPED)) {
       if (!this.edit) {

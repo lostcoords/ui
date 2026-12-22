@@ -76,7 +76,7 @@
   <%= lc_section title: "3. Connect your server", id: "ts-connect", anchor: true do %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Call these once at startup. The kit calls each getter on every render, so it can read the request being rendered. Without them the kit renders English.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_CONNECT, language: :tsx, id: "install-ts-connect", label: "Server setup" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>A tsf app adds the kit's plugin instead, in <code>config/app.ts</code>. It connects the request's locale, path and query, tells <code>ctx.validating</code> and <code>ctx.touchedFields</code> about live validation, and leaves the kit's <code>lc-*</code> controllers out of the check of your views.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Keep the setup above unless your tsf version accepts <code>plugins</code> in <code>new App</code>. When it does, use the plugin in <code>config/app.ts</code>. Pass your existing host getter and translation overrides as <code>lostcoordsUi({ host, packs })</code>. It connects the request's locale, path and query, tells <code>ctx.validating</code> and <code>ctx.touchedFields</code> about live validation, and leaves the kit's <code>lc-*</code> controllers out of the check of your views.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_TSF, language: :typescript, id: "install-ts-tsf", label: "tsf plugin" %>
   <% end %>
   <%= lc_section title: "4. Load the htmx host", id: "ts-host", anchor: true do %>

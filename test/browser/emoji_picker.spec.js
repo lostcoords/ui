@@ -1,4 +1,4 @@
-import { expect, resolveColor, test, visit } from "./support.js"
+import { expect, resolveColor, tab, test, visit } from "./support.js"
 
 test.describe("the emoji picker's trigger look", () => {
   test("The emoji picker's trigger is outlined and filled like the field beside it", async ({
@@ -47,6 +47,17 @@ test.describe("emoji picker focus", () => {
 
   test.beforeEach(async ({ page }) => {
     await visit(page, "components/emoji")
+  })
+
+  test("a custom value keeps the quick choices reachable by keyboard", async ({ page }) => {
+    const picker = page.locator(".lc-emoji-picker").first()
+    await trigger(page).focus()
+    await tab(page, { shift: true })
+    await expect(picker.locator("[data-slot=emoji-picker-custom]")).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    const last = picker.locator("[data-slot=emoji-picker-choice] input").last()
+    await expect(last).toBeFocused()
+    await expect(last).toBeChecked()
   })
 
   test("the grouped search draws one ring around its capsule @LCUI-179-picker-ring", async ({

@@ -155,6 +155,8 @@ module Lostcoords::Ui
             fields = Array(data["options"]).select { takes?(it, taker, helpers) }.map { field(it) }
             fields.unshift(*argument_fields(data, taker, helpers, builders))
             fields << "  /** Host settings for this render, overriding those supplied by connectHost */\n  host?: Host\n" if helpers.include?(taker) && Array(data["host"]).include?(taker)
+            # Rails reads this from model.errors. A TSX host reports a failed save directly.
+            fields << "  /** Start a tracked form dirty after a failed save */\n  modelErrors?: boolean\n" if taker == "lc_form_with"
             element = Array(data["elements"]).select { takes?(it, taker, helpers) }
             body << "\n/** The props of #{taker_name(taker, helpers)}. */\nexport type #{type_name(taker, helpers)} = #{attributes_type(element, specs, Array(data["options"]))} & {\n#{fields.join}}\n"
           end

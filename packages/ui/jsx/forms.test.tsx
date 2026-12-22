@@ -131,6 +131,14 @@ describe("LcAlert", () => {
 })
 
 describe("LcFormWith", () => {
+  test("a failed save keeps the tracked form dirty without exposing modelErrors", () => {
+    const html = <LcFormWith url="/a" warnUnsaved modelErrors hx-post="/a" />
+    expect(html.toString()).toContain("data-lc-dirty")
+    expect(html.toString()).toContain('hx-post="/a"')
+    expect(html.toString()).not.toMatch(/model-?errors/i)
+    expect((<LcFormWith url="/a" modelErrors />).toString()).not.toContain("data-lc-dirty")
+  })
+
   test("the token and the verb are the host's to give", () => {
     const html = (
       <LcFormWith url="/a" method="delete" authenticityToken="tok" multipart>

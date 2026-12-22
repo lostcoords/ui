@@ -1,3 +1,4 @@
+import { composing } from "lostcoords/ui/helpers/composing"
 import { delegateCopy } from "lostcoords/ui/helpers/copy"
 import { guardDisabled } from "lostcoords/ui/helpers/disabled"
 import { startFeatures } from "lostcoords/ui/helpers/features"
@@ -36,5 +37,20 @@ document.addEventListener("lc:announce", ({ detail }) =>
     announce(detail?.message ?? detail?.value, detail?.politeness),
   ),
 )
+// Tab can leave a partly visible stop at the scroll edge. Show all of it, including
+// a list row whose link delegates its focus outline to the row.
+document.addEventListener("keyup", (event) => {
+  if (event.key !== "Tab" || composing(event)) return
+  const { target } = event
+  if (
+    target.matches(":focus-visible") &&
+    target.closest(
+      ".lc-scroll-x, .lc-scroll-y, .lc-scroll-room, [data-lc-remote-dialog-body], .lc-nav-list--horizontal, .lc-toggle-group--scroll, .lc-toggle-group--scroll-narrow, .lc-snap-sheet-body",
+    )
+  ) {
+    const ring = target.closest(".lc-link--stretch")?.closest(".lc-list-row, .lc-card") ?? target
+    ring.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" })
+  }
+})
 markPlatform()
 startFeatures()

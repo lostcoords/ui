@@ -90,7 +90,7 @@
       & > [data-slot="snap-sheet-handle"] {
         @apply lc-sheet-handle;
 
-        margin-block-end: --spacing(-3);
+        margin-block-end: var(--lc-focus-clearance);
 
         /* A title bar leaves the centre free for the same target as a modal.
            Otherwise reserve space above arbitrary content, such as a search field. */
@@ -107,8 +107,13 @@
       & .lc-snap-sheet-body {
         flex: 1;
         min-block-size: 0;
+
+        /* exception: The sheet body is a full-width slot. Linked rows use inset outlines and forms supply their own gutters. */
         overflow-y: auto;
         overscroll-behavior: contain;
+
+        /* Firefox puts a scrolling region in the tab order even without tabindex. */
+        &:focus-visible { @apply lc-focus-ring-inset; }
       }
 
       &[data-snap="full"] .lc-snap-sheet-body { touch-action: pan-y; }

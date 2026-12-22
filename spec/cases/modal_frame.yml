@@ -16,3 +16,6 @@ cases:
   locale: ja
   props: { id: editor-body, remote_dialog: true }
   content: "<p>Placeholder</p>"
+- name: fitted-remote-body
+  props: { id: settings-body, remote_dialog: fit }
+  content: "<p>Preparing settings</p>"

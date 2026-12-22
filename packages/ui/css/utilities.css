@@ -238,16 +238,23 @@
    fade of colour or opacity is no movement and needs neither; under data-motion="none" the kit's
    duration tokens are 0s too (theme.css), so its fades go as well. */
 
+/* Only the immediate control or ring owner is flush. A nested padded form
+   inside an edge-to-edge surface still gets the regular outside outline. */
+@property --_lc-focus-offset { syntax: "*"; inherits: false; }
+@property --_lc-focus-ink { syntax: "*"; inherits: false; }
+
 /* The focus ring, drawn here and nowhere else. base.css puts it on whatever holds keyboard
    focus; a component whose ring belongs on another element, such as a row around its link,
    applies it through a variant. It is full --primary, 2px, set 2px off the control, so it sits on
    the surface around the control and keeps 3:1 against it in both themes (WCAG 2.4.11, 1.4.11):
    it never has to show against the control's own fill. A host that sets --ring picks another
    color and owns its contrast. lc-focus-ring-inset draws it 2px inside instead, for a row that
-   touches its neighbours or a control inside a scroller that would clip it. */
+   touches its neighbours or a control inside a scroller that would clip it. A flush surface
+   passes its inset to the element drawing the ring, including a field or label around an input.
+   Use the ink there: a primary outline would disappear against a primary button. */
 @utility lc-focus-ring {
-  outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
-  outline-offset: calc(var(--spacing) * 0.5);
+  outline: calc(var(--lc-focus-clearance) * 0.5) solid var(--ring, var(--_lc-focus-ink, var(--primary)));
+  outline-offset: var(--_lc-focus-offset, calc(var(--lc-focus-clearance) * 0.5));
 }
 @utility lc-focus-ring-inset {
   outline: calc(var(--spacing) * 0.5) solid var(--ring, var(--primary));
@@ -332,7 +339,37 @@
     padding-block: calc((var(--spacing-target) - var(--spacing-control-sm)) / 2);
   }
 }
+
+/* Either scrolling axis clips both edges. Borrow room from the surrounding gutter so the
+   content keeps its original alignment, including in a nested scroller. Scroll padding keeps
+   a focused control off the moving edge. On touch, make room for a small control's hit area. */
+@utility lc-scroll-room {
+  --_lc-scroll-room: var(--lc-focus-clearance);
+
+  min-inline-size: 0;
+  min-block-size: 0;
+  gap: max(var(--lc-focus-clearance), --theme(--spacing-related inline));
+  margin: calc(-1 * var(--_lc-scroll-room));
+  padding: var(--_lc-scroll-room);
+  scroll-padding: var(--_lc-scroll-room);
+
+  /* A nested scrollport itself can take keyboard focus at its outer edge. */
+  &:focus-visible:not([data-lc-focus-quiet]) { @apply lc-focus-ring-inset; }
+
+  @media (pointer: coarse) {
+    --_lc-scroll-room: max(var(--lc-focus-clearance), calc((var(--spacing-target) - var(--spacing-control-sm)) / 2));
+  }
+}
 /* stylelint-enable no-invalid-position-declaration */
+@utility lc-scroll-x {
+  @apply lc-scroll-room;
+  overflow-x: auto;
+}
+@utility lc-scroll-y {
+  @apply lc-scroll-room;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
 
 @property --_lc-scroll-fade-start { syntax: "<length>"; inherits: false; initial-value: 0; }
 @property --_lc-scroll-fade-end { syntax: "<length>"; inherits: false; initial-value: 0; }
@@ -351,6 +388,8 @@
     mask-image: linear-gradient(to right, transparent, black var(--_lc-scroll-fade-start), black calc(100% - var(--_lc-scroll-fade-end)), transparent);
     animation: lc-scroll-fade-x linear both;
     animation-timeline: scroll(self inline);
+
+    &:has(:focus-visible) { mask-image: none; }
   }
   /* stylelint-enable no-invalid-position-declaration */
 }

@@ -98,6 +98,12 @@
     overflow: clip;
     border: 0;
 
+
+    & > :focus-visible, & > [data-slot] {
+      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+      --_lc-focus-ink: currentcolor;
+    }
+
     /* Its content runs to the edge, so the border that outlines a card returns only where fills go. */
     @media (forced-colors: active) { border: thin solid transparent; }
   }

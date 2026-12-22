@@ -32,8 +32,9 @@ module Lostcoords::Ui
         radio = radio_button_tag(name, emoji, emoji == selected, id: nil, class: "lc-sr-only", aria: { label: catalog.search_name_for(emoji, locale: I18n.locale) })
         tag.label(radio + tag.span(emoji, aria: { hidden: true }), class: "lc-emoji-picker-choice", data: { slot: "emoji-picker-choice" })
       end
-      # The chosen emoji when it isn't a quick choice: one more radio of the set, never shown.
-      other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, hidden: true, data: { slot: "emoji-picker-custom" })
+      # WebKit skips the whole group when its checked radio is hidden.
+      field = quick.any? ? { class: "lc-sr-only", aria: { label: (custom ? selected_name : label) } } : { hidden: true }
+      other = radio_button_tag(name, (custom ? selected : ""), custom, id: nil, **field, data: { slot: "emoji-picker-custom" })
       trigger = tag.button((custom && selected.present? ? selected : "＋"), **lc_attributes(
         { type: "button", class: "lc-emoji-picker-choice", aria: { label: [ label, (selected_name if custom) ].compact.join(": "), haspopup: "dialog", controls: id, pressed: (custom && selected.present? if quick.any?) },
           data: { slot: "picker-panel-trigger", label: label, default_label: "＋" } }, trigger_attributes))

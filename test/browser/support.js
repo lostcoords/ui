@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { test as base, expect } from "@playwright/test"
 
+export { tab } from "./tab.js"
 export { expect }
 
 // A spec never reaches the network. The export is the published site's own bytes, analytics
@@ -86,12 +87,6 @@ export async function settled(page, selector = "html") {
         )
     )
   }, selector)
-}
-
-// Safari moves focus to links and buttons only with Option+Tab unless "Keyboard navigation" is on.
-export async function tab(page, { shift = false } = {}) {
-  const webkit = page.context().browser()?.browserType().name() === "webkit"
-  await page.keyboard.press(`${shift ? "Shift+" : ""}${webkit ? "Alt+" : ""}Tab`)
 }
 
 // A CSS colour (a system colour, a variable, a color-mix) as the browser resolves it.

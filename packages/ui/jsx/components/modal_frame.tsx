@@ -20,7 +20,7 @@ export function LcModalFrame({ children, ...props }: LcModalFrameProps): Html {
   const data = {
     lc_modal_frame: "",
     ...(remoteDialog && {
-      lc_remote_dialog_body: "",
+      lc_remote_dialog_body: remoteDialog === "fit" ? "fit" : "",
       lc_loading: t("lostcoords.ui.lazy_frame.loading"),
       lc_load_error: t("lostcoords.ui.lazy_frame.error"),
       lc_retry: t("lostcoords.ui.lazy_frame.retry"),

@@ -5,6 +5,8 @@
   <%= toc.link "Only the components you render", "#components", data: { host_panel: :rails } %>
   <%= toc.link "Page budgets", "#budgets" %>
   <%= toc.link "Work budgets", "#work" %>
+  <%= toc.link "Focus rings", "#focus-rings" %>
+  <%= toc.link "Screen layout", "#screen-layout" %>
   <%= toc.link "Interaction layout", "#interaction-layout" %>
   <%= toc.link "Strict options", "#options" %>
   <%= toc.link "Keep AGENTS.md current", "#agents" %>
@@ -191,6 +193,33 @@
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       <code>traceWork(page, action)</code> (<code>lc_trace_work { … }</code> in Rails) returns the restyles and layouts an action caused, for checks of your own.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Focus rings", id: "focus-rings", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      After a Tab or arrow key and any opening animation, call <code>await assertFocusRing(page)</code> from <code>@lostcoords/ui/testing</code> or <code>assert_lc_focus_ring</code> from Rails’ <code>Lostcoords::Ui::Test::LayoutAssertions</code>. The check leaves focus in place. It needs a rendered outline on the control, an ancestor or a label. Pass <code>target</code> with a CSS selector for a separate ring owner.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      To scan a form, open it in a fresh test, press Tab, then call <code>await assertFocusRing(page, { scope: "#editor" })</code> or <code>assert_lc_focus_ring(scope: "#editor")</code>. This moves focus and scrolls through descendants, checking the outlines they draw. It fails if none are found. Exercise menus, dialogs and content loaded later in their open states.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      To follow the keyboard path, call <code>await assertTabWalk(page)</code> or <code>assert_lc_tab_walk</code>. Run it on a fresh screen, then separately with a dialog open. Pass <code>scope</code> to exercise one region. Check menus and fields that use arrow keys with <code>assertFocusRing</code> after the relevant key.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Failures identify a missing outline, a clipping edge or a covering element. The check samples the outline for overlaps with siblings and sticky bars. Inspect fades, shadows, rounded corners and transparent layers visually.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Use <code>lc-scroll-x</code> or <code>lc-scroll-y</code> in a padded parent. Each borrows space from the gutter on all sides so content stays aligned. Flex and grid children get a gap for the outline unless you set your own. Allow at least one spacing step for the outline and, on touch screens, half the difference between the target and small control sizes (6px by default). Use <code>lc-scroll-room</code> if you already set overflow. On a flush edge with no gutter, use <code>focus-visible:lc-focus-ring-inset</code> on the control instead. The <code>focus_clearance</code> warning flags raw CSS scrollers and clipping control groups for review.
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Screen layout", id: "screen-layout", anchor: true do %>
+    <%= lc_text size: :small, tone: :muted do %>
+      After content settles, call <code>await assertScreenLayout(page)</code> or <code>assert_lc_screen_layout</code>. It checks the visible document or open modal for horizontal overflow, clipped text and nested scroll areas without keyboard access. Intentional ellipses and line clamps are allowed. Pass <code>scope</code> with a CSS selector to check one region.
+    <% end %>
+    <%= lc_text size: :small, tone: :muted do %>
+      Test long translations at 320px and on a desktop. Use a touch device profile to include button and choice target sizes and spacing. Pass <code>touch: true</code> to measure the current layout regardless of pointer type. This option does not simulate a touch device.
     <% end %>
   <% end %>
 

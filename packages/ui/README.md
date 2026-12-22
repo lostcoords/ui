@@ -11,8 +11,7 @@ import { connectHost, connectLocale } from "@lostcoords/ui/jsx"
 import { ja } from "@lostcoords/ui/locales"           // the kit's text, a pack per locale; an override spreads one
 
 // Once, in the server's setup. Both take a getter the kit calls at render time, on every use and never cached, so it may
-// read the request being rendered (an AsyncLocalStorage) and two renders at once never share. A tsf app adds the
-// plugin of @lostcoords/ui/tsf instead:
+// read the request being rendered (an AsyncLocalStorage) and two renders at once never share. Keep these calls on tsf versions without App plugin support.
 connectLocale(() => request.locale)
 connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))
 
@@ -36,7 +35,7 @@ import { announce } from "@lostcoords/ui/helpers/announce"
 | `.`, `./hosts/turbo` | `js/index.js`, the Turbo host: the kit's one import in Rails |
 | `./hosts/htmx` | `js/htmx.js`, the htmx host: import `htmx.org` first, then this |
 | `./astro` | The Astro 6 and 7 integration for rendering the kit's JSX components in `.astro` templates |
-| `./tsf` | The tsf plugin: `new App({ routes, plugins: [lostcoordsUi()] })` connects the locale, the page and live validation |
+| `./tsf` | For tsf versions with App plugins, `lostcoordsUi({ host, packs })` connects request settings, app assets, translations and live validation |
 | `./css`, `./css/*` | The stylesheet, and each of its files |
 | `./controllers/*`, `./helpers/*` | A Stimulus controller, or a module, by name |
 | `./brands` | [Brand marks](icons/BRANDS.md) for languages, frameworks, AI assistants and coding tools |

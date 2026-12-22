@@ -12,6 +12,8 @@
 
     /* Preflight's `margin: 0` clobbers the UA `margin: auto` that centres a modal dialog. */
     margin: auto;
+
+    /* exception: The padded header and scrolling body keep the controls clear of the rounded shell. */
     overflow: hidden;
     overscroll-behavior: contain;
     color: var(--popover-foreground);
@@ -222,6 +224,9 @@
     & > * { flex-shrink: 0; }
 
     @variant sm {
+      /* Borrow the top of the header gap so the first field stays put. */
+      margin-block-start: calc(-1 * var(--lc-focus-clearance));
+      padding-block-start: var(--lc-focus-clearance);
       overflow-y: auto;
       overscroll-behavior: contain;
     }
@@ -249,12 +254,25 @@
     }
   }
 
-  /* Keep the shell's size while its remote body changes from placeholder to content. */
-  [data-lc-remote-dialog-body] {
-    display: block;
-    block-size: min(var(--lc-remote-dialog-body-size, 24rem), 55dvh);
-    overflow-y: auto;
+  [data-lc-remote-dialog-body] { display: block; }
+
+  /* A fitted frame shares the surrounding scrollport. Only a reserved body needs its own. */
+  [data-lc-remote-dialog-body=""] {
+    /* This second scrollport can clip all four sides. Keep the original content box. */
+    @apply lc-scroll-y;
+
+    block-size: calc(min(var(--lc-remote-dialog-body-size, 24rem), 55dvh) + 2 * var(--_lc-scroll-room));
     overscroll-behavior: contain;
+  }
+
+  [data-slot="modal-frame-error"] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--spacing-related);
+    min-block-size: --spacing(28);
+    padding: var(--spacing-inset);
+    text-align: center;
   }
 
   /* lc_confirm_dialog: the question, then Cancel and the answer side by side. */

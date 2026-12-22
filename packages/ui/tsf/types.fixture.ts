@@ -1,5 +1,4 @@
-// What tsc holds of the tsf plugin (bin/lint types): the plugin is assignable to tsf's contract, written here as tsf
-// declares it (src/http/plugin.ts) and apart from the kit's copy, so that a drift of either fails.
+// The host contract this adapter accepts. A tsf app checks its own App options at the call site.
 import { lostcoordsUi } from "./index.ts"
 
 interface TsfPluginApi {

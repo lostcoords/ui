@@ -29,7 +29,7 @@ TypeScript:
 ```
 
 - `handle_attributes:` Attributes for the handle; aria: { label: } names it
-- `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet.
+- `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest unless the field is in a popover or modal dialog. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet.
 - `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width
 
@@ -53,8 +53,8 @@ Rails:
 <%# The three rests, a maps app's sheet: peek shows a line or two over the view behind it, half shares the screen with it, and full is the sheet's own, where its body scrolls. A drag follows the finger and lands on the rest its speed carries it to, a flick moves one rest, and the handle steps through them for a keyboard or a screen reader. Each rest's height is yours: --lc-snap-sheet-peek, -half and -full, in any length. The transformed frame holds the sheet's fixed position for this preview, and until: false makes it a sheet at every width; in an app it sits on the screen's bottom edge below until: (sm by default) and is your own panel from there up. %>
 <div class="relative h-96 w-full max-w-sm overflow-hidden rounded-3xl bg-muted transform-gpu">
   <%= lc_snap_sheet id: "my-snap_sheet-sheet", until: false, style: "--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem" do |sheet| %>
-    <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
-      <%= lc_heading "12 cafés nearby", size: :title, level: 3 %>
+    <div class="flex shrink-0 items-start justify-between gap-related px-inset pb-related">
+      <%= lc_heading "12 cafés", size: :subheading, level: 3 %>
       <%= lc_button "Show all", variant: :secondary, size: :sm, data: { action: "lc-snap-sheet#settle", lc_snap_sheet_snap_param: "full" } %>
     </div>
     <%= sheet.body class: "px-inset pb-inset" do %>
@@ -77,8 +77,8 @@ TypeScript:
     until={false}
     style="--lc-snap-sheet-peek: 6rem; --lc-snap-sheet-half: 13rem; --lc-snap-sheet-full: 22rem"
   >
-    <div class="flex shrink-0 items-center justify-between gap-related px-inset pb-related">
-      <LcHeading size="title" level={3}>12 cafés nearby</LcHeading>
+    <div class="flex shrink-0 items-start justify-between gap-related px-inset pb-related">
+      <LcHeading size="subheading" level={3}>12 cafés</LcHeading>
       <LcButton
         variant="secondary"
         size="sm"

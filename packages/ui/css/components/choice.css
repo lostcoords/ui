@@ -183,6 +183,9 @@
     & > [data-slot="choice-control"] { block-size: auto; }
   }
 
+  /* The visible label owns focus in place of the clipped native input. */
+  :is(.lc-choice--tile, .lc-choice--chip) > [data-slot="choice-control"] input:focus-visible { outline: none; }
+
   /* The whole label is a selectable tile, for plan or theme pickers. tile is the same with no drawn
      control: the border and fill say it is chosen, the input stays in the page (and in the Tab order)
      but is not drawn, and the tile shows the focus ring. An icon leads it, beside the name and the hint. */

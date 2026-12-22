@@ -142,6 +142,37 @@ export function checkStylesheet(path: string, source: string, own: readonly stri
     )
   }
   for (const rule of parse(source)) {
+    const room = rule.declarations.some(
+      ([key, value]) =>
+        (key.startsWith("padding") && value.includes("--lc-focus-clearance")) ||
+        (key === "@apply" && /\blc-(?:scroll-(?:x|y|room)|focus-ring-inset)\b/.test(value)),
+    )
+    const group = rule.selectors.some((selector) =>
+      /\b(?:form|fieldset|dialog|nav)\b|\[role=["']?(?:toolbar|menu|tablist|dialog)\b/.test(
+        selector,
+      ),
+    )
+    const clip = rule.declarations.find(([key, value]) => {
+      if (key === "@apply")
+        return (
+          /\boverflow(?:-[xy])?-(?:auto|scroll)\b/.test(value) ||
+          (group && /\boverflow(?:-[xy])?-(?:hidden|clip)\b/.test(value))
+        )
+      return (
+        /^overflow(?:-[xy]|-block|-inline)?$/.test(key) &&
+        (/\b(?:auto|scroll)\b/.test(value) || (group && /\b(?:clip|hidden)\b/.test(value)))
+      )
+    })
+    if (clip && !room)
+      found.push(
+        make(
+          path,
+          clip[2],
+          "focus_clearance",
+          `A clipping container can cut off keyboard focus in \`${rule.selectors[0]}\`. Use lc-scroll-x or lc-scroll-y, reserve --lc-focus-clearance, or check inset rings`,
+          rule.selectors[0],
+        ),
+      )
     for (const [property, value, line] of rule.declarations)
       if (/^transition(?:-property)?$/.test(property) && /(?:^|,)\s*all\b/.test(value))
         found.push(

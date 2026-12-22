@@ -21,9 +21,25 @@
 }
 
 @layer base {
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    --lc-focus-clearance: var(--spacing);
+  }
   html[data-theme="dark"] { color-scheme: dark; }
   html[data-theme="system"] { color-scheme: light dark; }
+
+  /* A long URL or identifier can shrink with its column. Explicit nowrap and preformatted
+     code still keep their lines. */
+  :where(p), :where(li), :where(h1), :where(h2), :where(h3), :where(h4), :where(h5), :where(h6) {
+    overflow-wrap: anywhere;
+  }
+
+  /* Root scrolling is outside the descendant motion variants. Honour both the system
+     and the app setting even when the host opts into smooth anchor navigation. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+  }
+  html[data-motion="none"], html[data-motion="reduced"] { scroll-behavior: auto !important; }
 
   body {
     background-color: var(--background);
@@ -107,6 +123,8 @@
      on the keyboard (helpers/focus). */
   :is(a, button, input, textarea, select, summary, [tabindex]:not(dialog)):focus-visible:not([data-lc-focus-quiet]),
   label:has(input:is(.sr-only, .lc-sr-only):focus-visible, + input:is(.sr-only, .lc-sr-only):focus-visible) {
+    scroll-margin: var(--lc-focus-clearance);
+
     @apply lc-focus-ring;
   }
 

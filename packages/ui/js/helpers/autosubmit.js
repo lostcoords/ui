@@ -82,8 +82,9 @@ function changed(event) {
   if (!form?.hasAttribute(ROOT)) return
 
   editedAt.set(control, ++edits)
-  // The committed tags announce themselves through their hidden fields.
-  if (control.dataset.slot === "tag-input-field") return
+  // A picker's search or an unfinished tag is local. Only the named field
+  // carrying the chosen value should trigger a save.
+  if (!control.name) return
   const mode = form.getAttribute(ROOT)
   const typed = control.matches(TYPED) && event.type !== "change"
   if (mode === "connect" || (mode === "change" && typed)) return
@@ -99,8 +100,9 @@ function entered(event) {
   if (!(field instanceof HTMLInputElement) || !field.matches(TYPED)) return
   if (field.dataset.slot === "tag-input-field" || field.form?.getAttribute(ROOT) !== "change")
     return
+  // A lone search input can submit the form implicitly, even without a name.
   event.preventDefault()
-  schedule(field.form, 0)
+  if (field.name) schedule(field.form, 0)
 }
 
 // Pages brought back from history show what was already sent.

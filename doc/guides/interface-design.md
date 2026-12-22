@@ -12,8 +12,11 @@ For a new screen or a substantial redesign, write a short brief before changing 
 
 ## Compose the screen
 
-- Use the heading to name the section. Give a group a separate label when it adds information. Write labels in the app’s usual case and number steps when they have a real order.
+- Try removing the eyebrow (the small label above a heading). If the reader still knows where they are and what to do, leave it out. Skip decorative labels and translations that repeat the heading.
+- Name the page once. If the app header already names it, skip the duplicate title in the content. Check a direct visit on a phone. Keep a visible title where it helps people get their bearings, and preserve a logical heading hierarchy for screen readers.
+- Give a group a separate label when it adds information. Write labels in the app’s usual case and number steps when they have a real order.
 - Group comparable records in a list or table. Use type, spacing and dividers to show the reading order. Give independent content its own card when that boundary helps someone use it.
+- A photo or illustration at the top of a card or dialog can run edge to edge. Let the container clip the corners and keep the text and actions inset. If a close button sits over the image, check each crop for a quiet spot with enough contrast and room for the full tap target.
 - Name actions with plain verbs and keep the words consistent through confirmation and failure. Use an empty state to show an available action. Show a badge, busy indicator or progress bar when it represents a real state. Read each string for internal terminology, generic marketing claims and hints that repeat nearby controls. Keep implementation details when they affect a person’s decision. For public copy, verify factual claims against their sources and review each language in the app’s voice. When visible text announces loading, use a decorative spinner with `label: nil` in Rails or `label={null}` in TSX.
 - Use the kit’s solid surfaces for everyday controls. Reserve images, glass and gradients for meaningful uses such as a product reference photo, controls over media or a fill that conveys a value. Use icons where the glyph helps and give icon-only controls an accessible name.
 

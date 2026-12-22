@@ -404,6 +404,9 @@ export const kit = {
       "lc-row-press",
       "lc-scroll-fade-x",
       "lc-scroll-pills",
+      "lc-scroll-room",
+      "lc-scroll-x",
+      "lc-scroll-y",
       "lc-selected-fill",
       "lc-selected-mark",
       "lc-sheet-frame",
@@ -683,6 +686,7 @@ export const kit = {
       "meter-header",
       "meter-label",
       "meter-value",
+      "modal-frame-error",
       "nav-list",
       "nav-list-count",
       "nav-list-glass",
@@ -912,6 +916,7 @@ export const kit = {
       "--lc-field-edge",
       "--lc-field-fill",
       "--lc-field-font-size",
+      "--lc-focus-clearance",
       "--lc-glass-bar-edge",
       "--lc-glass-bar-fill",
       "--lc-glass-blur",
@@ -3115,7 +3120,9 @@ export const kit = {
         "lc_modal_frame"
       ],
       "classes": [],
-      "slots": [],
+      "slots": [
+        "modal-frame-error"
+      ],
       "controllers": [],
       "looks": []
     },

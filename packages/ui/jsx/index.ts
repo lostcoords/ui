@@ -51,7 +51,6 @@ type HtmxBoolean = boolean | "true" | "false"
  *
  *     declare module "@lostcoords/ui/jsx" {
  *       interface HtmxAttributes {
- *         "hx-get"?: Path
  *         "hx-ext-thing"?: string
  *       }
  *     }

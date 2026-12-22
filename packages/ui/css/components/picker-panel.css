@@ -80,9 +80,13 @@
       flex: 1;
       min-block-size: 0;
       padding: 0 --spacing(3) --spacing(3);
+
+      /* exception: Options paint their rings inside their rows and keyboard focus disables the fade. */
       overflow-y: auto;
       overscroll-behavior: contain;
       mask-image: linear-gradient(to bottom, transparent, black --spacing(2), black calc(100% - --spacing(5)), transparent);
+
+      &:has(:focus-visible) { mask-image: none; }
 
       @variant motion-safe { scroll-behavior: smooth; }
     }

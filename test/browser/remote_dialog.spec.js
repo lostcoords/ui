@@ -60,6 +60,36 @@ async function hold(page, url, body, options = {}) {
   return { requested: arrived.promise, release: released.resolve }
 }
 
+test("a fitted remote body announces loading without moving its skeleton @LCUI-190-fit", async ({
+  page,
+  host,
+  site,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const held = await hold(page, "**/editor", answer(host, "12"))
+  await fixture(page, site, host)
+  const body = page.locator("#editor-body")
+  await body.evaluate((frame) => {
+    frame.dataset.lcRemoteDialogBody = "fit"
+    frame.innerHTML =
+      '<span class="lc-skeleton" data-slot="skeleton" aria-hidden="true" style="display:block;height:80px"></span>'
+  })
+  try {
+    await page.locator("#edit").click()
+    await held.requested
+    const status = body.getByRole("status")
+    await expect(status).toHaveText("Loading…")
+    await expect(status).toHaveCSS("position", "absolute")
+    await expect(body).toHaveCSS("height", "80px")
+  } finally {
+    held.release()
+  }
+  await expect(body.getByRole("textbox")).toHaveValue("12")
+  await expect(body.getByRole("status")).toHaveCount(0)
+  await expect(body).toHaveCSS("overflow-y", "visible")
+  await expect(page.getByRole("button", { name: "Close" })).toBeInViewport()
+})
+
 for (const phone of [false, true]) {
   test(`a held response fills the same open ${phone ? "sheet" : "dialog"} and preserves its header, focus and scroll ${phone ? "@LCUI-161-sheet" : "@LCUI-161-shell"}`, async ({
     page,
@@ -366,7 +396,9 @@ for (const prepared of [false, true]) {
     } finally {
       failed?.release()
     }
-    await expect(dialog.getByRole("alert")).toHaveText("This couldn't load.")
+    const error = dialog.locator('[data-slot="modal-frame-error"]')
+    await expect(error.getByRole("alert")).toHaveText("This couldn't load.")
+    await expect(error.getByRole("button", { name: "Try Again" })).toBeInViewport()
     await expect(dialog.getByRole("textbox")).toHaveCount(0)
     await dialog.evaluate((element) => {
       window.failedEditor = element

@@ -140,7 +140,7 @@ connectLocale(() => request.locale)
 connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/emoji/catalog.json" }))
 ```
 
-A tsf app adds the kit's plugin instead, in `config/app.ts`. It connects the request's locale, path and query, tells `ctx.validating` and `ctx.touchedFields` about live validation, and leaves the kit's `lc-*` controllers out of the check of your views.
+Keep the setup above unless your tsf version accepts `plugins` in `new App`. When it does, use the plugin in `config/app.ts`. Pass your existing host getter and translation overrides as `lostcoordsUi({ host, packs })`. It connects the request's locale, path and query, tells `ctx.validating` and `ctx.touchedFields` about live validation, and leaves the kit's `lc-*` controllers out of the check of your views.
 
 ```typescript
 // config/app.ts

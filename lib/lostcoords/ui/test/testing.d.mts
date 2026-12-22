@@ -1,6 +1,9 @@
 // The types of testing.mjs (@lostcoords/ui/testing). A page is Playwright's Page.
 import type { Page } from "playwright-core"
 
+/** Check rendered text, overflow, nested scrolling and (on coarse pointers) touch targets. */
+export function assertScreenLayout(page: Page, options?: { scope?: string; touch?: boolean }): Promise<void>
+
 type PageResourceKind = "scripts" | "stylesheets" | "images" | "fonts" | "other"
 
 export type PageBudget = {
@@ -101,3 +104,9 @@ export function waitForFrames(page: Page, count: number): Promise<void>
 export function started(page: Page, options?: { entry?: string }): Promise<void>
 /** Waits until every animation and transition inside `selector` (the page) has finished. */
 export function settled(page: Page, selector?: string): Promise<void>
+
+/** Check the current keyboard outline. Use target for a separate ring owner. */
+export function assertFocusRing(page: Page, options?: { target?: string } | { scope: string }): Promise<void>
+
+/** Press Tab through the page, open modal or named container and check each outline. */
+export function assertTabWalk(page: Page, options?: { scope?: string }): Promise<void>

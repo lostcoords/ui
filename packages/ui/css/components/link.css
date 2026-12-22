@@ -55,6 +55,6 @@
     }
   }
 
-  .lc-card:has(.lc-link--stretch:focus-visible),
-  .lc-list-row:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
+  /* List rows own their inset ring in list-group.css. */
+  .lc-card:has(.lc-link--stretch:focus-visible) { @apply lc-focus-ring; }
 }

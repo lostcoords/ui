@@ -271,6 +271,8 @@
   .lc-search-panel {
     min-block-size: 0;
     padding: --theme(--spacing-related inline);
+
+    /* exception: The panel pads all four edges by the related spacing step. */
     overflow-y: auto;
     background: var(--lc-search-panel-bg, var(--_lc-glass-fill));
     overscroll-behavior: contain;

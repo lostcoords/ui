@@ -71,7 +71,7 @@ module Lostcoords::Ui
       lc_label!(id, :id)
       data = { lc_modal_frame: "" }
       if remote_dialog
-        data.merge!(lc_remote_dialog_body: "", lc_loading: lc_t("lostcoords.ui.lazy_frame.loading"),
+        data.merge!(lc_remote_dialog_body: remote_dialog == :fit ? "fit" : "", lc_loading: lc_t("lostcoords.ui.lazy_frame.loading"),
           lc_load_error: lc_t("lostcoords.ui.lazy_frame.error"), lc_retry: lc_t("lostcoords.ui.lazy_frame.retry"))
       end
       tag.turbo_frame(block && capture(&block), **lc_attributes({}, attributes, { id: id, data: data }))

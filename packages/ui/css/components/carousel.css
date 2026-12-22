@@ -13,6 +13,8 @@
   .lc-carousel > [data-slot="carousel-viewport"] {
     display: flex;
     gap: var(--lc-carousel-gap, var(--spacing-related));
+
+    /* exception: each slide snaps flush and keeps its controls' rings inside. */
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -27,6 +29,11 @@
     min-inline-size: 0;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+
+    & > :focus-visible, & > [data-slot] {
+      --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+      --_lc-focus-ink: currentcolor;
+    }
   }
 
   [data-slot="carousel-controls"] {

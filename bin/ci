@@ -82,7 +82,7 @@ ActiveSupport::ContinuousIntegration.run do
   # The browser step builds the docs export for this tree; the docs step reuses it while its inputs are unchanged,
   # and builds it when that step was skipped and the export on disk is another tree's.
   check.("Tests: Browser", "LCUI_SKIP_PAGE_BUDGETS=1 FORCE_BUILD=1 RERUN_FAILED=1 bin/browser-test")
-  check.("Tests: Isolated page budgets", "bin/browser-test --project=chromium --project=htmx --workers=1 -g @page-budget")
+  check.("Tests: Isolated page budgets", "bin/browser-test --project=chromium --project=htmx --workers=1 --trace=off -g @page-budget")
   check.("Tests: Docs site", "RERUN_FAILED=1 bin/browser-test --project=docs")
 
   if success?

@@ -23,6 +23,8 @@
     position: fixed;
     inset: auto;
     margin: 0;
+
+    /* exception: The popover and menu variants supply their own padding and menu items draw inset rings. */
     overflow: hidden auto;
     overscroll-behavior: contain;
 

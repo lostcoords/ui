@@ -74,6 +74,9 @@
       @media (pointer: coarse) {
         /* Give each tap area its own inline space. Adjacent expanded areas would overlap. */
         min-inline-size: var(--spacing-target);
+
+        /* A scrolling track clips the touch layer beyond its padding. */
+        min-block-size: calc(var(--spacing-target) - 2 * var(--spacing));
       }
 
       & svg {
@@ -245,6 +248,8 @@
   /* A track wider than its container scrolls sideways, its edges fading while there is more to see. */
   .lc-toggle-group--segmented.lc-toggle-group--scroll {
     max-inline-size: 100%;
+
+    /* exception: the segmented track already pads all sides of the tabs. */
     overflow-x: auto;
     scrollbar-width: none;
 
@@ -283,19 +288,18 @@
 }
 
 @utility lc-scroll-pills {
+  @apply lc-scroll-x lc-scroll-fade-x;
+
+  --_lc-toggle-inset: max(var(--_lc-scroll-room), var(--lc-toggle-group-inset, var(--spacing)));
+
   flex-wrap: nowrap;
-  margin: calc(var(--spacing) * -1);
-  margin-inline: calc(var(--lc-toggle-group-inset, var(--spacing)) * -1);
-  padding: var(--spacing);
-  padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-  scroll-padding-inline: var(--lc-toggle-group-inset, var(--spacing));
-  overflow-x: auto;
+  margin-inline: calc(var(--_lc-toggle-inset) * -1);
+  padding-inline: var(--_lc-toggle-inset);
+  scroll-padding-inline: var(--_lc-toggle-inset);
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 
   &::-webkit-scrollbar { display: none; }
-
-  @apply lc-scroll-fade-x lc-target-room;
 
   & > :where([data-slot]) { flex-shrink: 0; }
 

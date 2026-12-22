@@ -13,7 +13,7 @@ import { t } from "../translate.ts"
  * form_with's own options: the rest of the props are the form's attributes. modelErrors is the kit's: Ruby has no
  * such option, since it reads the errors from the model it is given.
  */
-const FORM_WITH_OPTIONS: readonly string[] = [...viaOptions.form_with, "method", "modelErrors"]
+const FORM_WITH_OPTIONS: readonly string[] = [...viaOptions.form_with, "method"]
 
 /** The data attributes the kit's scripts act on. */
 function behaviour(validate: unknown, warnUnsaved: unknown, draft: unknown, dirty: boolean): Attrs {
@@ -41,10 +41,10 @@ function behaviour(validate: unknown, warnUnsaved: unknown, draft: unknown, dirt
 
 /**
  * A form with the kit's behaviours. Rails' form_with options are plain props here: url, method,
- * multipart and authenticityToken (the CSRF token the host's request holds). modelErrors is a model
- * with errors, which starts a form that tracks unsaved changes dirty. The fields are the children.
+ * multipart and authenticityToken (the CSRF token the host's request holds). Set modelErrors after a failed
+ * save to start a form that tracks unsaved changes dirty. The fields are the children.
  */
-export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
+export function LcFormWith({ children, modelErrors, ...props }: LcFormWithProps): Html {
   const [
     { variant, padding, gap: given, html, validate, warnUnsaved, draft, autoSubmit, optimistic },
     options,
@@ -66,7 +66,7 @@ export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
     card ? lcClass("lc-card", padding === "md" ? null : `padding-${padding}`) : null,
     gap ? lcClass("lc-stack", gap === "content" ? null : gap) : null,
   ]
-  const { url, method, multipart, authenticityToken: token, modelErrors: dirty } = options
+  const { url, method, multipart, authenticityToken: token } = options
   if (url == null) throw new TypeError("LcFormWith needs a url")
   const data = {
     slot: card ? "card" : null,
@@ -78,7 +78,7 @@ export function LcFormWith({ children, ...props }: LcFormWithProps): Html {
         : null,
     lc_autosubmit_delay: typeof autoSubmit === "number" ? autoSubmit : null,
     lc_optimistic: optimistic == null ? null : toJson(optimistic),
-    ...behaviour(validate, warnUnsaved, draft, Boolean(dirty)),
+    ...behaviour(validate, warnUnsaved, draft, Boolean(modelErrors)),
   }
   const own = normalizeAttributes(
     Object.fromEntries(

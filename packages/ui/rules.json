@@ -74,7 +74,7 @@
     {
       "id": "web_rules",
       "title": "Follow the web rules.",
-      "text": "From WCAG, the HTML spec and Vercel's Web Interface Guidelines: {findings}.",
+      "text": "Check for {findings}.",
       "guide": {
         "title": "Checks and testing",
         "href": "testing"
@@ -92,6 +92,7 @@
         "viewport_zoom",
         "paste_blocked",
         "tabindex",
+        "focus_clearance",
         "transition_all",
         "unload",
         "no_store"
