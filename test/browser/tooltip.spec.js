@@ -32,6 +32,22 @@ test.describe("tooltip layer", () => {
     await visit(page, "components/tooltip")
   })
 
+  test("moving keyboard focus clears the previous tooltip before the next ring", async ({
+    page,
+  }) => {
+    await page.keyboard.press("Tab")
+    await trigger(page).focus()
+    expect(await isOpen(page)).toBe(true)
+    const stillOpen = await trigger(page).evaluate((button) => {
+      const tip = button.closest(".lc-tooltip").querySelector('[role="tooltip"]')
+      const next = document.createElement("button")
+      document.body.append(next)
+      next.focus()
+      return tip.matches(":popover-open")
+    })
+    expect(stillOpen).toBe(false)
+  })
+
   test("hover waits for the pointer to settle and keyboard focus skips the wait", async ({
     page,
   }) => {

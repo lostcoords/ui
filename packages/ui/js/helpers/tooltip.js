@@ -58,8 +58,12 @@ function focusEnters({ target }) {
   for (const wrapper of around(target)) show(wrapper)
 }
 
-function focusLeaves({ target }) {
-  for (const wrapper of around(target)) hide(wrapper)
+function focusLeaves({ target, relatedTarget }) {
+  // Only a pointer crossing the gap needs a grace period. Leave the next focus ring clear.
+  for (const wrapper of around(target)) {
+    if (wrapper.contains(relatedTarget)) break
+    hide(wrapper, true)
+  }
 }
 
 function stateOf(wrapper) {
@@ -101,11 +105,12 @@ function show(wrapper) {
 
 // The pointer has left, or focus has: an Escape is forgotten, and the tooltip closes unless the
 // pointer or focus is back within a moment.
-function hide(wrapper) {
+function hide(wrapper, immediate = false) {
   if (shows(wrapper)) return
 
   const state = stateOf(wrapper)
   state.dismissed = false
+  if (immediate) return close(wrapper, { immediate })
   clearTimeout(state.closing)
   state.closing = setTimeout(() => {
     if (!shows(wrapper)) close(wrapper)
