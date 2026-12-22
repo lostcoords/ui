@@ -16,7 +16,7 @@ module Lostcoords::Ui
       assert_equal [ %w[project[emoji] ✨ sparkles], %w[project[emoji] 🍣 sushi] ], radios.map { |radio| [ radio["name"], radio["value"], radio["aria-label"] ] }
       assert_equal [ true, false ], radios.map { |radio| radio.key?("checked") }
       assert_nil radios.first["id"]
-      custom = root.at_css("> input[type=radio][hidden][data-slot=emoji-picker-custom]")
+      custom = root.at_css("> input.lc-sr-only[type=radio]:not([hidden])[data-slot=emoji-picker-custom]")
       assert_equal [ "project[emoji]", "", false ], [ custom["name"], custom["value"], custom.key?("checked") ]
       assert_match %r{\A/lostcoords/ui/emoji/en/}, root["data-lc-emoji-picker-catalog-url"]
       assert_equal "/own", picker(catalog_url: "/own").at_css(".lc-emoji-picker")["data-lc-emoji-picker-catalog-url"]
