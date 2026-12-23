@@ -122,6 +122,7 @@ test.describe("docs page layout", () => {
   // Sidebars show on wide screens, and only beside pages that have a contents list.
   const pages = [
     { path: "/installation.html", sidebars: true, sections: true },
+    { path: "/interface-design.html", sidebars: true, sections: true },
     { path: "/theming.html", sidebars: true, sections: true },
     { path: "/performance.html", sidebars: true, sections: true },
     { path: "/fast-pages.html", sidebars: true, sections: true },

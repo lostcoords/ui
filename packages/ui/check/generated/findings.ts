@@ -448,7 +448,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "compose_for_the_task",
-    "text": "Open a sibling screen and an adjacent step before editing. Reuse their frame, type, spacing and interactions. For new apps, design related screens together. Compare them side by side at phone and desktop widths, including 320 CSS px. Explain exceptions. Propose shared improvements and name the affected screens.",
+    "text": "Capture the screen before edits. Open a sibling and an adjacent step. Reuse their layout, type and interactions. Design new screens together. Compare before and after on desktop and phones, including 320 CSS px. Check balance and inspect peers at 100%. Fix, recapture and show the pair. Explain exceptions and propose shared fixes.",
     "checks": []
   }
 ]
