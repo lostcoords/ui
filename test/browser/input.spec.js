@@ -49,9 +49,13 @@ test.describe("field placeholders on surfaces", () => {
             for (const input of stage.querySelectorAll("input")) {
               for (const animation of input.getAnimations()) animation.finish()
               const css = getComputedStyle(input)
-              const fill = color(css.backgroundColor, backdrop, Number(css.opacity))
+              // A dialog paints its own surface over the preview.
+              const dialog = input.closest("dialog")
+              const behind = dialog ? getComputedStyle(dialog).backgroundColor : backdrop
+              const fill = color(css.backgroundColor, behind, Number(css.opacity))
               const ratio = contrast(color(getComputedStyle(input, "::placeholder").color), fill)
-              if (ratio < found.ratio) Object.assign(found, { ratio, where: `${theme} ${surface}` })
+              if (ratio < found.ratio)
+                Object.assign(found, { ratio, where: `${theme} ${dialog ? "dialog" : surface}` })
             }
           }
         }
