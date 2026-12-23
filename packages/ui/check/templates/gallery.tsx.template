@@ -6,38 +6,43 @@ import {
 } from "@lostcoords/ui/jsx"
 
 // Mount only in development. Replace examples with app components and fictional props.
-export function UiGallery() {
+export function UiGallery({ example }: { example?: string | null } = {}) {
+  const workshop = example === "workshop"
   return (
-    <LcPage layout="directory" as="div">
+    <LcPage layout={workshop ? "article" : "directory"} as="div">
       <LcInline as="header" class="justify-between">
         <LcHeading level={1} size="title" typeface="expressive">UI gallery</LcHeading>
         <LcThemeSwitcher iconOnly />
       </LcInline>
 
-      <LcStack gap="section">
+      {workshop ? (
         <LcStack gap="related">
-          <LcHeading level={2}>Workshops</LcHeading>
-          <LcCard variant="interactive" class="lc-feedback-quiet">
-            <LcHeading level={3} size="subheading">
-              <LcLink url="#workshop" stretch>Repairing a torn book cover with Japanese paper</LcLink>
-            </LcHeading>
-            <LcInline>
-              <LcBadge tone="success">2 seats left</LcBadge>
-              <LcText size="small" tone="muted">Saturday · Room to be announced</LcText>
-            </LcInline>
-          </LcCard>
-        </LcStack>
-
-        <LcStack gap="related" id="workshop">
-          <LcHeading level={2}>What to bring</LcHeading>
+          <LcLink url="?example=directory">All workshops</LcLink>
+          <LcHeading level={2}>Repairing a torn book cover with Japanese paper</LcHeading>
+          <LcHeading level={3} size="subheading">What to bring</LcHeading>
           <LcText>Bring a paperback with a torn cover. We’ll practise on scraps first, then mend the tear with a strip of paper and wheat paste.</LcText>
           <LcField label="Reservation code" id="gallery-code" error="Enter all six digits.">
             {(field) => <LcInput name="code" value="1204" {...field} />}
           </LcField>
         </LcStack>
+      ) : (
+        <LcStack gap="section">
+          <LcStack gap="related">
+            <LcHeading level={2}>Workshops</LcHeading>
+            <LcCard variant="interactive" class="lc-feedback-quiet">
+              <LcHeading level={3} size="subheading">
+                <LcLink url="?example=workshop" stretch>Repairing a torn book cover with Japanese paper</LcLink>
+              </LcHeading>
+              <LcInline>
+                <LcBadge tone="success">2 seats left</LcBadge>
+                <LcText size="small" tone="muted">Saturday · Room to be announced</LcText>
+              </LcInline>
+            </LcCard>
+          </LcStack>
 
-        <LcEmptyState title="No other workshops" text="Check back next month for the spring schedule." icon="calendar" />
-      </LcStack>
+          <LcEmptyState title="No other workshops" text="Check back next month for the spring schedule." icon="calendar" />
+        </LcStack>
+      )}
     </LcPage>
   )
 }

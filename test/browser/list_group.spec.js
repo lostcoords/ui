@@ -361,3 +361,36 @@ test.describe("a list group beside a card", () => {
     expect(await radius("[data-slot=list-group]")).toBe(card)
   })
 })
+
+for (const theme of ["light", "dark"]) {
+  test(`the grouped fields submit one payer at 320px in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await visit(page, "components/list_group")
+    const group = page
+      .locator('[data-slot="list-group"]')
+      .filter({ has: page.locator('input[name="description"]') })
+      .first()
+    await group.evaluate((node, theme) => {
+      document.documentElement.dataset.theme = theme
+      const form = document.createElement("form")
+      node.replaceWith(form)
+      form.append(node)
+    }, theme)
+    const data = () => group.evaluate((node) => [...new FormData(node.closest("form"))])
+    const expected = (payer) => [
+      ["description", ""],
+      ["payer", payer],
+      ["date", "2026-11-06"],
+      ["time", "19:30"],
+    ]
+    expect(await data()).toEqual(expected("ada"))
+    await group.getByText("Grace", { exact: true }).click()
+    expect(await data()).toEqual(expected("grace"))
+    await group.getByRole("radio", { name: "Grace" }).press("ArrowLeft")
+    expect(await data()).toEqual(expected("ada"))
+    await group.getByText("Grace", { exact: true }).click()
+    await group.evaluate((node) => node.closest("form").reset())
+    expect(await data()).toEqual(expected("ada"))
+    expect(await group.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+  })
+}

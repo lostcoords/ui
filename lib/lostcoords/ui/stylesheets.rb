@@ -148,6 +148,11 @@ module Lostcoords::Ui
           return stylesheets.values.flat_map { it.fetch(:mentions).grep(/\A#{Regexp.escape(name)}/) }.uniq.flat_map { home(it) }.uniq
         end
 
+        # A utility belongs to its definition, even when other components mention
+        # its class in a compound selector to opt out of their default styles.
+        utilities = stylesheets.select { |_, css| css.fetch(:utilities).include?(name) }.keys
+        return utilities if utilities.any?
+
         bare = name.delete_prefix("slot:").delete_prefix("lc-")
         own = stylesheets.select { |file, css| base = file.delete_prefix("components/"); (bare == base || bare.start_with?("#{base}-")) && css.fetch(:mentions).include?(name) }.keys.max_by(&:size)
         own ? [ own ] : stylesheets.select { |_, css| css.fetch(:starts).include?(name) }.keys
@@ -180,7 +185,7 @@ module Lostcoords::Ui
         @stylesheets ||= all.select { it.start_with?("components/") }.to_h do |file|
           css = ROOT.join("#{file}.css").read.gsub(%r{/\*.*?\*/}m, "")
           utilities = css.scan(/@utility (#{NAME})/o).flatten
-          [ file, { mentions: (names_in(css) + utilities).to_set, starts: (starts(css) + utilities).to_set } ]
+          [ file, { mentions: (names_in(css) + utilities).to_set, starts: starts(css).to_set, utilities: utilities.to_set } ]
         end
       end
 

@@ -97,7 +97,7 @@ Visit `/__development__/ui` in development. The page uses your application layou
 
 TypeScript:
 
-Import `UiGallery` and render `<UiGallery />` inside your normal layout on a development-only route. Keep the file outside directories that automatically publish pages. The command registers no route.
+Import `UiGallery` and render `<UiGallery example={url.searchParams.get("example")} />` inside your normal layout on a development-only route. Use the request URL so the workshop link opens its detail view. Keep the file outside directories that automatically publish pages. The command registers no route.
 
 Replace the workshop examples with app partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.
 

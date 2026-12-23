@@ -64,8 +64,14 @@
   }
   .lc-page--settings { grid-template-columns: min(100%, var(--container-form)); }
   .lc-page--dashboard {
+    container-type: inline-size;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     align-items: start;
+
+    /* Spanning every track would keep empty auto-fit columns alive. Give the
+       header the page width and start the first panel on a new row. */
+    & > header { grid-column: 1; inline-size: 100cqi; }
+    & > header + * { grid-column-start: 1; }
   }
 
   /* One column, and from lg a flexible main beside an aside of fixed width. */

@@ -31,10 +31,17 @@ class GalleryGeneratorTest < Rails::Generators::TestCase
   test "the example renders with the installed kit and passes view checks" do
     run_generator
     assert_lc_views(root: destination_root)
-    html = ApplicationController.render(inline: File.read(File.join(destination_root, "app/views/ui_gallery/show.html.erb")))
-    assert_equal 1, Nokogiri::HTML5.fragment(html).css(".lc-page > header h1").size
-    assert_includes html, 'href="#workshop"'
-    assert_includes html, 'id="workshop"'
-    assert_includes html, "lc-theme-switcher"
+    source = File.read(File.join(destination_root, "app/views/ui_gallery/show.html.erb"))
+    directory = ApplicationController.render(inline: source)
+    detail = ApplicationController.renderer.new("QUERY_STRING" => "example=workshop").render(inline: source)
+    [ directory, detail ].each do |html|
+      assert_equal 1, Nokogiri::HTML5.fragment(html).css(".lc-page > header h1").size
+      assert_includes html, "lc-theme-switcher"
+    end
+    assert_includes directory, 'href="?example=workshop"'
+    assert_not_includes directory, "Reservation code"
+    assert_includes detail, "lc-page--article"
+    assert_includes detail, "Reservation code"
+    assert_includes detail, 'href="?example=directory"'
   end
 end

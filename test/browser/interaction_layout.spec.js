@@ -175,3 +175,22 @@ test("the default page check allows wrapping and catches a shifted header", asyn
     ".lc-page > header top changed by 4px",
   )
 })
+
+test("shared layout measures the one visible responsive header", async ({ page }) => {
+  const render = (mobile) =>
+    page.setContent(`<main class="lc-page">
+    <header ${mobile ? "hidden" : ""}>Full header</header>
+    <header ${mobile ? "" : "hidden"}>Compact header</header></main>`)
+  await render(false)
+  await assertSharedLayout(page, () => render(true))
+  await expect(
+    assertSharedLayout(page, () =>
+      page
+        .locator("header")
+        .first()
+        .evaluate((el) => {
+          el.hidden = false
+        }),
+    ),
+  ).rejects.toThrow(/found 2/)
+})

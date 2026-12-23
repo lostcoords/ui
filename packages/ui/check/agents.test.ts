@@ -108,14 +108,21 @@ test("lc-check --gallery creates a renderable component and preserves local chan
   mkdirSync(join(root, "node_modules/@lostcoords"), { recursive: true })
   symlinkSync(join(import.meta.dir, ".."), join(root, "node_modules/@lostcoords/ui"))
   const render = Bun.spawnSync(
-    ["bun", "-e", 'import { UiGallery } from "./gallery.tsx"; console.log(String(UiGallery()))'],
+    [
+      "bun",
+      "-e",
+      'import { UiGallery } from "./gallery.tsx"; console.log(JSON.stringify([String(UiGallery()), String(UiGallery({ example: "workshop" }))]))',
+    ],
     { cwd: root },
   )
   expect(render.stderr.toString()).toBe("")
-  const html = render.stdout.toString()
+  const [html, detail] = JSON.parse(render.stdout.toString())
   expect(html).toMatch(/<div class="lc-page">\s*<header[^>]*>\s*<h1/)
-  expect(html).toContain('href="#workshop"')
-  expect(html).toContain('id="workshop"')
+  expect(html).toContain('href="?example=workshop"')
+  expect(html).not.toContain("Reservation code")
+  expect(detail).toContain("lc-page--article")
+  expect(detail).toContain("Reservation code")
+  expect(detail).toContain('href="?example=directory"')
   expect(html).toContain("lc-theme-switcher")
   writeFileSync(path, "Local examples")
   expect(lcCheck("--gallery", path).exitCode).toBe(0)

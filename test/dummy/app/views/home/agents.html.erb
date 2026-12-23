@@ -52,7 +52,7 @@
       <%= lc_text size: :small, tone: :muted do %>Visit <code>/__development__/ui</code> in development. The page uses your application layout. Edit <code>app/views/ui_gallery/show.html.erb</code>.<% end %>
     <% end %>
     <%= tag.div data: { host_panel: "typescript" } do %>
-      <%= lc_text size: :small, tone: :muted do %>Import <code>UiGallery</code> and render <code>&lt;UiGallery /&gt;</code> inside your normal layout on a development-only route. Keep the file outside directories that automatically publish pages. The command registers no route.<% end %>
+      <%= lc_text size: :small, tone: :muted do %>Import <code>UiGallery</code> and render <code>&lt;UiGallery example={url.searchParams.get("example")} /&gt;</code> inside your normal layout on a development-only route. Use the request URL so the workshop link opens its detail view. Keep the file outside directories that automatically publish pages. The command registers no route.<% end %>
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>Replace the workshop examples with app partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.<% end %>
     <%= lc_text size: :small, tone: :muted do %>Switch between light and dark, follow the card link with the keyboard and check the narrowest phone width. Compare the result with the actual screen before shipping.<% end %>

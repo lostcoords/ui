@@ -34,6 +34,12 @@ module Lostcoords::Ui
       assert_equal({ "components/emoji-picker" => [ :lc_emoji_picker ] }, Stylesheets.helpers_for(%w[components/emoji-picker]))
     end
 
+    test "feedback classes require the link utilities alone" do
+      %w[quiet standard elevated].each do |treatment|
+        assert_equal [ "components/link" ], Stylesheets.used(%(<a class="lc-feedback-#{treatment}">Open</a>))
+      end
+    end
+
     # The examples are the kit's widest use: every class and slot each renders must be styled by a
     # stylesheet that what its source calls brings in.
     test "every docs example is styled by the stylesheets its source asks for" do

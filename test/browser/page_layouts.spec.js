@@ -47,6 +47,7 @@ for (const width of [320, 390, 1440]) {
       expect(article.first.width).toBeLessThan(directory.header.width)
       expect(settings.first.width).toBeLessThan(directory.header.width)
       expect(dashboard.first.top).toBe(dashboard.second.top)
+      expect(dashboard.second.right).toBeCloseTo(dashboard.header.right, 1)
     } else {
       expect(dashboard.first.top).toBeLessThan(dashboard.second.top)
     }

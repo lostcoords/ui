@@ -3,10 +3,10 @@
     <%= lc_input variant: :plain, id: "EXAMPLE_ID-description", name: "description", placeholder: "Dinner at Ichiran" %>
   <% end %>
   <%= lc_list_field "Paid by", icon: "user", as: :fieldset do %>
-    <div class="flex flex-wrap items-center gap-related min-w-0">
-      <%= lc_toggle "Ada", size: :sm, pressed: true %>
-      <%= lc_toggle "Grace", size: :sm %>
-    </div>
+    <%= lc_toggle_group label: "Paid by", name: "payer", value: "ada", variant: :pills, size: :sm do %>
+      <%= lc_toggle_group_item "Ada", value: "ada" %>
+      <%= lc_toggle_group_item "Grace", value: "grace" %>
+    <% end %>
   <% end %>
   <%# A plain date or time is as wide as its value, and a press anywhere on it opens the picker. %>
   <%= lc_list_field "Date", icon: "calendar", id: "EXAMPLE_ID-date" do %>
