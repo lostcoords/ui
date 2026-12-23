@@ -264,7 +264,7 @@ module Lostcoords::Ui
           case event["name"]
           when "AnimationFrame::Render" then render_start = event["ph"] == "b" ? restyles.size : nil
           when "TimeStamp"
-            boundaries << render_start if boundaries && render_start && data&.fetch("message", nil) == "lc-work-frame"
+            boundaries << render_start if boundaries && render_start && data&.fetch("message", nil) == "lc:work:frame"
           when "StyleRecalcInvalidationTracking" then due[:restyle] << cause(data, owner)
           when "LayoutInvalidationTracking" then due[:layout] << cause(data, owner) unless data["reason"] == "Style changed"
           end

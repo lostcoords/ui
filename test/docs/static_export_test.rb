@@ -42,7 +42,9 @@ class StaticExportTest < ActiveSupport::TestCase
       assert Nokogiri::HTML(directory.join("index.html").read).at_css('head script[src="https://t.lostcoords.com/lc.js"][data-domains="ui.lostcoords.com"]'), "The export loads Umami"
       # The examples' own pages: a lazy frame's, a polled frame's, the modal frame's dialog, the
       # items a menu loads, the field a focus_on_load: example loads and each page of the infinite list.
-      examples = 6 + DocsChangelog.pages.count
+      # The expense editor also fetches a page of payers.
+      assert Nokogiri::HTML(directory.join("combobox/payers.html").read).at_css("#dinner-member-results [role=option]")
+      examples = 7 + DocsChangelog.pages.count
       # Five fixed pages, and a page per guide.
       assert_equal Showcase.sections.size + 5 + DocsGuides::ALL.size + FixturesController::PAGES.size + examples + DocsStress::UNITS.size, Dir[directory.join("**/*.html")].size
       # The old tokens page is a redirect, not a copy of the theming guide.
