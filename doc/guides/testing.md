@@ -430,7 +430,7 @@ Test long translations at 320px and on a desktop. Use a touch device profile to 
 
 ## Shared layout
 
-Visit two sibling pages at the same viewport size and scroll position. Choose the edges that should line up across the visit. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
+Visit two sibling pages at the same viewport size and scroll position. By default, the check compares the left, right and top edges of `.lc-page > header`. For a custom frame, pass `anchors` with the edges to compare, such as `{ "main": ["left", "right"], "h1": ["top"] }` in Playwright or `{ "main" => %w[left right], "h1" => %w[top] }` in Rails. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
 
 The check waits for fonts on both pages. Wait for any dynamic content before starting and again inside the navigation callback. Choose any of `left`, `right`, `top` and `bottom`. The default `tolerance` is one CSS pixel per edge. A failure names both URLs and shows how far the edge moved.
 
@@ -438,9 +438,7 @@ The check waits for fonts on both pages. Wait for any dynamic content before sta
 import { assertSharedLayout } from "@lostcoords/ui/testing"
 
 await page.goto("/groups")
-await assertSharedLayout(page, () => page.goto("/expenses"), {
-  anchors: { main: ["left", "right"], h1: ["left", "top"] },
-})
+await assertSharedLayout(page, () => page.goto("/expenses"))
 ```
 
 Rails:
@@ -453,7 +451,7 @@ class SharedLayoutTest < ApplicationSystemTestCase
 
   test "the heading and gutters line up" do
     visit groups_path
-    assert_lc_shared_layout(anchors: { "main" => %w[left right], "h1" => %w[left top] }) do
+    assert_lc_shared_layout do
       visit expenses_path
     end
   end

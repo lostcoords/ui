@@ -197,6 +197,9 @@ class BuildNpmTest < ActiveSupport::TestCase
       assert status.success?, message
       current = path.read
       assert_includes current, "@lostcoords/ui/doc/guides/interface-design.md"
+      assert_includes current, "Design for cohesion."
+      assert_includes current, "assertSharedLayout"
+      assert_includes current, "lc-feedback-quiet"
       assert_includes current, "phone and desktop widths"
       assert_includes (package / "doc/guides/interface-design.md").read, "write a short brief"
 

@@ -32,6 +32,7 @@ class GalleryGeneratorTest < Rails::Generators::TestCase
     run_generator
     assert_lc_views(root: destination_root)
     html = ApplicationController.render(inline: File.read(File.join(destination_root, "app/views/ui_gallery/show.html.erb")))
+    assert_equal 1, Nokogiri::HTML5.fragment(html).css(".lc-page > header h1").size
     assert_includes html, 'href="#workshop"'
     assert_includes html, 'id="workshop"'
     assert_includes html, "lc-theme-switcher"

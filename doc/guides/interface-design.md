@@ -25,7 +25,7 @@ Give a heading a `typeface` independently of its level and size. Set `--lc-font-
 
 Pick one feedback treatment for the same action across cards and rows. Use `lc-feedback-quiet` to emphasise the linked title, `lc-feedback-standard` to fill the surface or `lc-feedback-elevated` to add depth. Verify that an adjacent edit button acts independently.
 
-Capture the same viewport and theme on each route. With `assert_lc_shared_layout` or `assertSharedLayout`, compare the header edges across the visit. Measure the shared frame even when one page has a narrower reading column. Record which screens you reviewed, any intentional differences and the reason for a proposed change to the wider pattern.
+Capture the same viewport and theme on each route. With `assert_lc_shared_layout` or `assertSharedLayout`, compare the header edges across the visit. Add this check to a browser test for a real journey between two pages that share a frame. Measure the shared frame even when one page has a narrower reading column. Record which screens you reviewed, any intentional differences and the reason for a proposed change to the wider pattern.
 
 ## Compose the screen
 

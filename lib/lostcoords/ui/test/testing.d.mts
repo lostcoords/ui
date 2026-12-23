@@ -70,8 +70,9 @@ export const PAGE_BUDGET: Required<Omit<PageBudget, "app" | "navigate">>
 export function assertSharedLayout(
   page: Page,
   navigate: () => Promise<unknown>,
-  options: {
-    anchors: Record<string, readonly ("left" | "right" | "top" | "bottom")[]>
+  options?: {
+    /** Defaults to left, right and top of the direct lc-page header. */
+    anchors?: Record<string, readonly ("left" | "right" | "top" | "bottom")[]>
     /** Maximum difference in CSS pixels (1). */
     tolerance?: number
   },

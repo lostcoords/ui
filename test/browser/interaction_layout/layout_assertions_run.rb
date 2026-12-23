@@ -25,6 +25,11 @@ class LayoutAssertionsTest < Minitest::Test
         end
         assert_includes failure.message, "#heading moved up to 24px vertically"
         assert_lc_stable_layout(elements: [ "#heading" ], playwright: page) { page.locator("#heading").text_content }
+        page.set_content('<main class="lc-page"><header>Inbox</header></main>')
+        assert_lc_shared_layout(playwright: page) do
+          page.set_content('<main class="lc-page"><header>Sent<br>messages</header></main>')
+        end
+        page.set_content('<h1 id="heading" style="margin:0">Inbox</h1>')
         anchors = { "#heading" => %w[left top] }
         assert_lc_shared_layout(anchors:, playwright: page) { page.set_content('<h1 id="heading" style="margin:0">Inbox</h1>') }
         shifted = assert_raises(Minitest::Assertion) do

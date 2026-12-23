@@ -1,6 +1,6 @@
 <%# Replace each example with an app partial and pass fictional records as locals. %>
 <%= lc_page layout: :directory, as: :div do %>
-  <%= lc_inline class: "justify-between" do %>
+  <%= lc_inline as: :header, class: "justify-between" do %>
     <%= lc_heading "UI gallery", level: 1, size: :title, typeface: :expressive %>
     <%= lc_theme_switcher icon_only: true %>
   <% end %>

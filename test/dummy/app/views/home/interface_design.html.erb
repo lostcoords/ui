@@ -34,7 +34,7 @@
       </ul>
       <p>Give a heading a <code>typeface</code> independently of its level and size. Set <code>--lc-font-functional</code> for everyday headings, <code>--lc-font-expressive</code> for feature titles and <code>--lc-font-brand</code> for the wordmark. Both special roles fall back to the functional face. Check the longest title in every supported script.</p>
       <p>Pick one feedback treatment for the same action across cards and rows. Use <code>lc-feedback-quiet</code> to emphasise the linked title, <code>lc-feedback-standard</code> to fill the surface or <code>lc-feedback-elevated</code> to add depth. Verify that an adjacent edit button acts independently.</p>
-      <p>Capture the same viewport and theme on each route. With <code>assert_lc_shared_layout</code> or <code>assertSharedLayout</code>, compare the header edges across the visit. Measure the shared frame even when one page has a narrower reading column. Record which screens you reviewed, any intentional differences and the reason for a proposed change to the wider pattern.</p>
+      <p>Capture the same viewport and theme on each route. With <code>assert_lc_shared_layout</code> or <code>assertSharedLayout</code>, compare the header edges across the visit. Add this check to a browser test for a real journey between two pages that share a frame. Measure the shared frame even when one page has a narrower reading column. Record which screens you reviewed, any intentional differences and the reason for a proposed change to the wider pattern.</p>
     <% end %>
   <% end %>
 

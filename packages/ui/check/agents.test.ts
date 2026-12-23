@@ -113,6 +113,7 @@ test("lc-check --gallery creates a renderable component and preserves local chan
   )
   expect(render.stderr.toString()).toBe("")
   const html = render.stdout.toString()
+  expect(html).toMatch(/<div class="lc-page">\s*<header[^>]*>\s*<h1/)
   expect(html).toContain('href="#workshop"')
   expect(html).toContain('id="workshop"')
   expect(html).toContain("lc-theme-switcher")

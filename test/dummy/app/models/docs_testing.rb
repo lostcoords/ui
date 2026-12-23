@@ -156,9 +156,7 @@ module DocsTesting
     import { assertSharedLayout } from "@lostcoords/ui/testing"
 
     await page.goto("/groups")
-    await assertSharedLayout(page, () => page.goto("/expenses"), {
-      anchors: { main: ["left", "right"], h1: ["left", "top"] },
-    })
+    await assertSharedLayout(page, () => page.goto("/expenses"))
   TS
 
   SHARED_LAYOUT_CAPYBARA = <<~RUBY.strip.freeze
@@ -169,7 +167,7 @@ module DocsTesting
 
       test "the heading and gutters line up" do
         visit groups_path
-        assert_lc_shared_layout(anchors: { "main" => %w[left right], "h1" => %w[left top] }) do
+        assert_lc_shared_layout do
           visit expenses_path
         end
       end

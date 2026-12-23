@@ -9,7 +9,7 @@ import {
 export function UiGallery() {
   return (
     <LcPage layout="directory" as="div">
-      <LcInline class="justify-between">
+      <LcInline as="header" class="justify-between">
         <LcHeading level={1} size="title" typeface="expressive">UI gallery</LcHeading>
         <LcThemeSwitcher iconOnly />
       </LcInline>

@@ -163,3 +163,15 @@ test("shared layout rejects missing anchors and mismatched viewports", async ({ 
     }),
   ).rejects.toThrow(/different viewports .*390×700 .*320×700/)
 })
+
+test("the default page check allows wrapping and catches a shifted header", async ({ page }) => {
+  const render = (top, title) =>
+    page.setContent(
+      `<main class="lc-page"><header style="padding:4px; margin-top:${top}px">${title}</header></main>`,
+    )
+  await render(12, "Directory")
+  await assertSharedLayout(page, () => render(12, "Article<br>title"))
+  await expect(assertSharedLayout(page, () => render(16, "Settings"))).rejects.toThrow(
+    ".lc-page > header top changed by 4px",
+  )
+})

@@ -6,15 +6,15 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning for lo
 
 ### Rules
 
-1. **Helper first.** Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components. A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`.
-2. **Options and variables give the look.** A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one.
-3. **Use only published names.** Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.
+1. **Helper first.** Use helpers for components, including stacks, tabs and dialogs. Handwrite component classes only where no helper fits. Prefer `lc_form_with` and `f.submit variant:` over plain `form_with`.
+2. **Options and variables give the look.** Use `variant`, `tone`, `size`, ARIA state and the kit focus halo. Use `class` for placement, named spacing (`gap-related`, `p-inset`) and published utilities like `lc-feedback-quiet`. Restyle via `--lc-*`. Never restyle `.lc-*` or `data-slot` selectors or reach into parts via arbitrary variants. Request missing options.
+3. **Use only published names.** Follow the installed `/contract.json`. `--_lc-*` variables are private. Select only rendered classes.
 4. **Use the kit’s behaviour.** Don't write `data-controller="lc-…"`. A dialog opens with `data-lc-dialog-open="<id>"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.
-5. **Hide with the `hidden` attribute.** Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).
+5. **Hide with the `hidden` attribute.** Controls use `inline-flex`. Reserve the `hidden` class for breakpoints (`hidden sm:inline-flex`).
 6. **Follow the web rules.** Check for images with `alt` and dimensions, `<html lang>`, no `loading="lazy"` on the first image, labelled inputs, a label beyond the placeholder, a `type` on every input, `autocomplete` on personal fields, named icon buttons, zoom allowed, paste allowed, no `tabindex` above 0, leave room for focus rings in scroll containers, no `transition-all`, no `unload` listener and no `Cache-Control: no-store` on HTML.
 7. **Keep pages fast.** Give taps feedback within 100 ms. Keep navigation prompt and pages steady. Check cold-load budgets and key interactions.
 8. **Keep motion to the guide.** A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.
-9. **Compose for the task.** Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.
+9. **Design for cohesion.** Open a sibling screen and an adjacent step before editing. Reuse their frame, type, spacing and interactions. For new apps, design related screens together. Compare them side by side at phone and desktop widths, including 320 CSS px. Explain exceptions. Propose shared improvements and name the affected screens.
 
 Taste stays in this app: its palette, radius, the rhythm of its pages and which sizes it allows.
 
@@ -47,13 +47,14 @@ Taste stays in this app: its palette, radius, the rhythm of its pages and which 
 
 ### Checks
 
-Keep these in the test suite (`require "lostcoords/ui/test/<contract|stylesheet|motion|view|page|agents>_assertions"`; each takes `root: Rails.root`):
+Keep these checks (`require "lostcoords/ui/test/<contract|stylesheet|motion|view|page|layout|agents>_assertions"`; static checks take `root: Rails.root`):
 
 - `assert_lc_contract`: only published names. Holds rule 3.
 - `assert_lc_stylesheet`: no rule restyles the whole page. Holds rule 7.
 - `assert_lc_motion`: your stylesheet's motion; each finding names its `allow:` key. Holds rule 8.
 - `assert_lc_views`: views, scripts and stylesheets, including morph row ids. Holds rules 1 to 6 and 8.
 - `assert_lc_page`: a page's budgets, in a system test. Holds rule 7.
+- `assert_lc_shared_layout`: compare page headers across a visit. See the testing guide.
 - `assert_lc_agents`: this block is the installed version's.
 
 Kit errors and failures name their fix: do it. An `allow:` entry needs a reason.

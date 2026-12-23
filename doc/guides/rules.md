@@ -4,11 +4,11 @@ What an app follows, and the check that holds each rule.
 
 ## 1. Helper first.
 
-Write an `lc-*` class by hand only on an element no component renders. A stack, disclosure, tab list, dialog and popover are components.
+Use helpers for components, including stacks, tabs and dialogs. Handwrite component classes only where no helper fits.
 
 Rails:
 
-A `form.submit` under a plain `form_with` is one. Prefer `lc_form_with`; its `f.submit` takes `variant:`.
+Prefer `lc_form_with` and `f.submit variant:` over plain `form_with`.
 
 TypeScript:
 
@@ -24,7 +24,7 @@ Held by bunx lc-check. [Components](https://ui.lostcoords.com/components)
 
 ## 2. Options and variables give the look.
 
-A look is `variant`, a colour role `tone`, a scale `size`, and a state its ARIA name. `class` places the element (width, margin, flex or grid), and spacing uses the kit's named steps (`gap-related`, `p-inset`). State is an attribute, not a class, and focus is the kit's halo. `--lc-*` variables restyle. Don't set properties on `.lc-*` or `data-slot` selectors, and don't reach into a part with an arbitrary variant. When no option fits, ask the kit for one.
+Use `variant`, `tone`, `size`, ARIA state and the kit focus halo. Use `class` for placement, named spacing (`gap-related`, `p-inset`) and published utilities like `lc-feedback-quiet`. Restyle via `--lc-*`. Never restyle `.lc-*` or `data-slot` selectors or reach into parts via arbitrary variants. Request missing options.
 
 Rails:
 
@@ -36,7 +36,7 @@ Held by bunx lc-check. [Theming](https://ui.lostcoords.com/theming)
 
 ## 3. Use only published names.
 
-Use the names in the installed version's contract (`/contract.json`). `--_lc-*` variables are private. A script selects only classes the markup renders.
+Follow the installed `/contract.json`. `--_lc-*` variables are private. Select only rendered classes.
 
 Rails:
 
@@ -64,7 +64,7 @@ Held by bunx lc-check. [JavaScript](https://ui.lostcoords.com/javascript)
 
 ## 5. Hide with the `hidden` attribute.
 
-Kit controls are `inline-flex`, which overrides the `hidden` class and an inline `display: none`. Hiding at a breakpoint is fine (`hidden sm:inline-flex`).
+Controls use `inline-flex`. Reserve the `hidden` class for breakpoints (`hidden sm:inline-flex`).
 
 Rails:
 
@@ -110,9 +110,9 @@ TypeScript:
 
 Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
-## 9. Compose for the task.
+## 9. Design for cohesion.
 
-Reuse sibling layouts. Compare phone and desktop widths, including 320 CSS px. Explain exceptions and propose shared improvements.
+Open a sibling screen and an adjacent step before editing. Reuse their frame, type, spacing and interactions. For new apps, design related screens together. Compare them side by side at phone and desktop widths, including 320 CSS px. Explain exceptions. Propose shared improvements and name the affected screens.
 
 Rails:
 

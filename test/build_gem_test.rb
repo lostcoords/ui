@@ -145,6 +145,9 @@ class BuildGemTest < ActiveSupport::TestCase
       guidance = File.read(File.join(directory, "AGENTS.md"))
       assert_includes guidance, "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
       assert_includes guidance, "/doc/guides/interface-design.md"
+      assert_includes guidance, "Design for cohesion."
+      assert_includes guidance, "assert_lc_shared_layout"
+      assert_includes guidance, "lc-feedback-quiet"
       assert_includes guidance, "phone and desktop widths"
       installed_guide = Dir[File.join(gems, "gems", "lostcoords-ui-*", "doc/guides/interface-design.md")].sole
       assert_includes File.read(installed_guide), "write a short brief"

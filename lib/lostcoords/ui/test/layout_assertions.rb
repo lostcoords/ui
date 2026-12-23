@@ -13,12 +13,13 @@ module Lostcoords::Ui
 
       SHARED = File.read(File.expand_path("shared_layout.mjs", __dir__))[/^export (async function sharedLayout\(.*?^\})$/m, 1].freeze
 
-      def assert_lc_shared_layout(anchors:, tolerance: 1, playwright: nil)
+      def assert_lc_shared_layout(anchors: nil, tolerance: 1, playwright: nil)
         playwright ||= page.driver.with_playwright_page(&:itself)
-        before = playwright.evaluate(SHARED, arg: { anchors:, tolerance: })
+        options = { anchors:, tolerance: }.compact
+        before = playwright.evaluate(SHARED, arg: options)
         assert before.fetch("problems").empty?, before.fetch("problems").join("\n")
         yield
-        after = playwright.evaluate(SHARED, arg: { anchors:, tolerance:, before: })
+        after = playwright.evaluate(SHARED, arg: options.merge(before:))
         assert after.fetch("problems").empty?, after.fetch("problems").join("\n")
       end
 

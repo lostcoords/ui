@@ -226,7 +226,7 @@
 
   <%= lc_section title: "Shared layout", id: "shared-layout", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Visit two sibling pages at the same viewport size and scroll position. Choose the edges that should line up across the visit. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
+      Visit two sibling pages at the same viewport size and scroll position. By default, the check compares the left, right and top edges of <code>.lc-page &gt; header</code>. For a custom frame, pass <code>anchors</code> with the edges to compare, such as <code>{ "main": ["left", "right"], "h1": ["top"] }</code> in Playwright or <code>{ "main" =&gt; %w[left right], "h1" =&gt; %w[top] }</code> in Rails. For example, a longer title may wrap while its top and left edges stay put. Each CSS selector must match exactly one visible element on both pages.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       The check waits for fonts on both pages. Wait for any dynamic content before starting and again inside the navigation callback. Choose any of <code>left</code>, <code>right</code>, <code>top</code> and <code>bottom</code>. The default <code>tolerance</code> is one CSS pixel per edge. A failure names both URLs and shows how far the edge moved.
