@@ -36,10 +36,12 @@ test.describe("list motion", () => {
     tea.id = "example-0-tea"
     tea.dataset.lcMotion = "added"
     next.append(tea)`
-  const saveTrain = `
+  const saveTrain = (amount = "¥3,000") => `
     const train = next.querySelector("#example-0-train")
     train.dataset.lcMotion = "saved"
-    train.querySelector("[data-lc-roll]").textContent = "¥3,000"`
+    const figure = train.querySelector("[data-lc-roll]")
+    figure.removeAttribute("data-lc-rolling")
+    figure.textContent = ${JSON.stringify(amount)}`
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 })
@@ -82,16 +84,80 @@ test.describe("list motion", () => {
     await expect(row(page, "coffee")).not.toHaveAttribute("inert")
   })
 
+  // The grid keeps the wider value's width until cleanup. Measure the text inside it.
+  const textEdge = (figure, edge) =>
+    figure.evaluate((element, side) => {
+      const range = document.createRange()
+      range.selectNodeContents(element.querySelector("[data-lc-roll-to]") ?? element)
+      return range.getBoundingClientRect()[side]
+    }, edge)
+
+  const nearEnd = (figure) =>
+    figure.evaluate((element) => {
+      for (const animation of element.getAnimations({ subtree: true }))
+        animation.currentTime = animation.effect.getTiming().duration * 0.9
+    })
+
+  const checkLanding = async (page, figure, value, edge = "right") => {
+    await expect(figure.locator("[data-lc-roll-to]")).toHaveText(value)
+    await nearEnd(figure)
+    const incoming = await textEdge(figure, edge)
+    await finish(page)
+    await expect(figure).not.toHaveAttribute("data-lc-rolling")
+    await expect(figure).toHaveText(value)
+    await expect(figure.locator("*")).toHaveCount(0)
+    expect(Math.abs(incoming - (await textEdge(figure, edge)))).toBeLessThanOrEqual(1)
+  }
+
   test("A figure in a saved row rolls up when it grew, and settles", async ({ page }) => {
-    await morph(page, saveTrain)
+    await morph(page, saveTrain())
     const figure = row(page, "train").locator("[data-lc-roll]")
     await expect(figure).toHaveAttribute("data-lc-rolling", "up")
     await expect(figure.locator("[data-lc-roll-from]")).toHaveText("¥2640")
-    await expect(figure.locator("[data-lc-roll-to]")).toHaveText("¥3,000")
-    await finish(page)
-    await expect(figure).not.toHaveAttribute("data-lc-rolling")
-    await expect(figure).toHaveText("¥3,000")
-    expect(await figure.locator("*").count()).toBe(0)
+    await checkLanding(page, figure, "¥3,000")
+  })
+
+  for (const [interrupted, name] of [
+    [false, "A decreasing amount keeps its units in place"],
+    [true, "An interrupted roll keeps its units in place @LCUI-193-interrupted-roll"],
+  ]) {
+    test(name, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.evaluate(() => document.fonts.ready)
+      const figure = row(page, "train").locator("[data-lc-roll]")
+      await figure.evaluate(
+        (element, amount) => {
+          element.textContent = amount
+        },
+        interrupted ? "¥999" : "¥1,000",
+      )
+      if (interrupted) {
+        await morph(page, saveTrain("¥1,000"))
+        await expect(figure).toHaveAttribute("data-lc-rolling", "up")
+        await nearEnd(figure)
+      }
+      await morph(page, saveTrain("¥980"))
+      await expect(figure).toHaveAttribute("data-lc-rolling", "down")
+      await expect(figure.locator("[data-lc-roll-from]")).toHaveText("¥1,000")
+      const spoken = await figure.ariaSnapshot()
+      expect(spoken).toContain("¥980")
+      expect(spoken).not.toContain("¥1,000")
+      await checkLanding(page, figure, "¥980")
+    })
+  }
+
+  test("A count at the start of a row keeps its leading edge", async ({ page }) => {
+    const count = row(page, "train").locator(":scope > :first-child")
+    await count.evaluate((element) => {
+      element.dataset.lcRoll = "always"
+      element.textContent = "128 trips"
+    })
+    await morph(
+      page,
+      'next.querySelector("#example-0-train").firstElementChild.textContent = "5 trips"',
+    )
+    await expect(count).toHaveAttribute("data-lc-rolling", "down")
+    await checkLanding(page, count, "5 trips", "left")
   })
 
   test("A figure outside a saved row stays still, unless it rolls always", async ({ page }) => {
@@ -136,10 +202,11 @@ test.describe("list motion", () => {
     })
 
     test("a figure doesn't roll", async ({ page }) => {
-      await morph(page, saveTrain)
-      await expect(row(page, "train").locator("[data-lc-roll]")).not.toHaveAttribute(
-        "data-lc-rolling",
-      )
+      const figure = row(page, "train").locator("[data-lc-roll]")
+      await morph(page, saveTrain("¥980"))
+      await expect(figure).not.toHaveAttribute("data-lc-rolling")
+      await expect(figure).toHaveText("¥980")
+      await expect(figure.locator("*")).toHaveCount(0)
     })
   })
 })

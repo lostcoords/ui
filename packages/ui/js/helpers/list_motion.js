@@ -153,7 +153,9 @@ function startRoll({ element, from, up }) {
 
   element.dataset.lcRolling = up ? "up" : "down"
   element.append(before, after)
-  const done = ({ target }) => target === after && settle(element)
+  // A morph can replace this roll before its cancellation arrives. Only settle our own.
+  const done = ({ target }) =>
+    target === after && after.parentElement === element && settle(element)
   after.addEventListener("animationend", done)
   after.addEventListener("animationcancel", done)
 }
