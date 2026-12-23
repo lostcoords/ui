@@ -354,7 +354,7 @@ module Showcase
       Section.new(:tooltip, "Tooltip", "A short hint on hover and keyboard focus.", [
         Example.new(:tooltip, "Tooltips", :panel)
       ]),
-      Section.new(:dialog, "Dialog", "A focused task, with a sheet layout on phones.", [
+      Section.new(:dialog, "Dialog", "A focused task, with a sheet layout on phones. On phones, an open modal covers the previous sheet and its scrim. Dismissing the top modal reveals the previous sheet with its form and scroll position intact.", [
         Example.new(:modal_dialog, "Modal", :panel),
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
