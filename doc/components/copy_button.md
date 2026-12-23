@@ -65,3 +65,72 @@ TypeScript:
 <LcCopyButton label="Copy link" value="https://ui.lostcoords.com" iconOnly />
 <LcCopyButton value="Unavailable" buttonAttributes={{ disabled: true }} />
 ```
+
+Share a project from a dialog:
+
+Rails:
+
+```erb
+<%= lc_toast_region id: "my-copy_button-toasts" %>
+<div data-controller="share-dialog" data-action="lc-copy:copied->share-dialog#result lc-copy:error->share-dialog#result" data-share-dialog-region-value="my-copy_button-toasts">
+  <%= lc_dialog id: "my-copy_button-share", label: "Share project", title: "Share project" do %>
+    <%= lc_copy_button "Copy link", value: "https://example.com/projects/42", copied_label: "Link copied" %>
+  <% end %>
+  <template data-share-dialog-target="failure">
+    <%= lc_toast tone: :destructive do |toast| %>
+      <% toast.action { lc_button "Retry", size: :sm, variant: :secondary, data: { lc_dialog_open: "my-copy_button-share" } } %>
+      Couldn’t copy the link.
+    <% end %>
+  </template>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<LcToastRegion id="my-copy_button-toasts" />
+<div
+  data-controller="share-dialog"
+  data-action="lc-copy:copied->share-dialog#result lc-copy:error->share-dialog#result"
+  data-share-dialog-region-value="my-copy_button-toasts"
+>
+  <LcDialog id="my-copy_button-share" label="Share project" title="Share project">
+    <LcCopyButton label="Copy link" value="https://example.com/projects/42" copiedLabel="Link copied" />
+  </LcDialog>
+  <template data-share-dialog-target="failure">
+    <LcToast tone="destructive">
+      <LcToast.Action> <LcButton size="sm" variant="secondary" data-lc-dialog-open="my-copy_button-share">Retry</LcButton> </LcToast.Action> Couldn’t copy the link. 
+    </LcToast>
+  </template>
+</div>
+```
+
+share_dialog_controller.js:
+
+```js
+import { Controller } from "@hotwired/stimulus"
+
+// Listen on this page’s share control, never on the next page. The open dialog owns its
+// feedback. If it closed during the write, only the surviving page reports the result.
+export default class extends Controller {
+  static targets = ["failure"]
+  static values = { region: String }
+
+  connect() {
+    this.idle = this.element.querySelector('[data-slot="copy"]').cloneNode(true)
+  }
+
+  result({ target, type }) {
+    if (!this.element.isConnected || target.closest("dialog[open]:not([data-closing])")) return
+    // Reopening must not replay the hidden status or reveal a previous manual-copy field.
+    target.replaceWith(this.idle.cloneNode(true))
+    if (type === "lc-copy:error") {
+      document.getElementById(this.regionValue).append(this.failureTarget.content.cloneNode(true))
+    } else {
+      document.dispatchEvent(
+        new CustomEvent("lc:toast", { detail: { message: "Link copied", tone: "success" } }),
+      )
+    }
+  }
+}
+```

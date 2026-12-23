@@ -13,7 +13,7 @@ module DocsMarkdown
   # can crowd out a pattern that needs a working example in both hosts.
   EXAMPLES = 3
   BUDGET = 2_400
-  FEATURED = %i[page_layouts card_link].freeze
+  FEATURED = %i[page_layouts card_link switch_reminder copy_button_dialog].freeze
   HOSTS = { rails: "Rails", typescript: "TypeScript" }.freeze
 
   # { "guides/forms.md" => "# Forms…", "components/button.md" => … }

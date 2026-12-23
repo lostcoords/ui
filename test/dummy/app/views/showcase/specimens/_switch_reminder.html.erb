@@ -1,0 +1,13 @@
+<%= lc_form_with url: "#", gap: :content, class: "w-full max-w-sm", data: { controller: "reminder", action: "input->reminder#preview reset->reminder#reset submit->reminder#save" } do %>
+  <%= lc_switch "Daily reminder", name: "daily", checked: true, unchecked_value: nil %>
+  <div data-reminder-target="schedule">
+    <%= lc_field label: "Time", id: "EXAMPLE_ID-time", required: true do |field| %>
+      <%= lc_input name: "time", type: :time, value: "09:00", **field %>
+    <% end %>
+  </div>
+  <p data-reminder-target="summary" class="text-sm text-muted-foreground">Remind me at 09:00</p>
+  <div class="flex flex-wrap gap-related">
+    <%= lc_button "Save", type: :submit %>
+    <%= lc_button "Reset", type: :reset, variant: :secondary %>
+  </div>
+<% end %>

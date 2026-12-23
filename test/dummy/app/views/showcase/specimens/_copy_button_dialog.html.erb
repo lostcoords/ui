@@ -1,0 +1,12 @@
+<%= lc_toast_region id: "EXAMPLE_ID-toasts" %>
+<div data-controller="share-dialog" data-action="lc-copy:copied->share-dialog#result lc-copy:error->share-dialog#result" data-share-dialog-region-value="EXAMPLE_ID-toasts">
+  <%= lc_dialog id: "EXAMPLE_ID-share", label: "Share project", title: "Share project" do %>
+    <%= lc_copy_button "Copy link", value: "https://example.com/projects/42", copied_label: "Link copied" %>
+  <% end %>
+  <template data-share-dialog-target="failure">
+    <%= lc_toast tone: :destructive do |toast| %>
+      <% toast.action { lc_button "Retry", size: :sm, variant: :secondary, data: { lc_dialog_open: "EXAMPLE_ID-share" } } %>
+      Couldn’t copy the link.
+    <% end %>
+  </template>
+</div>

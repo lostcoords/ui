@@ -1,5 +1,7 @@
 {
   "kit": [
+    "@LCUI-194-resolve",
+    "@LCUI-194-reject",
     "@LCUI-193-interrupted-roll",
     "@LCUI-190-scroll",
     "@LCUI-190-tab-walk",

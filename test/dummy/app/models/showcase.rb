@@ -123,7 +123,8 @@ module Showcase
         Example.new(:copy_button_share, "Share, or copy where the browser has no share sheet", :panel),
         Example.new(:copy_button_layout, "A full-width button, another icon, and only the icon on a phone", :panel),
         Example.new(:copy_button_files, "Share a picture made on the page", :panel, %w[share_picture]),
-        Example.new(:copy_button_download, "Download it where it can't be shared", :panel, %w[share_picture])
+        Example.new(:copy_button_download, "Download it where it can't be shared", :panel, %w[share_picture]),
+        Example.new(:copy_button_dialog, "Share a project from a dialog", :panel, %w[share_dialog])
       ]),
       Section.new(:badge, "Badge", "Labels, counts and status.", [
         Example.new(:badge, "Tones", :panel),
@@ -217,7 +218,8 @@ module Showcase
         Example.new(:radio_tiles, "Tiles with an icon", :panel)
       ], %i[lc_radio lc_choice_group]),
       Section.new(:switch, "Switch", "An on or off setting that submits like a checkbox.", [
-        Example.new(:switch, "Switches", :panel)
+        Example.new(:switch, "Switches", :panel),
+        Example.new(:switch_reminder, "Keep the time when a reminder is off", :panel, %w[reminder])
       ]),
       Section.new(:input, "Input", "Native single-line input.", [
         Example.new(:input, "Sizes", :panel),

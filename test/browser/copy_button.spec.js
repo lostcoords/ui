@@ -83,6 +83,84 @@ test.describe("copy button feedback", () => {
     return copy
   }
 
+  const shareProject = async (page) => {
+    await open(page, "pending")
+    const trigger = page.getByRole("button", { name: "Share project" })
+    await trigger.click()
+    const dialog = page.getByRole("dialog", { name: "Share project" })
+    const button = dialog.getByRole("button", { name: "Copy link" })
+    await button.press("Enter")
+    await expect(button).toHaveAttribute("aria-busy", "true")
+    return { dialog, trigger }
+  }
+
+  for (const outcome of ["resolve", "reject"]) {
+    const success = outcome === "resolve"
+    test(`Late ${success ? "success" : "denial"} goes to the page once @LCUI-194-${outcome}`, async ({
+      page,
+    }) => {
+      const { dialog, trigger } = await shareProject(page)
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+      const field = page.locator("#example-1 input").first()
+      await field.focus()
+      await page.evaluate((outcome) => window.copyTest[outcome](), outcome)
+      const message = success ? "Link copied" : "Couldn’t copy the link."
+      const toast = page.locator("[data-slot=toast]")
+      await expect(toast).toHaveCount(1)
+      await expect(toast.locator("[data-slot=toast-message]")).toHaveText(message)
+      await expect(page.locator('[id^="lc-toast-live-"]').filter({ hasText: message })).toHaveCount(
+        1,
+      )
+      await expect(field).toBeFocused()
+      await expect(toast).not.toContainText("example.com")
+      if (success) await trigger.click()
+      else await toast.getByRole("button", { name: "Retry" }).click()
+      await expect(dialog.locator(".lc-copy")).toHaveAttribute("data-state", "idle")
+      await expect(dialog.getByRole("status")).toBeEmpty()
+      await expect(dialog.locator("[data-slot=copy-fallback]")).toBeHidden()
+      if (!success) {
+        await setMode(page, "success")
+        await dialog.getByRole("button", { name: "Copy link" }).click()
+        await expect(dialog.getByRole("status")).toHaveText("Link copied")
+        await expect(toast).toHaveCount(0)
+      }
+    })
+
+    test(`${success ? "Success" : "Denial"} in the open dialog stays with the button`, async ({
+      page,
+    }) => {
+      const { dialog, trigger } = await shareProject(page)
+      if (success) {
+        await page.keyboard.press("Escape")
+        await expect(dialog).toHaveCount(0)
+        await trigger.click()
+      }
+      const close = dialog.getByRole("button", { name: "Close" })
+      await close.focus()
+      await page.evaluate((outcome) => window.copyTest[outcome](), outcome)
+      await expect(dialog.locator(".lc-copy")).toHaveAttribute(
+        "data-state",
+        success ? "copied" : "error",
+      )
+      await expect(dialog.getByRole("status")).not.toBeEmpty()
+      await expect(page.locator("[data-slot=toast]")).toHaveCount(0)
+      await expect(close).toBeFocused()
+    })
+  }
+
+  test("A clipboard result cannot follow a visit to another page", async ({ page }) => {
+    const { dialog } = await shareProject(page)
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+    await page.evaluate(() => window.Turbo.visit("/components/toast.html"))
+    await expect(page.locator("h1")).toHaveText("Toast")
+    await page.evaluate(() => window.copyTest.resolve())
+    await expect(page.locator("[data-slot=toast]").filter({ hasText: "Link copied" })).toHaveCount(
+      0,
+    )
+  })
+
   test("Copy waits for clipboard success", async ({ page }) => {
     const { root } = await pressPending(page)
     await expect(root).toHaveAttribute("data-state", "idle")
