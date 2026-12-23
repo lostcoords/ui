@@ -9,8 +9,8 @@
 //
 //   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [],
 //     stylesheet: "public/assets/app.css" }   // the built stylesheet: its motion ("motion:kind:selector" keys) and the rules that restyle the page ("stylesheet:selector" keys)
-import { constants, copyFileSync, existsSync } from "node:fs"
-import { resolve } from "node:path"
+import { constants, copyFileSync, existsSync, mkdirSync } from "node:fs"
+import { dirname, resolve } from "node:path"
 import { keepAgents } from "./agents.ts"
 import { allowKey } from "./finding.ts"
 import {
@@ -48,6 +48,7 @@ if (args.includes("--gallery")) {
   const path = resolve(positional[0] ?? "ui_gallery.tsx")
   if (existsSync(path)) console.log(`Keeping existing ${path}`)
   else {
+    mkdirSync(dirname(path), { recursive: true })
     copyFileSync(
       new URL("./templates/gallery.tsx.template", import.meta.url),
       path,

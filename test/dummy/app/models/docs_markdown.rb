@@ -9,9 +9,11 @@ require "lostcoords/ui/agents"
 #
 #   bin/spec    writes doc/ (test/generated_test.rb fails while it is stale)
 module DocsMarkdown
-  # A component file holds at most this many examples, and stops adding them past BUDGET bytes.
+  # Count the reference against the budget for optional examples. A long reference
+  # can crowd out a pattern that needs a working example in both hosts.
   EXAMPLES = 3
   BUDGET = 2_400
+  FEATURED = %i[page_layouts card_link].freeze
   HOSTS = { rails: "Rails", typescript: "TypeScript" }.freeze
 
   # { "guides/forms.md" => "# Forms…", "components/button.md" => … }
@@ -130,6 +132,11 @@ module DocsMarkdown
       break if chosen.size == EXAMPLES || size + chosen.sum { it.source.bytesize } + example.source.bytesize > BUDGET
 
       chosen << example
+    end
+    featured = rest.find { FEATURED.include?(it.specimen) }
+    if featured && !chosen.include?(featured)
+      with_feature = chosen.take(EXAMPLES - 1) << featured
+      chosen = with_feature if with_feature.sum { it.source.bytesize } <= BUDGET
     end
     [ "## Examples", "", *chosen.flat_map do |example|
       tsx = example.tsx(id: "my-#{section.id}")
