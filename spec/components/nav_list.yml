@@ -135,9 +135,9 @@ options:
     :horizontal'
   flag: true
 - name: dock_until
-  doc: 'Makes the row the phone''s dock, wherever it is rendered, until this breakpoint,
-    from which it is an ordinary row; false docks it at every width, as lc_dock''s
-    until: false'
+  doc: Docks the links horizontally below this breakpoint and restores their orientation
+    from it up. A vertical sidebar needs ungrouped links with the fill indicator.
+    Only horizontal lists accept false to dock at every width
   values:
   - sm
   - md

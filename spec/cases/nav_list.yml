@@ -33,6 +33,11 @@ cases:
   props: { label: Sections, orientation: horizontal }
   content:
   - { part: link, args: [Overview, /overview] }
+- name: sidebar-dock
+  props: { label: Sections, orientation: vertical, dock_until: md }
+  content:
+  - { part: link, args: [Home, /], props: { icon: home, current: page } }
+  - { part: link, args: [Files, /files], props: { icon: paper-clip } }
 - name: dock-sm
   props: { label: Sections, orientation: horizontal, dock_until: sm, transition_name: nav, current_path: / }
   content:

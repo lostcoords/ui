@@ -39,7 +39,7 @@ TypeScript:
 ```
 
 - `current_path:` (only `lc_nav_list`) The path of the page the reader is on, which a link with current: auto compares its URL with; the request's path by default
-- `dock_until:` (:sm, :md, :lg, false) Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false
+- `dock_until:` (:sm, :md, :lg, false) Docks the links horizontally below this breakpoint and restores their orientation from it up. A vertical sidebar needs ungrouped links with the fill indicator. Only horizontal lists accept false to dock at every width
 - `equal:` Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal
 - `indicator:` (:fill, :underline) How the current link is marked: a fill behind it, or a bar under it over a rule, as tabs
 - `label:` Names the navigation
@@ -110,4 +110,35 @@ TypeScript:
     <LcNavList.Link url="#notifications">Notifications</LcNavList.Link>
   </LcNavList.Group>
 </LcNavList>
+```
+
+One sidebar that docks below md:
+
+Rails:
+
+```erb
+<%# Keep the links together. Short labels fit the dock and aria-label gives the full destination. The transformed wrapper contains the dock for this preview only. %>
+<div class="w-full transform-gpu min-h-36 py-content md:max-w-60 [--lc-dock-edge:0px]">
+  <%= lc_nav_list label: "Library", dock_until: :md do |nav| %>
+    <%= nav.link "Home", "#home", icon: "home", current: :page %>
+    <%= nav.link "New", "#recent", icon: "clock", aria: { label: "New releases" } %>
+    <%= nav.link "Find", "#find", icon: "magnifying-glass", aria: { label: "Find books" } %>
+    <%= nav.link "List", "#list", icon: "bookmark", aria: { label: "List of saved books" } %>
+    <%= nav.link "You", "#account", icon: "user", aria: { label: "You and your account" } %>
+  <% end %>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="w-full transform-gpu min-h-36 py-content md:max-w-60 [--lc-dock-edge:0px]">
+  <LcNavList label="Library" dockUntil="md">
+    <LcNavList.Link url="#home" icon="home" current="page">Home</LcNavList.Link>
+    <LcNavList.Link url="#recent" icon="clock" aria-label="New releases">New</LcNavList.Link>
+    <LcNavList.Link url="#find" icon="magnifying-glass" aria-label="Find books">Find</LcNavList.Link>
+    <LcNavList.Link url="#list" icon="bookmark" aria-label="List of saved books">List</LcNavList.Link>
+    <LcNavList.Link url="#account" icon="user" aria-label="You and your account">You</LcNavList.Link>
+  </LcNavList>
+</div>
 ```

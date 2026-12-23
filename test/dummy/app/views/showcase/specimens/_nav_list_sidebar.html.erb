@@ -1,0 +1,10 @@
+<%# Keep the links together. Short labels fit the dock and aria-label gives the full destination. The transformed wrapper contains the dock for this preview only. %>
+<div class="w-full transform-gpu min-h-36 py-content md:max-w-60 [--lc-dock-edge:0px]">
+  <%= lc_nav_list label: "Library", dock_until: :md do |nav| %>
+    <%= nav.link "Home", "#home", icon: "home", current: :page %>
+    <%= nav.link "New", "#recent", icon: "clock", aria: { label: "New releases" } %>
+    <%= nav.link "Find", "#find", icon: "magnifying-glass", aria: { label: "Find books" } %>
+    <%= nav.link "List", "#list", icon: "bookmark", aria: { label: "List of saved books" } %>
+    <%= nav.link "You", "#account", icon: "user", aria: { label: "You and your account" } %>
+  <% end %>
+</div>

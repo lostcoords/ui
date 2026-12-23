@@ -384,3 +384,60 @@ test.describe("a row of tabs", () => {
     )
   })
 })
+
+test.describe("sidebar dock", () => {
+  for (const lang of ["en", "ja"]) {
+    test(`${lang}: resizing keeps one set of destinations, focus and the current page`, async ({
+      page,
+    }) => {
+      await page.emulateMedia(
+        lang === "ja" ? { colorScheme: "dark", reducedMotion: "reduce" } : { colorScheme: "light" },
+      )
+      await visit(page, "components/nav_list")
+      const nav = page.getByRole("navigation", { name: "Library" })
+      // Use the viewport rather than the transformed preview. Leave only this dock
+      // so another example cannot reserve bottom room on its behalf.
+      await nav.evaluate((node, lang) => {
+        document.querySelector("main nav.lc-nav-list--dock").remove()
+        document.body.append(node)
+        if (lang !== "ja") return
+        node.lang = lang
+        const words = ["ホーム", "新着", "検索", "保存", "自分"]
+        node.querySelectorAll("a").forEach((link, index) => {
+          link.querySelector("span").textContent = words[index]
+          link.setAttribute("aria-label", index === 2 ? "検索する本" : words[index])
+        })
+      }, lang)
+      const links = nav.getByRole("link")
+      await links.nth(1).focus()
+      await tab(page)
+      const find = nav.getByRole("link", { name: lang === "ja" ? "検索する本" : "Find books" })
+      for (const width of [320, 390, 768, 1200, 320]) {
+        await page.setViewportSize({ width, height: 760 })
+        const dock = width < 768
+        await expect(nav).toHaveCSS("position", dock ? "fixed" : "relative")
+        await expect(links).toHaveCount(5)
+        await expect(nav.locator("[aria-current]")).toHaveAttribute("href", "#home")
+        await expect(find).toBeFocused()
+        const boxes = await links.evaluateAll((nodes) =>
+          nodes.map((link) => {
+            const box = link.getBoundingClientRect()
+            const label = link.querySelector("span").getBoundingClientRect()
+            return {
+              top: box.top,
+              width: box.width,
+              fits: label.left >= box.left - 1 && label.right <= box.right + 1,
+            }
+          }),
+        )
+        expect(boxes.every((box) => box.fits && box.width >= 44)).toBe(true)
+        expect(new Set(boxes.map((b) => b.top)).size).toBe(dock ? 1 : 5)
+        const room = await page
+          .locator("body")
+          .evaluate((body) => parseFloat(getComputedStyle(body).paddingBottom))
+        if (dock) expect(room).toBeGreaterThanOrEqual(760 - boxes[0].top)
+        else expect(room).toBe(0)
+      }
+    })
+  }
+})

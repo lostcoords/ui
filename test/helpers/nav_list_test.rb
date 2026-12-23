@@ -70,7 +70,6 @@ module Lostcoords::Ui
       assert_raises(ArgumentError) { link.(orientation: :grid) }
       assert_raises(ArgumentError) { link.(indicator: true) }
       assert_raises(ArgumentError) { link.(dock_until: :xl, orientation: :horizontal) }
-      assert_raises(ArgumentError) { link.(dock_until: :sm) }
       assert_match(/dock: was removed in 0\.24\.0; use dock_until: with the same breakpoint, or dock_until: false/, assert_raises(ArgumentError) { link.(dock: true, orientation: :horizontal) }.message)
       assert_raises(ArgumentError) { view.lc_nav_list(label: "", orientation: :horizontal) { "" } }
       assert_raises(ArgumentError) { view.lc_nav_list(label: "Views") }

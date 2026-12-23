@@ -33,6 +33,10 @@ export const caseImages = new Map<string, ImageAsset>([
   ["sample-bar.svg", { src: "/assets/sample-bar-5ad0f1f7.svg", width: 120, height: 40 }],
   ["cafe-400.webp", { src: "/assets/cafe-400-a97ba3e5.webp", width: 400, height: 300 }],
   ["cafe-window.webp", { src: "/assets/cafe-window-dd5d6e6c.webp", width: 1200, height: 630 }],
+  ["moon.svg", { src: "/assets/moon-00b93a61.svg", width: 80, height: 80 }],
+  ["sun.svg", { src: "/assets/sun-70c0d74d.svg", width: 80, height: 80 }],
+  ["sunrise.svg", { src: "/assets/sunrise-f036fb0f.svg", width: 320, height: 164 }],
+  ["twilight.svg", { src: "/assets/twilight-7ff19d37.svg", width: 320, height: 164 }],
 ])
 
 /** Each suite supplies the dummy app's assets independently of test order. */

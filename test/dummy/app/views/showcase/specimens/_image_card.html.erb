@@ -1,0 +1,15 @@
+<div class="grid w-full gap-group sm:grid-cols-2">
+  <% [ [ "Window seats", "cafe-window.webp", "/components/image.html" ], [ "Night cafés", nil, "/components/card.html" ] ].each do |title, photo, url| %>
+    <div class="relative pt-6 pe-3">
+      <%= lc_card variant: :interactive, padding: :none do %>
+        <% if photo %>
+          <%= lc_image photo, alt: "", variant: :outline, class: "aspect-video w-full object-cover" %>
+        <% else %>
+          <div class="grid aspect-video place-items-center bg-muted text-muted-foreground"><%= lc_icon "photo", class: "size-8" %></div>
+        <% end %>
+        <div class="p-inset"><%= lc_link title, url, stretch: true %></div>
+      <% end %>
+      <%= lc_image (photo ? "sun.svg" : "moon.svg"), alt: "", class: "pointer-events-none absolute end-0 top-0 size-16" %>
+    </div>
+  <% end %>
+</div>

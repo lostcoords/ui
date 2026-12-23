@@ -2239,15 +2239,44 @@
 - helper: lc_nav_list
   props:
     label: Nav
-    dock_until: md
+    dock_until: false
     orientation: vertical
   content:
   - part: link
     args:
     - A
     - "/a"
-  error: 'dock_until: needs orientation: :horizontal'
-  tsx: 'LcNavList: dockUntil needs orientation="horizontal"'
+  error: 'a vertical dock needs a dock_until: breakpoint and indicator: :fill'
+  tsx: 'LcNavList: a vertical dock needs a dockUntil breakpoint and indicator="fill"'
+- helper: lc_nav_list
+  props:
+    label: Nav
+    dock_until: md
+    indicator: underline
+    orientation: vertical
+  content:
+  - part: link
+    args:
+    - A
+    - "/a"
+  error: 'a vertical dock needs a dock_until: breakpoint and indicator: :fill'
+  tsx: 'LcNavList: a vertical dock needs a dockUntil breakpoint and indicator="fill"'
+- helper: lc_nav_list
+  props:
+    label: Nav
+    dock_until: md
+    orientation: vertical
+  content:
+  - part: group
+    args:
+    - Account
+    content:
+    - part: link
+      args:
+      - A
+      - "/a"
+  error: a vertical dock needs links without groups
+  tsx: 'LcNavList: a vertical dock needs links without groups'
 - helper: lc_nav_list
   props:
     label: Nav

@@ -15,7 +15,10 @@ class NavListBuilder {
   /** The current link's aria-current, once a link has one. */
   currentLink: unknown = null
 
-  constructor(private readonly currentPath: string | null = null) {}
+  constructor(
+    private readonly currentPath: string | null,
+    private readonly sidebarDock: boolean,
+  ) {}
 
   /** Whether a link is the page the reader is on: current_path: is given, as Rails reads it from the request. */
   private onPage = (url: string): boolean =>
@@ -58,6 +61,8 @@ class NavListBuilder {
 
   /** A titled group of links in a column. */
   Group = ({ children, title, ...props }: LcNavListGroupProps): Html => {
+    if (this.sidebarDock)
+      throw new TypeError("LcNavList: a vertical dock needs links without groups")
     const [, rest] = parse("nav_list", "Group", props)
     return (
       <li {...attributes({ data: { slot: "nav-list-group" } }, rest)}>
@@ -92,8 +97,11 @@ function NavList({ children, ...props }: LcNavListProps): Html {
   ] = parse("nav_list", "LcNavList", props)
   lcLabel(label, "label")
   const dock = dockUntil != null
-  if (dock && orientation !== "horizontal")
-    throw new TypeError('LcNavList: dockUntil needs orientation="horizontal"')
+  const sidebarDock = dock && orientation === "vertical"
+  if (sidebarDock && (!dockUntil || indicator !== "fill"))
+    throw new TypeError(
+      'LcNavList: a vertical dock needs a dockUntil breakpoint and indicator="fill"',
+    )
   if (sizeUntil && size === "sm")
     throw new TypeError(
       'LcNavList: sizeUntil makes the row compact below a breakpoint; size="sm" is compact at every width',
@@ -112,7 +120,10 @@ function NavList({ children, ...props }: LcNavListProps): Html {
     equal ? "equal" : null,
     dockUntil ? `dock-until-${dockUntil}` : dock ? "dock" : null,
   )
-  const links = new NavListBuilder((currentPath as string | null) ?? hostOf().path ?? "/")
+  const links = new NavListBuilder(
+    (currentPath as string | null) ?? hostOf().path ?? "/",
+    sidebarDock,
+  )
   const { all: items } = collect(
     children,
     "LcNavList",

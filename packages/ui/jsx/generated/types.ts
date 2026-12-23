@@ -1434,7 +1434,7 @@ export type LcNavListProps = ElementAttributes<"nav"> & {
   scroll?: "keep" | "top" | false
   /** Gives each link an equal share of the row's width, as tabs, instead of the width of its text; a row too narrow for them still scrolls. Needs orientation: :horizontal */
   equal?: boolean
-  /** Makes the row the phone's dock, wherever it is rendered, until this breakpoint, from which it is an ordinary row; false docks it at every width, as lc_dock's until: false */
+  /** Docks the links horizontally below this breakpoint and restores their orientation from it up. A vertical sidebar needs ungrouped links with the fill indicator. Only horizontal lists accept false to dock at every width */
   dockUntil?: "sm" | "md" | "lg" | false | null
   /** Names it for a view transition while one runs (see lc_app_header) */
   transitionName?: string

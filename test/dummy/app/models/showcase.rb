@@ -43,6 +43,10 @@ module Showcase
 
     def note
       case specimen
+      when :image_card
+        "Keep the cutout beside the card so its corners still clip the photo. The caption names the whole link. When a record has no photo, keep its space with a placeholder."
+      when :image_choices
+        "Name each radio with its image. The check uses an opaque surface so it stays visible on both pictures. Arrow keys change the selection and Reset restores the initial values."
       when :image
         "Rails reads the asset's size from its file. In TypeScript, use connectHost(() => ({ image: resolveImage })). The resolver takes the logical name and returns { src, width, height } synchronously. Width and height can each be overridden. Use an empty alt for decoration and CSS to set the displayed size. The outline variant gives a photograph an inset edge. The photograph is by Hannah Wei and is available under CC0."
       when :button_custom_icon
@@ -146,7 +150,9 @@ module Showcase
         Example.new(:avatar_badge, "Corner badge", :panel)
       ], %i[lc_avatar lc_avatar_stack lc_avatar_badge]),
       Section.new(:image, "Image", "An image sized from its file, so the page keeps its room while it loads.", [
-        Example.new(:image, "Sized from the file", :panel)
+        Example.new(:image, "Sized from the file", :panel),
+        Example.new(:image_card, "One destination with or without a photo", :bare),
+        Example.new(:image_choices, "Choose a cover and avatar", :bare)
       ]),
       Section.new(:icon_badge, "Icon badge", "A small container for a symbol.", [
         Example.new(:icon_badge, "Shapes and sizes", :panel),
@@ -259,7 +265,8 @@ module Showcase
         Example.new(:nav_list_slide, "A mark that slides between panels", :bare),
         Example.new(:nav_list_frame, "Tabs inside the frame they swap", :panel),
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
-        Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel)
+        Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel),
+        Example.new(:nav_list_sidebar, "One sidebar that docks below md", :bare)
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),

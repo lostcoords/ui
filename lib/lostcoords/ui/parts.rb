@@ -193,9 +193,10 @@ module Lostcoords::Ui
     end
 
     class NavList < Base
-      def initialize(view, current_path = nil)
+      def initialize(view, current_path = nil, sidebar_dock: false)
         super(view)
         @current_path = current_path
+        @sidebar_dock = sidebar_dock
       end
 
       # Whether a link it has rendered is the current page.
@@ -227,6 +228,7 @@ module Lostcoords::Ui
       # A titled group of links in a column; it yields the builder too, so a group can be written alone. The list is named with aria-label, not an id, so the
       # same navigation can render twice, as in a sidebar and a phone menu.
       def group(title, **attributes, &block)
+        raise ArgumentError, "a vertical dock needs links without groups" if @sidebar_dock
         view.tag.li(**attrs({ data: { slot: "nav-list-group" } }, attributes)) do
           view.safe_join([
             view.tag.span(title, aria: { hidden: true }, data: { slot: "nav-list-group-title" }),
