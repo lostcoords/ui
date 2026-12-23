@@ -54,6 +54,7 @@ See the [page rhythm example](https://ui.lostcoords.com/components/foundations#e
 ## Light and dark surfaces
 
 - Give the page, grouped content, and controls distinct roles. A card groups information. A subtle fill identifies an available action. Use the accent action color for the main task and semantic colors for outcomes and warnings.
+- Never use a colored stripe along one edge of a card, row, or badge. Keep borders even on all sides. Show categories and statuses with a label, and put any color on the label, its icon, or the whole badge.
 - On the same surface, secondary buttons, icon buttons, chips, and filled selects share a resting fill. They use `--accent` on the page and `--secondary` on a tinted card, row, or overlay. A segmented track uses a translucent ink wash so the moving selection stays distinct.
 - Choose dark-mode colors by role. Separate the page, cards, controls, and overlays with their own contrast steps. Check enabled labels, placeholders, icons, selection, focus, and required field edges over the surface they are actually drawn on. Use stronger label ink when a muted token has insufficient contrast.
 - When upgrading a custom theme, set `--accent` for subtle page controls and `--secondary` for controls on filled surfaces. Set `--lc-pill-bg` on a surface to share a different resting fill there. Check the text and focus colours against both fills.
