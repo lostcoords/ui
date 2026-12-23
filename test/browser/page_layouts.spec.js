@@ -48,6 +48,27 @@ for (const width of [320, 390, 1440]) {
       expect(settings.first.width).toBeLessThan(directory.header.width)
       expect(dashboard.first.top).toBe(dashboard.second.top)
       expect(dashboard.second.right).toBeCloseTo(dashboard.header.right, 1)
+      const panels = await page.locator(".lc-page").evaluate((frame) => {
+        const [header, first, second] = frame.children
+        second.remove()
+        const single = first.getBoundingClientRect().width
+        frame.dir = "rtl"
+        const third = second.cloneNode(true)
+        frame.append(second, third)
+        const last = third.getBoundingClientRect()
+        const three = { left: last.left, row: first.getBoundingClientRect().top === last.top }
+        header.remove()
+        third.remove()
+        return {
+          single,
+          three,
+          pair: first.getBoundingClientRect().top === second.getBoundingClientRect().top,
+        }
+      })
+      expect(panels.single).toBeCloseTo(dashboard.header.width, 1)
+      expect(panels.three.left).toBeCloseTo(dashboard.header.left, 1)
+      expect(panels.three.row).toBe(true)
+      expect(panels.pair).toBe(true)
     } else {
       expect(dashboard.first.top).toBeLessThan(dashboard.second.top)
     }

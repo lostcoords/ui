@@ -1,3 +1,4 @@
+import { assertScreenLayout } from "../../lib/lostcoords/ui/test/testing.mjs"
 import { expect, test, visit } from "./support.js"
 
 // lc_code_block: the examples on the Code block page, whose previews are the blocks themselves.
@@ -173,5 +174,17 @@ test.describe("code block", () => {
     await expect(copy).toHaveCSS("opacity", "0")
     await hover.locator("pre").focus()
     await expect(copy).toHaveCSS("opacity", "1")
+  })
+})
+
+test.describe("code block touch targets", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 640 } })
+
+  test("a source tab and its copy button have a full row to tap", async ({ page }) => {
+    await visit(page, "components/code_block")
+    const scope = "#example-1 [data-example-preview]"
+    const tab = page.locator(scope).getByRole("tab").first()
+    expect((await tab.boundingBox()).height).toBeGreaterThanOrEqual(44)
+    await assertScreenLayout(page, { scope, touch: true })
   })
 })

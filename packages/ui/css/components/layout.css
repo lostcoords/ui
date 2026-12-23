@@ -64,14 +64,15 @@
   }
   .lc-page--settings { grid-template-columns: min(100%, var(--container-form)); }
   .lc-page--dashboard {
-    container-type: inline-size;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    --_lc-panel-min: 20rem;
+
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_lc-panel-min)), 1fr));
     align-items: start;
 
-    /* Spanning every track would keep empty auto-fit columns alive. Give the
-       header the page width and start the first panel on a new row. */
-    & > header { grid-column: 1; inline-size: 100cqi; }
-    & > header + * { grid-column-start: 1; }
+    /* The page fits up to three panels. A spanning header keeps empty tracks
+       alive, so cap the grid when there are only one or two panels below it. */
+    &:has(> header:first-child:nth-last-child(2)) { --_lc-panel-min: 100%; }
+    &:has(> header:first-child:nth-last-child(3)) { --_lc-panel-min: max(20rem, 40%); }
   }
 
   /* One column, and from lg a flexible main beside an aside of fixed width. */

@@ -23,7 +23,7 @@ Rails' own `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 
 Add this to your `Gemfile`, then run `bundle install`.
 
 ```ruby
-gem "lostcoords-ui", "~> 0.29.0"
+gem "lostcoords-ui", "~> 0.29.1"
 ```
 
 The engine makes all `lc_*` helpers available to views. There are no per-component Ruby or JavaScript imports. Commit `Gemfile.lock` to pin the version your app uses.

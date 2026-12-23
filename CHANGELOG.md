@@ -3,6 +3,24 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.29.1
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.29.1 and regenerate the kit’s `AGENTS.md` block. Existing layouts need no migration.
+
+### Changes
+
+- Use `lc_page` or `LcPage` for directory, article, settings and dashboard layouts with a shared header. Dashboard panels fill the available columns.
+- Choose functional, expressive or brand heading type independently of heading level and size.
+- Use `lc-feedback-quiet`, `lc-feedback-standard` or `lc-feedback-elevated` on linked cards and rows. Secondary controls stay independent.
+- Compare sibling pages with `assert_lc_shared_layout` or `assertSharedLayout`. The default check compares the visible header’s top and side edges.
+- Generate a development gallery with `bin/rails g lostcoords_ui:gallery` or `bunx lc-check --gallery`. The workshop directory and detail examples share a header. Rerunning keeps local edits.
+- Selective CSS builds resolve feedback utilities to their defining stylesheet. The bundled guides include the linked card and dashboard examples.
+- Narrow rating fields wrap without clipping, code tabs and their copy button have 44px of touch clearance, and flush buttons keep their focus outline during hover.
+- The grouped fields example submits one payer after a click, keyboard selection or reset (LCUI-192).
+- Rolling amounts keep their units aligned when a digit disappears, even if a second update interrupts the first (LCUI-193).
+
 ## 0.29.0
 
 ### Upgrade

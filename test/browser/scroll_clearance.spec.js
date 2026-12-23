@@ -70,6 +70,9 @@ test("a flush control keeps the outline inside the clipping edge", async ({ page
     for (const button of await page.locator(".lc-button").all()) {
       await button.focus()
       await assertFocusRing(page)
+      // A pointer can rest on the focused button while its hover lift is active.
+      await button.hover()
+      await assertFocusRing(page)
       const visible = await button.evaluate((node) => {
         const css = getComputedStyle(node)
         return css.outlineColor !== css.backgroundColor

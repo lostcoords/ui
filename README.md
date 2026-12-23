@@ -47,7 +47,7 @@ Pick the path for your host. Each uses the same stylesheet and writes the same H
 
 ```ruby
 # Gemfile
-gem "lostcoords-ui", "~> 0.29.0"
+gem "lostcoords-ui", "~> 0.29.1"
 ```
 
 ```css
@@ -255,7 +255,7 @@ parts, such as `dialog.footer` or `table.sort`.
 | Loading | [Lazy frame](https://ui.lostcoords.com/components/lazy_frame): `lc_lazy_frame`; [Infinite scroll](https://ui.lostcoords.com/components/infinite_scroll): `lc_infinite_scroll`; [Reorder](https://ui.lostcoords.com/components/reorder): `lc_reorder` |
 | Navigation | [App header](https://ui.lostcoords.com/components/app_header): `lc_app_header`; [Dock](https://ui.lostcoords.com/components/dock): `lc_dock`; [Nav list](https://ui.lostcoords.com/components/nav_list): `lc_nav_list`; [Tabs](https://ui.lostcoords.com/components/tabs): `lc_tabs`; [Table of contents](https://ui.lostcoords.com/components/toc): `lc_toc`; [Breadcrumb](https://ui.lostcoords.com/components/breadcrumb): `lc_breadcrumb`; [Skip link](https://ui.lostcoords.com/components/skip_link): `lc_skip_link`; [Search](https://ui.lostcoords.com/components/search): `lc_search`, `lc_search_group`, `lc_search_result`; [Pagination](https://ui.lostcoords.com/components/pagination): `lc_pagination`; [Pager](https://ui.lostcoords.com/components/pager): `lc_pager`; [Docs shell](https://ui.lostcoords.com/components/docs_shell): `lc_docs_shell`; [View transitions](https://ui.lostcoords.com/components/view_transition): `lc_view_transition_meta_tag` |
 | Overlays | [Dialog](https://ui.lostcoords.com/components/dialog): `lc_dialog`, `lc_confirm_dialog`, `lc_sheet`, `lc_modal_frame`; [Snap sheet](https://ui.lostcoords.com/components/snap_sheet): `lc_snap_sheet`; [Menu](https://ui.lostcoords.com/components/menu): `lc_menu`, `lc_menu_option`, `lc_menu_radio`, `lc_menu_checkbox`, `lc_menu_group`, `lc_menu_trigger_attributes`; [Popover](https://ui.lostcoords.com/components/popover): `lc_popover`, `lc_popover_trigger_attributes`; [Tooltip](https://ui.lostcoords.com/components/tooltip): `lc_tooltip`; [Toast](https://ui.lostcoords.com/components/toast): `lc_toast`, `lc_toast_region`; [Collapsible](https://ui.lostcoords.com/components/collapsible): `lc_collapsible`; [Hotkeys](https://ui.lostcoords.com/components/hotkeys): `lc_hotkeys_dialog` |
-| Layout and text | [Foundations](https://ui.lostcoords.com/components/foundations): `lc_stack`, `lc_inline`, `lc_container`, `lc_split`, `lc_columns`, `lc_section`, `lc_section_header`, `lc_heading`, `lc_text`, `lc_prose` |
+| Layout and text | [Foundations](https://ui.lostcoords.com/components/foundations): `lc_stack`, `lc_inline`, `lc_container`, `lc_page`, `lc_split`, `lc_columns`, `lc_section`, `lc_section_header`, `lc_heading`, `lc_text`, `lc_prose` |
 
 ## What the kit gives your app
 
