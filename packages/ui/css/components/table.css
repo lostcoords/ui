@@ -32,7 +32,7 @@
 
     & :is(th, td):is(:first-child, :last-child), & caption {
       & > :focus-visible, & > [data-slot] {
-        --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+        --_lc-focus-offset: calc(var(--lc-focus-clearance) * -1);
         --_lc-focus-ink: currentcolor;
       }
     }

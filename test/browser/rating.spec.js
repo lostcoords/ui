@@ -64,6 +64,22 @@ test.describe("a rating input", () => {
     await expect(stars(page).nth(3)).not.toHaveCSS("outline-style", "none")
   })
 
+  test("a narrow field keeps every rating target inside it", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    const field = page.locator("#example-0 fieldset.lc-rating")
+    await field.evaluate((node) => {
+      node.style.inlineSize = "13rem"
+    })
+    const clipped = await field.evaluate((node) => {
+      const { left, right } = node.getBoundingClientRect()
+      return Array.from(node.querySelectorAll("label")).filter((label) => {
+        const box = label.getBoundingClientRect()
+        return box.left < left || box.right > right
+      }).length
+    })
+    expect(clipped).toBe(0)
+  })
+
   test("a hovered star shows what a press would choose", async ({ page, browserName }) => {
     test.skip(browserName === "webkit", "WebKit's desktop emulation reports no hover pointer")
     await stars(page).nth(1).hover()

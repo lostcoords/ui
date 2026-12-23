@@ -18,6 +18,12 @@
     border-radius: --theme(--radius-2xl inline);
     background: var(--color-tile);
     color: var(--muted-foreground);
+
+    /* The tabs scroll inside the header and the copy button sits against its top
+       edge. Neither hit area can extend outside the block. */
+    @media (pointer: coarse) {
+      --_lc-code-header: max(var(--spacing-control-md), var(--spacing-target));
+    }
   }
 
   .lc-code-block--attached {

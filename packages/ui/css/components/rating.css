@@ -18,9 +18,13 @@
     }
   }
 
+  /* A narrow field can have less room than the stars plus the clear button.
+     Wrap whole targets and keep their focus outlines inside the row. */
   .lc-rating > [data-slot="rating-items"] {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    min-inline-size: 0;
   }
 
   :where(.lc-rating) > [data-slot="rating-items"] > label {
@@ -38,7 +42,7 @@
       block-size: var(--spacing-target);
     }
 
-    &:has(:focus-visible) { @apply lc-focus-ring; }
+    &:has(:focus-visible) { @apply lc-focus-ring-inset; }
 
     & > svg {
       inline-size: --spacing(4);
