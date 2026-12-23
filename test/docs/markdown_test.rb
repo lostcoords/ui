@@ -71,6 +71,15 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     assert_match(/<LcLink .*stretch>/, card)
   end
 
+  test "the bundled expense workflows include both renderers and the app controllers" do
+    group = DocsMarkdown.file("components/list_group.md")
+    assert_includes group, '<%= lc_combobox id: "dinner-member"'
+    assert_includes group, '<LcCombobox id="dinner-member"'
+    assert_includes group, "expense_editor_controller.js"
+    assert_includes group, "expense_split_controller.js"
+    assert_includes group, "expense-split#undo"
+  end
+
   test "a file of both hosts labels each host's code" do
     button = DocsMarkdown.files.fetch("components/button.md")
     assert_match(/^Rails:\n\n```erb/, button)

@@ -24,7 +24,7 @@ const htmxURL = `http://127.0.0.1:${htmxPort}`
 // project says its `host` and the `site` it runs on. HTMX_ONLY and HTMX_NONE leave it out, as they leave out the docs.
 const turboPort = process.env.TURBO_PORT || String(Number(htmxPort) + 1)
 const turboURL = `http://127.0.0.1:${turboPort}`
-const htmx = /test\/browser\/(htmx\/[^/]+|cases|budgets|remote_dialog)\.spec\.js$/
+const htmx = /test\/browser\/(htmx\/[^/]+|cases|budgets|remote_dialog|expenses)\.spec\.js$/
 const kit = /test\/browser\/[^/]+\.spec\.js$/
 const docs = /test\/docs\/browser\/[^/]+\.spec\.js$/
 

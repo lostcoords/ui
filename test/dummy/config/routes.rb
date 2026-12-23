@@ -42,6 +42,7 @@ Rails.application.routes.draw do
   get "examples/project", to: "home#example_project", as: :example_project
   get "examples/project/edit", to: "home#example_project_edit", as: :edit_example_project
   get "combobox/cafes", to: "home#combobox_cafes"
+  get "combobox/payers", to: "home#combobox_payers"
   # 60 copies of one example in a bare page, for the performance spec; in no navigation or search.
   # Whole pages for the dock and app header specs; in no navigation or search.
   get "fixtures/:page", to: "fixtures#show", as: :fixture

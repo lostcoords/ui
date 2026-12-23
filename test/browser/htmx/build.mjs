@@ -27,7 +27,7 @@ copyFileSync(stylesheet, join(output, "kit.css"))
 // package's own build rewrites it. Chunks and the entry sit under /assets/lostcoords/ui/, where the
 // work budget's trace reader looks for the kit's scripts.
 await build({
-  entryPoints: { entry: join(root, "test/browser/htmx/entry.js") },
+  entryPoints: { entry: join(root, "test/browser/htmx/entry.js"), expenses: join(root, "test/browser/htmx/expenses.js") },
   outdir: join(output, "assets/lostcoords/ui"),
   chunkNames: "chunks/[name]-[hash]",
   alias: { "lostcoords/ui": join(root, "packages/ui/js") },
@@ -186,6 +186,21 @@ const swapPage = readFileSync(join(root, "test/browser/htmx/swaps.html"), "utf8"
 const tabs = cases.tabs["tabs.default"]
 write("swaps.html", page({ title: "swaps", body: swapPage.replace("<!-- tabs -->", tabs) }))
 write("forms.html", page({ title: "forms", body: readFileSync(join(root, "test/browser/htmx/forms.html"), "utf8") }))
+// Use the actual TSX examples. The docs conformance test compares them to Rails.
+const specimens = ["editor", "split"].map((name) =>
+  readFileSync(join(root, `test/dummy/app/views/showcase/specimens/_expense_${name}.tsx`), "utf8").replaceAll("EXAMPLE_ID", name),
+)
+const modulePath = join(output, "expenses.tsx")
+const tags = [...new Set(specimens.join("").match(/(?<=<)Lc\w+/g))]
+writeFileSync(modulePath, `/** @jsx h */
+/** @jsxFrag Fragment */
+/** @jsxRuntime classic */
+import { h, Fragment, ${tags.join(", ")} } from "${join(root, "packages/ui/jsx/index.ts")}"
+export default <>${specimens.join("\n")}</>`)
+const expensePage = (await import(modulePath)).default
+rmSync(modulePath)
+write("expenses.html", page({ title: "Expenses", body: `${expensePage}<script type="module" src="/assets/lostcoords/ui/expenses.js"></script>` }))
+
 // The frames page and what the server answers it with, written by the kit's own components (frames.tsx).
 const framed = spawnSync("bun", [join(root, "test/browser/htmx/frames.tsx"), output], { cwd: root, stdio: "inherit" })
 if (framed.status !== 0) throw new Error("frames.tsx failed")

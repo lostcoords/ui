@@ -47,7 +47,11 @@ export function delegateListMotion() {
   document.addEventListener("lc:arrive", ({ detail }) => {
     if (detail.kind === "morph" || detail.kind === "frame") morphed()
   })
-  whenPresent('[data-lc-motion="added"]', ["data-lc-motion"], measure)
+  whenPresent(
+    '[data-lc-motion="added"], [data-lc-leaving="local"]',
+    ["data-lc-motion", "data-lc-leaving"],
+    measure,
+  )
 }
 
 // A row of a list, as the morph reaches it.
@@ -80,7 +84,7 @@ function morphing(event) {
   if (selector ? !element.matches(selector) : element.parentElement !== list) return
   if (element.hasAttribute("data-lc-leaving")) return event.preventDefault()
 
-  element.style.setProperty("--_lc-motion-leaving-height", `${element.offsetHeight}px`)
+  measureClose(element)
   element.dataset.lcLeaving = ""
   // Nothing would ever end the wait for a row that doesn't animate: one that isn't drawn, or whose
   // reader prefers less motion.
@@ -117,10 +121,19 @@ function clear() {
     row.removeAttribute("data-lc-motion")
 }
 
+// A local draft can close a row without a host morph. Its owner marks it inert and
+// removes it after the animation, or drops the marker to undo. Keep the same animation
+// object so a caller already waiting for finished sees the actual close.
+function measureClose(row) {
+  row.style.setProperty("--_lc-motion-leaving-height", `${row.offsetHeight}px`)
+}
+
 // The open's target height, read with the animation off for a moment; putting it back starts it
 // again from the top, all before the frame is drawn.
 function measure(row) {
-  if (!row.closest(LIST) || row.style.getPropertyValue("--_lc-motion-height")) return
+  if (!row.closest(LIST)) return
+  if (row.dataset.lcLeaving === "local") return measureClose(row)
+  if (row.style.getPropertyValue("--_lc-motion-height")) return
   row.style.animation = "none"
   row.style.setProperty("--_lc-motion-height", `${row.offsetHeight}px`)
   row.style.animation = ""

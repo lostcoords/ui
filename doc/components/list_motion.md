@@ -35,7 +35,7 @@ Rows a refresh changes:
 Rails:
 
 ```erb
-<%# The list opts in; the server marks a row (data-lc-motion="added" for a new one, "saved" for one just edited) and a figure (data-lc-roll). A refresh that drops a row closes it, and a row needs an id for that. %>
+<%# The list opts in; the server marks a row (data-lc-motion="added" for a new one, "saved" for one just edited) and a figure (data-lc-roll). For a local removal on either host, set inert and data-lc-leaving="local", then remove the row when its animations finish if it is still inert. Undo clears both marks. See the split editor under List group. A refresh that drops a row closes it, and a row needs an id for that. %>
 <%= lc_list_motion id: "my-list_motion-list", class: "w-full" do %>
   <% [ [ "coffee", "Coffee", 480 ], [ "train", "Train to Kyoto", 2640 ], [ "lunch", "Lunch", 1180 ] ].each do |slug, name, price| %>
     <li id="my-list_motion-<%= slug %>" class="flex items-center justify-between gap-related border-b border-border py-related">

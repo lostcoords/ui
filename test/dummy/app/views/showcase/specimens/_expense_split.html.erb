@@ -1,0 +1,36 @@
+<%# The app owns the editable rows and saves a snapshot. Set data-lc-leaving="local" on an inert row to play its close on either host. Undo drops the marker and restores the draft without another request. Use confirmation for changes that cannot be undone. %>
+<div class="w-full max-w-md" data-controller="expense-split">
+  <form class="flex flex-col gap-inset" data-action="submit->expense-split#save input->expense-split#edit">
+    <div class="flex flex-wrap items-center justify-between gap-related">
+      <p class="tabular-nums">Total <output data-expense-split-target="total">¥1,280</output></p>
+      <%= lc_button "Add person", variant: :secondary, data: { action: "expense-split#add" } %>
+    </div>
+    <%= lc_list_group data: { lc_list_motion: "li", expense_split_target: "list" } do %>
+      <% [ [ "Ada", 480 ], [ "Grace", 400 ], [ "Sora", 400 ] ].each_with_index do |(name, yen), index| %>
+        <li id="EXAMPLE_ID-share-<%= index %>" class="flex items-center gap-tight p-related">
+          <%= lc_input name: "name[#{index}]", value: name, aria: { label: "Person #{index + 1}" }, placeholder: "Name", required: true %>
+          <%= lc_input class: "text-end tabular-nums", name: "yen[#{index}]", value: yen, aria: { label: "Yen for person #{index + 1}" }, inputmode: "numeric", pattern: "[0-9]+", required: true %>
+          <%= lc_icon_button "Remove person #{index + 1}", icon: "minus-circle", data: { action: "expense-split#remove" } %>
+        </li>
+      <% end %>
+    <% end %>
+    <div class="flex items-center justify-between gap-related">
+      <%= lc_button "Save split", type: :submit %>
+      <p role="status" data-expense-split-target="status"></p>
+    </div>
+  </form>
+  <template data-expense-split-target="blank">
+    <li id="EXAMPLE_ID-share-new" class="flex items-center gap-tight p-related">
+      <%= lc_input name: "name[new]", aria: { label: "Person new" }, placeholder: "Name", required: true %>
+      <%= lc_input class: "text-end tabular-nums", name: "yen[new]", aria: { label: "Yen for person new" }, inputmode: "numeric", pattern: "[0-9]+", required: true %>
+      <%= lc_icon_button "Remove person new", icon: "minus-circle", data: { action: "expense-split#remove" } %>
+    </li>
+  </template>
+  <%= lc_toast_region id: "EXAMPLE_ID-undo", data: { expense_split_target: "region" } %>
+  <template data-expense-split-target="notice">
+    <%= lc_toast timeout: 10000 do |toast| %>
+      <% toast.action { lc_button("Undo", size: :sm, variant: :secondary, data: { action: "expense-split#undo" }) } %>
+      Person removed.
+    <% end %>
+  </template>
+</div>

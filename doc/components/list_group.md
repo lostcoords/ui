@@ -262,3 +262,340 @@ TypeScript:
   </LcListGroup>
 </LcListSection>
 ```
+
+Edit dinner for two or a group:
+
+Rails:
+
+```erb
+<%# Two separate forms. The app saves one payer ID, never the search query. This static example returns the same group for every query. In production filter by q and answer with lc_combobox_results for the requested frame. %>
+<div class="flex flex-wrap gap-related">
+  <% { "pair" => "Edit for two", "group" => "Edit for a group" }.each do |size, label| %>
+    <% id = "my-list_group-#{size}" %>
+    <%= lc_dialog id: id, title: "Edit expense", label: label, detents: :large do |dialog| %>
+      <form method="post" class="flex flex-col gap-inset" data-controller="expense-editor" data-action="submit->expense-editor#save input->expense-editor#edit">
+        <%= lc_list_group do %>
+          <%= lc_list_field "Description", id: "#{id}-description" do %>
+            <%= lc_input variant: :plain, id: "#{id}-description", name: "description", value: "Dinner at Ichiran", required: true %>
+          <% end %>
+          <%= lc_list_field "Amount (¥)", id: "#{id}-amount" do %>
+            <div>
+              <%= lc_input variant: :plain, id: "#{id}-amount", name: "amount", value: "1280", inputmode: "numeric", aria: { describedby: "#{id}-error" } %>
+              <p id="<%= id %>-error" hidden class="text-small text-destructive" data-expense-editor-target="error"></p>
+            </div>
+          <% end %>
+          <%= lc_list_field "Paid by", as: :fieldset do %>
+            <% if size == "pair" %>
+              <%= lc_toggle_group label: "Paid by", name: "payer", value: "ada", variant: :pills, size: :sm do %>
+                <%= lc_toggle_group_item "Ada", value: "ada", input_attributes: { id: "#{id}-ada" } %>
+                <%= lc_toggle_group_item "Grace", value: "grace", input_attributes: { id: "#{id}-grace" } %>
+              <% end %>
+            <% else %>
+              <input type="hidden" name="payer" value="sora">
+              <%= lc_button "Sora", variant: :secondary, data: { expense_editor_target: "person", action: "expense-editor#search" } %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if size == "group" %>
+          <div data-expense-editor-target="search" hidden class="flex flex-col gap-related">
+            <div data-action="lc-combobox:change->expense-editor#choose">
+              <%= lc_combobox id: "dinner-member", label: "Find a payer", placeholder: "Find a payer", src: "/combobox/payers.html" %>
+            </div>
+            <%= lc_button "Cancel search", variant: :secondary, data: { action: "expense-editor#cancel" } %>
+          </div>
+        <% end %>
+        <p role="status" data-expense-editor-target="status"></p>
+        <%= dialog.footer do %>
+          <%= dialog.close "Close" %>
+          <%= lc_button "Save", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+  <% end %>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="flex flex-wrap gap-related">
+  {Object.entries({ pair: "Edit for two", group: "Edit for a group" }).map(([size, label]) => {
+    const id = `my-list_group-${size}`
+    return (
+      <LcDialog id={id} title="Edit expense" label={label} detents="large">
+        <form method="post" class="flex flex-col gap-inset" data-controller="expense-editor" data-action="submit->expense-editor#save input->expense-editor#edit">
+          <LcListGroup>
+            <LcListField label="Description" id={`${id}-description`}>
+              <LcInput variant="plain" id={`${id}-description`} name="description" value="Dinner at Ichiran" required />
+            </LcListField>
+            <LcListField label="Amount (¥)" id={`${id}-amount`}>
+              <div>
+                <LcInput variant="plain" id={`${id}-amount`} name="amount" value="1280" inputmode="numeric" aria-describedby={`${id}-error`} />
+                <p id={`${id}-error`} hidden class="text-small text-destructive" data-expense-editor-target="error"></p>
+              </div>
+            </LcListField>
+            <LcListField label="Paid by" as="fieldset">
+              {size === "pair" ? (
+                <LcToggleGroup label="Paid by" name="payer" value="ada" variant="pills" size="sm">
+                  <LcToggleGroupItem label="Ada" value="ada" inputAttributes={{ id: `${id}-ada` }} />
+                  <LcToggleGroupItem label="Grace" value="grace" inputAttributes={{ id: `${id}-grace` }} />
+                </LcToggleGroup>
+              ) : (
+                <>
+                  <input type="hidden" name="payer" value="sora" />
+                  <LcButton variant="secondary" data-expense-editor-target="person" data-action="expense-editor#search">Sora</LcButton>
+                </>
+              )}
+            </LcListField>
+          </LcListGroup>
+          {size === "group" && (
+            <>
+              <div data-expense-editor-target="search" hidden class="flex flex-col gap-related">
+                <div data-action="lc-combobox:change->expense-editor#choose">
+                  <LcCombobox id="dinner-member" label="Find a payer" placeholder="Find a payer" src="/combobox/payers.html" />
+                </div>
+                <LcButton variant="secondary" data-action="expense-editor#cancel">Cancel search</LcButton>
+              </div>
+            </>
+          )}
+          <p role="status" data-expense-editor-target="status"></p>
+          <LcDialog.Footer>
+            <LcDialog.Close label="Close" />
+            <LcButton type="submit">Save</LcButton>
+          </LcDialog.Footer>
+        </form>
+      </LcDialog>
+    )
+  })}
+</div>
+```
+
+expense_editor_controller.js:
+
+```js
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["person", "search", "error", "status"]
+
+  search() {
+    this.searchTarget.hidden = false
+    this.searchTarget.querySelector("input").focus()
+  }
+
+  choose({ detail: { option, value, label } }) {
+    if (!option) return
+    this.element.elements.payer.value = value
+    this.personTarget.textContent = label
+    this.cancel()
+    this.edit()
+  }
+
+  cancel() {
+    this.personTarget.focus()
+    this.searchTarget.hidden = true
+    const query = this.searchTarget.querySelector("input")
+    query.value = ""
+    query.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
+  edit(event) {
+    this.statusTarget.textContent = ""
+    if (event?.target.name !== "amount") return
+    event.target.removeAttribute("aria-invalid")
+    this.errorTarget.hidden = true
+    this.errorTarget.textContent = ""
+  }
+
+  save(event) {
+    event.preventDefault()
+    const form = this.element
+    const draft = new FormData(form)
+    if (!/^[1-9]\d*$/.test(draft.get("amount"))) {
+      this.errorTarget.textContent = "Enter at least ¥1 in whole yen."
+      this.errorTarget.hidden = false
+      form.elements.amount.setAttribute("aria-invalid", "true")
+      form.elements.amount.focus()
+      return
+    }
+    // The static demo saves locally. An app sends this snapshot to its expense endpoint.
+    this.saved = draft
+    this.statusTarget.textContent = "Expense saved."
+  }
+}
+```
+
+Split dinner and undo a removal:
+
+Rails:
+
+```erb
+<%# The app owns the editable rows and saves a snapshot. Set data-lc-leaving="local" on an inert row to play its close on either host. Undo drops the marker and restores the draft without another request. Use confirmation for changes that cannot be undone. %>
+<div class="w-full max-w-md" data-controller="expense-split">
+  <form class="flex flex-col gap-inset" data-action="submit->expense-split#save input->expense-split#edit">
+    <div class="flex flex-wrap items-center justify-between gap-related">
+      <p class="tabular-nums">Total <output data-expense-split-target="total">¥1,280</output></p>
+      <%= lc_button "Add person", variant: :secondary, data: { action: "expense-split#add" } %>
+    </div>
+    <%= lc_list_group data: { lc_list_motion: "li", expense_split_target: "list" } do %>
+      <% [ [ "Ada", 480 ], [ "Grace", 400 ], [ "Sora", 400 ] ].each_with_index do |(name, yen), index| %>
+        <li id="my-list_group-share-<%= index %>" class="flex items-center gap-tight p-related">
+          <%= lc_input name: "name[#{index}]", value: name, aria: { label: "Person #{index + 1}" }, placeholder: "Name", required: true %>
+          <%= lc_input class: "text-end tabular-nums", name: "yen[#{index}]", value: yen, aria: { label: "Yen for person #{index + 1}" }, inputmode: "numeric", pattern: "[0-9]+", required: true %>
+          <%= lc_icon_button "Remove person #{index + 1}", icon: "minus-circle", data: { action: "expense-split#remove" } %>
+        </li>
+      <% end %>
+    <% end %>
+    <div class="flex items-center justify-between gap-related">
+      <%= lc_button "Save split", type: :submit %>
+      <p role="status" data-expense-split-target="status"></p>
+    </div>
+  </form>
+  <template data-expense-split-target="blank">
+    <li id="my-list_group-share-new" class="flex items-center gap-tight p-related">
+      <%= lc_input name: "name[new]", aria: { label: "Person new" }, placeholder: "Name", required: true %>
+      <%= lc_input class: "text-end tabular-nums", name: "yen[new]", aria: { label: "Yen for person new" }, inputmode: "numeric", pattern: "[0-9]+", required: true %>
+      <%= lc_icon_button "Remove person new", icon: "minus-circle", data: { action: "expense-split#remove" } %>
+    </li>
+  </template>
+  <%= lc_toast_region id: "my-list_group-undo", data: { expense_split_target: "region" } %>
+  <template data-expense-split-target="notice">
+    <%= lc_toast timeout: 10000 do |toast| %>
+      <% toast.action { lc_button("Undo", size: :sm, variant: :secondary, data: { action: "expense-split#undo" }) } %>
+      Person removed.
+    <% end %>
+  </template>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="w-full max-w-md" data-controller="expense-split">
+  <form class="flex flex-col gap-inset" data-action="submit->expense-split#save input->expense-split#edit">
+    <div class="flex flex-wrap items-center justify-between gap-related">
+      <p class="tabular-nums">Total <output data-expense-split-target="total">¥1,280</output></p>
+      <LcButton variant="secondary" data-action="expense-split#add">Add person</LcButton>
+    </div>
+    <LcListGroup data-lc-list-motion="li" data-expense-split-target="list">
+      {["Ada", "Grace", "Sora"].map((name, index) => (
+        <li id={`my-list_group-share-${index}`} class="flex items-center gap-tight p-related">
+          <LcInput name={`name[${index}]`} value={name} aria-label={`Person ${index + 1}`} placeholder="Name" required />
+          <LcInput class="text-end tabular-nums" name={`yen[${index}]`} value={index === 0 ? 480 : 400} aria-label={`Yen for person ${index + 1}`} inputmode="numeric" pattern="[0-9]+" required />
+          <LcIconButton label={`Remove person ${index + 1}`} icon="minus-circle" data-action="expense-split#remove" />
+        </li>
+      ))}
+    </LcListGroup>
+    <div class="flex items-center justify-between gap-related">
+      <LcButton type="submit">Save split</LcButton>
+      <p role="status" data-expense-split-target="status"></p>
+    </div>
+  </form>
+  <template data-expense-split-target="blank">
+    <li id="my-list_group-share-new" class="flex items-center gap-tight p-related">
+      <LcInput name="name[new]" aria-label="Person new" placeholder="Name" required />
+      <LcInput class="text-end tabular-nums" name="yen[new]" aria-label="Yen for person new" inputmode="numeric" pattern="[0-9]+" required />
+      <LcIconButton label="Remove person new" icon="minus-circle" data-action="expense-split#remove" />
+    </li>
+  </template>
+  <LcToastRegion id="my-list_group-undo" data-expense-split-target="region" />
+  <template data-expense-split-target="notice">
+    <LcToast timeout={10000}>
+      <LcToast.Action><LcButton size="sm" variant="secondary" data-action="expense-split#undo">Undo</LcButton></LcToast.Action>
+      Person removed.
+    </LcToast>
+  </template>
+</div>
+```
+
+expense_split_controller.js:
+
+```js
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["list", "blank", "total", "region", "notice", "status"]
+
+  connect() {
+    // A restored page may have a gap, or no people left at all.
+    const ids = Array.from(this.listTarget.children, (row) => Number(row.id.split("-").at(-1)))
+    this.next = Math.max(-1, ...ids) + 1
+  }
+
+  edit() {
+    this.statusTarget.textContent = ""
+    const fields = this.listTarget.querySelectorAll('input[name^="yen"]:enabled')
+    const sum = Array.from(fields).reduce((total, field) => total + Number(field.value), 0)
+    this.totalTarget.textContent = Number.isSafeInteger(sum) ? `¥${sum.toLocaleString("en")}` : "—"
+  }
+
+  add() {
+    const row = this.blankTarget.content.firstElementChild.cloneNode(true)
+    const id = this.next++
+    row.id = row.id.replace(/new$/, id)
+    for (const input of row.querySelectorAll("input")) {
+      input.name = input.name.replace("new", id)
+    }
+    for (const control of row.querySelectorAll("[aria-label]")) {
+      control.ariaLabel = control.ariaLabel.replace(/new$/, id + 1)
+    }
+    row.dataset.lcMotion = "added"
+    this.listTarget.append(row)
+    row.querySelector("input").focus()
+    this.edit()
+  }
+
+  remove({ currentTarget }) {
+    const row = currentTarget.closest("li")
+    const rows = Array.from(this.listTarget.children).filter((item) => !item.inert)
+    const index = rows.indexOf(row)
+    const next = rows[index + 1] ?? rows[index - 1]
+    const focus = next?.querySelector("button") ?? this.element.querySelector("button")
+    focus.focus()
+    this.removed = { row, index }
+    row.inert = true
+    for (const input of row.querySelectorAll("input")) input.disabled = true
+    delete row.dataset.lcMotion
+    row.dataset.lcLeaving = "local"
+    Promise.allSettled(row.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (row.inert) row.remove()
+    })
+    this.regionTarget.replaceChildren(this.noticeTarget.content.cloneNode(true))
+    this.edit()
+  }
+
+  undo() {
+    if (!this.removed) return
+    const { row, index } = this.removed
+    this.removed = null
+    delete row.dataset.lcLeaving
+    row.inert = false
+    for (const input of row.querySelectorAll("input")) input.disabled = false
+    if (!row.isConnected) this.listTarget.insertBefore(row, this.listTarget.children[index] ?? null)
+    row.querySelector("input").focus()
+    this.edit()
+  }
+
+  async save(event) {
+    event.preventDefault()
+    const button = event.currentTarget.querySelector('[type="submit"]')
+    if (button.disabled) return
+    button.disabled = true
+    const snapshot = new FormData(event.currentTarget)
+    this.statusTarget.textContent = "Saving…"
+    try {
+      await this.persist(snapshot)
+      if (this.statusTarget.textContent) this.statusTarget.textContent = "Split saved."
+    } catch {
+      this.statusTarget.textContent = "Couldn’t save. Your changes are here. Try again."
+    } finally {
+      button.disabled = false
+    }
+  }
+
+  // Replace this local save with a request. A reply never replaces the editor.
+  async persist(snapshot) {
+    this.saved = snapshot
+  }
+}
+```

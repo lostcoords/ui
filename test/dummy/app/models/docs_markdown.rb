@@ -13,6 +13,9 @@ module DocsMarkdown
   # can crowd out a pattern that needs a working example in both hosts.
   EXAMPLES = 3
   BUDGET = 2_400
+  # Complete workflows need the app controller and both renderers together. Keep these
+  # separate from the 2,400-byte allowance for short optional examples.
+  WORKFLOWS = %i[expense_editor expense_split].freeze
   FEATURED = %i[page_layouts card_link switch_reminder copy_button_dialog nav_list_sidebar image_choices].freeze
   HOSTS = { rails: "Rails", typescript: "TypeScript" }.freeze
 
@@ -138,6 +141,7 @@ module DocsMarkdown
       with_feature = chosen.take(EXAMPLES - 1) << featured
       chosen = with_feature if with_feature.sum { it.source.bytesize } <= BUDGET
     end
+    chosen |= rest.select { WORKFLOWS.include?(it.specimen) }
     [ "## Examples", "", *chosen.flat_map do |example|
       tsx = example.tsx(id: "my-#{section.id}")
       [ "#{example.title}:", "",

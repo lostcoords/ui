@@ -2,6 +2,8 @@
   "kit": [
     "@LCUI-194-resolve",
     "@LCUI-194-reject",
+    "@LCUI-195-payer",
+    "@LCUI-196-split",
     "@LCUI-193-interrupted-roll",
     "@LCUI-190-scroll",
     "@LCUI-190-tab-walk",
@@ -136,6 +138,8 @@
     "@LCUI-191-preview"
   ],
   "htmx": [
+    "@LCUI-195-payer",
+    "@LCUI-196-split",
     "@LCUI-138-save",
     "@LCUI-155-autosave",
     "@LCUI-190-fit",

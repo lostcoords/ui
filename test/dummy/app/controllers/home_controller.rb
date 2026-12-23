@@ -132,6 +132,10 @@ class HomeController < ApplicationController
     render layout: false
   end
 
+  def combobox_payers
+    render layout: false
+  end
+
   def emoji_catalog
     render template: "lostcoords/ui/emoji_catalog/show", layout: false
   end

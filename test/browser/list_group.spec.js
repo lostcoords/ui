@@ -317,7 +317,7 @@ test.describe("plain fields on a touch screen", () => {
 
   test("are 44px targets that don't make their row taller", async ({ page }) => {
     await visit(page, "components/list_group")
-    const field = page.locator(".lc-list-field:has(input[name=description])")
+    const field = page.locator(".lc-list-field:has(input[name=description]):visible")
     const [input, grid] = await Promise.all([
       field.locator("input").evaluate((element) => element.offsetHeight),
       field.locator("[data-slot=list-field-grid]").evaluate((element) => element.offsetHeight),

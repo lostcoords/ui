@@ -1,0 +1,45 @@
+<%# Two separate forms. The app saves one payer ID, never the search query. This static example returns the same group for every query. In production filter by q and answer with lc_combobox_results for the requested frame. %>
+<div class="flex flex-wrap gap-related">
+  <% { "pair" => "Edit for two", "group" => "Edit for a group" }.each do |size, label| %>
+    <% id = "EXAMPLE_ID-#{size}" %>
+    <%= lc_dialog id: id, title: "Edit expense", label: label, detents: :large do |dialog| %>
+      <form method="post" class="flex flex-col gap-inset" data-controller="expense-editor" data-action="submit->expense-editor#save input->expense-editor#edit">
+        <%= lc_list_group do %>
+          <%= lc_list_field "Description", id: "#{id}-description" do %>
+            <%= lc_input variant: :plain, id: "#{id}-description", name: "description", value: "Dinner at Ichiran", required: true %>
+          <% end %>
+          <%= lc_list_field "Amount (¥)", id: "#{id}-amount" do %>
+            <div>
+              <%= lc_input variant: :plain, id: "#{id}-amount", name: "amount", value: "1280", inputmode: "numeric", aria: { describedby: "#{id}-error" } %>
+              <p id="<%= id %>-error" hidden class="text-small text-destructive" data-expense-editor-target="error"></p>
+            </div>
+          <% end %>
+          <%= lc_list_field "Paid by", as: :fieldset do %>
+            <% if size == "pair" %>
+              <%= lc_toggle_group label: "Paid by", name: "payer", value: "ada", variant: :pills, size: :sm do %>
+                <%= lc_toggle_group_item "Ada", value: "ada", input_attributes: { id: "#{id}-ada" } %>
+                <%= lc_toggle_group_item "Grace", value: "grace", input_attributes: { id: "#{id}-grace" } %>
+              <% end %>
+            <% else %>
+              <input type="hidden" name="payer" value="sora">
+              <%= lc_button "Sora", variant: :secondary, data: { expense_editor_target: "person", action: "expense-editor#search" } %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if size == "group" %>
+          <div data-expense-editor-target="search" hidden class="flex flex-col gap-related">
+            <div data-action="lc-combobox:change->expense-editor#choose">
+              <%= lc_combobox id: "dinner-member", label: "Find a payer", placeholder: "Find a payer", src: "/combobox/payers.html" %>
+            </div>
+            <%= lc_button "Cancel search", variant: :secondary, data: { action: "expense-editor#cancel" } %>
+          </div>
+        <% end %>
+        <p role="status" data-expense-editor-target="status"></p>
+        <%= dialog.footer do %>
+          <%= dialog.close "Close" %>
+          <%= lc_button "Save", type: :submit %>
+        <% end %>
+      </form>
+    <% end %>
+  <% end %>
+</div>
