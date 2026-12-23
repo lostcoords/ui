@@ -3,6 +3,7 @@ component: list_field
 needs: markup
 classes:
 - lc-list-field
+- lc-list-field--icon
 slots:
 - list-field
 - list-field-grid

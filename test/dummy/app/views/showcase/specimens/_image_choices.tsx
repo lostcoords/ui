@@ -9,9 +9,9 @@ const groups = [
       <LcText size="label">{label}</LcText>
       <LcToggleGroup label={label} name={label.toLowerCase()} value={choices[0].toLowerCase()} layout="grid" columns={label === "Cover" ? 2 : 4}>
         {choices.map((choice) => (
-          <LcToggleGroupItem value={choice.toLowerCase()} class="group px-tight">
+          <LcToggleGroupItem value={choice.toLowerCase()} class="px-tight">
             <LcImage source={choice.toLowerCase() + ".svg"} alt={choice} class={label === "Cover" ? "w-full h-auto rounded-lg" : "aspect-square w-full rounded-full object-cover"} />
-            <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background group-has-checked:block">
+            <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background [input:checked~&]:block">
               <LcIcon name="check" />
             </span>
           </LcToggleGroupItem>

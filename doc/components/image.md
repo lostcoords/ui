@@ -106,9 +106,9 @@ Rails:
     <%= lc_text label, size: :label %>
     <%= lc_toggle_group label: label, name: label.downcase, value: choices.first, layout: :grid, columns: choices.size do %>
       <% choices.each do |choice| %>
-        <%= lc_toggle_group_item value: choice, class: "group px-tight" do %>
+        <%= lc_toggle_group_item value: choice, class: "px-tight" do %>
           <%= lc_image "#{choice}.svg", alt: choice.capitalize, class: (label == "Cover" ? "w-full h-auto rounded-lg" : "aspect-square w-full rounded-full object-cover") %>
-          <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background group-has-checked:block">
+          <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background [input:checked~&]:block">
             <%= lc_icon "check" %>
           </span>
         <% end %>
@@ -133,9 +133,9 @@ const groups = [
       <LcText size="label">{label}</LcText>
       <LcToggleGroup label={label} name={label.toLowerCase()} value={choices[0].toLowerCase()} layout="grid" columns={label === "Cover" ? 2 : 4}>
         {choices.map((choice) => (
-          <LcToggleGroupItem value={choice.toLowerCase()} class="group px-tight">
+          <LcToggleGroupItem value={choice.toLowerCase()} class="px-tight">
             <LcImage source={choice.toLowerCase() + ".svg"} alt={choice} class={label === "Cover" ? "w-full h-auto rounded-lg" : "aspect-square w-full rounded-full object-cover"} />
-            <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background group-has-checked:block">
+            <span class="absolute end-1 top-1 hidden rounded-full bg-foreground p-0.5 text-background [input:checked~&]:block">
               <LcIcon name="check" />
             </span>
           </LcToggleGroupItem>

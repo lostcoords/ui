@@ -103,7 +103,7 @@ module Lostcoords::Ui
       lc_list_li(attributes) do |row|
         grid = content_tag(inline, safe_join([ label_tag, (lc_list_within(false) { capture(&block) } if block) ].compact), **lc_piece(ListField, :grid, look))
         legend = tag.legend(label, class: "lc-sr-only") if as == :fieldset
-        classes = [ ("lc-list-row" if variant == :surface), "lc-list-field" ]
+        classes = [ ("lc-list-row" if variant == :surface), "lc-list-field", ("lc-list-field--icon" if glyph) ]
         content_tag(as, safe_join([ legend, grid ].compact), **lc_attributes({ class: classes, data: { slot: "list-field" } }, row))
       end
     end

@@ -43,7 +43,11 @@ export function LcListField({ children, label, ...props }: LcListFieldProps): Ht
       as,
       attributes(
         {
-          class: [variant === "surface" ? "lc-list-row" : null, "lc-list-field"]
+          class: [
+            variant === "surface" ? "lc-list-row" : null,
+            "lc-list-field",
+            glyph ? "lc-list-field--icon" : null,
+          ]
             .filter(Boolean)
             .join(" "),
           data: { slot: "list-field" },

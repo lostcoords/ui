@@ -216,6 +216,7 @@ export const kit = {
       "lc-link--stretch",
       "lc-list-choice",
       "lc-list-field",
+      "lc-list-field--icon",
       "lc-list-group",
       "lc-list-group--plain",
       "lc-list-item",
@@ -1559,6 +1560,7 @@ export const kit = {
     "lc-link--stretch",
     "lc-list-choice",
     "lc-list-field",
+    "lc-list-field--icon",
     "lc-list-group",
     "lc-list-group--plain",
     "lc-list-item",
@@ -2948,7 +2950,8 @@ export const kit = {
         "lc_list_field"
       ],
       "classes": [
-        "lc-list-field"
+        "lc-list-field",
+        "lc-list-field--icon"
       ],
       "slots": [
         "list-field",

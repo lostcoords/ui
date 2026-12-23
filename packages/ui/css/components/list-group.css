@@ -308,14 +308,19 @@
       @apply lc-focus-ring-inset;
     }
 
+    &:where(:not(.lc-list-field--icon)) > [data-slot="list-field-grid"] { grid-template-columns: minmax(0, 1fr); }
+
+    /* On narrow rows an icon can stand in for the visible label. */
+    &:where(.lc-list-field--icon) {
+      & > [data-slot="list-field-grid"] { grid-template-columns: --spacing(5) minmax(0, 1fr); }
+      & [data-slot="list-field-text"] { @apply sr-only; }
+    }
+
     & > [data-slot="list-field-grid"] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       gap: --theme(--spacing-related inline) --theme(--spacing-heading inline);
       min-block-size: var(--spacing-control-sm);
-
-      &:where(:has(> [data-slot="list-field-label"] > svg)) { grid-template-columns: --spacing(5) minmax(0, 1fr); }
 
       @variant @md { grid-template-columns: 8rem minmax(0, 1fr); }
     }
@@ -336,9 +341,6 @@
         inline-size: var(--spacing-icon-lg);
         block-size: var(--spacing-icon-lg);
       }
-
-      /* In a narrow row only the icon shows, and the text stays the label's accessible name. */
-      &:where(:has(> svg)) > [data-slot="list-field-text"] { @apply sr-only; }
 
       @variant @md {
         & svg { inline-size: var(--spacing-icon); block-size: var(--spacing-icon); }
