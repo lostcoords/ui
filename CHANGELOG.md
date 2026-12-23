@@ -3,6 +3,25 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.29.2
+
+### Upgrade
+
+- Update `lostcoords-ui` or `@lostcoords/ui` to 0.29.2. Existing apps need no markup changes.
+
+### Changes
+
+- Use `dock_until` or `dockUntil` on a vertical navigation list with a fill indicator and ungrouped links. The same links become a bottom dock on phones and keep keyboard focus on resize.
+- The image examples show a photo card with overlapping artwork, a missing photo, and named cover and avatar choices with native keyboard selection and reset.
+- The share example reports a pending copy result once if the dialog closes. A failed copy offers a retry on the page.
+- List fields without icons keep their labels above the control on narrow screens.
+- The expense editor examples keep the amount and payer through canceled searches and show how to correct an invalid amount.
+- Set `data-lc-leaving="local"` on a row in a motion-enabled list to animate a local removal. The app owns removal and Undo.
+- The split editor example preserves newer edits when an earlier save fails and restores a removed person in place with Undo.
+- The reminder example preserves a draft time while reminders are off and excludes it from validation and submission.
+- The review skill includes an optional comparison of two recordings with worked examples for payer search and copy feedback.
+- The Ruby and JavaScript page work checks count each sampled frame once, even when a script triggers several style recalculations. The performance limits are unchanged.
+
 ## 0.29.1
 
 ### Upgrade
