@@ -46,7 +46,7 @@ class WorkAssertionsTest < Minitest::Test
     with_app_module
     @page.evaluate("() => window.workProbe.tick()")
     failure = assert_raises(Minitest::Assertion) { assert_lc_page_work(playwright: @page) }
-    assert_match(/the page at rest restyled in \d+ of 30 frames, over the budget of 5, up to \d+ elements at once: <body[^>]*>: Inline CSS style declaration was mutated, by the app's #{at("tick", "setProperty")}/, failure.message)
+    assert_match(/the page at rest restyled in 30 of 30 frames, over the budget of 5, up to \d+ elements at once: .*<body[^>]*>: Inline CSS style declaration was mutated, by the app's #{at("tick", "setProperty")}/, failure.message)
   end
 
   def test_an_apps_rule_that_restyles_past_an_added_node_fails_naming_the_has_it_matched

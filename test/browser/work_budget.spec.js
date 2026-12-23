@@ -40,7 +40,7 @@ test("a page whose script restyles it in every frame fails, naming the script an
   await page.evaluate(() => window.workProbe.tick())
   await expect(assertPageWork(page)).rejects.toThrow(
     new RegExp(
-      `the page at rest restyled in \\d+ of 30 frames, over the budget of 5, up to \\d+ elements at once: <body[^>]*>: Inline CSS style declaration was mutated, by the app's ${at("tick", "setProperty")}`,
+      `the page at rest restyled in 30 of 30 frames, over the budget of 5, up to \\d+ elements at once: .*<body[^>]*>: Inline CSS style declaration was mutated, by the app's ${at("tick", "setProperty")}`,
     ),
   )
 })

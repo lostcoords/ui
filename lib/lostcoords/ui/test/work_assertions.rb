@@ -84,7 +84,7 @@ module Lostcoords::Ui
       end
 
       # The restyles and layouts on the page's main thread while the block runs.
-      def lc_trace_work(app: nil, playwright: nil)
+      def lc_trace_work(app: nil, playwright: nil, boundaries: nil)
         playwright = lc_work_page(playwright)
         browser = playwright.context.browser
         browser.start_tracing(page: playwright, categories: CATEGORIES)
@@ -94,7 +94,7 @@ module Lostcoords::Ui
         ensure
           trace = browser.stop_tracing
         end
-        WorkPage.read(JSON.parse(trace), url: playwright.url, app:)
+        WorkPage.read(JSON.parse(trace), url: playwright.url, app:, boundaries:)
       end
 
       private
@@ -129,12 +129,18 @@ module Lostcoords::Ui
           lc_wait_for_frames(playwright, 2)
 
           animated = playwright.evaluate(WorkPage::ANIMATED) + lc_animating_elements(playwright, animating)
-          busy = lc_trace_work(app:, playwright:) { lc_wait_for_frames(playwright, frames) }.restyles.select { |entry| entry.elements > animated }
+          boundaries = []
+          work = lc_trace_work(app:, playwright:, boundaries:) { playwright.evaluate(WorkPage::SAMPLE, arg: frames) }
+          raise "Incomplete page work sample" unless boundaries.size == frames + 1
+          busy = boundaries.each_cons(2).map do |first, last|
+            work.restyles[first...last].select { |entry| entry.elements > animated }
+          end.reject(&:empty?)
           allowed = animated.positive? ? 0 : at_rest
           if busy.size > allowed
+            entries = busy.flatten
             problems << "the page at rest restyled in #{busy.size} of #{frames} frames, over the budget of #{allowed}" \
-              "#{" with #{animated} elements animating" if animated.positive?}, up to #{busy.map(&:elements).max} elements at once" \
-              "#{WorkPage.because(busy.flat_map { |entry| entry.forced ? [ "forced by #{entry.by}" ] : entry.causes })}"
+              "#{" with #{animated} elements animating" if animated.positive?}, up to #{entries.map(&:elements).max} elements at once" \
+              "#{WorkPage.because(entries.flat_map { |entry| entry.forced ? [ "forced by #{entry.by}" ] : entry.causes })}"
           end
           problems
         end
@@ -225,6 +231,7 @@ module Lostcoords::Ui
             .flatMap((element) => [element, ...element.getElementsByTagName("*")])
         ).size
       JS
+      SAMPLE = File.read(File.expand_path("work_budget.mjs", __dir__))[/^function sampleFrames\(.*?^\}$/m].freeze
       FRAMES = <<~JS.freeze
         (count) => new Promise((done) => {
           let left = count
@@ -235,7 +242,7 @@ module Lostcoords::Ui
 
       extend self
 
-      def read(trace, url:, app: nil)
+      def read(trace, url:, app: nil, boundaries: nil)
         events = trace.fetch("traceEvents")
         frames = events.find { it["name"] == "TracingStartedInBrowser" }.dig("args", "data", "frames")
         pid = frames.find { it["url"] == url }&.fetch("processId")
@@ -251,9 +258,13 @@ module Lostcoords::Ui
         due = { restyle: [], layout: [] }
         restyled_since_layout = []
         open = []
+        render_start = nil
         mine.each do |event|
           data = event.dig("args", "data")
           case event["name"]
+          when "AnimationFrame::Render" then render_start = event["ph"] == "b" ? restyles.size : nil
+          when "TimeStamp"
+            boundaries << render_start if boundaries && render_start && data&.fetch("message", nil) == "lc-work-frame"
           when "StyleRecalcInvalidationTracking" then due[:restyle] << cause(data, owner)
           when "LayoutInvalidationTracking" then due[:layout] << cause(data, owner) unless data["reason"] == "Style changed"
           end

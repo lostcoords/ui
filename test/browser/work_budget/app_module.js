@@ -3,6 +3,9 @@
 
 // Writes an inline style on <body> in every frame: the whole page restyles in each.
 export function tick() {
+  // Force a separate restyle in the same frame before the ordinary page-wide write.
+  document.body.style.opacity = document.body.style.opacity === "0.99" ? "1" : "0.99"
+  getComputedStyle(document.body).opacity
   document.body.style.setProperty("--tick", String(performance.now()))
   requestAnimationFrame(tick)
 }
