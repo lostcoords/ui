@@ -19,6 +19,12 @@ const lcCheck = (...args: string[]) =>
     stderr: "pipe",
   })
 
+test("lc-check --gallery creates missing parent directories", () => {
+  const path = join(directory(), "app", "views", "gallery.tsx")
+  expect(lcCheck("--gallery", path).exitCode).toBe(0)
+  expect(readFileSync(path, "utf8")).toContain("export function UiGallery")
+})
+
 describe("the block", () => {
   const written = readFileSync(join(import.meta.dir, "../../../doc/agents/typescript.md"), "utf8")
   const version = written.match(/^<!-- lostcoords-ui (\S+):/)?.[1] as string

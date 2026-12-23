@@ -60,6 +60,17 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     assert_empty repeated, "an example appears twice in llms-rails.txt"
   end
 
+  test "the bundled examples show page layouts and stretched card links for both hosts" do
+    foundations = DocsMarkdown.file("components/foundations.md")
+    assert_includes foundations, "Text styles:"
+    assert_includes foundations, "<%= lc_page layout: :dashboard"
+    assert_includes foundations, '<LcPage layout="dashboard"'
+    card = DocsMarkdown.file("components/card.md")
+    assert_includes card, "Compact:"
+    assert_match(/<%= lc_link .*stretch: true/, card)
+    assert_match(/<LcLink .*stretch>/, card)
+  end
+
   test "a file of both hosts labels each host's code" do
     button = DocsMarkdown.files.fetch("components/button.md")
     assert_match(/^Rails:\n\n```erb/, button)

@@ -16,6 +16,10 @@
     overflow: clip;
     vertical-align: bottom;
 
+    /* A trailing amount keeps its units against the row's end while the wider value
+       sizes the cell. Leading labels and standalone counts keep their alignment. */
+    &:last-child:not(:first-child) { text-align: end; }
+
     & > span { grid-area: 1 / 1; }
     & > [data-lc-roll-from] { @variant motion-safe { animation: lc-motion-roll-out var(--lc-duration-exit-sm) var(--lc-ease-accelerate) both; } }
     & > [data-lc-roll-to] { @variant motion-safe { animation: lc-motion-roll-in var(--lc-duration-enter-sm) var(--lc-ease-decelerate) both; } }
