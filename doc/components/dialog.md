@@ -1,6 +1,6 @@
 # Dialog
 
-A focused task, with a sheet layout on phones.
+A focused task, with a sheet layout on phones. On phones, an open modal covers the previous sheet and its scrim. Dismissing the top modal reveals the previous sheet with its form and scroll position intact.
 
 Online: https://ui.lostcoords.com/components/dialog
 

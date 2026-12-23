@@ -1,4 +1,4 @@
-import { registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
+import { MODAL_LAYER, registerDismissable } from "lostcoords/ui/helpers/dismiss_stack"
 import {
   currentOpener,
   returnFocus,
@@ -20,6 +20,7 @@ document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
   for (const dialog of incoming?.querySelectorAll("dialog[data-lc-dialog]") ?? []) {
     dialog.removeAttribute("open")
     dialog.removeAttribute("data-closing")
+    dialog.removeAttribute(MODAL_LAYER)
     delete dialog.dataset[MARK]
   }
 })
@@ -206,6 +207,7 @@ export function registerDialog(
     "open",
     "data-lc-dialog",
     "data-closing",
+    MODAL_LAYER,
     "data-anchored",
     "style",
   ])

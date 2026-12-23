@@ -25,6 +25,41 @@ test.describe("a dialog on a phone", () => {
     expect(await dialog.evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
   })
 
+  test("A phone confirmation replaces the editor surface and Cancel restores the draft and focus", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    const editor = await open(page)
+    await editor.evaluate(async (dialog) => {
+      const { ask } = await import("lostcoords/ui/helpers/confirm")
+      const content = dialog.querySelector('[data-slot="dialog-content"]')
+      content.insertAdjacentHTML(
+        "beforeend",
+        '<label>Visit date <input type="text"></label><button type="button">Remove visit</button>',
+      )
+      content.lastElementChild.addEventListener("click", () => ask("Remove this visit?"))
+    })
+    const input = editor.getByLabel("Visit date")
+    const remove = editor.getByRole("button", { name: "Remove visit" })
+    await input.fill("2026-12-21")
+    await remove.focus()
+    await remove.press("Enter")
+
+    const confirmation = page.locator("#lc-confirm")
+    await expect(confirmation).toBeVisible()
+    await expect(editor).toBeHidden()
+    expect(await editor.evaluate((dialog) => dialog.matches(":modal"))).toBe(true)
+    expect(
+      await editor.evaluate((dialog) => getComputedStyle(dialog, "::backdrop").visibility),
+    ).toBe("hidden")
+    await expect(confirmation).toHaveCSS("transition-property", "none")
+    await confirmation.getByRole("button", { name: "Cancel", exact: true }).click()
+    await expect(confirmation).toBeHidden()
+    await expect(editor).toBeVisible()
+    await expect(remove).toBeFocused()
+    await expect(input).toHaveValue("2026-12-21")
+  })
+
   test("Dragging a mobile dialog down dismisses it", async ({ page }) => {
     const dialog = await open(page)
     // Measure once the sheet has finished sliding in, or the drag starts at a stale position.

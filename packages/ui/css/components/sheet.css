@@ -353,4 +353,16 @@
       right: auto;
     }
   }
+
+  /* exception: Phone sheets replace the edge and scrim beneath them. Desktop dialogs retain depth. */
+  @variant max-sm {
+    [data-modal-layer="covered"],
+    [data-modal-layer="covered"]::backdrop { visibility: hidden; }
+
+    dialog[data-modal-layer="front"],
+    dialog[data-modal-layer="front"]::backdrop {
+      visibility: visible;
+      transition-property: none;
+    }
+  }
 }

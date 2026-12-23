@@ -80,7 +80,8 @@ js:
   # redirect (about 14 KB with their comments): bytes to 680000, gzip to 245000.
   # LCUI-94 adds the shared sheet gestures and keyboard handling measured below.
   # 0.26.3: form reset and cancellation of queued image work in both upload controls.
-  modules: { bytes: 721900, gzip: 259900 }
+  # The modal stack keeps only the front sheet visible on phones.
+  modules: { bytes: 722600, gzip: 259900 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 30800 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports
@@ -100,7 +101,8 @@ js:
     # LCUI-140: lc-emoji-picker and lc-selection share helpers/form_reset so a later
     # listener can cancel a native reset without losing the current choice.
     # LCUI-173: the shared focus helper observes native dialog focus return during close.
-    lc-emoji-picker: { bytes: 99600, gzip: 36800 }
+    # The picker imports the same modal stack as dialogs.
+    lc-emoji-picker: { bytes: 100300, gzip: 37050 }
     # 0.23 X7: the anchored dropdown's placement, a history of opened results and focus kept
     # through a results swap (55376 B, 20406 B gzip).
     # 0.26.3: retire stale requests and links on edit and carry ArrowDown to the new

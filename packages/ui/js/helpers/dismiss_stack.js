@@ -6,6 +6,7 @@ import { settleFocus } from "lostcoords/ui/helpers/focus"
 // The stack owns Escape, a press outside, Android's Back, an overlay removed from the page while
 // open, and leaving the page.
 const stack = []
+export const MODAL_LAYER = "data-modal-layer"
 let pressedBackdrop = false
 let removals = null
 
@@ -39,7 +40,7 @@ export function registerDismissable({
     element.addEventListener("cancel", entry.cancel)
     // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).
     entry.releaseScroll = element.hasAttribute("data-lc-page-scrolls") ? () => {} : holdScroll()
-    document.dispatchEvent(new CustomEvent("lc:modal-change"))
+    updateModals()
   } else if ("CloseWatcher" in window) {
     // A manual popover gets no close watcher of its own, so Back would leave the page.
     try {
@@ -64,6 +65,20 @@ function unregister(entry) {
 
   entry.element.removeEventListener("cancel", entry.cancel)
   entry.releaseScroll()
+  entry.element.removeAttribute(MODAL_LAYER)
+  updateModals()
+}
+
+// A covered sheet keeps its native dialog, scroll position and form alive. The phone layout
+// paints only the top surface, then reveals the previous one when the top actually closes.
+function updateModals() {
+  const modals = stack.filter((entry) => entry.modal)
+  const front = modals.at(-1)
+  for (const entry of modals) {
+    if (entry !== front) entry.element.setAttribute(MODAL_LAYER, "covered")
+    else if (modals.length > 1) entry.element.setAttribute(MODAL_LAYER, "front")
+    else entry.element.removeAttribute(MODAL_LAYER)
+  }
   document.dispatchEvent(new CustomEvent("lc:modal-change"))
 }
 
