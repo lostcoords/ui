@@ -748,7 +748,6 @@ test.describe("button surfaces", () => {
       return page.evaluate(() => {
         const root = document.documentElement
         const stages = [...document.querySelectorAll("[data-example-preview]")]
-        const ghost = stages[0].querySelectorAll("button")[2]
         const canvas = document.createElement("canvas")
         canvas.width = canvas.height = 1
         const ctx = canvas.getContext("2d")
@@ -790,7 +789,9 @@ test.describe("button surfaces", () => {
               for (const animation of stage.getAnimations()) animation.finish()
               const backdrop = getComputedStyle(stage).backgroundColor
               const background = color(backdrop)
-              for (const control of stage.querySelectorAll("button,input")) {
+              // A share dialog also has a dismiss button with its own surface rules.
+              for (const control of stage.querySelectorAll('[data-slot="copy"] button, input')) {
+                const ghost = control.classList.contains("lc-icon-button--ghost")
                 // The stage gives tiles the page's colour; a field is measured at its own fill,
                 // which is what tells it apart on any surface.
                 if (control.tagName === "INPUT")
@@ -814,7 +815,7 @@ test.describe("button surfaces", () => {
                   // Fields rest without an edge, filled with a tint of the ink (--lc-field-fill).
                   if (difference < 8)
                     failures.push(`${theme} ${surface}: field fill blends into its surface`)
-                } else if (control === ghost) {
+                } else if (ghost) {
                   if (color(css.backgroundColor)[3] !== 0)
                     failures.push(`${theme} ${surface}: ghost is filled`)
                 } else if (control.disabled) {
@@ -832,7 +833,7 @@ test.describe("button surfaces", () => {
                     `${theme} ${surface}: ${control.getAttribute("aria-label") || control.tagName} blends into its surface`,
                   )
                 }
-                if (!control.disabled && control !== ghost)
+                if (!control.disabled && !ghost)
                   minimumText = Math.min(minimumText, contrast(color(css.color), fill))
               }
             }
