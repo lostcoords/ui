@@ -200,7 +200,7 @@ class BuildNpmTest < ActiveSupport::TestCase
       assert_includes current, "Design for cohesion."
       assert_includes current, "assertSharedLayout"
       assert_includes current, "lc-feedback-quiet"
-      assert_includes current, "phone and desktop widths"
+      assert_includes current, "Compare before and after on desktop and phones, including 320 CSS px"
       assert_includes (package / "doc/guides/interface-design.md").read, "write a short brief"
 
       old = current.sub(/<!-- lostcoords-ui \S+:/, "<!-- lostcoords-ui 0.0.1:") + "\n## Deployment\n"

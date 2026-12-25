@@ -98,6 +98,8 @@ class BuildGemTest < ActiveSupport::TestCase
   # An app boots the gem as RubyGems installs it, away from this repository: a file the runtime reads
   # but the gemspec leaves out (0.26.0 read spec/cases/normalize.yml at load) stops every app.
   BOOT = <<~'RUBY'
+    # Load Ruby’s YAML before Rails activates dependencies in the unbundled process.
+    require "yaml"
     require "rails"
     require "action_controller/railtie"
     require "action_view/railtie"
@@ -148,7 +150,7 @@ class BuildGemTest < ActiveSupport::TestCase
       assert_includes guidance, "Design for cohesion."
       assert_includes guidance, "assert_lc_shared_layout"
       assert_includes guidance, "lc-feedback-quiet"
-      assert_includes guidance, "phone and desktop widths"
+      assert_includes guidance, "Compare before and after on desktop and phones, including 320 CSS px"
       installed_guide = Dir[File.join(gems, "gems", "lostcoords-ui-*", "doc/guides/interface-design.md")].sole
       assert_includes File.read(installed_guide), "write a short brief"
     end
