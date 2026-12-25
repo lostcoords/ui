@@ -1,0 +1,7 @@
+<%= lc_list_group variant: :activity, class: "w-full max-w-md", aria: { label: "Today" } do %>
+  <%= lc_list_row "Uploaded a photo", icon: "camera", subtitle: lc_badge("Published", tone: :success), href: "#photo" do %>
+    <%= lc_button_link_to "Receipt", "#receipt", size: :sm, variant: :ghost %>
+  <% end %>
+  <%= lc_list_row "Confirmed opening hours", icon: "clock" %>
+  <%= lc_list_row "Edited the meeting point", icon: "map-pin", subtitle: "In review" %>
+<% end %>

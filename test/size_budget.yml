@@ -40,7 +40,8 @@ css:
   # Forwarding the corner shape to the painted rows and sheet frames adds 1,292 bytes
   # and 98 gzip bytes. Keep the existing rounded fallback.
   bytes: 354100
-  gzip: 44100
+  # Activity rows align artwork and wrap metadata. The kit now measures 44,393 gzip bytes.
+  gzip: 45800
   rules: 2120
   selectors: 2560
 

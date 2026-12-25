@@ -218,6 +218,7 @@ export const kit = {
       "lc-list-field",
       "lc-list-field--icon",
       "lc-list-group",
+      "lc-list-group--activity",
       "lc-list-group--plain",
       "lc-list-item",
       "lc-list-item--destructive",
@@ -1562,6 +1563,7 @@ export const kit = {
     "lc-list-field",
     "lc-list-field--icon",
     "lc-list-group",
+    "lc-list-group--activity",
     "lc-list-group--plain",
     "lc-list-item",
     "lc-list-item--destructive",
@@ -2973,6 +2975,7 @@ export const kit = {
       ],
       "classes": [
         "lc-list-group",
+        "lc-list-group--activity",
         "lc-list-group--plain"
       ],
       "slots": [

@@ -1726,8 +1726,8 @@
 - helper: lc_list_group
   props:
     variant: inset
-  error: 'Invalid variant: "inset" for lc_list_group. Expected one of: :grouped, :plain'
-  tsx: 'Invalid variant: "inset" for LcListGroup. Expected one of: "grouped", "plain"'
+  error: 'Invalid variant: "inset" for lc_list_group. Expected one of: :grouped, :plain, :activity'
+  tsx: 'Invalid variant: "inset" for LcListGroup. Expected one of: "grouped", "plain", "activity"'
 - helper: lc_toast
   props: {}
   error: message must not be blank

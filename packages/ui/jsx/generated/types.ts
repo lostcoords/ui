@@ -1182,8 +1182,8 @@ export type LcListFieldProps = ElementAttributes<"div" | "fieldset" | "span"> & 
 export type LcListGroupProps = ElementAttributes<"ul"> & {
   /** Its rows */
   children?: Child
-  /** plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card */
-  variant?: "grouped" | "plain"
+  /** Use grouped for settings, plain inside a panel and activity for a history with optional artwork, metadata and trailing actions. */
+  variant?: "grouped" | "plain" | "activity"
 }
 
 /** The props of LcListItem. */

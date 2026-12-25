@@ -415,7 +415,7 @@ module Showcase
         Example.new(:collapsible_group, "An accordion: one open at a time", :bare),
         Example.new(:collapsible_start, "A chevron before the title", :panel)
       ]),
-      Section.new(:list_group, "List group", "Grouped rows of settings, with a heading and footnote.", [
+      Section.new(:list_group, "List group", "Settings, choices and activity history.", [
         Example.new(:list_group, "Settings", :bare),
         Example.new(:row_link, "Row links in a card", :bare),
         Example.new(:list_field, "Form rows", :panel),
@@ -423,7 +423,8 @@ module Showcase
         Example.new(:list_rows, "A row that opens, a destructive row and an invalid field", :bare),
         Example.new(:list_group_plain, "Plain rows in a popover", :panel),
         Example.new(:expense_editor, "Edit dinner for two or a group", :panel, %w[expense_editor]),
-        Example.new(:expense_split, "Split dinner and undo a removal", :bare, %w[expense_split])
+        Example.new(:expense_split, "Split dinner and undo a removal", :bare, %w[expense_split]),
+        Example.new(:list_activity, "Activity history", :bare)
       ], %i[lc_list_section lc_list_group lc_list_row lc_list_choice lc_list_item lc_list_field lc_row_link]),
       Section.new(:emoji, "Emoji picker", "Search, categories and skin tones.", [
         Example.new(:html, "Emoji picker", :panel),

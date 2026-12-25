@@ -135,12 +135,6 @@
     @variant @xl { padding-inline: var(--spacing-inset); }
   }
 
-  /* padding: :sm and :lg move only the block padding: the sides line the row's text up with the
-     group's other rows and the section's heading. */
-  .lc-list-row--padding-sm { padding-block: --spacing(2); }
-  .lc-list-row--padding-lg { padding-block: --theme(--spacing-content inline); }
-  .lc-list-row--padding-none { padding: 0; }
-
   /* A row that is a link, or that holds a stretched link, presses like a menu item. */
 
   /* The class is outside the :is(), so Chromium files the rule under it; the weight is the same. */
@@ -249,6 +243,44 @@
 
     @apply text-small;
   }
+
+  /* A history reads as one group. Reserve space for a thumbnail and keep
+     the text aligned when some entries have only a small glyph. */
+  .lc-list-group--activity {
+    gap: 0;
+
+    & > li > :where(.lc-list-item) {
+      gap: --theme(--spacing-related inline);
+      min-block-size: --spacing(12);
+      padding: --spacing(2);
+
+      & > [data-slot="list-item-icon"] {
+        block-size: auto;
+        background: transparent;
+      }
+
+      & > [data-slot="list-item-text"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: --theme(--spacing-tight inline) --theme(--spacing-related inline);
+        overflow-wrap: anywhere;
+
+        @apply text-small;
+      }
+
+      & [data-slot="list-item-title"] {
+        font-weight: 500;
+        text-wrap: balance;
+      }
+    }
+  }
+
+  /* padding: :sm and :lg move only the block padding: the sides line the row's text up with the
+     group's other rows and the section's heading. */
+  .lc-list-row--padding-sm { padding-block: --spacing(2); }
+  .lc-list-row--padding-lg { padding-block: --theme(--spacing-content inline); }
+  .lc-list-row--padding-none { padding: 0; }
 
   /* A label around a hidden radio or checkbox: it presses like a link row, and the chosen row
      fills, bolds and shows a trailing check, as a menuitemradio does. The row shows the focus ring while its input has focus. */

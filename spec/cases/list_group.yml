@@ -64,3 +64,15 @@ cases:
         data:
           action: form#save
       id: friend-row
+- name: activity
+  props:
+    variant: activity
+  content:
+  - helper: lc_list_row
+    args:
+    - Shared a photo
+    props:
+      icon: camera
+      subtitle: Published
+      href: "#photo"
+    content: <button type="button">Details</button>

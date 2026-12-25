@@ -3,6 +3,7 @@ component: list_group
 needs: markup
 classes:
 - lc-list-group
+- lc-list-group--activity
 - lc-list-group--plain
 slots:
 - list-group
@@ -20,8 +21,9 @@ arguments:
   doc: Its rows
 options:
 - name: variant
-  doc: 'plain drops the rows'' panels: rows on the surface around them, a hairline
-    apart, for a list inside a popover, a dialog or a card'
+  doc: Use grouped for settings, plain inside a panel and activity for a history with
+    optional artwork, metadata and trailing actions.
   values:
   - grouped
   - plain
+  - activity

@@ -394,3 +394,16 @@ for (const theme of ["light", "dark"]) {
     expect(await group.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
   })
 }
+
+test("activity keeps the entry and receipt independent at phone width", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await visit(page, "components/list_group")
+  const history = page.locator(".lc-list-group--activity:visible").first()
+  const row = history.locator("[data-slot=list-row]").first()
+  await expect(row).toBeVisible()
+  expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await row.getByRole("link", { name: "Receipt" }).click()
+  await expect(page).toHaveURL(/#receipt$/)
+  await row.getByRole("link", { name: "Uploaded a photo" }).click()
+  await expect(page).toHaveURL(/#photo$/)
+})

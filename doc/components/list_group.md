@@ -1,6 +1,6 @@
 # List group
 
-Grouped rows of settings, with a heading and footnote.
+Settings, choices and activity history.
 
 Online: https://ui.lostcoords.com/components/list_group
 
@@ -39,7 +39,7 @@ TypeScript:
 <LcListGroup variant="grouped" {...attributes}>{children}</LcListGroup>
 ```
 
-- `variant:` (:grouped, :plain) plain drops the rows' panels: rows on the surface around them, a hairline apart, for a list inside a popover, a dialog or a card
+- `variant:` (:grouped, :plain, :activity) Use grouped for settings, plain inside a panel and activity for a history with optional artwork, metadata and trailing actions.
 
 ## lc_list_row
 
