@@ -10,6 +10,22 @@ Before any visible change, capture the current screen at each review width. Iden
 
 For a new screen or a substantial redesign, write a short brief before changing the markup. Name the audience, their task, the primary action, the reference screens and the patterns you would reuse, and the content that should stand out. Describe how the app’s palette, type and layout serve this task. If the same plan would fit an unrelated product, revise it around the real content and the app’s own patterns.
 
+## Check the first group
+
+Before building the rest of a screen, render one complete group in its actual surroundings. Include the next heading and any fixed navigation. For a history, group related entries by the person, place or date readers look for. Try an ordinary row, a long one, a missing image and an independent action together. For a form, reveal the validation message or third-party control that takes the most room.
+
+At phone and desktop widths, scan the group before reading every word. Can you find the next group, tell what changed and see what opens? Show shared context once. Try removing repeated labels, rules and badges. Keep the cues that distinguish an exception or an action. Compare the result with a sibling screen and the next step using the same data. Fix awkward breaks, uneven gaps and competing actions here, then reuse the pattern.
+
+## Explore decisions while planning
+
+When the right action depends on who is looking, what happened earlier or which evidence is current, build a small interactive comparison before choosing the behaviour. Start with a real case where someone could make the wrong decision. For a visual adjustment, use the before and after screenshots in Check the result.
+
+- Show the current and proposed screens with the same inputs. Label simulations and draft copy. Use an offline HTML file or a development gallery with sample records so the reviewer can try actions without changing an account.
+- Lead with a few named situations. For example, let the reviewer switch between an invitation that is pending, one that expired and one the recipient already accepted. Show what the sender and recipient can each see and do.
+- Let the reviewer vary the inputs independently, try an action and reset. Include missing and conflicting data, repeated actions, failures and recovery. Test both sides of a threshold and the boundary itself. Explain unavailable choices.
+- Group cases that lead to the same decision. Keep a full table available when it helps check coverage. Separate existing rules from proposals and identify the choices still open.
+- Walk through the result again at phone and desktop widths. Can someone tell what happened and what to do next? Move supporting detail out of the way, remove redundant states and turn the agreed behaviours into tests.
+
 ## Design related pages together
 
 For a new app, build a directory and its detail view together. Choose the shared frame, title hierarchy and feedback for opening an item before styling either screen. Include both in the [development gallery](https://ui.lostcoords.com/agents#gallery). Use real app partials with sample data, including a long title and a missing image.

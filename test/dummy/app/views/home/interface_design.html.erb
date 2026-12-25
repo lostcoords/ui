@@ -1,5 +1,7 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Start with the task", "#task" %>
+  <%= toc.link "Check the first group", "#first-group" %>
+  <%= toc.link "Explore decisions while planning", "#decisions" %>
   <%= toc.link "Design related pages together", "#cohesion" %>
   <%= toc.link "Compose the screen", "#compose" %>
   <%= toc.link "Mobile app defaults", "#mobile-defaults" %>
@@ -19,6 +21,26 @@
       <p>Identify the person, their first decision and what they need to see. Open a screen with a similar task and follow the route a person takes into or out of this one. Trace their shared layout and components. Reuse the app’s names, page width, spacing, type, colours and interaction states. Start with believable data, including a long name and a missing value.</p>
       <p>Before any visible change, capture the current screen at each review width. Identify which elements have equal importance and which edges should line up. Find the part of the page that deserves the most attention. On a product page that may be a worked example or a live demo. In an expense list it may be the amounts and who paid. Design that part first.</p>
       <p>For a new screen or a substantial redesign, write a short brief before changing the markup. Name the audience, their task, the primary action, the reference screens and the patterns you would reuse, and the content that should stand out. Describe how the app’s palette, type and layout serve this task. If the same plan would fit an unrelated product, revise it around the real content and the app’s own patterns.</p>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Check the first group", id: "first-group", anchor: true do %>
+    <%= lc_prose do %>
+      <p>Before building the rest of a screen, render one complete group in its actual surroundings. Include the next heading and any fixed navigation. For a history, group related entries by the person, place or date readers look for. Try an ordinary row, a long one, a missing image and an independent action together. For a form, reveal the validation message or third-party control that takes the most room.</p>
+      <p>At phone and desktop widths, scan the group before reading every word. Can you find the next group, tell what changed and see what opens? Show shared context once. Try removing repeated labels, rules and badges. Keep the cues that distinguish an exception or an action. Compare the result with a sibling screen and the next step using the same data. Fix awkward breaks, uneven gaps and competing actions here, then reuse the pattern.</p>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Explore decisions while planning", id: "decisions", anchor: true do %>
+    <%= lc_prose do %>
+      <p>When the right action depends on who is looking, what happened earlier or which evidence is current, build a small interactive comparison before choosing the behaviour. Start with a real case where someone could make the wrong decision. For a visual adjustment, use the before and after screenshots in <%= lc_link "Check the result", "#verify" %>.</p>
+      <ul>
+        <li>Show the current and proposed screens with the same inputs. Label simulations and draft copy. Use an offline HTML file or a development gallery with sample records so the reviewer can try actions without changing an account.</li>
+        <li>Lead with a few named situations. For example, let the reviewer switch between an invitation that is pending, one that expired and one the recipient already accepted. Show what the sender and recipient can each see and do.</li>
+        <li>Let the reviewer vary the inputs independently, try an action and reset. Include missing and conflicting data, repeated actions, failures and recovery. Test both sides of a threshold and the boundary itself. Explain unavailable choices.</li>
+        <li>Group cases that lead to the same decision. Keep a full table available when it helps check coverage. Separate existing rules from proposals and identify the choices still open.</li>
+        <li>Walk through the result again at phone and desktop widths. Can someone tell what happened and what to do next? Move supporting detail out of the way, remove redundant states and turn the agreed behaviours into tests.</li>
+      </ul>
     <% end %>
   <% end %>
 

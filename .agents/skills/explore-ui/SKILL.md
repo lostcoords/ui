@@ -19,6 +19,8 @@ For a kit app, read the installed version's design guide and relevant component 
 
 ## Make the comparison fair
 
+In each kit direction, [check the first group](../../../doc/guides/interface-design.md#check-the-first-group) before extending it to the full screen.
+
 - For a broad first pass, two or three directions usually suffice. Give each a different first decision, content hierarchy, navigation or interaction. Name each after what the user experiences. If only color and radius change, reconsider the alternatives.
 - Use the same plausible fictional records, dates, language, progress and permissions in each direction. Include enough content to pressure the layout. Seed just before the most revealing interaction. Provide an empty or reset state. Keep real user data, writes and external side effects out of the demo.
 - Prefer one working prototype with a small review switch outside the product navigation. Preserve screen, records and edits on switch. Support direct entry to a particular comparison. Walk the requested pages as a connected journey. Give secondary screens the same typography, imagery and interaction logic. Identify simulated boundaries.
