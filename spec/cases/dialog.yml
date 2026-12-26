@@ -17,6 +17,25 @@ cases:
     - click: { role: button, name: Edit }
     - click: { role: button, name: Close Edit profile }
     - absent: { role: dialog, name: Edit profile }
+- name: validated-form
+  props: { id: note, title: Add note, label: New note }
+  content: |
+    <form method="dialog" onsubmit="if (!this.elements.note.value.trim()) { event.preventDefault(); this.elements.note.focus() }">
+      <label>Note <input name="note"></label>
+      <button type="submit">Save</button>
+    </form>
+  interactions:
+  - name: a canceled submit keeps focus in the dialog until a valid retry @LCUI-203-submit
+    steps:
+    - click: { role: button, name: New note }
+    - fill: { on: { label: Note }, value: "   " }
+    - click: { role: button, name: Save }
+    - expect: { on: { role: dialog, name: Add note }, open: true, attribute: { data-closing: null } }
+    - expect: { on: { label: Note }, focused: true, value: "   " }
+    - fill: { on: { label: Note }, value: Call again }
+    - click: { role: button, name: Save }
+    - absent: { role: dialog, name: Add note }
+    - expect: { on: { role: button, name: New note }, focused: true }
 - name: footer
   props: { id: edit, title: Edit profile, label: Edit, description: Visible to your team }
   content:

@@ -635,6 +635,7 @@ export default class extends LcController {
   }
 
   submitted(event) {
+    if (event.defaultPrevented) return
     const dialog = this.element
     const method = event.submitter?.getAttribute("formmethod") || event.target.method
     if (method !== "dialog" || event.target.closest("dialog") !== dialog) return

@@ -1,5 +1,6 @@
 {
   "kit": [
+    "@LCUI-203-submit",
     "@LCUI-194-resolve",
     "@LCUI-194-reject",
     "@LCUI-195-payer",
@@ -138,6 +139,7 @@
     "@LCUI-191-preview"
   ],
   "htmx": [
+    "@LCUI-203-submit",
     "@LCUI-195-payer",
     "@LCUI-196-split",
     "@LCUI-138-save",
