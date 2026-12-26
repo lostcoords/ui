@@ -33,6 +33,10 @@ Open the inspection pane with a long destination, a missing scan and a failed re
 
 Look away and back. What catches your eye? If a dispatcher sees the totals but has to hunt for the blocked shipment, reconsider the hierarchy now. Rebuild the layout if the decision and its evidence cannot fit together. When the task already reads clearly, keep the composition and move on to the details.
 
+Lead each row with what distinguishes it. Repeating the same category above every name slows scanning. Keep a category when it changes the decision, or put it in the detail view. Give a record sheet the record’s name as its title. “Shipment 4812” identifies the selection immediately. “Shipment details” spends that line describing the screen.
+
+Match the filter to the task. If people keep checking one subset, try one labelled toggle beside search. A row of choices earns its space when people often switch among several groups. Check whether the last option is discoverable on a narrow screen and how much of the first result remains visible.
+
 For details people compare, try a compact description list (`dl`) with labels and values in aligned columns. Let long values wrap. Stack each label above its value when space is tight. Keep a logical heading structure and remove repeated labels that compete with the information.
 
 ## Compare decisions

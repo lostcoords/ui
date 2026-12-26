@@ -19,7 +19,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Compose local components in ordinary HTML and CSS. Both view checkers accept grid, flex, numeric spacing and styling utilities on public roots. Focus, state and private markup checks still apply.
 - Import the smaller `lostcoords_ui_controls.css` or `@lostcoords/ui/css/controls.css` entry for forms and buttons. Use the full entry for overlays and navigation.
 - The app chooses the appearance of ordinary headings and inline code. A separate document import restores the shared defaults.
-- The design guide and agent instructions distinguish fixes from redesigns. Test the layout with difficult records early, then check the details and keyboard path on desktop and short phones (LCUI-205).
+- The design guide and agent instructions distinguish fixes from redesigns. Test the layout with difficult records early, then check the details and keyboard path on desktop and short phones (LCUI-205). The guide covers record titles, repeated category labels and filter placement.
 - Light mode uses neutral gray text, surfaces and borders on white. Dark mode and the default primary and status colours stay the same (LCUI-205).
 - The development gallery pairs a custom schedule with shared Details dialogs.
 - The TypeScript CLI counts supported files after exclusions, normalizes overlapping globs and reports an empty scan.

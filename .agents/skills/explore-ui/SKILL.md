@@ -16,6 +16,7 @@ Name the person, their first decision, what they need to see together and the re
 ## Try different compositions
 
 - Choose the product and visual direction before opening a component catalogue. Use whichever medium proves it quickly, including plain HTML and CSS. Set the density, typography, imagery and navigation for this task.
+- Start rows with the identifying content. Skip repeated category eyebrows unless they materially help selection. Title a record sheet with the record’s name. For a single frequent filter, try one toggle beside search before adding a row of pills.
 - Keep an established brand. On a fresh design or redesign, avoid beige or cream paper, display serifs or their pairing as a shortcut to character. Tie each choice to something specific in the product, brand or content.
 - For a broad exploration, two or three distinct directions usually suffice. Change what people can see, compare or do. A dispatcher might work down an aligned ledger or investigate a case beside a live queue. For a specific question, vary only the part under study.
 - Render the entire frame early at the primary viewport. Include navigation, persistent controls and realistic volume. Compare ordinary and difficult states with the same fictional records, language, permissions and clock. Check the structure without photos and with long or incomplete records.

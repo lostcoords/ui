@@ -23,6 +23,7 @@ Render a full viewport early with realistic volume, navigation and actions. Try 
 ## Implement and check
 
 - Build app-specific pieces with semantic HTML, CSS and local components. Extract shared patterns after demonstrated reuse. Map shared interactions to the installed kit’s controls. Use public options, variables and utilities on documented roots. Leave private parts, focus and interaction behaviour intact.
+- Read the first line of each result and its sheet. Lead with what identifies the record. Remove repeated category eyebrows and generic titles such as “Item details”. Check whether frequent filters justify their own row at the shortest usable height.
 - Where comparison matters, try a compact list of aligned labels and values. Wrap long values or stack each pair as space narrows.
 - Compare matched before and after views or the chosen design and implementation. Check desktop, a short phone such as 320 × 568 CSS pixels, relevant themes and breakpoints. Inspect at 100% zoom. Check that bars and the on-screen keyboard leave active fields and actions visible. Use shared layout assertions only for intended alignment.
 - For substantial changes, get an independent visual critique when authorised. Supply the task and screenshots without explaining the design first. Ask what stands out, which action they would take and where they hesitate. If working alone, review the screenshots separately from the code.
