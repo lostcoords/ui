@@ -188,7 +188,7 @@ class BuildNpmTest < ActiveSupport::TestCase
         "#{path}: #{specifier}" unless File.file?(File.expand_path(specifier, File.dirname(path)))
       end
     end
-    assert_equal %w[node:fs node:path oxc-parser], others.uniq.sort
+    assert_equal %w[node:fs node:path node:path/posix oxc-parser], others.uniq.sort
   end
 
   test "the installed lc-check refreshes app guidance and checks it without writing" do
@@ -217,9 +217,10 @@ class BuildNpmTest < ActiveSupport::TestCase
       assert status.success?, message
       current = path.read
       assert_includes current, "@lostcoords/ui/doc/guides/interface-design.md"
-      assert_includes current, "Design for cohesion."
+      assert_includes current, "Review the whole screen."
       assert_includes current, "assertSharedLayout"
-      assert_includes current, "lc-feedback-quiet"
+      assert_includes current, "Layout helpers are optional."
+      assert_includes current, "Style the documented root"
       assert_includes current, "Compare before and after on desktop and phones, including 320 CSS px"
       assert_includes (package / "doc/guides/interface-design.md").read, "write a short brief"
 

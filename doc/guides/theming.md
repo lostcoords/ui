@@ -6,15 +6,17 @@ The default light and dark themes use neutral surfaces and accents, with color a
 
 Every element the kit renders carries an `lc-*` class, such as `lc-button lc-button--secondary`, and every part a `data-slot`. The rules sit in the cascade layer `components.lc`, below your own component rules and every utility, so a utility you pass wins without `!important`, and changes only what it sets. The kit needs no Tailwind scan of the gem and no typography plugin for `lc_prose`.
 
-- **Options give the look**: A look is `variant:`, a colour role `tone:` (the resting one is `:default`), a scale `size:`, a corner `shape:`. A state takes its ARIA name: `pressed:`, `selected:`, `checked:`, `current:`, `busy:`. A part's attributes are `<part>_attributes:`, such as `trigger_attributes:`, `panel_attributes:` or `input_attributes:`. Anything else you pass must be an HTML attribute of the element the helper renders; a keyword no option takes raises, naming the option you meant.
-- **class: places it**: `class:` lands on the outer element and sets width, margin, and flex or grid placement. Published utilities such as `lc-feedback-quiet` also go here. A utility that sets a look (a colour, a font size, padding, a radius) fights the options: when none fits, ask the kit for an option rather than override.
+- **Start with options**: A look is `variant:`, a colour role `tone:` (the resting one is `:default`), a scale `size:`, a corner `shape:`. A state takes its ARIA name: `pressed:`, `selected:`, `checked:`, `current:`, `busy:`. A part's attributes are `<part>_attributes:`, such as `trigger_attributes:`, `panel_attributes:` or `input_attributes:`. Anything else you pass must be an HTML attribute of the element the helper renders; a keyword no option takes raises, naming the option you meant.
+- **Style the root**: The component page names the element that receives `class:`. Use app classes and utilities there for layout, type, radius or padding. For stateful colours prefer public variables such as `--lc-button-ink` and `--lc-button-bg` so hover, disabled and pending feedback can adapt. Keep focus visible and check contrast, target size and feedback in each state. A field with an icon can put the class on a wrapper. Use the documented part attributes for the input.
 - **Variables restyle it**: Each component reads `--lc-*` settings (the table below). Set one with `class:` or on a wrapper. Don't write properties on `.lc-*` or `[data-slot]` selectors, and don't reach into a component's parts with arbitrary variants: those names are for the kit's own rules and change with its markup.
 - **Hide it with hidden**: Kit controls are `inline-flex`, which beats the `hidden` class: pass the `hidden` attribute. Hiding at a breakpoint (`hidden sm:inline-flex`) is fine.
-- **Helper first**: Write a component class by hand only on an element no helper renders, such as a `form.submit` under a plain `form_with` (prefer `lc_form_with`, whose builder renders kit controls). For your own elements, `lc_tw("p-content", extra)` merges utility classes, later ones winning.
+- **Compose in the app**: Build a local component with your own HTML, CSS and kit controls. Use layout helpers when they fit. For interactive controls, let the helper supply semantics, states and behaviour. Avoid copying its generated classes or targeting private markup.
+
+For cards and rows with a primary link, choose `lc-feedback-quiet` to underline the title, `lc-feedback-standard` to fill the surface or `lc-feedback-elevated` to add a shadow. Keep the full utility names in a file Tailwind scans. Check that a secondary action gets its own feedback.
 
 ```erb
-<%# Options give the look; class: places it. %>
-<%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full sm:w-auto" %>
+<%# Keep the button behaviour and adapt its corners and spacing. %>
+<%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full rounded-md px-3 sm:w-auto" %>
 
 <%# A --lc-* variable restyles one component, or everything inside a wrapper. %>
 <%= lc_dialog id: "export", title: "Export", label: "Export", class: "[--lc-dialog-width:40rem]" do %>…<% end %>
@@ -26,7 +28,7 @@ Every element the kit renders carries an `lc-*` class, such as `lc-button lc-but
 <div class="<%= lc_tw("flex gap-related p-inset", @extra) %>">…</div>
 ```
 
-`assert_lc_views` checks each of these in your views (see the [Checks and testing guide](https://ui.lostcoords.com/testing#views)).
+`assert_lc_views` checks for private selectors and unsupported wiring (see the [Checks and testing guide](https://ui.lostcoords.com/testing#views)).
 
 ## Change your colors
 

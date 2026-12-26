@@ -117,14 +117,22 @@ test("lc-check --gallery creates a renderable component and preserves local chan
     [
       "bun",
       "-e",
-      'import { UiGallery } from "./gallery.tsx"; console.log(JSON.stringify([String(UiGallery()), String(UiGallery({ example: "workshop" }))]))',
+      'import { UiGallery } from "./gallery.tsx"; console.log(JSON.stringify([String(UiGallery()), String(UiGallery({ example: "workshop" })), String(UiGallery({ example: "desk" }))]))',
     ],
     { cwd: root },
   )
   expect(render.stderr.toString()).toBe("")
-  const [html, detail] = JSON.parse(render.stdout.toString())
+  const [html, detail, desk] = JSON.parse(render.stdout.toString())
   expect(html).toMatch(/<div class="lc-page">\s*<header[^>]*>\s*<h1/)
   expect(html).toContain('href="?example=workshop"')
+  expect(html).toContain('href="?example=desk"')
+  const targets = Array.from(
+    desk.matchAll(/data-lc-dialog-open="([^"]+)"/g),
+    (match: RegExpMatchArray) => match[1],
+  )
+  expect(new Set(targets).size).toBe(4)
+  for (const id of targets) expect(desk).toContain(`id="${id}"`)
+  expect(desk).toContain("rounded-md")
   expect(html).not.toContain("Reservation code")
   expect(detail).toContain("lc-page--article")
   expect(detail).toContain("Reservation code")

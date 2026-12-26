@@ -1,6 +1,6 @@
 # Checks and testing
 
-The kit ships checks for your app's own tests, for the version you have installed. They fail when an upgrade removes a name you use, when a view wires or restyles the kit by hand, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead.
+The kit ships checks for your app's own tests, for the version you have installed. They fail when an upgrade removes a name you use, when a view depends on private kit wiring or selectors, and when you pass an option the kit doesn't take. Each failure names the file and line and what to write instead.
 
 Rails:
 
@@ -58,7 +58,7 @@ class UiContractTest < ActiveSupport::TestCase
 end
 ```
 
-`"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.29.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
+`"contract:name"` in the allowlist names your app's own names that start with `lc-`. A name stays in the contract until a breaking release removes it: the next minor while the version is 0.x, as `~> 0.30.0` reads it, and the next major from 1.0. Each release keeps its contract in `test/contracts/<version>.json`, and the kit's `bin/contract-check` fails when a name one of them published is gone without that bump. `CHANGELOG.md`'s Upgrade checklist says what replaced each removed name.
 
 TypeScript:
 
@@ -91,14 +91,11 @@ config.lostcoords_ui.allow = {
 
 | Rule | What it finds |
 | --- | --- |
-| `kit_class` | 1. Helper first: a hand-written kit class |
-| `hand_rolled_stack` | 1. A hand-rolled stack is lc_stack |
+| `kit_class` | 1. A kit class written by hand |
 | `hand_built_widget` | 1. A hand-built widget a component renders |
-| `look_class` | 2. Options give the look, class: places it |
-| `spacing_step` | 2. Spacing is a named step of the kit's, not a number |
 | `state_class` | 2. State is an attribute, not a class |
 | `focus_restated` | 2. Focus is the kit's halo: don't restate or remove its outline |
-| `restyle` | 2. Restyle through variables |
+| `restyle` | 2. A selector reaches into a kit component |
 | `restated_token` | 2. A variable the kit already sets to that value is not restated |
 | `wrapped_data` | 2. data: places the outer element; input_attributes: reaches the control |
 | `unpublished` | 3. Only published names |
@@ -127,18 +124,11 @@ config.lostcoords_ui.allow = {
 | `unload` | An unload listener |
 | `no_store` | Cache-Control: no-store on a page |
 
-`spacing_step` prints its replacement, so `lostcoords_ui:fix` applies it: `gap-3` becomes `gap-heading` on the line the finding names. It lists the changes and writes nothing until `WRITE=1`. Your allowlist applies. A class built from parts is left for you. `hand_rolled_stack` has no fixer, as its replacement changes the element's tags. `lc_stack` is flex, so a grid child's `justify-self-*` becomes `self-*`. The TypeScript check has no fixer.
-
-```shell
-bin/rails "lostcoords_ui:fix[spacing_step]"          # lists each change, writes nothing
-WRITE=1 bin/rails "lostcoords_ui:fix[spacing_step]"  # saves them
-```
-
 The allowlist's `"views:"` keys are `"views:path:rule"`, `"views:path:rule:token"` (the class, attribute or name the finding quotes in backticks, such as `"views:app/views/a.html.erb:wrapped_data:unit_target"`, which an edit above it doesn't move), `"views:path:line:rule"` (the path may be a glob) or a Regexp, each with the reason the finding may stay. A key that is none of these raises, naming the forms. An entry no finding needs any more is a finding itself, so the list can only shrink. `own:` names your app's own classes that start with `lc-`, with the `"contract:"` entries, `rules:` picks the rules to check, and `exclude:` takes globs of files to leave out. A rebuilt behaviour (`rebuilt`: a share button, a clipboard write, an IntersectionObserver of your own) is a warning, printed and never failed, since one can be on purpose; put its key in the allowlist to acknowledge it and it stops printing, or `warnings: false` hides them all. A plain Ruby script reads the same findings from `Lostcoords::Ui::ViewCheck.new(root: Dir.pwd).findings`.
 
 TypeScript:
 
-`bunx lc-check` reads your `.tsx` files, scripts and stylesheets for the kit's rules and the general web rules. It prints one line per finding, with the file and line, the rule and what to write instead, and exits with 1 when any fails. Each `<LcButton>` is read as the helper it is, so the options come from the installed kit. From a test, `checkViews` does the same.
+`bunx lc-check` scans `app/` by default. For other trees pass globs such as `bunx lc-check --include 'src/**/*.{tsx,ts,js,css}' --include 'page.tsx'`. An empty scan fails. The command reads your TSX files, scripts and stylesheets for the kit's rules and the general web rules. It prints one line per finding, with the file and line, the rule and what to write instead, and exits with 1 when any fails. Each `<LcButton>` is read as the helper it is, so the options come from the installed kit. From a test, `checkViews` does the same.
 
 ```tsx
 // test/views.test.ts
@@ -155,7 +145,7 @@ A finding prints the `allow` key that accepts it. Put the key in `lc-check.confi
 ```tsx
 // lc-check.config.ts
 export default {
-  allow: { "app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
+  allow: { "views:app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
 }
 ```
 

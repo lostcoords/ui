@@ -38,6 +38,15 @@ class GalleryGeneratorTest < Rails::Generators::TestCase
       assert_equal 1, Nokogiri::HTML5.fragment(html).css(".lc-page > header h1").size
       assert_includes html, "lc-theme-switcher"
     end
+    assert_includes directory, 'href="?example=desk"'
+    desk = ApplicationController.renderer.new("QUERY_STRING" => "example=desk").render(inline: source)
+    rows = Nokogiri::HTML5.fragment(desk).css("li")
+    assert_equal 4, rows.size
+    rows.each do |row|
+      trigger = row.at_css("button[data-lc-dialog-open]")
+      assert_includes trigger["class"].split, "rounded-md"
+      assert_equal row.at_css("dialog")["id"], trigger["data-lc-dialog-open"]
+    end
     assert_includes directory, 'href="?example=workshop"'
     assert_not_includes directory, "Reservation code"
     assert_includes detail, "lc-page--article"

@@ -1,12 +1,58 @@
 /** @jsx h */
 /** @jsxRuntime classic */
 import {
-  h, LcBadge, LcCard, LcEmptyState, LcField, LcHeading, LcInline, LcInput, LcLink,
+  h, LcBadge, LcButton, LcCard, LcDialog, LcEmptyState, LcField, LcHeading, LcInline, LcInput, LcLink,
   LcPage, LcStack, LcText, LcThemeSwitcher,
 } from "@lostcoords/ui/jsx"
 
+// The desk belongs to the app. Only the controls and dialog behaviour come from the kit.
+const sessions = [
+  { id: "paper", time: "09:00", title: "Repairing a torn book cover with Japanese paper", room: null, seats: 2, note: "Bring a damaged paperback. Paper and paste are provided." },
+  { id: "binding", time: "10:30", title: "Bookbinding for beginners", room: "Studio 4", seats: 0, note: "We supply the thread, needle and pages for your first notebook." },
+  { id: "print", time: "13:00", title: "Printing with leaves", room: "Garden", seats: 8, note: "Collect two fallen leaves on the way in." },
+  { id: "ink", time: "15:30", title: "Mixing natural inks", room: "Studio 2", seats: 5, note: "Wear an apron and bring a small jar with a lid." },
+]
+
+function SessionRow({ session }: { session: (typeof sessions)[number] }) {
+  const { id, time, title, room, seats, note } = session
+  const availability = seats ? `${seats} seats left` : "Full"
+  const dialogId = `session-${id}`
+  return (
+    <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,1fr)_7rem_auto]">
+      <time class="self-start pt-0.5 font-mono text-sm">{time}</time>
+      <div>
+        <h2 class="font-semibold">{title}</h2>
+        <p class="text-sm text-muted-foreground">{room ?? "Room to be announced"}</p>
+      </div>
+      <span class="col-start-2 text-sm tabular-nums sm:col-start-3">{availability}</span>
+      <LcButton class="col-start-2 min-h-11 justify-self-start rounded-md px-3 sm:col-start-4 sm:min-h-0" variant="secondary"
+        size="sm" aria-label={`Details for ${title}`} data-lc-dialog-open={dialogId}>Details</LcButton>
+      <LcDialog id={dialogId} title={title} trigger={false}>
+        <p>Saturday at {time} · {room ?? "Room to be announced"}</p>
+        <p>{availability}</p>
+        <p>{note}</p>
+        {!room && <p>Meet at the front desk for directions.</p>}
+      </LcDialog>
+    </li>
+  )
+}
+
+function WorkshopDesk() {
+  return (
+    <section class="mx-auto max-w-4xl px-4 py-6">
+      <LcLink url="?example=directory">All workshops</LcLink>
+      <header class="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
+        <h1 class="text-2xl font-semibold tracking-tight">Saturday schedule</h1>
+        <span class="text-sm text-muted-foreground">{sessions.length} workshops</span>
+      </header>
+      <ul>{sessions.map(session => <SessionRow session={session} />)}</ul>
+    </section>
+  )
+}
+
 // Mount only in development. Replace examples with app components and fictional props.
 export function UiGallery({ example }: { example?: string | null } = {}) {
+  if (example === "desk") return <WorkshopDesk />
   const workshop = example === "workshop"
   return (
     <LcPage layout={workshop ? "article" : "directory"} as="div">
@@ -29,6 +75,7 @@ export function UiGallery({ example }: { example?: string | null } = {}) {
         <LcStack gap="section">
           <LcStack gap="related">
             <LcHeading level={2}>Workshops</LcHeading>
+            <LcLink url="?example=desk">Saturday schedule</LcLink>
             <LcCard variant="interactive" class="lc-feedback-quiet">
               <LcHeading level={3} size="subheading">
                 <LcLink url="?example=workshop" stretch>Repairing a torn book cover with Japanese paper</LcLink>

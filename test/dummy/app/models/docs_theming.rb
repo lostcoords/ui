@@ -60,8 +60,8 @@ module DocsTheming
   # public variable in the kit's contract once.
   # How a page restyles or places a kit component, and what the rules forbid.
   STYLING = <<~ERB.strip.freeze
-    <%# Options give the look; class: places it. %>
-    <%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full sm:w-auto" %>
+    <%# Keep the button behaviour and adapt its corners and spacing. %>
+    <%= lc_button "Save", variant: :secondary, size: :sm, class: "w-full rounded-md px-3 sm:w-auto" %>
 
     <%# A --lc-* variable restyles one component, or everything inside a wrapper. %>
     <%= lc_dialog id: "export", title: "Export", label: "Export", class: "[--lc-dialog-width:40rem]" do %>…<% end %>

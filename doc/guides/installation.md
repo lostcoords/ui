@@ -23,7 +23,7 @@ Rails' own `versions: :modern` also lets in Safari 17.2 to 17.4, Chrome 120 and 
 Add this to your `Gemfile`, then run `bundle install`.
 
 ```ruby
-gem "lostcoords-ui", "~> 0.29.2"
+gem "lostcoords-ui", "~> 0.30.0"
 ```
 
 The engine makes all `lc_*` helpers available to views. There are no per-component Ruby or JavaScript imports. Commit `Gemfile.lock` to pin the version your app uses.
@@ -42,6 +42,8 @@ For an existing app, keep your Tailwind imports and add the engine import after 
 ```css
 @import "../builds/tailwind/lostcoords_ui.css";
 ```
+
+For forms and buttons alone, replace the full kit import with `@import "../builds/tailwind/lostcoords_ui_controls.css";`. Use the full import for dialogs, navigation, tables or lists. To apply the kit’s typography to bare headings and inline code across your app, add `@import "../builds/tailwind/lostcoords_ui_document.css";` after either entry.
 
 Run `bin/rails tailwindcss:build`. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the [theming guide](https://ui.lostcoords.com/theming).
 
@@ -127,6 +129,8 @@ It is one package, and its version matches the gem's. Stimulus is a peer depende
 @import "@lostcoords/ui/css";
 ```
 
+For forms and buttons alone, replace the full kit import with `@import "@lostcoords/ui/css/controls.css";`. Use the full import for dialogs, navigation, tables or lists. To apply the kit’s typography to bare headings and inline code across your app, add `@import "@lostcoords/ui/css/document.css";` after either entry.
+
 The import includes the default light and dark theme. Change colours and fonts as the [theming guide](https://ui.lostcoords.com/theming) describes.
 
 ## 3. Connect your server
@@ -196,7 +200,7 @@ Options are camelCase props, the content is the children, and the element's own 
 bunx lc-check
 ```
 
-`lc-check` reads your `.tsx` files for the kit's [rules](https://ui.lostcoords.com/testing), as `assert_lc_views` reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. `checkViews({ root })` does the same from a test.
+`lc-check` scans `app/` by default and fails on an empty scan. For other trees use `--include` with quoted globs. It reads your `.tsx` files for the kit's [rules](https://ui.lostcoords.com/testing), as `assert_lc_views` reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. `checkViews({ root })` does the same from a test.
 
 If coding agents write your views, add the kit's block to `AGENTS.md`. It holds the rules and the checks to keep. Run the command again after each upgrade. With `--check` it fails while the block is stale.
 

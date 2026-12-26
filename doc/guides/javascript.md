@@ -113,7 +113,7 @@ TypeScript:
 
 ## When the page changes
 
-Set up on `lc:arrive` and tidy on `lc:leave`, both on the document. They are the same on both hosts, and carry `detail.target`. The [Events guide](https://ui.lostcoords.com/events#lifecycle) lists what sends each.
+Listen on the document for `lc:arrive` to set up and `lc:leave` to tidy up. Both carry `detail.target`. On htmx, also run setup once when the client module loads. The initial document is already there before any swap. Make setup safe to call again on the same element. The [Events guide](https://ui.lostcoords.com/events#lifecycle) lists what sends each.
 
 ## The JavaScript API
 

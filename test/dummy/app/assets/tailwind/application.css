@@ -13,6 +13,10 @@
 /* The Performance guide's example of what to avoid names these; no element carries them. */
 @source not inline("divide-y space-y-2");
 
+/* link_feedback.spec.js switches these utilities at runtime. Include them even if the
+   guide's wording changes or a specimen uses the default treatment. */
+@source inline("lc-feedback-quiet lc-feedback-standard lc-feedback-elevated");
+
 @custom-variant jp (&:where(html:lang(ja), html:lang(ja) *));
 
 :root {

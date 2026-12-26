@@ -73,7 +73,7 @@ bunx --no-install lc-check --agents --check
 
 For ordinary UI work, start from `AGENTS.md` and follow the installed [Interface design](https://ui.lostcoords.com/interface-design) guide for the design brief and browser review. Use the component docs for unfamiliar options.
 
-Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.
+Choose the layout before browsing helpers. Build local components with HTML, CSS and the kit’s controls. Extract a shared primitive when separate uses reveal the same interaction, keeping product names, navigation and content in the app. Keep app-owned visual conventions outside the marked block. Record workflows such as localized copy review in an app-local skill, and link it from the app’s own instructions.
 
 ## Review the app’s components together
 
@@ -99,7 +99,7 @@ TypeScript:
 
 Import `UiGallery` and render `<UiGallery example={url.searchParams.get("example")} />` inside your normal layout on a development-only route. Use the request URL so the workshop link opens its detail view. Keep the file outside directories that automatically publish pages. The command registers no route.
 
-Replace the workshop examples with app partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.
+Open Saturday schedule (`?example=desk`) to compare an app-owned grid and Details dialogs with the workshop directory and article. Open a row without a room, close with Escape and check that focus returns to its Details button. Replace the workshop examples with your app’s partials or components. Pass fictional data directly, including long labels, missing values and validation errors. Keep real records and live write actions out of the gallery.
 
 Switch between light and dark, follow the card link with the keyboard and check the narrowest phone width. Compare the result with the actual screen before shipping.
 

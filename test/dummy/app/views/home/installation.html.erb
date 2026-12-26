@@ -37,6 +37,7 @@
     <%= render "showcase/source_code", source: DocsInstallation.stylesheet, language: :css, id: "install-starter", label: "Starter stylesheet" %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>For an existing app, keep your Tailwind imports and add the engine import after them:<% end %>
     <%= render "showcase/source_code", source: '@import "../builds/tailwind/lostcoords_ui.css";', language: :css, id: "install-styles", label: "Engine stylesheet import" %>
+    <%= lc_text size: :small, tone: :muted do %>For forms and buttons alone, replace the full kit import with <code>@import "../builds/tailwind/lostcoords_ui_controls.css";</code>. Use the full import for dialogs, navigation, tables or lists. To apply the kit’s typography to bare headings and inline code across your app, add <code>@import "../builds/tailwind/lostcoords_ui_document.css";</code> after either entry.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>Run <code>bin/rails tailwindcss:build</code>. The build generates that import path from the installed gem. Components work with the defaults immediately. To customize colors or fonts, add overrides after the import using the <%= lc_link "theming guide", theming_path %>.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>An app that renders only some components can import only their stylesheets: name them by helper in <code>config.lostcoords_ui.components</code> (<code>bin/rails lostcoords_ui:used_components</code> prints the list for your app's source) and import <code>../builds/tailwind/lostcoords_ui_components.css</code> instead. <code>assert_lc_components(root: Rails.root)</code> in a test keeps the list whole.<% end %>
   <% end %>
@@ -71,6 +72,7 @@
   <% end %>
   <%= lc_section title: "2. Add the stylesheet", id: "ts-styles", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_STYLESHEET, language: :css, id: "install-ts-styles", label: "Stylesheet" %>
+    <%= lc_text size: :small, tone: :muted do %>For forms and buttons alone, replace the full kit import with <code>@import "@lostcoords/ui/css/controls.css";</code>. Use the full import for dialogs, navigation, tables or lists. To apply the kit’s typography to bare headings and inline code across your app, add <code>@import "@lostcoords/ui/css/document.css";</code> after either entry.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>The import includes the default light and dark theme. Change colours and fonts as the <%= lc_link "theming guide", theming_path %> describes.<% end %>
   <% end %>
   <%= lc_section title: "3. Connect your server", id: "ts-connect", anchor: true do %>
@@ -96,7 +98,7 @@
   <% end %>
   <%= lc_section title: "7. Check your views", id: "ts-check", anchor: true do %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_CHECK, language: :shell, id: "install-ts-check", label: "Check the views" %>
-    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>lc-check</code> reads your <code>.tsx</code> files for the kit's <%= lc_link "rules", testing_path %>, as <code>assert_lc_views</code> reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. <code>checkViews({ root })</code> does the same from a test.<% end %>
+    <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %><code>lc-check</code> scans <code>app/</code> by default and fails on an empty scan. For other trees use <code>--include</code> with quoted globs. It reads your <code>.tsx</code> files for the kit's <%= lc_link "rules", testing_path %>, as <code>assert_lc_views</code> reads ERB: a kit class written by hand, an icon-only button without a label, an image without alt. <code>checkViews({ root })</code> does the same from a test.<% end %>
     <%= lc_text size: :small, tone: :muted, class: "text-pretty" do %>If coding agents write your views, add the kit's block to <code>AGENTS.md</code>. It holds the rules and the checks to keep. Run the command again after each upgrade. With <code>--check</code> it fails while the block is stale.<% end %>
     <%= render "showcase/source_code", source: DocsInstallation::TS_AGENTS, language: :shell, id: "install-ts-agents", label: "AGENTS.md block" %>
   <% end %>

@@ -121,7 +121,7 @@ module DocsHtmx
   CHECK_CONFIG = <<~TS.strip.freeze
     // lc-check.config.ts
     export default {
-      allow: { "app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
+      allow: { "views:app/views/map.tsx:kit_class": "the map's marker is drawn by hand" },
     }
   TS
 end

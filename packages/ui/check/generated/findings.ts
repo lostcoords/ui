@@ -367,14 +367,14 @@ export const FINDINGS = [
 export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly string[] }[] = [
   {
     "id": "helper_first",
-    "text": "Use helpers for components, including stacks, tabs and dialogs. Handwrite component classes only where no helper fits.",
+    "text": "Choose the layout for the task. Compose HTML, CSS and kit controls freely. Layout helpers are optional.",
     "checks": [
       "lc-check"
     ]
   },
   {
     "id": "options_give_the_look",
-    "text": "Use `variant`, `tone`, `size`, ARIA state and the kit focus halo. Use `class` for placement, named spacing (`gap-related`, `p-inset`) and published utilities like `lc-feedback-quiet`. Restyle via `--lc-*`. Never restyle `.lc-*` or `data-slot` selectors or reach into parts via arbitrary variants. Request missing options.",
+    "text": "Start with options and ARIA states. Style the documented root with utilities, app classes or `--lc-*` variables. Preserve focus, contrast, touch targets and state feedback. Avoid internal selectors and descendant variants.",
     "checks": [
       "lc-check"
     ]
@@ -388,7 +388,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "kit_behaviour",
-    "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.",
+    "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Use `lc:arrive` for visits and `lc:leave` for cleanup.",
     "checks": [
       "lc-check"
     ]
@@ -424,7 +424,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "compose_for_the_task",
-    "text": "Capture the screen before edits. Open a sibling and an adjacent step. Reuse their layout, type and interactions. Design new screens together. Compare before and after on desktop and phones, including 320 CSS px. Check balance and inspect peers at 100%. Fix, recapture and show the pair. Explain exceptions and propose shared fixes.",
+    "text": "Capture the current screen and trace the next step. For fixes keep working patterns. For redesigns question them. Review the full frame with realistic data early. Compare before and after on desktop and phones, including 320 CSS px. Check the primary action, keyboard and recovery. Fix and recapture.",
     "checks": []
   }
 ]

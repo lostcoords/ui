@@ -58,7 +58,7 @@
 
   <%= lc_section title: "When the page changes", id: "lifecycle", anchor: true do %>
     <%= lc_text size: :small, tone: :muted do %>
-      Set up on <code>lc:arrive</code> and tidy on <code>lc:leave</code>, both on the document. They are the same on both hosts, and carry <code>detail.target</code>. The <%= lc_link "Events guide", events_path(anchor: "lifecycle") %> lists what sends each.
+      Listen on the document for <code>lc:arrive</code> to set up and <code>lc:leave</code> to tidy up. Both carry <code>detail.target</code>. On htmx, also run setup once when the client module loads. The initial document is already there before any swap. Make setup safe to call again on the same element. The <%= lc_link "Events guide", events_path(anchor: "lifecycle") %> lists what sends each.
     <% end %>
   <% end %>
 

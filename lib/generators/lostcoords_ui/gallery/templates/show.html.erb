@@ -1,37 +1,77 @@
-<%# Replace each example with an app partial and pass fictional records as locals. %>
-<% workshop = params[:example] == "workshop" %>
-<%= lc_page layout: (workshop ? :article : :directory), as: :div do %>
-  <%= lc_inline as: :header, class: "justify-between" do %>
-    <%= lc_heading "UI gallery", level: 1, size: :title, typeface: :expressive %>
-    <%= lc_theme_switcher icon_only: true %>
-  <% end %>
-
-  <% if workshop %>
-    <%= lc_stack gap: :related do %>
-      <%= lc_link "All workshops", "?example=directory" %>
-      <%= lc_heading "Repairing a torn book cover with Japanese paper", level: 2 %>
-      <%= lc_heading "What to bring", level: 3, size: :subheading %>
-      <%= lc_text "Bring a paperback with a torn cover. We’ll practise on scraps first, then mend the tear with a strip of paper and wheat paste." %>
-      <%= lc_field label: "Reservation code", id: "gallery-code", error: "Enter all six digits." do |field| %>
-        <%= lc_input name: "code", value: "1204", **field %>
+<% if params[:example] == "desk" %>
+  <%# Move the session row to an app partial when the desk starts using real data. %>
+  <% sessions = [
+    ["paper", "09:00", "Repairing a torn book cover with Japanese paper", nil, 2, "Bring a damaged paperback. Paper and paste are provided."],
+    ["binding", "10:30", "Bookbinding for beginners", "Studio 4", 0, "We supply the thread, needle and pages for your first notebook."],
+    ["print", "13:00", "Printing with leaves", "Garden", 8, "Collect two fallen leaves on the way in."],
+    ["ink", "15:30", "Mixing natural inks", "Studio 2", 5, "Wear an apron and bring a small jar with a lid."]
+  ] %>
+  <section class="mx-auto max-w-4xl px-4 py-6">
+    <%= lc_link "All workshops", "?example=directory" %>
+    <header class="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
+      <h1 class="text-2xl font-semibold tracking-tight">Saturday schedule</h1>
+      <span class="text-sm text-muted-foreground"><%= sessions.size %> workshops</span>
+    </header>
+    <ul>
+      <% sessions.each do |id, time, title, room, seats, note| %>
+        <% dialog_id = "session-#{id}" %>
+        <% availability = seats.positive? ? "#{seats} seats left" : "Full" %>
+        <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,1fr)_7rem_auto]">
+          <time class="self-start pt-0.5 font-mono text-sm"><%= time %></time>
+          <div>
+            <h2 class="font-semibold"><%= title %></h2>
+            <p class="text-sm text-muted-foreground"><%= room || "Room to be announced" %></p>
+          </div>
+          <span class="col-start-2 text-sm tabular-nums sm:col-start-3"><%= availability %></span>
+          <%= lc_button "Details", class: "col-start-2 min-h-11 justify-self-start rounded-md px-3 sm:col-start-4 sm:min-h-0", variant: :secondary,
+                size: :sm, "aria-label": "Details for #{title}", "data-lc-dialog-open": dialog_id %>
+          <%= lc_dialog id: dialog_id, title: title, trigger: false do %>
+            <p>Saturday at <%= time %> · <%= room || "Room to be announced" %></p>
+            <p><%= availability %></p>
+            <p><%= note %></p>
+            <% unless room %><p>Meet at the front desk for directions.</p><% end %>
+          <% end %>
+        </li>
       <% end %>
+    </ul>
+  </section>
+<% else %>
+  <%# Replace each example with an app partial and pass fictional records as locals. %>
+  <% workshop = params[:example] == "workshop" %>
+  <%= lc_page layout: (workshop ? :article : :directory), as: :div do %>
+    <%= lc_inline as: :header, class: "justify-between" do %>
+      <%= lc_heading "UI gallery", level: 1, size: :title, typeface: :expressive %>
+      <%= lc_theme_switcher icon_only: true %>
     <% end %>
-  <% else %>
-    <%= lc_stack gap: :section do %>
+
+    <% if workshop %>
       <%= lc_stack gap: :related do %>
-        <%= lc_heading "Workshops", level: 2 %>
-        <%= lc_card variant: :interactive, class: "lc-feedback-quiet" do %>
-          <%= lc_heading level: 3, size: :subheading do %>
-            <%= lc_link "Repairing a torn book cover with Japanese paper", "?example=workshop", stretch: true %>
-          <% end %>
-          <%= lc_inline do %>
-            <%= lc_badge "2 seats left", tone: :success %>
-            <%= lc_text "Saturday · Room to be announced", size: :small, tone: :muted %>
-          <% end %>
+        <%= lc_link "All workshops", "?example=directory" %>
+        <%= lc_heading "Repairing a torn book cover with Japanese paper", level: 2 %>
+        <%= lc_heading "What to bring", level: 3, size: :subheading %>
+        <%= lc_text "Bring a paperback with a torn cover. We’ll practise on scraps first, then mend the tear with a strip of paper and wheat paste." %>
+        <%= lc_field label: "Reservation code", id: "gallery-code", error: "Enter all six digits." do |field| %>
+          <%= lc_input name: "code", value: "1204", **field %>
         <% end %>
       <% end %>
+    <% else %>
+      <%= lc_stack gap: :section do %>
+        <%= lc_stack gap: :related do %>
+          <%= lc_heading "Workshops", level: 2 %>
+          <%= lc_link "Saturday schedule", "?example=desk" %>
+          <%= lc_card variant: :interactive, class: "lc-feedback-quiet" do %>
+            <%= lc_heading level: 3, size: :subheading do %>
+              <%= lc_link "Repairing a torn book cover with Japanese paper", "?example=workshop", stretch: true %>
+            <% end %>
+            <%= lc_inline do %>
+              <%= lc_badge "2 seats left", tone: :success %>
+              <%= lc_text "Saturday · Room to be announced", size: :small, tone: :muted %>
+            <% end %>
+          <% end %>
+        <% end %>
 
-      <%= lc_empty_state title: "No other workshops", text: "Check back next month for the spring schedule.", icon: "calendar" %>
+        <%= lc_empty_state title: "No other workshops", text: "Check back next month for the spring schedule.", icon: "calendar" %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

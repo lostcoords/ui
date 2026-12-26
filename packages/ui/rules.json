@@ -1,10 +1,10 @@
 {
-  "taste": "Taste stays in this app: its palette, radius, the rhythm of its pages and which sizes it allows.",
+  "taste": "Build product components in this app. Share behaviour once real uses agree.",
   "rules": [
     {
       "id": "helper_first",
-      "title": "Helper first.",
-      "text": "Use helpers for components, including stacks, tabs and dialogs. Handwrite component classes only where no helper fits.",
+      "title": "Design the screen first.",
+      "text": "Choose the layout for the task. Compose HTML, CSS and kit controls freely. Layout helpers are optional.",
       "guide": {
         "title": "Components",
         "href": "components"
@@ -14,13 +14,13 @@
         "text": "Prefer `lc_form_with` and `f.submit variant:` over plain `form_with`."
       },
       "typescript": {
-        "text": "Render a button with `LcButton`, a link as a button with `LcButtonLinkTo`, a form with `LcFormWith`."
+        "text": "Use `LcButton`, `LcButtonLinkTo` and `LcFormWith` for their semantics and states."
       }
     },
     {
       "id": "options_give_the_look",
-      "title": "Options and variables give the look.",
-      "text": "Use `variant`, `tone`, `size`, ARIA state and the kit focus halo. Use `class` for placement, named spacing (`gap-related`, `p-inset`) and published utilities like `lc-feedback-quiet`. Restyle via `--lc-*`. Never restyle `.lc-*` or `data-slot` selectors or reach into parts via arbitrary variants. Request missing options.",
+      "title": "Style public surfaces.",
+      "text": "Start with options and ARIA states. Style the documented root with utilities, app classes or `--lc-*` variables. Preserve focus, contrast, touch targets and state feedback. Avoid internal selectors and descendant variants.",
       "guide": {
         "title": "Theming",
         "href": "theming"
@@ -49,7 +49,7 @@
     {
       "id": "kit_behaviour",
       "title": "Use the kit’s behaviour.",
-      "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Set a page up on `lc:arrive` and tear it down on `lc:leave`, not on the host's page events.",
+      "text": "Don't write `data-controller=\"lc-…\"`. A dialog opens with `data-lc-dialog-open=\"<id>\"` or `openDialog` and closes with `data-lc-dialog-close`; code reaches a menu or popover with `panelFor(element)`. Share, clipboard, theme, toasts, autosubmit, in-view, polling and the viewport helper (breakpoints, reduced motion) are the kit's. Use `lc:arrive` for visits and `lc:leave` for cleanup.",
       "guide": {
         "title": "JavaScript",
         "href": "javascript"
@@ -132,8 +132,8 @@
     },
     {
       "id": "compose_for_the_task",
-      "title": "Design for cohesion.",
-      "text": "Capture the screen before edits. Open a sibling and an adjacent step. Reuse their layout, type and interactions. Design new screens together. Compare before and after on desktop and phones, including 320 CSS px. Check balance and inspect peers at 100%. Fix, recapture and show the pair. Explain exceptions and propose shared fixes.",
+      "title": "Review the whole screen.",
+      "text": "Capture the current screen and trace the next step. For fixes keep working patterns. For redesigns question them. Review the full frame with realistic data early. Compare before and after on desktop and phones, including 320 CSS px. Check the primary action, keyboard and recovery. Fix and recapture.",
       "guide": {
         "title": "Interface design",
         "href": "interface-design"
@@ -144,7 +144,7 @@
     "rails": {
       "name": "Rails with Turbo",
       "command": "bin/rails g lostcoords_ui:agents",
-      "docs": "Read `$(bundle info --path lostcoords-ui)/doc/guides/interface-design.md` for UI work and `$(bundle info --path lostcoords-ui)/doc/components/<id>.md` for unfamiliar helpers.",
+      "docs": "Design for the task before choosing components. Read `$(bundle info --path lostcoords-ui)/doc/guides/interface-design.md` for UI work and `$(bundle info --path lostcoords-ui)/doc/components/<id>.md` for unfamiliar helpers.",
       "call": [
         "`lc_button \"Save\", variant: :secondary`. Options take Ruby keywords.",
         "A compound helper yields a builder for its parts: `lc_dialog { |dialog| dialog.footer { … } }`."
@@ -153,7 +153,7 @@
         "`variant:` a look; `tone:` a colour role, `:default` unless set (an error alert needs `tone: :destructive`); `size:` a scale; `padding:` (`:sm` `:md` `:lg` `:none`); `shape:` (`:square` `:round`).",
         "A state is its ARIA name: `pressed:` `checked:` `busy:` `current:` `selected:`. `value:` the chosen value, `step:` a step's index.",
         "`orientation:`; `edge:` a drawer's screen edge; `side:` a panel's side of its trigger; breakpoints `<x>_until:`, `<x>_from:` (`dock_until: :sm`).",
-        "`class:` places the outer element; `<part>_attributes:` reaches a part (`input_attributes:`); `--lc-*` variables restyle."
+        "`class:` styles the documented outer element; `<part>_attributes:` reaches a part (`input_attributes:`); `--lc-*` variables restyle."
       ],
       "javascript": [
         "`import \"lostcoords/ui\"` in `application.js`; render `lc_toast_region` and `lc_confirm_dialog` once in the layout.",
@@ -211,7 +211,7 @@
     "typescript": {
       "name": "TypeScript with htmx",
       "command": "bunx lc-check --agents",
-      "docs": "Read `@lostcoords/ui/doc/guides/interface-design.md` in the installed package for UI work and `@lostcoords/ui/doc/components/<id>.md` for unfamiliar components.",
+      "docs": "Design for the task before choosing components. Read `@lostcoords/ui/doc/guides/interface-design.md` in the installed package for UI work and `@lostcoords/ui/doc/components/<id>.md` for unfamiliar components.",
       "call": [
         "A component is a JSX element from `@lostcoords/ui/jsx`: `<LcButton variant=\"secondary\">Save</LcButton>`. Props are camelCase and a value is a string (`iconPosition=\"end\"`); the content is the children.",
         "The element's own attributes, `hx-*` included, go on it: `<LcButton icon=\"plus\" hx-post=\"/projects\">Create project</LcButton>`.",
@@ -222,7 +222,7 @@
         "`variant` a look; `tone` a colour role, `\"default\"` unless set (an error alert needs `tone=\"destructive\"`); `size` a scale; `padding` (`\"sm\"` `\"md\"` `\"lg\"` `\"none\"`); `shape` (`\"square\"` `\"round\"`).",
         "A state is its ARIA name: `pressed` `checked` `busy` `current` `selected`. `value` the chosen value, `step` a step's index.",
         "`orientation`; `edge` a drawer's screen edge; `side` a panel's side of its trigger; breakpoints `<x>Until`, `<x>From` (`dockUntil=\"sm\"`).",
-        "`class` places the outer element; `<part>Attributes` reaches a part (`inputAttributes`); `--lc-*` variables restyle."
+        "`class` styles the documented outer element; `<part>Attributes` reaches a part (`inputAttributes`); `--lc-*` variables restyle."
       ],
       "javascript": [
         "Load the kit once, in the entry bundled with code splitting: `import \"htmx.org\"` then `import \"@lostcoords/ui/hosts/htmx\"`. Render `<LcToastRegion id=\"lc-toasts\" requests />` once in the layout.",
@@ -231,7 +231,7 @@
         "Poll and lazy-load with htmx's own triggers (`hx-trigger=\"every 15s\"`, `revealed`), not a timer of your own."
       ],
       "lifecycle": [
-        "htmx 4 answers Back by fetching the page again, so there is no cached copy to tidy; set up on `lc:arrive`, not on `DOMContentLoaded`.",
+        "For htmx, run idempotent setup once when the client module loads and again on `lc:arrive` after swaps. Back fetches the page again.",
         "Listen to `lc:leave` and `lc:arrive` on the document, not to htmx's events; both carry `detail.target`.",
         "Your own controller: whatever it adds on arrival, it removes on `lc:leave`. One listener on a list reading `event.target.closest(…)`, not one per row. Let the kit attach its own controllers, and call none."
       ],
