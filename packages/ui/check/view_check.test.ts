@@ -574,6 +574,27 @@ describe("lc-check source discovery", () => {
     expect(missing.stderr.toString()).toContain("give --include a path or glob")
   })
 
+  test.each(["**/*", "README.md", "page.jsx"])(
+    "--include %s fails when only unsupported files match",
+    (glob) => {
+      const root = app({
+        "README.md": "# Home",
+        "page.jsx": 'export const page = <div tabindex="2" />',
+      })
+      const empty = check(root, "--include", glob)
+      expect(empty.exitCode).toBe(1)
+      expect(empty.stderr.toString()).toContain("no source files")
+    },
+  )
+
+  test("a broad include checks supported files and skips code in documentation", () => {
+    const root = app({
+      "README.md": 'element.classList.toggle("is-open")',
+      "page.tsx": "export const page = <main />",
+    })
+    expect(check(root, "--include", "**/*").exitCode).toBe(0)
+  })
+
   test("a file outside app needs --include before lc-check can pass", () => {
     const root = app({ "page.tsx": 'export const page = <div tabindex="2" />' })
     const empty = check(root)

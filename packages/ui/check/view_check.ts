@@ -54,7 +54,8 @@ export interface CheckOptions {
   stylesheet?: string | readonly string[]
 }
 
-export const SOURCES = ["app/**/*.{tsx,ts,js,mjs,css}"]
+const SOURCE_GLOB = "**/*.{tsx,ts,js,mjs,css}"
+export const SOURCES = [`app/${SOURCE_GLOB}`]
 const SKIPPED = /\/(?:assets\/builds|node_modules|generated)\/|\.test\.[tj]sx?$|\.d\.ts$/
 
 const fnmatch = (glob: string, path: string) => new Bun.Glob(glob).match(path)
@@ -142,10 +143,16 @@ export function scanViews({
   if (unknown.length)
     throw new Error(`Unknown rules: ${unknown.join(", ")}; the rules are ${RULE_NAMES.join(", ")}`)
 
+  const supported = new Bun.Glob(SOURCE_GLOB)
   const paths = [
     ...new Set(include.flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: root })])),
   ]
-    .filter((path) => !SKIPPED.test(`/${path}`) && !exclude.some((glob) => fnmatch(glob, path)))
+    .filter(
+      (path) =>
+        supported.match(path) &&
+        !SKIPPED.test(`/${path}`) &&
+        !exclude.some((glob) => fnmatch(glob, path)),
+    )
     .sort()
   const seen = new Set<string>()
   const sources = new Map(
