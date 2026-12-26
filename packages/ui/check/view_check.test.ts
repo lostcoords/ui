@@ -558,6 +558,19 @@ describe("allow, rules, exclude", () => {
     ).toEqual([])
   })
 
+  test("relative globs share one source path for findings, exclusions and allow keys", () => {
+    const include = ["./app/**/*.tsx", "app/**/*.tsx"]
+    expect(where(run(files, { include }), "tabindex")).toEqual([["app/views/a.tsx", 3]])
+    for (const glob of include) expect(run(files, { include, exclude: [glob] })).toEqual([])
+    expect(
+      run(files, {
+        include,
+        rules: ["tabindex"],
+        allow: { "views:./app/views/a.tsx:tabindex": "a roving tab stop" },
+      }),
+    ).toEqual([])
+  })
+
   test("the contract the names are judged by is the kit's", () => {
     expect(contract.controllers.has("lc-sheet")).toBe(true)
     expect(contract.classes.has("lc-button")).toBe(true)

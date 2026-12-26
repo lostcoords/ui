@@ -50,7 +50,10 @@ function hidden(tokens: string[]) {
   )
 }
 
-/** Focus is the kit's global halo: an app doesn't restate an outline, nor remove it where a fill alone would mark focus. */
+// Keep the keyboard focus ring visible with both utility classes and arbitrary CSS properties.
+const REMOVES_OUTLINE =
+  /^(?:outline-(?:none|hidden|transparent|0)|\[outline-(?:style:(?:none|hidden)|width:0(?:px|r?em)?|color:transparent)\])$/
+
 function checkFocus(
   report: Report,
   token: string,
@@ -59,7 +62,7 @@ function checkFocus(
   line: number,
 ) {
   const focus = variants.some((variant) => variant.startsWith("focus"))
-  if (/^outline-(?:none|hidden|transparent|0)$/.test(utility))
+  if (REMOVES_OUTLINE.test(utility))
     report(
       line,
       "focus_restated",
@@ -68,7 +71,7 @@ function checkFocus(
   else if (
     /^outline-offset-/.test(utility) ||
     /^\[outline(?:-offset)?:/.test(utility) ||
-    (focus && /^outline(?:-|$)/.test(utility))
+    (focus && /^\[?outline(?:-|$)/.test(utility))
   )
     report(
       line,

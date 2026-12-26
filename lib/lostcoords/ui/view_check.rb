@@ -400,12 +400,14 @@ module Lostcoords::Ui
 
       def element_allowed?(element) = %w[label summary submit].include?(element)
 
-      # Focus is the kit's global halo: an app doesn't restate an outline, nor remove it where a fill alone would mark focus.
+      # Keep the keyboard focus ring visible with both utility classes and arbitrary CSS properties.
+      REMOVES_OUTLINE = /\A(?:outline-(?:none|hidden|transparent|0)|\[outline-(?:style:(?:none|hidden)|width:0(?:px|r?em)?|color:transparent)\])\z/
+
       def focus_restated(token, line, variants, utility)
         focus = variants.any? { |variant| variant.match?(/\Afocus/) }
-        if utility.match?(/\Aoutline-(?:none|hidden|transparent|0)\z/)
+        if utility.match?(REMOVES_OUTLINE)
           [ finding(line, :focus_restated, "`#{token}` removes the focus halo. Keep the outline visible for keyboard users.") ]
-        elsif utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\Aoutline(?:-|\z)/))
+        elsif utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\A\[?outline(?:-|\z)/))
           [ finding(line, :focus_restated, "`#{token}` restates the focus outline. Drop it to keep the kit's focus halo.") ]
         else
           []

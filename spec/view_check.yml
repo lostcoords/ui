@@ -121,7 +121,11 @@ findings:
           - '<%= lc_button "Save", class: "px-0 focus-visible:outline-0" %>'
           - '<%= lc_button "Save", class: "focus:outline-none" %>'
           - '<%= lc_button "Save", class: "outline-hidden" %>'
-        good: '<div class="focus-visible:bg-muted"></div>'
+          - '<%= lc_button "Save", class: "focus-visible:[outline-style:none]" %>'
+          - '<%= lc_button "Save", class: "[outline-width:0]" %>'
+          - '<%= lc_button "Save", class: "[outline-color:transparent]" %>'
+          - '<%= lc_button "Save", class: "focus-visible:[outline-style:dashed]" %>'
+        good: '<div class="focus-visible:bg-muted [outline-color:rebeccapurple]"></div>'
       typescript:
         path: app/views/x.tsx
         bad:
@@ -130,8 +134,12 @@ findings:
           - 'export const a = <LcButton class="px-0 focus-visible:outline-0">Save</LcButton>'
           - 'export const a = <LcButton class="focus:outline-none">Save</LcButton>'
           - 'export const a = <LcButton class="outline-hidden">Save</LcButton>'
+          - 'export const a = <LcButton class="focus-visible:[outline-style:none]">Save</LcButton>'
+          - 'export const a = <LcButton class="[outline-width:0]">Save</LcButton>'
+          - 'export const a = <LcButton class="[outline-color:transparent]">Save</LcButton>'
+          - 'export const a = <LcButton class="focus-visible:[outline-style:dashed]">Save</LcButton>'
         good: |
-          export const a = <div class="focus-visible:bg-muted"></div>
+          export const a = <div class="focus-visible:bg-muted [outline-color:rebeccapurple]"></div>
 
   - id: restyle
     rule: options_give_the_look

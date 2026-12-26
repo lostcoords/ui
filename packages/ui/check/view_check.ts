@@ -13,6 +13,7 @@
 // matched against the finding's text. An entry no finding needs any more is a finding itself (stale_allow), so an
 // allowlist can only shrink. A warning is reported, never failed.
 import { readFileSync } from "node:fs"
+import { normalize } from "node:path/posix"
 import { parseSync } from "oxc-parser"
 import {
   type Finding,
@@ -58,7 +59,7 @@ const SOURCE_GLOB = "**/*.{tsx,ts,js,mjs,css}"
 export const SOURCES = [`app/${SOURCE_GLOB}`]
 const SKIPPED = /\/(?:assets\/builds|node_modules|generated)\/|\.test\.[tj]sx?$|\.d\.ts$/
 
-const fnmatch = (glob: string, path: string) => new Bun.Glob(glob).match(path)
+const fnmatch = (glob: string, path: string) => new Bun.Glob(normalize(glob)).match(path)
 const ENTRY = /^(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+))?$/s
 
 function checkRemovedRule(rule: string) {
@@ -144,9 +145,9 @@ export function scanViews({
     throw new Error(`Unknown rules: ${unknown.join(", ")}; the rules are ${RULE_NAMES.join(", ")}`)
 
   const supported = new Bun.Glob(SOURCE_GLOB)
-  const paths = [
-    ...new Set(include.flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: root })])),
-  ]
+  // Bun preserves ./ in matches. Use one root-relative path for overlapping globs and allow keys.
+  const matched = include.flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: root })])
+  const paths = [...new Set(matched.map(normalize))]
     .filter(
       (path) =>
         supported.match(path) &&
