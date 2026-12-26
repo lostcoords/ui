@@ -4,7 +4,7 @@
 // bunx lc-check --gallery [path.tsx]        creates an editable gallery for a development route
 //
 // Reads an app's .tsx, scripts and stylesheets for the kit's rules and the general web rules (checkViews), prints one
-// line per finding (path:line: rule: message), and exits 1 when any fails. root defaults to the working directory. The
+// line per finding (path:line: rule: message), and exits 1 on a failure or an empty scan. root defaults to the working directory. The
 // app's allow, own, exclude and rules come from lc-check.config.ts (or .json) in root, which default-exports them:
 //
 //   export default { allow: { "views:app/views/x.tsx:kit_class": "why it may stay" }, own: ["lc-mine"], exclude: [], rules: [],
@@ -16,10 +16,10 @@ import { allowKey } from "./finding.ts"
 import {
   type CheckOptions,
   checkBuilt,
-  checkViews,
   failures,
   format,
   SOURCES,
+  scanViews,
   warnings,
 } from "./view_check.ts"
 
@@ -28,9 +28,14 @@ const include: string[] = []
 const positional: string[] = []
 for (let index = 0; index < args.length; index++) {
   const arg = args[index] as string
-  if (arg === "--include") include.push(args[++index] as string)
-  else if (arg.startsWith("--include=")) include.push(arg.slice("--include=".length))
-  else if (
+  if (arg === "--include" || arg.startsWith("--include=")) {
+    const glob = arg === "--include" ? args[++index] : arg.slice("--include=".length)
+    if (!glob || glob.startsWith("--")) {
+      console.error("lc-check: give --include a path or glob, for example --include 'src/**/*.tsx'")
+      process.exit(1)
+    }
+    include.push(glob)
+  } else if (
     arg !== "--warnings=false" &&
     arg !== "--gallery" &&
     arg !== "--agents" &&
@@ -40,7 +45,12 @@ for (let index = 0; index < args.length; index++) {
 }
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    "Usage: lc-check [root] [--include <glob>]... [--warnings=false]\n       lc-check --agents [path] [--check]\n       lc-check --gallery [path.tsx]",
+    `Usage: lc-check [root] [--include <glob>]... [--warnings=false]
+       lc-check --agents [path] [--check]
+       lc-check --gallery [path.tsx]
+
+Reads ${SOURCES.join(", ")} by default. Replace the default with one or more globs under root,
+for example lc-check --include 'page.tsx' --include 'src/**/*.tsx'.`,
   )
   process.exit(0)
 }
@@ -78,11 +88,12 @@ for (const name of ["lc-check.config.ts", "lc-check.config.json"])
       )
     ).default
 
-const found = checkViews({
-  ...config,
-  root,
-  include: include.length ? include : (config.include ?? SOURCES),
-})
+const globs = include.length ? include : (config.include ?? SOURCES)
+const { findings: found, sourceCount } = scanViews({ ...config, root, include: globs })
+if (!sourceCount)
+  console.error(
+    `lc-check: no source files matched ${JSON.stringify(globs)} under ${root} after exclusions. Check your globs or pass --include 'page.tsx' --include 'src/**/*.tsx'.`,
+  )
 const shown = args.includes("--warnings=false") ? failures(found) : found
 for (const each of shown)
   console.log(
@@ -105,4 +116,4 @@ if (count)
   console.log(
     `lc-check: ${count} ${count === 1 ? "finding" : "findings"}${warnings(found).length ? `, ${warnings(found).length} warnings` : ""}`,
   )
-process.exit(count ? 1 : 0)
+process.exit(count || !sourceCount ? 1 : 0)

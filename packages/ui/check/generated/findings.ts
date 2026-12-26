@@ -6,16 +6,8 @@ export const FINDINGS = [
     "rule": "helper_first",
     "number": 1,
     "check": "views",
-    "message": "Helper first: a hand-written kit class",
+    "message": "A kit class written by hand",
     "severity": "error"
-  },
-  {
-    "id": "hand_rolled_stack",
-    "rule": "helper_first",
-    "number": 1,
-    "check": "views",
-    "message": "A hand-rolled stack is lc_stack",
-    "severity": "warning"
   },
   {
     "id": "hand_built_widget",
@@ -23,22 +15,6 @@ export const FINDINGS = [
     "number": 1,
     "check": "views",
     "message": "A hand-built widget a component renders",
-    "severity": "warning"
-  },
-  {
-    "id": "look_class",
-    "rule": "options_give_the_look",
-    "number": 2,
-    "check": "views",
-    "message": "Options give the look, class: places it",
-    "severity": "error"
-  },
-  {
-    "id": "spacing_step",
-    "rule": "options_give_the_look",
-    "number": 2,
-    "check": "views",
-    "message": "Spacing is a named step of the kit's, not a number",
     "severity": "warning"
   },
   {
@@ -62,7 +38,7 @@ export const FINDINGS = [
     "rule": "options_give_the_look",
     "number": 2,
     "check": "views",
-    "message": "Restyle through variables",
+    "message": "A selector reaches into a kit component",
     "severity": "error"
   },
   {
@@ -453,70 +429,12 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   }
 ]
 
-/** The look families a utility on a kit component's class sets, with the options that give each. */
-export const LOOK_ROWS: readonly { utility: string; family: string; says: string; options: readonly string[] }[] = [
-  {
-    "utility": "^(?:inset-|drop-|text-)?shadow(?:-|$)",
-    "family": "shadow",
-    "says": "a shadow",
-    "options": [
-      "variant"
-    ]
-  },
-  {
-    "utility": "^(?:size|h|min-h|max-h)-(?!(?:full|auto|0|fit|min|max|screen|[sdl]?vh|px)$)",
-    "family": "size",
-    "says": "its size or height",
-    "options": [
-      "size"
-    ]
-  },
-  {
-    "utility": "^p[xytrblse]?-",
-    "family": "padding",
-    "says": "its padding",
-    "options": [
-      "padding",
-      "size"
-    ]
-  },
-  {
-    "utility": "^rounded(?:-|$)",
-    "family": "radius",
-    "says": "its corners",
-    "options": [
-      "shape"
-    ]
-  },
-  {
-    "utility": "^(?:border|divide|ring|outline)(?:-|$)",
-    "family": "border",
-    "says": "a border",
-    "options": [
-      "variant",
-      "tone"
-    ]
-  },
-  {
-    "utility": "^text-(?!(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)",
-    "family": "text",
-    "says": "its font size or colour",
-    "options": [
-      "size",
-      "tone",
-      "variant"
-    ]
-  },
-  {
-    "utility": "^(?:bg|fill|stroke|from|via|to|caret|accent|decoration)-",
-    "family": "colour",
-    "says": "its colour",
-    "options": [
-      "variant",
-      "tone"
-    ]
-  }
-]
+/** Retired view checks and the releases that removed them. */
+export const REMOVED_RULES: Readonly<Record<string, string>> = {
+  "hand_rolled_stack": "0.30.0",
+  "look_class": "0.30.0",
+  "spacing_step": "0.30.0"
+}
 
 /** The controllers a breaking release removed, with what does their work now. */
 export const REMOVED_CONTROLLER_TEXTS: Readonly<Record<string, string>> = {
@@ -530,14 +448,4 @@ export const PANEL_ACTION_TEXTS: Readonly<Record<string, string>> = {
   "close": "close it with data-{identifier}-close on the element",
   "toggleFromRow": "mark the row data-lc-popover-row",
   "toggle": "give the button aria-controls naming the panel, or the attributes lcMenuTriggerAttributes and lcPopoverTriggerAttributes write"
-}
-
-/** The kit's named spacing steps, by the integer a number stands for. */
-export const SPACING_STEPS: Readonly<Record<string, string>> = {
-  "1": "tight",
-  "2": "related",
-  "3": "heading",
-  "4": "content",
-  "5": "inset",
-  "6": "group"
 }

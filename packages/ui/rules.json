@@ -9,7 +9,7 @@
         "title": "Components",
         "href": "components"
       },
-      "findings": ["kit_class", "hand_rolled_stack", "hand_built_widget"],
+      "findings": ["kit_class", "hand_built_widget"],
       "rails": {
         "text": "Prefer `lc_form_with` and `f.submit variant:` over plain `form_with`."
       },
@@ -26,8 +26,6 @@
         "href": "theming"
       },
       "findings": [
-        "look_class",
-        "spacing_step",
         "state_class",
         "focus_restated",
         "restyle",

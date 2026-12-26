@@ -56,6 +56,7 @@ module Lostcoords::Ui
       raise ArgumentError, "Give each allowed finding the reason it may stay: #{unexplained.map(&:inspect).join(", ")}" if unexplained.any?
       allow.each_key { |key| allow_entry(key) }
       unknown = rules - RULES.keys
+      unknown.each { |rule| check_removed_rule(rule) }
       raise ArgumentError, "Unknown rules: #{unknown.join(", ")}; the rules are #{RULES.keys.join(", ")}" if unknown.any?
 
       @root = root.to_s
@@ -91,6 +92,11 @@ module Lostcoords::Ui
     private
       def excluded?(path) = @exclude.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
 
+      def check_removed_rule(rule)
+        version = ViewCheckTable.removed_rules[rule.to_s]
+        raise ArgumentError, "#{rule} was removed in #{version}. Apps own layout and styling. Please remove it from rules and allow." if version
+      end
+
       ENTRY = /\A(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+))?\z/m
 
       # The parts of an allow: key: path, line, rule and token; a Regexp has none.
@@ -98,6 +104,7 @@ module Lostcoords::Ui
         return if key.is_a?(Regexp)
 
         entry = ENTRY.match(key.to_s)
+        check_removed_rule(entry[:rule]) if entry
         unless entry && RULES.key?(entry[:rule].to_sym) && !(entry[:line] && entry[:token])
           raise ArgumentError, "allow: #{key.inspect} is not \"path:rule\", \"path:rule:token\" (the class or name in the finding, as `quoted` in its message), \"path:line:rule\" or a Regexp; the rules are #{RULES.keys.join(", ")}"
         end
@@ -176,8 +183,6 @@ module Lostcoords::Ui
       REMOVED_CONTROLLERS = ViewCheckTable.removed_controllers("rails").freeze
       PANEL_ACTIONS = ViewCheckTable.panel_actions("rails").transform_values { |text| ->(identifier) { text.gsub("{identifier}", identifier) } }.freeze
 
-      def spacing_steps = ViewCheckTable.spacing_steps
-
       def controller?(identifier) = Contract.controllers.include?(identifier) || REMOVED_CONTROLLERS.key?(identifier)
 
       THEME = Engine.root.join("packages/ui/css/theme.css")
@@ -217,39 +222,29 @@ module Lostcoords::Ui
 
       def rendered?(name) = rendered_classes.include?(name)
 
-      # Whether the kit's stylesheet sets a look family (Classes::LOOK) on the element of a component:
-      # on its classes, in the part of a selector that styles the element. With no component, as on
-      # a form builder control of a kind the kit doesn't name, every family.
-      def styles?(component, family)
-        return true unless component
+      # An unnamed form builder control also needs the hidden attribute.
+      def sets_display?(component) = !component || components_with_display.include?(component)
 
-        (looks[component] || Set.new).include?(family)
-      end
-
-      def looks
-        @looks ||= begin
+      def components_with_display
+        @components_with_display ||= begin
           owners = Component.all.flat_map { |component| component.surface[:classes].map { |name| [ name, component ] } }.to_h
           css = Dir[Engine.root.join("packages/ui/css/components/*.css")].map { |path| File.read(path) }.join("\n")
-          Stylesheet.new("kit", css).rules.each_with_object(Hash.new { |hash, key| hash[key] = Set.new }) do |rule, looks|
-            # A part another component styles (.lc-button .lc-icon) is that component's look.
-            components = rule.selectors.flat_map do |selector|
+          Stylesheet.new("kit", css).rules.each_with_object(Set.new) do |rule, components|
+            next unless rule.declarations.any? { |key, value, _| display_declaration?(key, value) }
+
+            # A rule like .lc-button .lc-icon doesn't set display on a standalone icon.
+            rule.selectors.each do |selector|
               *context, subject = StylesheetCheck.split(selector, by: :combinator).map { |compound| compound.gsub(/:(?:has|not|is|where)#{StylesheetCheck::PARENS}/, "") }
               own = subject.to_s.scan(/\.(lc-[\w-]+)/).flatten.filter_map { |name| owners[name] }
               around = context.join(" ").scan(/\.(lc-[\w-]+)/).flatten.filter_map { |name| owners[name] }
-              (around - own).empty? ? own : []
-            end.uniq
-            next if components.empty?
-
-            families = rule.declarations.flat_map do |property, value, _|
-              if property == "@apply"
-                value.split.drop(1).filter_map { |token| Classes.split(token).last.then { |utility| utility.match?(DISPLAY) ? :display : Classes.look(utility)&.family } }
-              else
-                Classes::LOOK.select { |look| property.match?(look.properties) }.map(&:family) + (property == "display" ? [ :display ] : [])
-              end
+              components.merge(own) if (around - own).empty?
             end
-            components.each { |component| looks[component].merge(families) }
           end
         end
+      end
+
+      def display_declaration?(key, value)
+        key == "display" || (key == "@apply" && value.split.drop(1).any? { |token| Classes.split(token).last.match?(DISPLAY) })
       end
 
       # Whether a selector names a kit class (not a utility), a kit slot or a data-lc-* attribute.
@@ -308,30 +303,11 @@ module Lostcoords::Ui
         end
         "render it with #{helpers_of(owner)}"
       end
-
-      # The options a helper declares among names, with their values: "size: (sm, md, lg)".
-      def options(component, helper, names)
-        return [] unless component && helper
-
-        declared = component.options_for(helper)
-        names.filter_map do |name|
-          option = declared.find { |candidate| candidate.name == name } or next
-          values = Array(option.values).grep(Symbol)
-          values.any? ? "#{name}: (#{values.join(", ")})" : "#{name}:"
-        end
-      end
     end
 
     # A class token, its variants and its utility: "max-sm:[&>svg]:hidden".
     module Classes
       extend self
-
-      # What a utility on a kit component's class: sets that is look, with the options that give it.
-      # Width, margin, flex and grid placement, order, self-* and position are placement, and pass.
-      # Each is flagged on a kit helper whose own stylesheet sets that family on its element, which
-      # the utility would override (an lc_icon has no size of its own, so class: "size-4" sizes it).
-      Look = Data.define(:utility, :family, :properties, :says, :options)
-      LOOK = ViewCheckTable.looks.map { Look.new(**it) }.freeze
 
       # [variants, utility] of a token, split at colons outside brackets and parentheses.
       def split(token)
@@ -344,8 +320,6 @@ module Lostcoords::Ui
         end
         [ parts[0...-1], parts.last.delete_prefix("!").delete_suffix("!").delete_prefix("-") ]
       end
-
-      def look(utility) = LOOK.find { |look| utility.match?(look.utility) }
 
       # A variant that reaches into a component's parts: one that names a kit class, slot or data-lc-*
       # attribute, anywhere; on the class: of a kit helper that renders parts of its own, any
@@ -392,13 +366,8 @@ module Lostcoords::Ui
             own << finding(line, :restyle, "`#{token}` reaches into a kit component's parts#{" (#{helper})" if helper}; set its --lc-* variables, or ask the kit for an option")
           elsif kit && Kit.rendered?(utility)
             own << finding(line, :kit_class, "`#{utility}` is the kit's own class on #{helper || "a kit control"}; #{Kit.option_for(utility, component, helper)}")
-          elsif kit && (look = Classes.look(utility)) && Kit.styles?(component, look.family)
-            fix = Kit.options(component, helper, look.options)
-            fix = fix.any? ? "use #{fix.join(" or ")}" : "set its --lc-* variables, or ask the kit for an option"
-            own << finding(line, :look_class, "`#{token}` overrides #{look.says} of #{helper || "a kit control"}, which the kit sets; class: only places it (width, margin, flex or grid), so #{fix}")
           end
-          own.concat(focus_restated(token, line))
-          own.concat(spacing_step(token, line, rhythm_only: !kit)) if own.empty?
+          own.concat(focus_restated(token, line, variants, utility))
           own << finding(line, :transition_all, "`#{token}` animates every property, layout ones too; name them (transition-colors, transition-opacity, transition-transform)") if utility == "transition-all"
           own << finding(line, :rebuilt, "`#{token}` spins a hand-made spinner; use lc_spinner, or lc_button busy: for a pending button") if utility == "animate-spin"
           own << finding(line, :rebuilt, "`#{token}` looks like a hand-made toast; use the kit's toasts (lc_toast, flash through lc_toast_region)") if utility.match?(/\A(?!lc-)[a-z][\w-]*\z/) && utility.match?(/(?:\A|-)toasts?(?:-|\z)/)
@@ -411,11 +380,18 @@ module Lostcoords::Ui
           found.unshift(finding(written.first.last, :kit_class, "`#{written.map(&:first).join(" ")}` by hand: the #{written.one? ? "class" : "classes"} of #{owners.map { |owner| Kit.helpers_of(owner) }.join("; ")}; render the element with the helper (a kit class goes by hand only on an element no helper renders, such as a <label> or form.submit under a plain form_with)"))
         end
 
-        found.concat(hand_rolled_stack(tokens)) if !kit && element && element != "script"
-
         # A control whose stylesheet sets its display, which a hidden class would fight.
-        displayed = kit ? Kit.styles?(component, :display) : names.any? { |name| (owner = Kit.owner(Classes.split(name).last)) && Kit.rendered?(Classes.split(name).last) && Kit.styles?(owner, :display) }
-        if displayed && Classes.hidden?(names)
+        return found unless Classes.hidden?(names)
+
+        displayed = if kit
+          Kit.sets_display?(component)
+        else
+          names.any? do |name|
+            utility = Classes.split(name).last
+            Kit.rendered?(utility) && (owner = Kit.owner(utility)) && Kit.sets_display?(owner)
+          end
+        end
+        if displayed
           line = (tokens.find { |token, _| Classes.split(token) == [ [], "hidden" ] } || tokens.first).last
           found << finding(line, :hidden_class, "`hidden` class on #{helper || "a kit control"}: the kit's controls set their own display, which a class fights; pass hidden: (the attribute), set element.hidden in a script, or hide at a breakpoint (hidden sm:inline-flex)")
         end
@@ -425,57 +401,15 @@ module Lostcoords::Ui
       def element_allowed?(element) = %w[label summary submit].include?(element)
 
       # Focus is the kit's global halo: an app doesn't restate an outline, nor remove it where a fill alone would mark focus.
-      def focus_restated(token, line)
-        variants, utility = Classes.split(token)
+      def focus_restated(token, line, variants, utility)
         focus = variants.any? { |variant| variant.match?(/\Afocus/) }
-        if utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\Aoutline-(?!(?:none|0)\z)/))
-          [ finding(line, :focus_restated, "`#{token}` restates the focus outline; focus is the kit's global halo, so drop it") ]
-        elsif variants.include?("focus-visible") && utility.match?(/\Aoutline-(?:none|0)\z/)
-          [ finding(line, :focus_restated, "`#{token}` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it; a link inside lc_card(variant: :interactive) with lc_link(stretch: true) shows the ring on the card") ]
+        if utility.match?(/\Aoutline-(?:none|hidden|transparent|0)\z/)
+          [ finding(line, :focus_restated, "`#{token}` removes the focus halo. Keep the outline visible for keyboard users.") ]
+        elsif utility.match?(/\Aoutline-offset-/) || utility.match?(/\A\[outline(?:-offset)?:/) || (focus && utility.match?(/\Aoutline(?:-|\z)/))
+          [ finding(line, :focus_restated, "`#{token}` restates the focus outline. Drop it to keep the kit's focus halo.") ]
         else
           []
         end
-      end
-
-      SPACING_UTILITY = /\A(?:gap(?:-[xy])?|space-[xy]|[mp][xytblrse]?)-(?<step>[1-6])\z/
-      PSEUDO_ELEMENTS = %w[before after placeholder file marker selection backdrop].freeze
-      SPACING_NAMES = "1 tight, 2 related, 3 heading, 4 content, 5 inset, 6 group"
-
-      # A whole number of the spacing scale on a kit helper's class:, where the kit has a name for the step.
-      # Fractions, negatives and arbitrary values are left alone, and so is a utility look_class reports.
-      def spacing_step(token, line, rhythm_only: false)
-        variants, utility = Classes.split(token)
-        step = SPACING_UTILITY.match(utility) or return []
-        # On an element no helper renders, only the spacing between things (gap, space, margin) is the kit's rhythm: padding
-        # inside a chip, a cell or a link's focus area is the component's own, and a pseudo-element's offset is a detail.
-        return [] if rhythm_only && (utility.start_with?("p") || variants.intersect?(PSEUDO_ELEMENTS))
-        return [] if token.split(":").last.start_with?("-")
-
-        named = Kit.spacing_steps.fetch(step[:step])
-        prefix = variants.map { "#{it}:" }.join
-        replacement = "#{prefix}#{utility.sub(/-\d\z/, "-#{named}")}"
-        [ finding(line, :spacing_step, "`#{token}` counts the spacing in numbers; the kit names the step, `#{replacement}` (#{SPACING_NAMES}), so one change of its scale moves every page together") ]
-      end
-
-      STACK_BLOCKERS = /\A(?:items|justify|content|place|grid-cols|grid-rows|auto-cols|auto-rows|flex-row|flex-wrap|flex-nowrap|flex-col-reverse|columns|divide|space)-|\A(?:inline-flex|inline-grid)\z/
-
-      # A plain element whose class is only a column or a grid and a gap: lc_stack, which takes the same steps.
-      def hand_rolled_stack(tokens)
-        split = tokens.map { |token, line| [ token, line, *Classes.split(token) ] }
-        return [] if split.any? { |_, _, variants, utility| variants.any? && utility.match?(/\A(?:flex|grid|gap|block|hidden)/) }
-
-        utilities = split.select { |_, _, variants, _| variants.empty? }.map(&:last)
-        return [] unless (utilities.include?("flex") && utilities.include?("flex-col")) || (utilities.include?("grid") && !utilities.include?("flex"))
-        return [] if utilities.any? { it.match?(STACK_BLOCKERS) }
-
-        gap = utilities.find { it.match?(/\Agap-(?:\d+|tight|related|heading|content|group|inset|section|region)\z/) } or return []
-        size = gap.delete_prefix("gap-")
-        step = Kit.spacing_steps[size] || size
-        gaps = %w[tight related heading content group inset section region]
-        use = gaps.include?(step) ? "lc_stack gap: :#{step}" : "lc_stack gap: (#{gaps.join(", ")})"
-        line = split.find { |_, _, _, utility| utility == gap }[1]
-        shape = utilities.include?("grid") ? "grid" : "flex flex-col"
-        [ finding(line, :hand_rolled_stack, "`#{shape} #{gap}` is a stack written by hand; render it with #{use} (as: :section, :ul or :form for the element), and class: places it. lc_stack is flex, so a child's justify-self-* needs self-*", token: gap) ]
       end
 
       # What a component renders, which markup of the same shape is written by hand.

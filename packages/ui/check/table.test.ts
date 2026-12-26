@@ -21,10 +21,21 @@ const table = Bun.YAML.parse(
   readFileSync(join(import.meta.dir, "../../../spec/view_check.yml"), "utf8"),
 ) as {
   findings: Row[]
+  valid_views: Record<typeof HOST, Record<string, string>>
 }
 
 const roots: string[] = []
 afterAll(() => roots.forEach((root) => rmSync(root, { recursive: true, force: true })))
+
+function app(files: Record<string, string>) {
+  const root = mkdtempSync(join(tmpdir(), "lc-table-"))
+  roots.push(root)
+  for (const [path, source] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), source)
+  }
+  return root
+}
 
 /** The ids the check reports for a fixture, and whether each of that id warns. */
 function found(row: Row, source: string): { id: string; warning: boolean }[] {
@@ -33,17 +44,17 @@ function found(row: Row, source: string): { id: string; warning: boolean }[] {
     return checkMotion(source).map((each) => ({ id: each.kind, warning: false }))
   if (row.check === "stylesheet")
     return checkBuiltStylesheet(source).map((each) => ({ id: each.kind, warning: false }))
-  const root = mkdtempSync(join(tmpdir(), "lc-table-"))
-  roots.push(root)
-  const path = join(root, fixture.path as string)
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, source)
+  const root = app({ [fixture.path as string]: source })
   return checkViews({ root, rules: [row.id as Rule] })
     .filter((each) => each.rule === row.id)
     .map((each) => ({ id: each.rule, warning: each.warning }))
 }
 
 describe("spec/view_check.yml", () => {
+  test("app layout, local components and styles on public roots pass without warnings", () => {
+    expect(checkViews({ root: app(table.valid_views[HOST]) })).toEqual([])
+  })
+
   test("the generated findings are the table's rows for this host", () => {
     expect(FINDINGS.map((each) => each.id).sort()).toEqual(
       table.findings

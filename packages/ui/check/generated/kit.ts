@@ -1758,14 +1758,7 @@ export const kit = {
         "alert-title"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "app_header": {
       "helpers": [
@@ -1783,9 +1776,7 @@ export const kit = {
         "app-header-start"
       ],
       "controllers": [],
-      "looks": [
-        "padding"
-      ]
+      "setsDisplay": false
     },
     "avatar": {
       "helpers": [
@@ -1807,15 +1798,7 @@ export const kit = {
         "avatar-initials"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "avatar_badge": {
       "helpers": [
@@ -1831,16 +1814,7 @@ export const kit = {
         "avatar-badge"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "avatar_stack": {
       "helpers": [
@@ -1858,9 +1832,7 @@ export const kit = {
         "avatar-stack-row"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "avatar_upload": {
       "helpers": [
@@ -1898,11 +1870,7 @@ export const kit = {
       "controllers": [
         "lc-avatar-upload"
       ],
-      "looks": [
-        "border",
-        "display",
-        "radius"
-      ]
+      "setsDisplay": true
     },
     "badge": {
       "helpers": [
@@ -1923,14 +1891,7 @@ export const kit = {
         "badge-label"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "breadcrumb": {
       "helpers": [
@@ -1944,7 +1905,7 @@ export const kit = {
         "breadcrumb-item"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "button": {
       "helpers": [
@@ -1975,16 +1936,7 @@ export const kit = {
         "button-wait"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "card": {
       "helpers": [
@@ -2003,15 +1955,7 @@ export const kit = {
         "card"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "carousel": {
       "helpers": [
@@ -2035,9 +1979,7 @@ export const kit = {
       "controllers": [
         "lc-carousel"
       ],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "checkbox": {
       "helpers": [
@@ -2051,10 +1993,7 @@ export const kit = {
         "checkbox-input"
       ],
       "controllers": [],
-      "looks": [
-        "radius",
-        "size"
-      ]
+      "setsDisplay": false
     },
     "choice": {
       "helpers": [],
@@ -2072,15 +2011,7 @@ export const kit = {
         "choice-label"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "choice_group": {
       "helpers": [
@@ -2092,7 +2023,7 @@ export const kit = {
         "choice-group-items"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "code_block": {
       "helpers": [
@@ -2119,13 +2050,7 @@ export const kit = {
         "lc-code-block",
         "lc-tabs"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "radius",
-        "shadow",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "collapsible": {
       "helpers": [
@@ -2145,10 +2070,7 @@ export const kit = {
         "collapsible-title"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "columns": {
       "helpers": [
@@ -2160,7 +2082,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "combobox": {
       "helpers": [
@@ -2195,14 +2117,7 @@ export const kit = {
       "controllers": [
         "lc-combobox"
       ],
-      "looks": [
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "combobox_option": {
       "helpers": [
@@ -2220,15 +2135,7 @@ export const kit = {
         "combobox-option-text"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "combobox_results": {
       "helpers": [
@@ -2239,7 +2146,7 @@ export const kit = {
         "combobox-results"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "confirm_dialog": {
       "helpers": [
@@ -2260,7 +2167,7 @@ export const kit = {
         "confirm-dialog-phrase-label"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "container": {
       "helpers": [
@@ -2273,9 +2180,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "padding"
-      ]
+      "setsDisplay": false
     },
     "copy_button": {
       "helpers": [
@@ -2296,9 +2201,7 @@ export const kit = {
         "copy-text"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "description_list": {
       "helpers": [
@@ -2314,7 +2217,7 @@ export const kit = {
         "description-list-term"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "dialog": {
       "helpers": [
@@ -2342,10 +2245,7 @@ export const kit = {
         "dialog-trigger"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "dock": {
       "helpers": [
@@ -2370,9 +2270,7 @@ export const kit = {
       "controllers": [
         "lc-dock"
       ],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "docs_shell": {
       "helpers": [
@@ -2392,10 +2290,7 @@ export const kit = {
       "controllers": [
         "lc-scroll-keeper"
       ],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "emoji_picker": {
       "helpers": [
@@ -2423,14 +2318,7 @@ export const kit = {
       "controllers": [
         "lc-emoji-picker"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "empty_state": {
       "helpers": [
@@ -2450,10 +2338,7 @@ export const kit = {
         "empty-state-title"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "error_summary": {
       "helpers": [
@@ -2465,7 +2350,7 @@ export const kit = {
         "error-summary-list"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "field": {
       "helpers": [
@@ -2485,10 +2370,7 @@ export const kit = {
         "field-optional"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "fieldset": {
       "helpers": [
@@ -2502,11 +2384,7 @@ export const kit = {
         "fieldset"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "file_drop": {
       "helpers": [
@@ -2533,15 +2411,7 @@ export const kit = {
       "controllers": [
         "lc-file-drop"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "form": {
       "helpers": [
@@ -2552,7 +2422,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "form_steps": {
       "helpers": [
@@ -2573,9 +2443,7 @@ export const kit = {
       "controllers": [
         "lc-form-steps"
       ],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "foundations": {
       "helpers": [
@@ -2588,7 +2456,7 @@ export const kit = {
       "controllers": [
         "lc-selection"
       ],
-      "looks": []
+      "setsDisplay": false
     },
     "glass": {
       "helpers": [
@@ -2606,12 +2474,7 @@ export const kit = {
         "glass"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "radius",
-        "shadow"
-      ]
+      "setsDisplay": false
     },
     "heading": {
       "helpers": [
@@ -2653,11 +2516,7 @@ export const kit = {
         "heading-anchor"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "hotkeys_dialog": {
       "helpers": [
@@ -2677,7 +2536,7 @@ export const kit = {
         "hotkeys-dialog-row"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "icon": {
       "helpers": [
@@ -2688,7 +2547,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "icon_badge": {
       "helpers": [
@@ -2710,14 +2569,7 @@ export const kit = {
         "icon-badge"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "icon_button": {
       "helpers": [
@@ -2748,16 +2600,7 @@ export const kit = {
         "icon-button-count"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "image": {
       "helpers": [
@@ -2768,9 +2611,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "border"
-      ]
+      "setsDisplay": false
     },
     "in_view": {
       "helpers": [
@@ -2781,7 +2622,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "infinite_scroll": {
       "helpers": [
@@ -2797,9 +2638,7 @@ export const kit = {
         "infinite-scroll-status"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "inline": {
       "helpers": [
@@ -2817,9 +2656,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "input": {
       "helpers": [
@@ -2854,16 +2691,7 @@ export const kit = {
         "lc-char-count",
         "lc-date-format"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "kbd": {
       "helpers": [
@@ -2879,14 +2707,7 @@ export const kit = {
         "kbd-other"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "shadow",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "lazy_frame": {
       "helpers": [
@@ -2905,9 +2726,7 @@ export const kit = {
         "lazy-frame-placeholder"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "link": {
       "helpers": [
@@ -2924,12 +2743,7 @@ export const kit = {
         "link"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "list_choice": {
       "helpers": [
@@ -2942,10 +2756,7 @@ export const kit = {
         "list-choice-check"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display"
-      ]
+      "setsDisplay": true
     },
     "list_field": {
       "helpers": [
@@ -2962,12 +2773,7 @@ export const kit = {
         "list-field-text"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "list_group": {
       "helpers": [
@@ -2982,12 +2788,7 @@ export const kit = {
         "list-group"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "display",
-        "padding",
-        "radius"
-      ]
+      "setsDisplay": true
     },
     "list_item": {
       "helpers": [
@@ -3007,13 +2808,7 @@ export const kit = {
         "list-item-title"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "list_motion": {
       "helpers": [
@@ -3022,7 +2817,7 @@ export const kit = {
       "classes": [],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "list_row": {
       "helpers": [
@@ -3039,12 +2834,7 @@ export const kit = {
         "list-row"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "padding",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "list_section": {
       "helpers": [
@@ -3059,9 +2849,7 @@ export const kit = {
         "list-section-heading"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "menu": {
       "helpers": [
@@ -3074,10 +2862,7 @@ export const kit = {
         "menu"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "menu_group": {
       "helpers": [
@@ -3089,7 +2874,7 @@ export const kit = {
         "menu-group-label"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "menu_item": {
       "helpers": [
@@ -3111,15 +2896,7 @@ export const kit = {
         "menu-item-shortcut"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "meter": {
       "helpers": [
@@ -3139,9 +2916,7 @@ export const kit = {
         "meter-value"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "modal_frame": {
       "helpers": [
@@ -3152,7 +2927,7 @@ export const kit = {
         "modal-frame-error"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "module_preload": {
       "helpers": [
@@ -3162,7 +2937,7 @@ export const kit = {
       "classes": [],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "nav_list": {
       "helpers": [
@@ -3197,7 +2972,7 @@ export const kit = {
       "controllers": [
         "lc-nav"
       ],
-      "looks": []
+      "setsDisplay": false
     },
     "page": {
       "helpers": [
@@ -3211,10 +2986,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "pager": {
       "helpers": [
@@ -3232,9 +3004,7 @@ export const kit = {
         "pager-title"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "pagination": {
       "helpers": [
@@ -3255,7 +3025,7 @@ export const kit = {
         "pagination-word"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "panel": {
       "helpers": [],
@@ -3265,9 +3035,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "panel_trigger": {
       "helpers": [
@@ -3277,7 +3045,7 @@ export const kit = {
       "classes": [],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "picker_panel": {
       "helpers": [
@@ -3302,15 +3070,7 @@ export const kit = {
         "picker-panel-trigger"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "popover": {
       "helpers": [
@@ -3323,10 +3083,7 @@ export const kit = {
         "popover"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "progress": {
       "helpers": [
@@ -3350,9 +3107,7 @@ export const kit = {
         "progress-value"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "prose": {
       "helpers": [
@@ -3367,9 +3122,7 @@ export const kit = {
         "prose"
       ],
       "controllers": [],
-      "looks": [
-        "text"
-      ]
+      "setsDisplay": false
     },
     "radio": {
       "helpers": [
@@ -3382,10 +3135,7 @@ export const kit = {
         "radio-input"
       ],
       "controllers": [],
-      "looks": [
-        "radius",
-        "size"
-      ]
+      "setsDisplay": false
     },
     "rating": {
       "helpers": [
@@ -3403,11 +3153,7 @@ export const kit = {
         "rating-star"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "reorder": {
       "helpers": [
@@ -3432,9 +3178,7 @@ export const kit = {
       "controllers": [
         "lc-reorder"
       ],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "row_link": {
       "helpers": [
@@ -3448,13 +3192,7 @@ export const kit = {
         "row-link"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "search": {
       "helpers": [
@@ -3497,16 +3235,7 @@ export const kit = {
       "controllers": [
         "lc-search"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "search_group": {
       "helpers": [
@@ -3518,7 +3247,7 @@ export const kit = {
         "search-group-title"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "search_result": {
       "helpers": [
@@ -3535,14 +3264,7 @@ export const kit = {
         "search-result-title"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "section": {
       "helpers": [
@@ -3554,9 +3276,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "section_header": {
       "helpers": [
@@ -3567,10 +3287,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "select": {
       "helpers": [
@@ -3589,11 +3306,7 @@ export const kit = {
         "select-wrapper"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "select_trigger": {
       "helpers": [
@@ -3615,16 +3328,7 @@ export const kit = {
         "select-trigger-value"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "separator": {
       "helpers": [
@@ -3643,12 +3347,7 @@ export const kit = {
         "separator-label"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "display",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "sheet": {
       "helpers": [
@@ -3670,14 +3369,7 @@ export const kit = {
       "controllers": [
         "lc-sheet"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "padding",
-        "radius",
-        "shadow",
-        "size"
-      ]
+      "setsDisplay": false
     },
     "skeleton": {
       "helpers": [
@@ -3692,13 +3384,7 @@ export const kit = {
         "skeleton"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "radius",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "skip_link": {
       "helpers": [
@@ -3711,15 +3397,7 @@ export const kit = {
         "skip-link"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "snap_sheet": {
       "helpers": [
@@ -3740,7 +3418,7 @@ export const kit = {
       "controllers": [
         "lc-snap-sheet"
       ],
-      "looks": []
+      "setsDisplay": false
     },
     "spinner": {
       "helpers": [
@@ -3755,12 +3433,7 @@ export const kit = {
         "spinner"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "display",
-        "radius",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "split": {
       "helpers": [
@@ -3773,9 +3446,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "split_button": {
       "helpers": [
@@ -3792,9 +3463,7 @@ export const kit = {
         "split-button-toggle"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "stack": {
       "helpers": [
@@ -3812,9 +3481,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "stepper": {
       "helpers": [
@@ -3833,10 +3500,7 @@ export const kit = {
         "stepper-title"
       ],
       "controllers": [],
-      "looks": [
-        "display",
-        "padding"
-      ]
+      "setsDisplay": true
     },
     "swatches": {
       "helpers": [
@@ -3851,13 +3515,7 @@ export const kit = {
         "swatches"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "radius",
-        "size"
-      ]
+      "setsDisplay": true
     },
     "switch": {
       "helpers": [
@@ -3870,11 +3528,7 @@ export const kit = {
         "switch-input"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "radius",
-        "size"
-      ]
+      "setsDisplay": false
     },
     "table": {
       "helpers": [
@@ -3906,14 +3560,7 @@ export const kit = {
       "controllers": [
         "lc-table"
       ],
-      "looks": [
-        "border",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "tabs": {
       "helpers": [
@@ -3931,9 +3578,7 @@ export const kit = {
       "controllers": [
         "lc-tabs"
       ],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "tag_input": {
       "helpers": [
@@ -3955,16 +3600,7 @@ export const kit = {
         "tag-input-text"
       ],
       "controllers": [],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "text": {
       "helpers": [
@@ -3984,9 +3620,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "text"
-      ]
+      "setsDisplay": false
     },
     "textarea": {
       "helpers": [
@@ -4002,15 +3636,7 @@ export const kit = {
       "controllers": [
         "lc-char-count"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "padding",
-        "radius",
-        "shadow",
-        "size",
-        "text"
-      ]
+      "setsDisplay": false
     },
     "theme": {
       "helpers": [
@@ -4023,9 +3649,7 @@ export const kit = {
       ],
       "slots": [],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "toast": {
       "helpers": [
@@ -4048,12 +3672,7 @@ export const kit = {
       "controllers": [
         "lc-toast"
       ],
-      "looks": [
-        "display",
-        "padding",
-        "radius",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "toast_region": {
       "helpers": [
@@ -4068,13 +3687,7 @@ export const kit = {
       "controllers": [
         "lc-toast-region"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "toc": {
       "helpers": [
@@ -4093,7 +3706,7 @@ export const kit = {
       "controllers": [
         "lc-toc"
       ],
-      "looks": []
+      "setsDisplay": false
     },
     "toggle": {
       "helpers": [
@@ -4113,15 +3726,7 @@ export const kit = {
       "controllers": [
         "lc-toggle"
       ],
-      "looks": [
-        "border",
-        "colour",
-        "display",
-        "padding",
-        "radius",
-        "size",
-        "text"
-      ]
+      "setsDisplay": true
     },
     "toggle_group": {
       "helpers": [
@@ -4140,12 +3745,7 @@ export const kit = {
         "toggle-group"
       ],
       "controllers": [],
-      "looks": [
-        "colour",
-        "display",
-        "padding",
-        "radius"
-      ]
+      "setsDisplay": true
     },
     "toggle_group_item": {
       "helpers": [
@@ -4156,7 +3756,7 @@ export const kit = {
         "toggle-group-item"
       ],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     },
     "tooltip": {
       "helpers": [
@@ -4170,9 +3770,7 @@ export const kit = {
         "tooltip-content"
       ],
       "controllers": [],
-      "looks": [
-        "display"
-      ]
+      "setsDisplay": true
     },
     "view_transition": {
       "helpers": [
@@ -4181,7 +3779,7 @@ export const kit = {
       "classes": [],
       "slots": [],
       "controllers": [],
-      "looks": []
+      "setsDisplay": false
     }
   },
   "theme": {

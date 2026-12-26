@@ -20,16 +20,17 @@ import {
 const roots: string[] = []
 afterAll(() => roots.forEach((root) => rmSync(root, { recursive: true, force: true })))
 
-/** The findings in an app of these files. */
-function run(files: Record<string, string>, options: Partial<CheckOptions> = {}): Finding[] {
+function app(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), "lc-check-"))
   roots.push(root)
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), text)
   }
-  return checkViews({ root, ...options })
+  return root
 }
+const run = (files: Record<string, string>, options: Partial<CheckOptions> = {}): Finding[] =>
+  checkViews({ root: app(files), ...options })
 const lines = (found: Finding[], rule: Rule) =>
   found.filter((each) => each.rule === rule).map((each) => each.line)
 const where = (found: Finding[], rule: Rule) =>
@@ -63,28 +64,6 @@ describe("the kit's rules", () => {
     )
     expect(found.find((each) => each.line === 6)?.message).toMatch(
       /`lc-card--padding-none` is the kit's own class on <LcCard>; (?:pass padding="none"|ask the kit for an option)/,
-    )
-  })
-
-  test("class on a kit component places it; a look the kit sets fails naming the option", () => {
-    const found = one(
-      "app/views/batch.tsx",
-      `export const a = (
-  <>
-    <LcButton variant="ghost" {...options}
-      class="shrink-0 px-0 size-11 w-full mt-2 sm:col-span-2 self-end absolute">Done</LcButton>
-    <LcIcon name="check" class="size-4 text-primary" />
-  </>
-)
-`,
-    )
-    const looks = found.filter((each) => each.rule === "look_class")
-    expect(looks.map((each) => each.line)).toEqual([4, 4])
-    expect(looks[0]?.message).toMatch(
-      /`px-0` overrides its padding of <LcButton>.*use size \(sm, md, lg\)/,
-    )
-    expect(looks[1]?.message).toMatch(
-      /`size-11` overrides its size or height of <LcButton>.*use size/,
     )
   })
 
@@ -189,13 +168,6 @@ describe("the kit's rules", () => {
 `,
     )
     expect(lines(found, "hand_built_widget")).toEqual([4])
-  })
-
-  test("a hand-rolled stack's message says LcStack is flex, so a child's justify-self needs self", () => {
-    const found = one("app/views/a.tsx", `export const a = <div class="grid gap-3"></div>\n`)
-    expect(found.find((each) => each.rule === "hand_rolled_stack")?.message).toContain(
-      "a child's justify-self-* needs self-*",
-    )
   })
 
   test("hide with the hidden attribute, except at a breakpoint", () => {
@@ -511,6 +483,15 @@ describe("allow, rules, exclude", () => {
     "app/views/a.tsx": `export const a = (\n  <>\n    <div tabindex="2"></div>\n    <img src="/a.png" alt="" width="1" height="1" loading="lazy" fetchpriority="high" />\n  </>\n)\n`,
   }
 
+  test("retired presentation checks explain how to update rules and allowlists", () => {
+    for (const id of ["hand_rolled_stack", "spacing_step", "look_class"]) {
+      expect(() => run(files, { rules: [id as Rule] })).toThrow(`${id} was removed in 0.30.0`)
+      expect(() => run(files, { allow: { [`views:app/views/*:${id}`]: "old exception" } })).toThrow(
+        "remove it from rules and allow",
+      )
+    }
+  })
+
   test("allow needs a reason, keeps what it names, and fails once nothing needs it", () => {
     expect(() => run(files, { allow: { "views:app/views/a.tsx:tabindex": " " } })).toThrow(/reason/)
     expect(
@@ -580,6 +561,45 @@ describe("allow, rules, exclude", () => {
   test("the contract the names are judged by is the kit's", () => {
     expect(contract.controllers.has("lc-sheet")).toBe(true)
     expect(contract.classes.has("lc-button")).toBe(true)
+  })
+})
+
+describe("lc-check source discovery", () => {
+  const check = (root: string, ...args: string[]) =>
+    Bun.spawnSync(["bun", join(import.meta.dir, "lc-check.ts"), ...args], { cwd: root })
+
+  test("--include needs a path or glob", () => {
+    const missing = check(app({}), "--include")
+    expect(missing.exitCode).toBe(1)
+    expect(missing.stderr.toString()).toContain("give --include a path or glob")
+  })
+
+  test("a file outside app needs --include before lc-check can pass", () => {
+    const root = app({ "page.tsx": 'export const page = <div tabindex="2" />' })
+    const empty = check(root)
+    expect(empty.exitCode).toBe(1)
+    expect(empty.stderr.toString()).toContain("app/**/*")
+    expect(empty.stderr.toString()).toContain("--include")
+
+    const included = check(root, "--include", "page.tsx")
+    expect(included.exitCode).toBe(1)
+    expect(included.stdout.toString()).toContain("page.tsx:1: tabindex")
+    writeFileSync(join(root, "page.tsx"), 'export const page = <div class="grid gap-3" />')
+    expect(check(root, "--include=*.tsx").exitCode).toBe(0)
+  })
+
+  test("excluded, generated and test files do not count as checked sources", () => {
+    const root = app({
+      "lc-check.config.json": JSON.stringify({ exclude: ["app/draft.tsx"] }),
+      "app/draft.tsx": "<incomplete",
+      "app/schema.ts": "// DO NOT EDIT",
+      "app/page.test.tsx": "export const test = true",
+    })
+    const empty = check(root, "--warnings=false")
+    expect(empty.exitCode).toBe(1)
+    expect(empty.stderr.toString()).toContain("--include")
+    writeFileSync(join(root, "app/page.tsx"), "export const page = <main />")
+    expect(check(root).exitCode).toBe(0)
   })
 })
 

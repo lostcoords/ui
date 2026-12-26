@@ -1,7 +1,6 @@
 // The checks every source shares, over class tokens, controllers, fields and the page's own rules
 // (ViewCheck's ClassChecks). Each takes what it reads and a `report` for where it was found.
 import type { Report } from "./finding.ts"
-import { LOOK_ROWS, SPACING_STEPS } from "./generated/findings.ts"
 import {
   componentWithController,
   contract,
@@ -12,11 +11,9 @@ import {
   isRendered,
   namesPart,
   optionFor,
-  optionsOf,
   owner,
   PANEL_ACTIONS,
   REMOVED_CONTROLLERS,
-  styles,
   tagOf,
 } from "./kit.ts"
 
@@ -35,14 +32,6 @@ export function split(token: string): [string[], string] {
   const utility = (parts.pop() as string).replace(/^!/, "").replace(/!$/, "").replace(/^-/, "")
   return [parts, utility]
 }
-
-/**
- * What a utility on a kit component's class that is look, with the options that give it (spec/view_check.yml). Width,
- * margin, flex and grid placement, order, self-* and position are placement, and pass. Each is flagged on a kit
- * component whose own stylesheet sets that family on its element, which the utility would override.
- */
-const LOOKS = LOOK_ROWS.map((row) => ({ ...row, utility: new RegExp(row.utility) }))
-export const look = (utility: string) => LOOKS.find((candidate) => candidate.utility.test(utility))
 
 /** A variant that reaches into a component's parts: one that names a kit class, slot or data-lc-* attribute, or, on a kit component with parts, any descendant variant. */
 const reaching = (variants: string[], parts: boolean) =>
@@ -70,97 +59,22 @@ function checkFocus(
   line: number,
 ) {
   const focus = variants.some((variant) => variant.startsWith("focus"))
-  if (
+  if (/^outline-(?:none|hidden|transparent|0)$/.test(utility))
+    report(
+      line,
+      "focus_restated",
+      `\`${token}\` removes the focus halo. Keep the outline visible for keyboard users.`,
+    )
+  else if (
     /^outline-offset-/.test(utility) ||
     /^\[outline(?:-offset)?:/.test(utility) ||
-    (focus && /^outline-(?!(?:none|0)$)/.test(utility))
+    (focus && /^outline(?:-|$)/.test(utility))
   )
     report(
       line,
       "focus_restated",
-      `\`${token}\` restates the focus outline; focus is the kit's global halo, so drop it`,
+      `\`${token}\` restates the focus outline. Drop it to keep the kit's focus halo.`,
     )
-  else if (variants.includes("focus-visible") && /^outline-(?:none|0)$/.test(utility))
-    report(
-      line,
-      "focus_restated",
-      `\`${token}\` removes the focus halo; a fill alone doesn't mark keyboard focus, so keep it; a link inside lc_card(variant: :interactive) with lc_link(stretch: true) shows the ring on the card`,
-    )
-}
-
-const SPACING_UTILITY = /^(?:gap(?:-[xy])?|space-[xy]|[mp][xytblrse]?)-([1-6])$/
-const SPACING_NAMES = "1 tight, 2 related, 3 heading, 4 content, 5 inset, 6 group"
-
-/** A whole number of the spacing scale on a kit component's class, where the kit has a name for the step: fractions, negatives and arbitrary values pass, and so does a utility look_class reports. */
-function checkSpacing(
-  report: Report,
-  token: string,
-  variants: string[],
-  utility: string,
-  line: number,
-  rhythmOnly: boolean,
-) {
-  const step = SPACING_UTILITY.exec(utility)?.[1]
-  if (!step || token.split(":").at(-1)?.startsWith("-")) return
-  // On an element no component renders, only the spacing between things (gap, space, margin) is the kit's rhythm: padding
-  // inside a chip, a cell or a link's focus area is the component's own, and a pseudo-element's offset is a detail.
-  if (
-    rhythmOnly &&
-    (utility.startsWith("p") || variants.some((variant) => PSEUDO_ELEMENTS.has(variant)))
-  )
-    return
-  const replacement = `${variants.map((variant) => `${variant}:`).join("")}${utility.replace(/-\d$/, `-${SPACING_STEPS[step]}`)}`
-  report(
-    line,
-    "spacing_step",
-    `\`${token}\` counts the spacing in numbers; the kit names the step, \`${replacement}\` (${SPACING_NAMES}), so one change of its scale moves every page together`,
-  )
-}
-
-const PSEUDO_ELEMENTS = new Set([
-  "before",
-  "after",
-  "placeholder",
-  "file",
-  "marker",
-  "selection",
-  "backdrop",
-])
-
-const STACK_BLOCKERS =
-  /^(?:items|justify|content|place|grid-cols|grid-rows|auto-cols|auto-rows|flex-row|flex-wrap|flex-nowrap|flex-col-reverse|columns|divide|space)-|^(?:inline-flex|inline-grid)$/
-const GAPS = ["tight", "related", "heading", "content", "group", "inset", "section", "region"]
-
-/** A plain element whose class is only a column or a grid and a gap: <LcStack>, which takes the same steps. */
-function checkStack(report: Report, tokens: readonly Token[]) {
-  const parsed = tokens.map(([token, line]) => ({ line, parts: split(token) }))
-  if (
-    parsed.some(
-      ({ parts: [variants, utility] }) =>
-        variants.length > 0 && /^(?:flex|grid|gap|block|hidden)/.test(utility),
-    )
-  )
-    return
-  const utilities = parsed.filter(({ parts }) => parts[0].length === 0).map(({ parts }) => parts[1])
-  const column =
-    (utilities.includes("flex") && utilities.includes("flex-col")) ||
-    (utilities.includes("grid") && !utilities.includes("flex"))
-  if (!column || utilities.some((utility) => STACK_BLOCKERS.test(utility))) return
-  const gap = utilities.find((utility) =>
-    /^gap-(?:\d+|tight|related|heading|content|group|inset|section|region)$/.test(utility),
-  )
-  if (!gap) return
-  const size = gap.slice("gap-".length)
-  const step = SPACING_STEPS[size] ?? size
-  const use = GAPS.includes(step)
-    ? `<LcStack gap="${step}">`
-    : `<LcStack gap=…> (${GAPS.join(", ")})`
-  report(
-    parsed.find(({ parts }) => parts[1] === gap)?.line as number,
-    "hand_rolled_stack",
-    `\`${utilities.includes("grid") ? "grid" : "flex flex-col"} ${gap}\` is a stack written by hand; render it with ${use} (as="section", "ul" or "form" for the element), and class places it. LcStack is flex, so a child's justify-self-* needs self-*`,
-    gap,
-  )
 }
 
 const WIDGETS = {
@@ -219,7 +133,6 @@ export function checkClasses(
   const names = tokens.map(([token]) => token)
   for (const [token, line] of tokens) {
     const [variants, utility] = split(token)
-    const found = look(utility)
     if (reaching(variants, !!component && component.slots.length > 1)) {
       report(
         line,
@@ -232,14 +145,7 @@ export function checkClasses(
         "kit_class",
         `\`${utility}\` is the kit's own class on ${shown}; ${optionFor(utility, component, helper)}`,
       )
-    } else if (kit && found && styles(component, found.family)) {
-      const fix = optionsOf(helper, found.options)
-      report(
-        line,
-        "look_class",
-        `\`${token}\` overrides ${found.says} of ${shown}, which the kit sets; class only places it (width, margin, flex or grid), so ${fix.length ? `use ${fix.join(" or ")}` : "set its --lc-* variables, or ask the kit for an option"}`,
-      )
-    } else checkSpacing(report, token, variants, utility, line, !kit)
+    }
     checkFocus(report, token, variants, utility, line)
     if (utility === "transition-all")
       report(
@@ -276,17 +182,15 @@ export function checkClasses(
     )
   }
 
-  if (!kit && element && element !== "script") checkStack(report, tokens)
-
   // A control whose stylesheet sets its display, which a hidden class would fight.
+  if (!hidden(names)) return
   const displayed = kit
-    ? styles(component, "display")
+    ? !component || component.setsDisplay
     : names.some((name) => {
         const utility = split(name)[1]
-        const owning = owner(utility)
-        return owning && isRendered(utility) && styles(owning, "display")
+        return isRendered(utility) && owner(utility)?.setsDisplay
       })
-  if (displayed && hidden(names)) {
+  if (displayed) {
     const line = (tokens.find(
       ([token]) => split(token)[0].length === 0 && split(token)[1] === "hidden",
     ) ?? tokens[0])?.[1] as number

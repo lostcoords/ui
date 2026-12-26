@@ -110,7 +110,7 @@ test("lc-check --gallery creates a renderable component and preserves local chan
   const root = directory()
   const path = join(root, "gallery.tsx")
   expect(lcCheck("--gallery", path).exitCode).toBe(0)
-  expect(lcCheck(root).exitCode).toBe(0)
+  expect(lcCheck(root, "--include", "gallery.tsx").exitCode).toBe(0)
   mkdirSync(join(root, "node_modules/@lostcoords"), { recursive: true })
   symlinkSync(join(import.meta.dir, ".."), join(root, "node_modules/@lostcoords/ui"))
   const render = Bun.spawnSync(

@@ -1,5 +1,5 @@
 // What the installed kit renders and takes, as the TSX check judges by it: ViewCheck::Kit's lookups over
-// generated/kit.ts (the contract, the components' classes and looks, the theme) and the core's specs.
+// generated/kit.ts (the contract, the components' classes and display behavior, the theme) and the core's specs.
 import { existsSync } from "node:fs"
 import { specs } from "../jsx/generated/specs.ts"
 import { PANEL_ACTION_TEXTS, REMOVED_CONTROLLER_TEXTS } from "./generated/findings.ts"
@@ -11,7 +11,7 @@ type Component = {
   classes: readonly string[]
   slots: readonly string[]
   controllers: readonly string[]
-  looks: readonly string[]
+  setsDisplay: boolean
 }
 type Taker = (typeof specs)[string]["takers"][string]
 
@@ -49,8 +49,6 @@ export const DISPLAY =
 export const isController = (identifier: string) =>
   contract.controllers.has(identifier) || identifier in REMOVED_CONTROLLERS
 export const isRendered = (name: string) => rendered.has(name) && owner(name) !== undefined
-export const styles = (component: Component | undefined, family: string) =>
-  !component || component.looks.includes(family)
 
 const camel = (helper: string) =>
   helper.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase())
@@ -136,18 +134,6 @@ export function optionFor(
     return `ask the kit for an option; <${tagOf(helper)}> renders it itself`
   }
   return `render it with ${helpersOf(owning)}`
-}
-
-/** The options a helper declares among names, with their values: `size ("sm", "md", "lg")`. */
-export function optionsOf(helper: string | undefined, names: readonly string[]): string[] {
-  if (!helper) return []
-  const declared = taker(helper)?.options ?? []
-  return names.flatMap((name) => {
-    const option = declared.find((candidate) => candidate.name === name)
-    if (!option) return []
-    const values = (option.values ?? []).filter((value) => typeof value === "string")
-    return [values.length ? `${name} (${values.join(", ")})` : name]
-  })
 }
 
 const CONTROLS = ["input", "select", "textarea"]

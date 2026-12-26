@@ -4,7 +4,7 @@ require "yaml"
 module Lostcoords::Ui
   # spec/view_check.yml, the one table of the kit's checks, read with packages/ui/rules.json (which
   # lists each finding's id under its rule): every finding's id, rule, message, hosts, severity and
-  # fixtures, and the data the checks judge by (the look families, the removed controllers). ViewCheck,
+  # fixtures, and the data the checks judge by (removed rules and controllers). ViewCheck,
   # MotionCheck and StylesheetCheck take their rule names and warnings from it, and bin/spec writes
   # the same into packages/ui/check/generated/findings.ts for lc-check, so neither host has a copy.
   module ViewCheckTable
@@ -58,12 +58,8 @@ module Lostcoords::Ui
 
     def sentence(items) = items.size > 1 ? "#{items[0..-2].join(", ")} and #{items.last}" : items.first.to_s
 
-    def looks
-      data.fetch("looks").map { |look| { utility: Regexp.new(look["utility"]), family: look["family"].to_sym, properties: Regexp.new(look["properties"]), says: look["says"], options: look["options"].map(&:to_sym) } }
-    end
-
+    def removed_rules = data.fetch("removed_rules")
     def removed_controllers(host) = data.fetch("removed_controllers").transform_values { it.fetch(host.to_s) }
     def panel_actions(host) = data.fetch("panel_actions").transform_values { |texts| texts.fetch(host.to_s) }
-    def spacing_steps = data.fetch("spacing_steps").transform_keys(&:to_s)
   end
 end

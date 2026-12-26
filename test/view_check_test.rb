@@ -52,19 +52,8 @@ module Lostcoords::Ui
       assert_equal [ [ "app/views/x.html.erb", 2, "lc-nonesuch-thing" ] ], names
     end
 
-    test "class: on a kit helper places it; a look the kit sets fails naming the option, across lines" do
-      found = run_check("app/views/groups/_batch.html.erb" => <<~ERB)
-        <%# wariwari's bulk edit bar: a ghost button made smaller by hand. %>
-        <%= lc_button "Done", variant: :ghost, **options,
-          class: "shrink-0 px-0 size-11 w-full mt-2 sm:col-span-2 self-end absolute",
-          data: { action: "bulk-transactions#stop" } %>
-        <%= lc_icon "check", class: "size-4 text-primary" %>
-      ERB
-
-      looks = found.select { |finding| finding.rule == :look_class }
-      assert_equal [ 3, 3 ], looks.map(&:line)
-      assert_match(/`px-0` overrides its padding of lc_button.*use size: \(sm, md, lg\)/, looks.first.message)
-      assert_match(/`size-11` overrides its size or height of lc_button.*use size:/, looks.last.message)
+    test "app layout, local components and styles on public roots pass without warnings" do
+      assert_empty run_check(ViewCheckTable.data.fetch("valid_views").fetch("rails"))
     end
 
     test "an arbitrary variant into a kit component's parts, in markup and on a helper's class:" do
@@ -91,7 +80,6 @@ module Lostcoords::Ui
       assert_equal [ [ "app/assets/tailwind/application.css", 1 ], [ "app/views/maps/_search_bar.html.erb", 4 ], [ "app/views/maps/_search_bar.html.erb", 5 ] ], where(found, :restyle)
       assert_match(/`\[&>svg\]:hidden` reaches into a kit component's parts \(lc_search\)/, found.find { |finding| finding.rule == :restyle && finding.line == 4 }.message)
       assert_match(/sets transition on a kit component or its parts; set its --lc-\* variables/, found.find { |finding| finding.rule == :restyle && finding.line == 1 }.message)
-      assert_includes found.map { |finding| [ finding.rule, finding.line ] }, [ :look_class, 4 ]
       assert_equal [ 6 ], found.select { |finding| finding.rule == :private_variable }.map(&:line)
     end
 
@@ -152,10 +140,13 @@ module Lostcoords::Ui
       assert_equal [ 3, 4 ], lines(found, :hand_built_widget)
     end
 
-    test "a hand-rolled stack's message says lc_stack is flex, so a child's justify-self needs self" do
-      found = run_check("app/views/a.html.erb" => %(<div class="grid gap-3"></div>\n))
-
-      assert_match(/lc_stack is flex, so a child's justify-self-\* needs self-\*/, found.find { it.rule == :hand_rolled_stack }.message)
+    test "retired presentation checks explain how to update rules and allowlists" do
+      %i[hand_rolled_stack spacing_step look_class].each do |id|
+        rules = assert_raises(ArgumentError) { run_check({}, rules: [ id ]) }
+        allow = assert_raises(ArgumentError) { run_check({}, allow: { "app/views/*:#{id}" => "old exception" }) }
+        assert_includes rules.message, "#{id} was removed in 0.30.0"
+        assert_includes allow.message, "remove it from rules and allow"
+      end
     end
 
     test "hide with the hidden attribute, except at a breakpoint" do

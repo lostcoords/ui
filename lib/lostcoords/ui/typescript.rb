@@ -17,7 +17,7 @@ module Lostcoords::Ui
   # packages/ui/locales/index.ts is the kit's translations under lostcoords.ui, a pack per locale.
   #
   # packages/ui/check/generated/kit.ts is the data lc-check (the TSX ViewCheck) judges by: the contract's
-  # names, the classes the helpers render, each component's classes, slots and look families, the theme's
+  # names, the classes the helpers render, each component's classes, slots and display behavior, the theme's
   # tokens and the bare form controls.
   module Typescript
     extend self
@@ -306,7 +306,6 @@ module Lostcoords::Ui
           { id: finding.id, rule: finding.rule, number: table.number(finding.rule), check: finding.check, message: finding.message, severity: finding.severity_on("typescript") }
         end
         rules = Agents.source["rules"].map { |rule| { id: rule["id"], text: rule["text"], checks: rule.dig("checks", "typescript") } }
-        looks = table.looks.map { |look| { utility: look[:utility].source, family: look[:family], says: look[:says], options: look[:options] } }
         <<~TS
           #{HEADER}/** Every finding of the check, from spec/view_check.yml: its rule's place in the README is its number. */
           export const FINDINGS = #{JSON.pretty_generate(findings)} as const
@@ -314,17 +313,14 @@ module Lostcoords::Ui
           /** The rules' wording and the checks that hold each on this host (packages/ui/rules.json with the findings listed). */
           export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly string[] }[] = #{JSON.pretty_generate(rules)}
 
-          /** The look families a utility on a kit component's class sets, with the options that give each. */
-          export const LOOK_ROWS: readonly { utility: string; family: string; says: string; options: readonly string[] }[] = #{JSON.pretty_generate(looks)}
+          /** Retired view checks and the releases that removed them. */
+          export const REMOVED_RULES: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.removed_rules)}
 
           /** The controllers a breaking release removed, with what does their work now. */
           export const REMOVED_CONTROLLER_TEXTS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.removed_controllers("typescript"))}
 
           /** What stands where a menu or popover action was, with {identifier} for the controller's name. */
           export const PANEL_ACTION_TEXTS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.panel_actions("typescript"))}
-
-          /** The kit's named spacing steps, by the integer a number stands for. */
-          export const SPACING_STEPS: Readonly<Record<string, string>> = #{JSON.pretty_generate(table.spacing_steps)}
         TS
       end
 
@@ -335,7 +331,7 @@ module Lostcoords::Ui
         components = Spec.names.sort.to_h do |name|
           component = Component.named(name)
           [ name, { helpers: component.helpers.map(&:to_s), classes: component.surface[:classes], slots: component.surface[:slots],
-                    controllers: component.surface[:controllers], looks: (kit.looks[component] || []).map(&:to_s).sort } ]
+                    controllers: component.surface[:controllers], setsDisplay: kit.sets_display?(component) } ]
         end
         data = {
           contract: Contract.to_h.slice(*Component::KINDS).transform_values(&:sort),

@@ -23,6 +23,7 @@ import {
   RULES,
   type Rule,
 } from "./finding.ts"
+import { REMOVED_RULES } from "./generated/findings.ts"
 import { checkJsx } from "./jsx.ts"
 import { checkMotion } from "./motion.ts"
 import { checkBuiltStylesheet, checkStylesheet } from "./stylesheet.ts"
@@ -47,7 +48,7 @@ export interface CheckOptions {
   own?: readonly string[]
   /** Globs of paths under root to leave unread. */
   exclude?: readonly string[]
-  /** Globs under root to read: views and scripts (.tsx, .ts, .js) and stylesheets (.css). */
+  /** Globs under root to read: views and scripts (.tsx, .ts, .js, .mjs) and stylesheets (.css). */
   include?: readonly string[]
   /** The built stylesheet, or stylesheets, under root: held to the Motion guide and to the rules that keep the page from restyling whole (checkBuilt). */
   stylesheet?: string | readonly string[]
@@ -59,10 +60,18 @@ const SKIPPED = /\/(?:assets\/builds|node_modules|generated)\/|\.test\.[tj]sx?$|
 const fnmatch = (glob: string, path: string) => new Bun.Glob(glob).match(path)
 const ENTRY = /^(?<path>[^:]+):(?:(?<line>\d+):)?(?<rule>[a-z_]+)(?::(?<token>.+))?$/s
 
+function checkRemovedRule(rule: string) {
+  if (Object.hasOwn(REMOVED_RULES, rule))
+    throw new Error(
+      `${rule} was removed in ${REMOVED_RULES[rule]}. Apps own layout and styling. Please remove it from rules and allow.`,
+    )
+}
+
 function entry(key: string | RegExp) {
   if (key instanceof RegExp) return undefined
   const match = (key.startsWith("views:") ? ENTRY.exec(key.slice("views:".length)) : null)
     ?.groups as { path: string; line?: string; rule: string; token?: string } | undefined
+  if (match) checkRemovedRule(match.rule)
   if (!match || !(match.rule in RULES) || (match.line && match.token))
     throw new Error(
       `allow: ${JSON.stringify(key)} is not "views:path:rule", "views:path:rule:token" (the class or name in the finding, as \`quoted\` in its message), "views:path:line:rule" or a RegExp; the rules are ${RULE_NAMES.join(", ")}`,
@@ -105,14 +114,19 @@ function readViews(path: string, source: string, own: readonly string[]): Findin
 }
 
 /** Every finding, warnings included, in file order, then each stale allowlist entry. */
-export function checkViews({
+export function checkViews(options: CheckOptions): Finding[] {
+  return scanViews(options).findings
+}
+
+/** The CLI also needs to tell an empty scan from a clean one. */
+export function scanViews({
   root,
   allow = {},
   rules = RULE_NAMES,
   own = [],
   exclude = [],
   include = SOURCES,
-}: CheckOptions): Finding[] {
+}: CheckOptions) {
   // The motion and stylesheet checks of a built stylesheet read their own keys (checkBuilt).
   const allowed = (allow instanceof Map ? [...allow] : Object.entries(allow)).filter(
     ([key]) => !/^(?:motion|stylesheet):/.test(String(key)),
@@ -124,13 +138,14 @@ export function checkViews({
     throw new Error(`Give each allowed finding the reason it may stay: ${unexplained.join(", ")}`)
   for (const [key] of allowed) entry(key)
   const unknown = rules.filter((rule) => !(rule in RULES))
+  for (const rule of unknown) checkRemovedRule(rule)
   if (unknown.length)
     throw new Error(`Unknown rules: ${unknown.join(", ")}; the rules are ${RULE_NAMES.join(", ")}`)
 
   const paths = [
     ...new Set(include.flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: root })])),
   ]
-    .filter((path) => !SKIPPED.test(`/${path}`))
+    .filter((path) => !SKIPPED.test(`/${path}`) && !exclude.some((glob) => fnmatch(glob, path)))
     .sort()
   const seen = new Set<string>()
   const sources = new Map(
@@ -142,11 +157,7 @@ export function checkViews({
     ...[...sources].flatMap(([path, source]) => readViews(path, source, own)),
     ...checkStaleSelectors(sources),
   ]
-    .filter(
-      (each) =>
-        (rules as readonly string[]).includes(each.rule) &&
-        !exclude.some((glob) => fnmatch(glob, each.path)),
-    )
+    .filter((each) => (rules as readonly string[]).includes(each.rule))
     .filter((each) => !seen.has(format(each)) && seen.add(format(each)))
     .sort(
       (a, b) =>
@@ -171,7 +182,7 @@ export function checkViews({
         `${key instanceof RegExp ? String(key) : JSON.stringify(key)} is allowed, but no finding needs it any more; delete it from the allowlist`,
       ),
     )
-  return [...kept, ...stale]
+  return { findings: [...kept, ...stale], sourceCount: sources.size }
 }
 
 /** What checkBuilt reports: a motion or stylesheet finding, with the line it prints and its allow key. */

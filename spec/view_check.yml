@@ -10,18 +10,56 @@
 #   hosts:     the hosts that report it
 #   severity:  error, warning, or one of each per host. A warning is printed and never fails
 #   fixtures:  per host, a bad example (a string, or a list of them) that must give the finding,
-#              and a good one that must not; test/view_check_test.rb and view_check.test.ts run them
+#              and a good one that must not; test/view_check_table_test.rb and table.test.ts run them
 #              both. A views fixture is a file at path:, a motion or stylesheet one is the built CSS.
 checks:
   views: { rails: [assert_lc_views], typescript: [lc-check] }
   motion: { rails: [assert_lc_motion], typescript: [lc-check] }
   stylesheet: { rails: [assert_lc_stylesheet], typescript: [lc-check] }
 
+# App-owned components, HTML, CSS and public kit roots must pass every rule without an allowlist.
+valid_views:
+  rails:
+    app/views/reports/index.html.erb: |
+      <main class="grid gap-3">
+        <%= render "reports/summary" %>
+        <%= lc_stack class: "mt-3 gap-2" do %>
+          <%= lc_button "Save", variant: :ghost,
+            class: "save-action px-0 rounded-md text-sm size-11" %>
+        <% end %>
+      </main>
+    app/views/reports/_summary.html.erb: |
+      <section class="summary flex flex-col gap-4">
+        <h2>Report</h2>
+        <p data-slot="report-total">12 orders</p>
+      </section>
+    app/assets/tailwind/report.css: |
+      .summary [data-slot="report-total"] { font-weight: bold; }
+      .save-action { padding: 0; color: rebeccapurple; }
+  typescript:
+    app/views/reports.tsx: |
+      function Summary() {
+        return <section class="summary flex flex-col gap-4">
+          <h2>Report</h2>
+          <p data-slot="report-total">12 orders</p>
+        </section>
+      }
+      export const reports = <main class="grid gap-3">
+        <Summary />
+        <LcStack class="mt-3 gap-2">
+          <LcButton variant="ghost"
+            class="save-action px-0 rounded-md text-sm size-11">Save</LcButton>
+        </LcStack>
+      </main>
+    app/assets/report.css: |
+      .summary [data-slot="report-total"] { font-weight: bold; }
+      .save-action { padding: 0; color: rebeccapurple; }
+
 findings:
   - id: kit_class
     rule: helper_first
     check: views
-    message: "Helper first: a hand-written kit class"
+    message: "A kit class written by hand"
     hosts: [rails, typescript]
     severity: error
     fixtures:
@@ -32,24 +70,6 @@ findings:
           export const a = <div class="lc-card"></div>
         good: |
           export const a = <LcCard />
-
-  - id: hand_rolled_stack
-    rule: helper_first
-    check: views
-    message: "A hand-rolled stack is lc_stack"
-    hosts: [rails, typescript]
-    severity: warning
-    fixtures:
-      rails:
-        path: app/views/x.html.erb
-        bad: '<div class="flex flex-col gap-4"></div>'
-        good: '<%= lc_stack gap: :content do %><% end %>'
-      typescript:
-        path: app/views/x.tsx
-        bad: |
-          export const a = <div class="grid gap-3"></div>
-        good: |
-          export const a = <LcStack gap="content" />
 
   - id: hand_built_widget
     rule: helper_first
@@ -68,48 +88,13 @@ findings:
         good: '<%= lc_collapsible "More" do %>Text<% end %>'
       typescript:
         path: app/views/x.tsx
-        bad: |
-          export const a = <details><summary>More</summary>Text</details>
+        bad:
+          - 'export const a = <details><summary>More</summary>Text</details>'
+          - 'export const a = <div role="tablist"></div>'
+          - 'export const a = <dialog id="x"></dialog>'
+          - 'export const a = <div popover="manual"></div>'
         good: |
           export const a = <LcCollapsible summary="More">Text</LcCollapsible>
-
-  - id: look_class
-    rule: options_give_the_look
-    check: views
-    message: "Options give the look, class: places it"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { path: app/views/x.html.erb, bad: '<%= lc_button "Go", class: "px-0" %>', good: '<%= lc_button "Go", class: "w-full" %>' }
-      typescript:
-        path: app/views/x.tsx
-        bad: |
-          export const a = <LcButton class="px-0">Go</LcButton>
-        good: |
-          export const a = <LcButton class="w-full">Go</LcButton>
-
-  - id: spacing_step
-    rule: options_give_the_look
-    check: views
-    message: "Spacing is a named step of the kit's, not a number"
-    hosts: [rails, typescript]
-    severity: warning
-    fixtures:
-      rails:
-        path: app/views/x.html.erb
-        bad:
-          - '<%= lc_stack class: "mt-3" do %><% end %>'
-          - '<div class="flex items-center gap-2"></div>'
-        good: '<%= lc_stack class: "mt-heading" %><div class="flex gap-related px-2 -mt-2 scroll-mt-6 before:ms-3"></div>'
-      typescript:
-        path: app/views/x.tsx
-        bad:
-          - |
-            export const a = <LcStack class="mt-3" />
-          - |
-            export const a = <div class="flex items-center gap-2" />
-        good: |
-          export const a = <><LcStack class="mt-heading" /><div class="flex gap-related px-2 -mt-2 scroll-mt-6 before:ms-3" /></>
 
   - id: state_class
     rule: options_give_the_look
@@ -133,23 +118,40 @@ findings:
         bad:
           - '<div class="focus-visible:outline-2"></div>'
           - '<div class="outline-offset-2"></div>'
+          - '<%= lc_button "Save", class: "px-0 focus-visible:outline-0" %>'
+          - '<%= lc_button "Save", class: "focus:outline-none" %>'
+          - '<%= lc_button "Save", class: "outline-hidden" %>'
         good: '<div class="focus-visible:bg-muted"></div>'
       typescript:
         path: app/views/x.tsx
-        bad: |
-          export const a = <div class="focus-visible:outline-2"></div>
+        bad:
+          - 'export const a = <div class="focus-visible:outline-2"></div>'
+          - 'export const a = <div class="outline-offset-2"></div>'
+          - 'export const a = <LcButton class="px-0 focus-visible:outline-0">Save</LcButton>'
+          - 'export const a = <LcButton class="focus:outline-none">Save</LcButton>'
+          - 'export const a = <LcButton class="outline-hidden">Save</LcButton>'
         good: |
           export const a = <div class="focus-visible:bg-muted"></div>
 
   - id: restyle
     rule: options_give_the_look
     check: views
-    message: "Restyle through variables"
+    message: "A selector reaches into a kit component"
     hosts: [rails, typescript]
     severity: error
     fixtures:
-      rails: { path: app/assets/tailwind/x.css, bad: ".lc-button { color: red; }", good: ".lc-button { --lc-button-bg: red; }" }
-      typescript: { path: app/assets/x.css, bad: ".lc-button { color: red; }", good: ".lc-button { --lc-button-bg: red; }" }
+      rails:
+        path: app/assets/tailwind/x.css
+        bad:
+          - '.lc-button { color: red; }'
+          - '.summary [data-slot="app-header-bar"] { padding: 0; }'
+        good: '.lc-button { --lc-button-bg: red; }'
+      typescript:
+        path: app/assets/x.css
+        bad:
+          - '.lc-button { color: red; }'
+          - '.summary [data-slot="app-header-bar"] { padding: 0; }'
+        good: '.lc-button { --lc-button-bg: red; }'
 
   - id: restated_token
     rule: options_give_the_look
@@ -270,17 +272,20 @@ findings:
         path: app/views/x.html.erb
         bad:
           - '<%= lc_icon_button "Feedback", icon: "chat-bubble-left", class: "hidden" %>'
+          - '<label class="lc-button hidden">Photo</label>'
           - '<div style="display: none">Later</div>'
-        good: '<%= lc_icon_button "Feedback", icon: "chat-bubble-left", hidden: true %>'
+        good: '<div class="hidden"><%= lc_icon_button "Feedback", icon: "chat-bubble-left", hidden: true %></div>'
       typescript:
         path: app/views/x.tsx
         bad:
           - |
             export const a = <LcIconButton label="Feedback" icon="chat-bubble-left" class="hidden" />
           - |
+            export const a = <label class="lc-button hidden">Photo</label>
+          - |
             export const a = <div style="display: none">Later</div>
         good: |
-          export const a = <LcIconButton label="Feedback" icon="chat-bubble-left" hidden />
+          export const a = <div class="hidden"><LcIconButton label="Feedback" icon="chat-bubble-left" hidden /></div>
 
   - id: img_alt
     rule: web_rules
@@ -744,19 +749,6 @@ findings:
         good: |
           export const a = <li id="mon" data-motion="added">Mon</li>
 
-# The look families a utility on a kit component's class: sets, with the options that give it.
-# Width, margin, flex and grid placement, order, self-* and position are placement, and pass. Each is
-# flagged on a component whose own stylesheet sets that family on its element, which the utility
-# would override. utility is matched against the class, properties against what the kit's CSS sets.
-looks:
-  - { utility: '^(?:inset-|drop-|text-)?shadow(?:-|$)', family: shadow, properties: '^(?:box-shadow|text-shadow|filter)$', says: "a shadow", options: [variant] }
-  - { utility: '^(?:size|h|min-h|max-h)-(?!(?:full|auto|0|fit|min|max|screen|[sdl]?vh|px)$)', family: size, properties: '^(?:min-|max-)?(?:height|block-size)$', says: "its size or height", options: [size] }
-  - { utility: '^p[xytrblse]?-', family: padding, properties: '^padding', says: "its padding", options: [padding, size] }
-  - { utility: '^rounded(?:-|$)', family: radius, properties: '^border(?:-[a-z]+)*-radius$|^corner-shape$', says: "its corners", options: [shape] }
-  - { utility: '^(?:border|divide|ring|outline)(?:-|$)', family: border, properties: '^(?:border(?!.*radius)|outline|box-shadow)', says: "a border", options: [variant, tone] }
-  - { utility: '^text-(?!(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)', family: text, properties: '^(?:font-size|font|color|-webkit-text-fill-color)$', says: "its font size or colour", options: [size, tone, variant] }
-  - { utility: '^(?:bg|fill|stroke|from|via|to|caret|accent|decoration)-', family: colour, properties: '^(?:background(?:-color|-image)?|fill|stroke|accent-color|caret-color|text-decoration(?:-color)?)$', says: "its colour", options: [variant, tone] }
-
 # The controllers a breaking release removed, with what does their work now. An app's markup may
 # still wire them, so they stay the kit's to flag.
 removed_controllers:
@@ -782,5 +774,8 @@ panel_actions:
     rails: "give the button aria-controls naming the panel, or the attributes lc_menu_trigger_attributes and lc_popover_trigger_attributes write"
     typescript: "give the button aria-controls naming the panel, or the attributes lcMenuTriggerAttributes and lcPopoverTriggerAttributes write"
 
-# The kit's named spacing steps, by the integer a number stands for.
-spacing_steps: { 1: tight, 2: related, 3: heading, 4: content, 5: inset, 6: group }
+# Retired checks still named by an app's rules or allowlist, with their removal version.
+removed_rules:
+  hand_rolled_stack: "0.30.0"
+  look_class: "0.30.0"
+  spacing_step: "0.30.0"
