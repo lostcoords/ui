@@ -167,7 +167,8 @@ module BuildNpm
     copy_check(output)
     copy_view_check(output)
     FileUtils.cp(File.join(PACKAGE, "rules.json"), output)
-    FileUtils.cp([ File.join(ROOT, "LICENSE"), File.join(PACKAGE, "README.md") ], output)
+    FileUtils.cp(%w[LICENSE CHANGELOG.md UPGRADING.md].map { File.join(ROOT, it) }, output)
+    FileUtils.cp(File.join(PACKAGE, "README.md"), output)
     write_package(output)
     output
   end

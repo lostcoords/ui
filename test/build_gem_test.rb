@@ -86,6 +86,8 @@ class BuildGemTest < ActiveSupport::TestCase
       package.extract_files(directory)
 
       assert_equal spec.files.sort, package.spec.files.sort
+      assert_includes package.spec.files, "CHANGELOG.md"
+      assert_includes package.spec.files, "UPGRADING.md"
       Dir.chdir(directory) { Dir["packages/ui/js/**/*.js"] }.each do |file|
         files[file] = File.read(File.join(directory, file)) == Strip.strip(ROOT.join(file).read)
       end

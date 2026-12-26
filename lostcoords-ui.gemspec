@@ -26,6 +26,8 @@ Gem::Specification.new do |spec|
       "spec/attributes.yml",
       "spec/components/*.yml",
       "spec/view_check.yml",
+      "CHANGELOG.md",
+      "UPGRADING.md",
       "LICENSE",
       "README.md"
     ]

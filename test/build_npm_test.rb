@@ -115,6 +115,8 @@ class BuildNpmTest < ActiveSupport::TestCase
     packed = JSON.parse(out).first.fetch("files").map { it.fetch("path") }
     assert_empty targets - packed
     assert_includes packed, "README.md"
+    assert_includes packed, "CHANGELOG.md"
+    assert_includes packed, "UPGRADING.md"
     assert_includes packed, "LICENSE"
   end
 

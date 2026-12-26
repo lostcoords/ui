@@ -9,6 +9,9 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 - Find installations on 0.29.x → update the gem or npm package to 0.30.0, rebuild assets and regenerate the app’s AGENTS.md block with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`.
 - Find bare h1–h5 and inline code relying on global styling → style them in the app or import `../builds/tailwind/lostcoords_ui_document.css` (Rails) or `@lostcoords/ui/css/document.css` (npm) after the kit. Use prose for an article or `lc-inline-code` for a single token.
+- Find app-owned buttons, native dialogs and popovers that relied on kit resets → check their background, text colour, pointer and visible keyboard focus. Style these elements in the app where needed. The document import restores typography only.
+- Find utilities that hide or restate the kit focus outline, such as `focus:outline-none` or `outline-transparent` → remove them and check the focus ring with the keyboard. Both checkers report `focus_restated`.
+- Find ejected Rails helpers, stylesheets and controllers → compare them with the installed files under `bundle info --path lostcoords-ui`. Merge relevant fixes, especially in `lc_sheet_controller.js`, preserving app changes.
 - Find light borders customised through `--lc-gray-6` → set `--border` directly in the light theme.
 - Find `hand_rolled_stack`, `spacing_step` and `look_class` in check rules and allowlists → remove those entries. Keep existing layout helpers wherever they work.
 - Find `lostcoords_ui:fix[spacing_step]` or `Lostcoords::Ui::ViewFix` → remove the spacing rewrite. Apps choose their spacing.
@@ -16,17 +19,19 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Both packages include the migration brief (`UPGRADING.md`) and this changelog.
 - Compose local components in ordinary HTML and CSS. Both view checkers accept grid, flex, numeric spacing and styling utilities on public roots. Focus, state and private markup checks still apply.
 - Import the smaller `lostcoords_ui_controls.css` or `@lostcoords/ui/css/controls.css` entry for forms and buttons. Use the full entry for overlays and navigation.
 - The app chooses the appearance of ordinary headings and inline code. A separate document import restores the shared defaults.
 - The design guide and agent instructions distinguish fixes from redesigns. Test the layout with difficult records early, then check the details and keyboard path on desktop and short phones (LCUI-205). The guide covers record titles, repeated category labels and filter placement.
 - Light mode uses neutral gray text, surfaces and borders on white. Dark mode and the default primary and status colours stay the same (LCUI-205).
+- Use `lc_list_group variant: :activity` or `<LcListGroup variant="activity">` for a history with optional artwork, metadata and actions.
 - The development gallery pairs a custom schedule with shared Details dialogs.
 - The TypeScript CLI counts supported files after exclusions, normalizes overlapping globs and reports an empty scan.
 - Busy buttons hide restyled labels under their spinner. A native dialog with an app-owned slot keeps its own surface and focus indicator.
 - The controls entry includes the request toast region and respects Rails stylesheet ejections. The htmx setup guide covers the initial document as well as swaps.
 - Dialogs stay open when a `method="dialog"` form cancels submission, so the app can focus the field that needs correction (LCUI-203).
-- Mark the parts of a dialog that change with `data-lc-dialog-step` to review an action in place. Back or Escape returns to the original details and button (LCUI-206).
+- Mark the parts of a dialog that change with `data-lc-dialog-step` to review an action in place. Back or Escape returns to the original details and button. Opening a separate modal on a phone covers the previous sheet until dismissal (LCUI-206).
 
 ## 0.29.2
 

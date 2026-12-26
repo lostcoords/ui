@@ -29,7 +29,7 @@ page's work.
 On Rails it needs Ruby 4.0, Rails 8.1, Tailwind v4 and Stimulus. In TypeScript it needs
 Tailwind v4, htmx 4.0.2 or later and a bundler that splits code. The Astro integration supports Astro 6 and 7.
 Every component has live examples, options, and Ruby and JSX signatures at [ui.lostcoords.com](https://ui.lostcoords.com).
-`CHANGELOG.md` lists each release and how to upgrade to it.
+For an existing app, start with [the migration brief](UPGRADING.md) and follow the [upgrade checklists](CHANGELOG.md) for the releases you cross. Both files ship in the gem and npm package.
 
 It is built for Safari 17.5, Chrome 122, Firefox 130 and later, which `Lostcoords::Ui::BROWSERS`
 holds. Hand it to Rails in `ApplicationController` with

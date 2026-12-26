@@ -4,6 +4,8 @@ The Lost Coords UI kit's stylesheet, behaviour, icons and TSX components, for Ty
 (`@lostcoords/ui/jsx` is the components). Rails apps use the `lostcoords-ui` gem, which ships the same sources; both have one version (a gem's `0.26.0.rc1` is
 `0.26.0-rc.1` here).
 
+For an existing app, start with [the migration brief](UPGRADING.md) and the [upgrade checklists](CHANGELOG.md) in the installed package.
+
 ```tsx
 // The markup: JSX components for any string JSX runtime (classic pragma `h`, as the package's own files use)
 import { LcButton, LcDialog } from "@lostcoords/ui/jsx"
@@ -20,10 +22,9 @@ connectHost(() => ({ path: request.path, query: request.query, catalogPath: "/em
 ```
 
 ```js
-import "@lostcoords/ui"                              // the document-level behaviours
-import { Application } from "@hotwired/stimulus"
-import LcDialogController from "@lostcoords/ui/controllers/lc_dialog_controller"
-import { announce } from "@lostcoords/ui/helpers/announce"
+// Browser entry for htmx. The host loads the controllers used on the page.
+import "htmx.org"
+import "@lostcoords/ui/hosts/htmx"
 ```
 
 ```css
