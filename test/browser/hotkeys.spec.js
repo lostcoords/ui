@@ -254,18 +254,9 @@ test.describe("hotkeys", () => {
       await page.keyboard.press((await apple(page)) ? "Meta+k" : "Control+k")
       await expect(search).toBeVisible()
       await settled(page)
-      // Search fades with animations it starts on Escape; slowed once they have.
+      // Set the duration before Escape. A timer can run after the short fade has already finished.
       await page.evaluate(() =>
-        window.addEventListener(
-          "keydown",
-          (event) => {
-            if (event.key !== "Escape") return
-            setTimeout(() => {
-              for (const animation of document.getAnimations()) animation.updatePlaybackRate(0.05)
-            })
-          },
-          { capture: true, once: true },
-        ),
+        document.documentElement.style.setProperty("--lc-duration-exit-sm", "3s"),
       )
       await page.keyboard.press("Escape")
       await page.keyboard.press("b")
