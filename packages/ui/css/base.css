@@ -107,13 +107,18 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Leave native button and overlay surfaces to the app. Kit parts have a slot, except for
-     buttons inserted by the remote-dialog and emoji-picker scripts. */
-  button:where([data-slot], .lc-button, [data-emoji]) { cursor: pointer; background: none; }
+  /* A host can use data-slot for its own markup. Match kit controls and named parts. */
+  button:where(
+    .lc-button, .lc-icon-button, .lc-toggle, .lc-select-trigger, .lc-menu-item, .lc-row-link,
+    .lc-list-item, .lc-search-result, .lc-search-trigger, .lc-avatar, .lc-avatar-badge,
+    .lc-emoji-picker-choice, [data-slot="carousel-dot"], [data-slot="combobox-chip-remove"],
+    [data-slot="dock-action"], [data-slot="sheet-grabber"], [data-slot="snap-sheet-handle"],
+    [data-slot="tabs-trigger"], [data-slot="tag-input-remove"], [data-slot="toggle-group-item"]
+  ) { cursor: pointer; background: none; }
 
-  dialog:where([data-slot]) { background: transparent; color: inherit; }
+  dialog:where(.lc-sheet, .lc-search) { background: transparent; color: inherit; }
 
-  :where([popover][data-slot]) { color: inherit; }
+  :where([popover]):where(.lc-panel, .lc-toast-region, [data-slot="dock-actions"], [data-slot="tooltip-content"]) { color: inherit; }
 
   /* data-lc-focus-quiet: focus handed back by a closed dialog or panel while the person is not
      on the keyboard (helpers/focus). */
@@ -132,7 +137,7 @@
     }
   }
 
-  dialog:where([data-slot]):focus-visible { outline: none; }
+  dialog:where(.lc-sheet, .lc-search):focus-visible { outline: none; }
 
   /* A spinner keeps turning under an app's own motion tiers (html[data-motion="reduced"] or "none"),
      whose rules may stop every animation: it says the page is working, and a still one reads as a

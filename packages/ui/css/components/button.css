@@ -48,7 +48,8 @@
     }
 
     @variant lc-pending {
-      color: transparent;
+      /* A root text colour must not paint the label through the pending spinner. */
+      color: transparent !important;
       cursor: progress;
 
       &::after {
@@ -137,7 +138,8 @@
     }
 
     @variant lc-pending {
-      color: transparent;
+      /* A root text colour must not paint the label through the pending spinner. */
+      color: transparent !important;
       cursor: progress;
 
       &::after {

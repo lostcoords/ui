@@ -61,6 +61,15 @@ class EjectTest < Rails::Generators::TestCase
     assert_match(/support_helper/, assert_raises(ArgumentError) { EJECTED.plan("lc_tw") }.message)
   end
 
+  test "the controls entry uses ejected button styles" do
+    run_generator %w[lc_button]
+    entry = Lostcoords::Ui::Stylesheets.write(destination_root, :all)
+    controls = entry.dirname.join("lostcoords_ui_controls.css").read
+    own = File.join(destination_root, "app/assets/tailwind/lostcoords_ui/ejected/button.css")
+    assert_includes controls, %(@import "#{own}";)
+    assert_not_includes controls, "components/button.css"
+  end
+
   test "the components stylesheet imports the app's copy in place of the kit's" do
     run_generator %w[lc_sheet]
     entry = Lostcoords::Ui::Stylesheets.write(destination_root, :all).read

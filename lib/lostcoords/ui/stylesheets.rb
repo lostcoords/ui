@@ -31,6 +31,7 @@ module Lostcoords::Ui
     CONTROLS = %i[
       lc_button lc_button_to lc_button_link_to lc_icon_button lc_icon_button_to lc_icon_button_link_to lc_link
       lc_toggle lc_toggle_to lc_toggle_group lc_toggle_group_item
+      lc_toast_region lc_toast
       lc_form_with lc_form_steps lc_field lc_fieldset lc_error_summary
       lc_input lc_textarea lc_select lc_select_trigger lc_checkbox lc_radio lc_switch lc_choice_group
       lc_stepper lc_rating lc_tag_input lc_file_drop lc_combobox lc_combobox_results lc_combobox_option
@@ -119,14 +120,12 @@ module Lostcoords::Ui
     # Write the optional entries beside the configured component selection.
     def write(root, components)
       path = Pathname(root).join(ENTRY)
-      imports = files(components).map { |file| %(@import "#{Ejected.stylesheet(root, file) || ROOT.join("#{file}.css")}";) }
       path.dirname.mkpath
-      OPTIONAL.each do |name|
-        path.dirname.join("lostcoords_ui_#{name}.css").write(%(@import "#{ROOT.join("#{name}.css")}";\n))
-      end
+      path.dirname.join("lostcoords_ui_controls.css").write(imports(root, CONTROLS))
+      path.dirname.join("lostcoords_ui_document.css").write(%(@import "#{ROOT.join("document.css")}";\n))
       path.write(<<~CSS)
         /* Written by lostcoords-ui before every Tailwind build from config.lostcoords_ui.components; do not edit. */
-        #{imports.join("\n")}
+        #{imports(root, components)}
       CSS
       path
     end
@@ -140,6 +139,13 @@ module Lostcoords::Ui
     end
 
     private
+      def imports(root, components)
+        files(components).map do |file|
+          path = Ejected.stylesheet(root, file) || ROOT.join("#{file}.css")
+          %(@import "#{path}";)
+        end.join("\n")
+      end
+
       def app_sources(root) = Dir.glob(%w[views helpers components javascript models controllers].map { "#{root}/app/#{it}/**/*.{erb,haml,slim,rb,js,jsx,ts,tsx,html}" })
 
       def helpers = @helpers ||= Component.all.flat_map(&:helpers).to_set

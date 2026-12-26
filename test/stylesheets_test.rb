@@ -75,7 +75,7 @@ module Lostcoords::Ui
         document = selection.dirname.join("lostcoords_ui_document.css")
         css = build(%(@import "tailwindcss" source(none);\n@import "#{controls}";))
 
-        %w[lc-button--secondary lc-input lc-combobox lc-checkbox lc-toggle].each { |name| assert_includes css, ".#{name}" }
+        %w[lc-button--secondary lc-input lc-combobox lc-checkbox lc-toggle lc-toast-region].each { |name| assert_includes css, ".#{name}" }
         assert_not_includes css, ".lc-carousel"
         assert_not_includes css, ".lc-prose"
         assert_no_match(/^\s*code:not\(/, css)

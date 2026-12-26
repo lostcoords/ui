@@ -6,14 +6,15 @@ test("app headings and table values keep their styles alongside kit controls and
 }) => {
   await visit(page, "badge")
   await page.addStyleTag({
-    content: "@layer components { .connect { border-radius: 6px; padding-inline: 12px; } }",
+    content:
+      "@layer components { .connect { color: rebeccapurple; border-radius: 6px; padding-inline: 12px; } }",
   })
   await page.locator("main").evaluate((main) => {
     main.innerHTML = `
       <section style="color: rgb(30, 60, 90); line-height: 32px">
         <h2>Connections</h2>
         <table><tbody><tr><td><code>8080</code></td></tr></tbody></table>
-        <button class="lc-button lc-button--primary connect">Connect</button>
+        <button class="lc-button lc-button--ghost connect">Connect</button>
         <article class="lc-prose"><p>Choose a <code>port</code>.</p></article>
       </section>`
   })
@@ -29,4 +30,24 @@ test("app headings and table values keep their styles alongside kit controls and
   await expect(button).toHaveCSS("border-radius", "6px")
   await expect(button).toHaveCSS("padding-inline-start", "12px")
   await expect(button).toHaveCSS("outline-style", "solid")
+  await expect(button).toHaveCSS("color", "rgb(102, 51, 153)")
+  await button.evaluate((el) => el.setAttribute("data-lc-pending", ""))
+  await expect(button).toHaveCSS("color", "rgba(0, 0, 0, 0)")
+  expect(await button.evaluate((el) => getComputedStyle(el, "::after").content)).toBe('""')
+  await button.evaluate((el) => el.removeAttribute("data-lc-pending"))
+  await expect(button).toHaveCSS("color", "rgb(102, 51, 153)")
+  await expect(button).toBeFocused()
+})
+
+test("an app-owned slot keeps its native dialog surface and keyboard outline", async ({ page }) => {
+  await visit(page, "badge")
+  await page.locator("main").evaluate((main) => {
+    main.innerHTML = '<button>Show</button><dialog data-slot="app-dialog">No results</dialog>'
+    main.querySelector("button").onclick = () => main.querySelector("dialog").showModal()
+  })
+  await page.getByRole("button", { name: "Show" }).press("Enter")
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toBeFocused()
+  await expect(dialog).not.toHaveCSS("outline-style", "none")
+  await expect(dialog).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
 })
