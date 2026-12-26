@@ -17,6 +17,6 @@ The first equals sign separates a label and a file path. Each path can be a diff
 - `THEME=dark` sets the browser preference. For an app-owned appearance switch, provide a direct route or use the app test harness.
 - `READY='[data-preview-ready]'` optionally waits for a visible selector. Make the selector appear only after late data, CSS background art and any entrance work settle.
 
-Open the three compare images. Each shows the first viewport of all candidates with labels. The numbered images retain original resolution. For narrow choices inspect at actual size. Page errors, failed requests, broken visible images and document overflow set a nonzero exit status. A passing run can still have a cropped face, a sticky bar hiding an action, a cramped translation, or a weak first decision.
+Open the three compare images. Each shows the first viewport of all candidates with labels at 390 × 844, 320 × 568 or 1440 × 960 CSS pixels. Inspect the numbered images at actual size. On the short phone, check what remains visible above persistent bars. Page errors, failed requests, broken visible images and document overflow set a nonzero exit status. A passing run can still have a cropped face, a sticky bar hiding an action, a cramped translation, or a weak first decision.
 
 Use the same inputs on all requested pages. Compare a populated view with an empty one separately. Check reachable states by interacting with the artifact, including what happens after switching designs mid-task. Capture motion separately at normal speed. Share the boards that explain the choice.

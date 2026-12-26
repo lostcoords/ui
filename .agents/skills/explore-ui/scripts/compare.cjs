@@ -106,7 +106,7 @@ async function main() {
     fs.mkdirSync(out)
     for (const [w, h] of [
       [390, 844],
-      [320, 720],
+      [320, 568],
       [1440, 960],
     ]) {
       const images = []

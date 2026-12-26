@@ -3789,7 +3789,7 @@ export const kit = {
     "--accent": [
       "#2b2928",
       "#2e2b29",
-      "#edf0f3"
+      "#efefed"
     ],
     "--accent-foreground": [
       "var(--foreground)"
@@ -3799,8 +3799,8 @@ export const kit = {
       "#fff"
     ],
     "--border": [
-      "color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7))",
-      "var(--lc-gray-6)"
+      "#e4e4e1",
+      "color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7))"
     ],
     "--breakpoint-2xl": [
       "96rem"
@@ -3938,7 +3938,7 @@ export const kit = {
       "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", ui-sans-serif, system-ui, sans-serif"
     ],
     "--foreground": [
-      "#1b1d22",
+      "#242423",
       "#e8e6e2"
     ],
     "--input": [
@@ -4198,10 +4198,10 @@ export const kit = {
     "--muted": [
       "#21201e",
       "#272523",
-      "#f6f7f9"
+      "#f8f8f7"
     ],
     "--muted-foreground": [
-      "#5e626c",
+      "#646461",
       "#bcb9b3"
     ],
     "--popover": [
@@ -4243,7 +4243,7 @@ export const kit = {
     ],
     "--secondary": [
       "#383533",
-      "#e9edf2"
+      "#ebebe8"
     ],
     "--secondary-foreground": [
       "var(--foreground)"

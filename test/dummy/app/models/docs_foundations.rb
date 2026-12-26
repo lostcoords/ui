@@ -22,7 +22,7 @@ module DocsFoundations
     Token.new("Gray scale", "--lc-gray-3", nil, "Available palette step"),
     Token.new("Gray scale", "--lc-gray-4", nil, "Available palette step"),
     Token.new("Gray scale", "--lc-gray-5", nil, "Available palette step"),
-    Token.new("Gray scale", "--lc-gray-6", nil, "Base tint for borders and dividers"),
+    Token.new("Gray scale", "--lc-gray-6", nil, "Base tint for dark borders and dividers"),
     Token.new("Gray scale", "--lc-gray-7", nil, "Mixed into the dark border"),
     Token.new("Gray scale", "--lc-gray-9", nil, "Base tint for field borders"),
     Token.new("Gray scale", "--lc-gray-10", nil, "Mixed into the dark field border"),

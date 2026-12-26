@@ -82,6 +82,7 @@ test.describe("axe", () => {
     "link",
     "menu",
     "progress",
+    "radio",
     "select",
     "table",
     "tabs",

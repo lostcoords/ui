@@ -112,7 +112,7 @@ Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
 ## 9. Review the whole screen.
 
-Capture the current screen and trace the next step. For fixes keep working patterns. For redesigns question them. Review the full frame with realistic data early. Compare before and after on desktop and phones, including 320 CSS px. Check the primary action, keyboard and recovery. Fix and recapture.
+Capture the current task. Keep working patterns for fixes. On new screens and redesigns, respect the brand. Use beige or cream paper, display serifs or both only for a specific product or content reason. Try the full frame early in ordinary and difficult states. Rethink the layout if it hides the decision. Compare before and after on desktop and phones, including 320 CSS px wide by 568 tall. Check visible actions, Escape in nested controls, focus return and recovery. Fix and recapture as needed.
 
 Rails:
 

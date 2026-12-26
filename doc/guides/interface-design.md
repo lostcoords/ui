@@ -15,6 +15,8 @@ Infer the scope from the request. Follow the current path into the screen, throu
 
 For a new screen or a substantial redesign, write a short brief before opening the component catalogue. Who is here? What should they see first, compare side by side and do next? Choose the density, typography, colour, imagery and arrangement that make that possible. Sketch in plain HTML and CSS if it helps.
 
+Start with the product’s own language, assets and content. Preserve an established brand. Avoid reaching for beige or cream paper, a display serif or the two together just to give a screen personality. Use each when you can point to a specific reason, such as matching the masthead of a publication or showing the actual stock of a printed invitation.
+
 Consider a dispatcher with 48 held shipments and a collection deadline. The same records can lead to very different desktop screens.
 
 - **Find a costly delay.** A compact ledger aligns fees and cutoffs in narrow columns. Tabular figures and a quiet grid let the eye run down a full column. Keep the totals visible while selecting rows.
@@ -29,7 +31,9 @@ Render the whole viewport early, including navigation, persistent actions and en
 
 Open the inspection pane with a long destination, a missing scan and a failed release. Can you still identify the shipment, see why it is blocked and reach the next action? At desktop size, check how many records and which evidence fit together. On a phone, try moving from the queue into a case and back without losing your place.
 
-Look away and back. What catches your eye? Try removing repeated titles, decorative labels and competing emphasis. Keep the cues that help someone enter directly, distinguish an exception or understand what will happen. Preserve a logical heading structure.
+Look away and back. What catches your eye? If a dispatcher sees the totals but has to hunt for the blocked shipment, reconsider the hierarchy now. Rebuild the layout if the decision and its evidence cannot fit together. When the task already reads clearly, keep the composition and move on to the details.
+
+For details people compare, try a compact description list (`dl`) with labels and values in aligned columns. Let long values wrap. Stack each label above its value when space is tight. Keep a logical heading structure and remove repeated labels that compete with the information.
 
 ## Compare decisions
 
@@ -42,6 +46,7 @@ For example, let an operator try the same shipment just before, at and after the
 Keep the chosen layout and density. Build product-specific pieces such as the route lane, label viewer or scan timeline in the app with semantic HTML, CSS and local components. A page layout such as `lc_page` or `LcPage` is an option when its frame fits. Extract a shared pattern once real uses show what they have in common.
 
 - Use the installed kit’s controls for shared interactions. Check the documented options, keyboard behaviour and events. Preserve accessible names, focus, selection, validation, pending states and form submission.
+- For confirmation within the same task, keep the identifying facts visible and offer review and a Back action in the same dialog, reserving a second dialog for an independent task.
 - Style the app freely. On a kit control, use its public options, theme variables and utility classes on the documented root. Leave private selectors, internal parts, focus indicators and interaction states to the control.
 - Name actions with plain verbs. Follow the same wording through confirmation, failure and recovery. Give icon buttons accessible names. When visible text announces loading, make the spinner decorative with `label: nil` in Rails or `label={null}` in TSX.
 - For a new interaction, start locally with native semantics and test the keyboard path, cancellation and recovery. For movement, follow the [motion guide](https://ui.lostcoords.com/motion) and keep the result clear with reduced motion.
@@ -72,9 +77,9 @@ Secondary kit controls use `--accent` on the page and `--secondary` on tinted su
 
 ## Review before and after
 
-1. **Match the views.** Compare before and after or the selected prototype and the build. Hold data, state, language, theme, viewport and scroll position steady. Wait for fonts and motion to settle. Include a representative desktop, a phone at 320 CSS pixels and both sides of affected breakpoints.
+1. **Match the views.** Compare before and after or the selected prototype and the build. Hold data, state, language, theme, viewport and scroll position steady. Wait for fonts and motion to settle. Include a representative desktop, a short phone viewport such as 320 × 568 CSS pixels and both sides of affected breakpoints. Check that persistent bars and the on-screen keyboard leave the active field and next action visible.
 2. **Judge the whole screen.** For substantial changes, seek an independent visual review where permitted. Give the reviewer the task and matched views before explaining your choices. Ask what they notice first, where they would act and what gets in the way. Inspect alignment, wrapping, clipping and target spacing at 100% zoom.
-3. **Try the journey.** Check keyboard and pointer use, relevant themes and reduced motion. Try an interrupted action as well as success. Verify visible feedback, focus, retained values and what the form submits.
-4. **Fix the cause.** Address the most consequential finding and recapture the affected states. Add a browser assertion for measurable regressions. Stop when the task works and the remaining choices are matters of preference. Show the most useful pair, explain the tradeoff and flag anything unverified.
+3. **Try the journey.** Check keyboard and pointer use, relevant themes and reduced motion. For a menu in a dialog, press Escape and verify that only the menu closes and focus returns to its trigger. Continue the task. Try an interrupted action as well as success. Verify visible feedback, focus, retained values and what the form submits.
+4. **Fix the cause.** Focus changes on problems the review revealed. Recapture the affected states and add a browser assertion for measurable regressions. Stop when the task works and the remaining choices are matters of preference. Show the most useful pair, explain the tradeoff and flag anything unverified.
 
 Online: https://ui.lostcoords.com/interface-design

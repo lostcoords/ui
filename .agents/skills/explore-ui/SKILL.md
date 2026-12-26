@@ -16,16 +16,18 @@ Name the person, their first decision, what they need to see together and the re
 ## Try different compositions
 
 - Choose the product and visual direction before opening a component catalogue. Use whichever medium proves it quickly, including plain HTML and CSS. Set the density, typography, imagery and navigation for this task.
+- Keep an established brand. On a fresh design or redesign, avoid beige or cream paper, display serifs or their pairing as a shortcut to character. Tie each choice to something specific in the product, brand or content.
 - For a broad exploration, two or three distinct directions usually suffice. Change what people can see, compare or do. A dispatcher might work down an aligned ledger or investigate a case beside a live queue. For a specific question, vary only the part under study.
 - Render the entire frame early at the primary viewport. Include navigation, persistent controls and realistic volume. Compare ordinary and difficult states with the same fictional records, language, permissions and clock. Check the structure without photos and with long or incomplete records.
+- Try the real decision in both states. If the wrong thing draws the eye or essential context disappears, reconsider the hierarchy and rebuild the layout if needed. Keep a composition that works. For details people compare, try a compact list with aligned labels and values that wrap or stack when space runs short.
 - Make the deciding interaction playable through its lasting result. Offer direct entry and reset. Keep the same record and edits when switching designs where possible. Keep comparison tools separate from product navigation. Simulate writes and mark the boundaries.
 - Carry the idea through the requested journey. Use owned or original art where it helps recognition or understanding. Check crops and contrast at actual size before producing a set. Prototype meaningful motion through interruption, replay and reduced motion. Keep dynamic data editable and respect privacy.
 
 ## Review and decide
 
-Compare matching screenshots in the browser at the host’s widths, including a narrow phone and representative desktop. Check the whole frame, then inspect text, images and controls at actual size. Exercise keyboard access, repetition, cancellation and recovery. Check relevant themes and scripts. The [capture guide](references/capture.md) covers local comparisons.
+Compare matching screenshots in the browser at the host’s sizes, including a representative desktop and a short phone such as 320 × 568 CSS pixels. Inspect the whole frame, then text, images and controls at actual size. Check that actions remain visible as bars and the on-screen keyboard take space. Exercise repetition, cancellation and recovery. In nested controls, check which layer Escape closes and where focus returns. Check relevant themes and scripts. The [capture guide](references/capture.md) covers local comparisons.
 
-For substantial work, seek an independent visual critique when authorised. Give the reviewer the task and comparable views without a preferred answer. Where do they look first? What slows them down? Test the most consequential concern with a focused change and recapture. Stop once the comparison answers the question.
+For substantial work, seek an independent visual critique when authorised. Give the reviewer the task and comparable views without a preferred answer. Where do they look first? What slows them down? If the review uncovers a problem, test a focused change and recapture. Stop once the comparison answers the question.
 
 Open the delivered preview from its final location. Link to the key moment, explain how to try it and recommend a direction with tradeoffs. Identify simulated behaviour and unverified states. When refining a favourite, preserve what worked and change only what solves a specific problem.
 

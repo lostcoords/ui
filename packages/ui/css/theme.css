@@ -229,9 +229,8 @@
     --lc-toast-offset: var(--spacing-gutter);
 
     /* Eleven steps from Radix Colors gray 3.0, converted to OKLCH. The default theme uses
-       steps 1 and 12 for the primary pair, step 6 for borders, and step 9 for field edges.
-       Dark mode mixes in steps 7 and 10 for those edges. Surfaces and text have their own
-       light and dark values. Step 8 is unused and omitted. */
+       steps 1 and 12 for the primary pair and step 9 for light field edges. Dark mode mixes
+       steps 6 and 7 for borders and 9 and 10 for field edges. Step 8 is unused and omitted. */
     --lc-gray-1: oklch(99.11% 0 0deg);
     --lc-gray-2: oklch(98.21% 0 0deg);
     --lc-gray-3: oklch(95.51% 0 0deg);
@@ -244,16 +243,16 @@
     --lc-gray-11: oklch(50.32% 0 0deg);
     --lc-gray-12: oklch(24.35% 0 0deg);
 
-    /* Cool secondary surfaces distinguish content and controls on the white page. */
+    /* Neutral grays distinguish content and controls on the white page. */
     --background: #fff;
     --card: var(--muted);
     --popover: var(--background);
-    --muted: #f6f7f9;
-    --accent: #edf0f3;
+    --muted: #f8f8f7;
+    --accent: #efefed;
 
-    /* Text. */
-    --foreground: #1b1d22;
-    --muted-foreground: #5e626c;
+    /* Text. Muted labels also sit on the primary-soft fill of a selected choice. */
+    --foreground: #242423;
+    --muted-foreground: #646461;
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
     --accent-foreground: var(--foreground);
@@ -264,7 +263,7 @@
        --secondary on a tinted surface (context.css). */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
-    --secondary: #e9edf2;
+    --secondary: #ebebe8;
     --secondary-foreground: var(--foreground);
     --input: var(--lc-gray-9);
 
@@ -279,7 +278,7 @@
 
 
     /* Lines, drawn as hairlines (--lc-hairline). */
-    --border: var(--lc-gray-6);
+    --border: #e4e4e1;
 
     /* Status: text and soft fills. */
     --destructive: oklch(50% 0.151 41.4deg);

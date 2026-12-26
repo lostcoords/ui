@@ -183,9 +183,9 @@ test.describe("default palette", () => {
   test("Light mode uses a brighter page than its cards", async ({ page }) => {
     const { tokens } = await measure(page, "light")
     expect(tokens["--background"]).toEqual([255, 255, 255])
-    expect(tokens["--muted"]).toEqual([246, 247, 249])
-    expect(tokens["--accent"]).toEqual([237, 240, 243])
-    expect(tokens["--secondary"]).toEqual([233, 237, 242])
+    expect(tokens["--muted"]).toEqual([248, 248, 247])
+    expect(tokens["--accent"]).toEqual([239, 239, 237])
+    expect(tokens["--secondary"]).toEqual([235, 235, 232])
     expect(luminance(tokens["--background"])).toBeGreaterThan(luminance(tokens["--muted"]))
   })
 
