@@ -28,10 +28,14 @@ variables:
 - "--lc-dialog-width"
 attributes:
 - data-lc-dialog
+- data-lc-dialog-back
 - data-lc-dialog-close
 - data-lc-dialog-context
+- data-lc-dialog-focus
 - data-lc-dialog-open
+- data-lc-dialog-review
 - data-lc-dialog-src
+- data-lc-dialog-step
 elements:
 - tags:
   - dialog
@@ -198,6 +202,10 @@ events:
   doc: The dialog has closed
 - name: lc-dialog:open
   doc: The dialog has opened
+- name: lc-dialog:step
+  doc: Review, Back or Escape changed the step in the open dialog
+  detail:
+    step: The step now showing, review or details
 removed:
 - name: kind
   instead: 'use variant:'
@@ -216,7 +224,8 @@ pattern:
 keyboard:
 - keys:
   - Escape
-  action: Closes it and puts focus back on what opened it
+  action: Returns from review to the details or closes the dialog and puts focus back
+    on what opened it
 aria:
 - name: "<dialog>"
   doc: 'Opened with showModal(), so the page behind it is inert; named by its title

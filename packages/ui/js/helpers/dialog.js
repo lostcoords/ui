@@ -10,6 +10,7 @@ import { position } from "lostcoords/ui/helpers/place"
 import { isSheetViewport } from "lostcoords/ui/helpers/viewport"
 
 const registrations = new WeakMap()
+export const dialogReviews = new WeakMap()
 const EDGE = 16
 
 // A host snapshots a page for Back with its open dialogs, and restoring one brings back the open
@@ -22,6 +23,8 @@ document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
     dialog.removeAttribute("data-closing")
     dialog.removeAttribute(MODAL_LAYER)
     delete dialog.dataset[MARK]
+    for (const part of dialog.querySelectorAll("[data-lc-dialog-step]"))
+      part.hidden = part.dataset.lcDialogStep === "review"
   }
 })
 
@@ -53,6 +56,7 @@ export const isDialogOpen = (dialog) => dialog.open && !dialog.hasAttribute("dat
 /** @param {HTMLDialogElement} dialog */
 export function showDialog(dialog) {
   if (isDialogOpen(dialog)) return
+  dialogReviews.get(dialog)?.reset()
   dialog.removeAttribute("data-closing")
   if (!dialog.open) dialog.showModal()
   if (dialog.querySelector("[autofocus]")) return
@@ -142,14 +146,9 @@ export function anchorDialog(dialog, anchor) {
   return true
 }
 
-// The low-level half of openDialog, for a dialog something else shows, such as a Turbo frame's
-// response: it joins an open <dialog> to the dismiss stack. Escape, Back, the backdrop, a swipe and
-// a close button call close, which may return false to keep it open, such as while it asks
-// whether to discard changes; restoreFocus runs after such a close. The dialog dispatches
-// lc-dialog:open now and lc-dialog:close once it has closed. Calling it again for an open dialog
-// returns its registration, and a close or restoreFocus given then replaces the one it had: a
-// form's own close, registered as it connects, wins over the kit's for a dialog that opened as it
-// arrived. The registration ends when the dialog closes or leaves the page.
+// Register a dialog shown by other code, such as a frame. A second registration updates its
+// handlers. A close may return false to stay open. In review, Escape goes Back first. The dialog
+// dispatches lc-dialog:open here and lc-dialog:close when it closes or leaves the page.
 /**
  * @param {HTMLDialogElement} dialog
  * @param {{ close?: () => void, restoreFocus?: ((opener: Element | null) => void) | boolean | null, opener?: Element | null }} [options]
@@ -187,6 +186,7 @@ export function registerDialog(
     stopWatchingFocus()
     unregisterDismissable()
     releaseMorph()
+    dialogReviews.get(dialog)?.reset()
     if (dialog.open && dialog.isConnected) return
 
     // One removed while open may be a step the next has replaced: its frame keeps the opener.
@@ -198,7 +198,12 @@ export function registerDialog(
   const unregisterDismissable = registerDismissable({
     element: dialog,
     modal: true,
-    close: (event) => handlers.close(event),
+    close: (event) => {
+      const review = dialogReviews.get(dialog)
+      if (event?.key !== "Escape" || !review) return handlers.close(event)
+      review.back()
+      return false
+    },
     restoreFocus: () => handlers.restoreFocus?.(),
     removed: () => unregister(),
   })

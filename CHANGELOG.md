@@ -26,6 +26,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Busy buttons hide restyled labels under their spinner. A native dialog with an app-owned slot keeps its own surface and focus indicator.
 - The controls entry includes the request toast region and respects Rails stylesheet ejections. The htmx setup guide covers the initial document as well as swaps.
 - Dialogs stay open when a `method="dialog"` form cancels submission, so the app can focus the field that needs correction (LCUI-203).
+- Mark the parts of a dialog that change with `data-lc-dialog-step` to review an action in place. Back or Escape returns to the original details and button (LCUI-206).
 
 ## 0.29.2
 

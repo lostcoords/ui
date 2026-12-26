@@ -36,6 +36,59 @@ cases:
     - click: { role: button, name: Save }
     - absent: { role: dialog, name: Add note }
     - expect: { on: { role: button, name: New note }, focused: true }
+- name: review
+  props: { id: invitation, title: Invite Mina, label: Invite }
+  content:
+  - '<p>mina@example.com</p>'
+  - '<div data-lc-dialog-step="details"><input aria-label="Message"></div>'
+  - '<h3 data-lc-dialog-step="review" data-lc-dialog-focus tabindex="-1" hidden>Send this invitation?</h3>'
+  - part: footer
+    content:
+    - '<button type="button" class="lc-button" data-lc-dialog-step="details" data-lc-dialog-review>Review</button>'
+    - '<div data-lc-dialog-step="review" hidden><button type="button" data-lc-dialog-back>Back</button><button type="button" data-lc-dialog-close>Send</button></div>'
+  interactions:
+  - name: Escape returns from review before closing the dialog @LCUI-206-review
+    steps:
+    - press: { key: Enter, on: { role: button, name: Invite } }
+    - fill: { on: { label: Message }, value: Welcome }
+    - press: { key: Enter, on: { role: button, name: Review } }
+    - expect: { on: { role: heading, name: 'Send this invitation?' }, focused: true }
+    - event: { name: lc-dialog:step, detail: { step: review } }
+    - press: Enter
+    - expect: { on: { selector: 'dialog:modal' }, count: 1 }
+    - expect: { on: { text: mina@example.com }, visible: true }
+    - expect: { on: { label: Message }, visible: false }
+    - expect: { on: { role: button, name: Send }, visible: true }
+    - absent: { role: button, name: Review }
+    - press: Escape
+    - event: { name: lc-dialog:step, detail: { step: details } }
+    - expect: { on: { role: button, name: Review }, focused: true }
+    - expect: { on: { label: Message }, value: Welcome, visible: true }
+    - absent: { role: button, name: Send }
+    - press: Escape
+    - expect: { on: { role: button, name: Invite }, focused: true }
+    - absent: { role: dialog }
+- name: review-actions
+  props: { id: resend, title: Invite Mina, label: Invite }
+  content:
+  - '<p>mina@example.com</p>'
+  - '<button type="button" class="lc-button" data-lc-dialog-step="details" data-lc-dialog-review>Review</button>'
+  - '<form method="dialog" data-lc-dialog-step="review" hidden><button type="button" data-lc-dialog-back>Back</button><button>Send</button></form>'
+  interactions:
+  - name: Back, completion and reopening start with the original actions @LCUI-206-actions
+    steps:
+    - click: { role: button, name: Invite }
+    - click: { role: button, name: Review }
+    - expect: { on: { role: button, name: Back }, focused: true }
+    - absent: { role: button, name: Review }
+    - click: { role: button, name: Back }
+    - expect: { on: { role: button, name: Review }, focused: true }
+    - click: { role: button, name: Review }
+    - click: { role: button, name: Send }
+    - expect: { on: { role: button, name: Invite }, focused: true }
+    - click: { role: button, name: Invite }
+    - expect: { on: { role: button, name: Review }, visible: true }
+    - absent: { role: button, name: Send }
 - name: footer
   props: { id: edit, title: Edit profile, label: Edit, description: Visible to your team }
   content:

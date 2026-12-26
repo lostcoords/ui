@@ -1,29 +1,17 @@
 import { composing } from "lostcoords/ui/helpers/composing"
 import { host } from "lostcoords/ui/helpers/host"
 
-// The document-level helpers `import "lostcoords/ui"` loads only once the page has their markup,
-// as Stimulus loads a controller the first time its data-controller appears: a page pays for the
-// features it shows. Each feature's selector finds its markup and its module's start function, if
-// it has one, begins listening on the document. The page is checked as this starts, and then each
-// element added later, by whatever means (a Turbo visit, a frame, a stream, a morph, a script),
-// through one MutationObserver, which lets go once every feature has loaded. The observer also hears
-// the attributes the selectors still waiting name, so an element a script or a morph marks later
-// (data-lc-in-view-watch, data-lc-hotkey) brings its feature too; a morph that only adds a class is
-// checked after it. A module is imported once and started once.
+// Only load a document helper once its markup appears. One MutationObserver checks added
+// elements and the attributes of selectors still waiting. Recheck after class-only morphs.
+// Import each module and call its start function once, then disconnect when all have loaded.
 //
-// Markup that arrives by a stream or a frame can be pressed before its module has arrived. While a
-// feature loads, the events its "hold" lists are held, on its markup (on any element outside a
-// field for keydown, which a hotkey anywhere can answer), and dispatched again at the same target
-// once it has started, so the first press, key or keystroke isn't lost. An event two loading
-// features claim waits for both: the button that opens lc_hotkeys_dialog waits for the dialog
-// openers and for the hotkeys, which fill the list as it opens. A held submit is sent again with
-// requestSubmit. A copy button isn't one of these: its click must reach the clipboard while it
-// still counts as the person's, so `import "lostcoords/ui"` starts it at once.
+// Hold a first click, key or edit on new markup until every feature claiming it has started.
+// Replay it at its target (requestSubmit for a submit). Hotkeys also claim keydown outside
+// fields. Opening lc_hotkeys_dialog waits for both the dialog opener and the hotkeys that
+// fill its list. Clipboard clicks need the original user gesture, so copy starts at once.
 //
-// A held request (host.requestEvent) pauses the host's request (Turbo waits for detail.resume), and it
-// goes on once the feature has started: a lazy frame's answer, or its failure, never arrives before
-// the module that handles it. Both lazy frames load as they come into view, an IntersectionObserver
-// task after their markup is on the page, so their requests always start after this is listening.
+// Hold host.requestEvent (Turbo waits for detail.resume) until its response handler loads.
+// Lazy frames request from an IntersectionObserver, after these listeners are in place.
 //
 // lc_controller_preload_tags reads FEATURES too (Lostcoords::Ui::Features), so the modules the
 // rendered page needs are preloaded with its controllers. Keep the list strict JSON, and each
@@ -46,7 +34,7 @@ export const FEATURES = [
   { "selector": "form[enctype='multipart/form-data']", "module": "lostcoords/ui/helpers/upload_progress", "hold": ["request"] },
   { "selector": "img[data-slot='avatar-image']", "module": "lostcoords/ui/helpers/avatar_photo", "start": "delegateAvatarPhotos" },
   { "selector": "[data-lc-in-view-watch]", "module": "lostcoords/ui/helpers/in_view", "start": "delegateInView" },
-  { "selector": "[data-lc-dialog-open], [data-lc-dialog-close]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
+  { "selector": "[data-lc-dialog-open], [data-lc-dialog-close], [data-lc-dialog-review], [data-lc-dialog-back]", "module": "lostcoords/ui/helpers/dialog_openers", "start": "delegateDialogs", "hold": ["click"] },
   { "selector": "[data-lc-search-open]", "module": "lostcoords/ui/helpers/search_openers", "start": "delegateSearchOpeners", "hold": ["click"] },
   { "selector": "[data-lc-hotkey], #lc-hotkeys, [data-lc-dialog-open='lc-hotkeys']", "module": "lostcoords/ui/helpers/hotkeys", "start": "delegateHotkeys", "hold": ["keydown", "click"] },
   { "selector": "[data-turbo-confirm]", "module": "lostcoords/ui/helpers/confirm" },

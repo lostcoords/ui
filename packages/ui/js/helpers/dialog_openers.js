@@ -1,19 +1,12 @@
-import { isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
+import { dialogReviews, isDialogOpen, openDialog } from "lostcoords/ui/helpers/dialog"
 import { isDisabled } from "lostcoords/ui/helpers/disabled"
+import { focusOnReturn } from "lostcoords/ui/helpers/focus"
+import { host } from "lostcoords/ui/helpers/host"
+import { motionToken, prefersReducedMotion } from "lostcoords/ui/helpers/viewport"
 
-// Every dialog the kit renders opens and closes from the page, with one click listener on the
-// document, which `import "lostcoords/ui"` starts once such markup is on the page
-// (helpers/features):
-// - an element with data-lc-dialog-open="<id>" opens dialog#<id>, as popovertarget opens a popover:
-//   its own trigger, a menu option, a button anywhere on the page, a link in a toast. A context or
-//   anchored dialog (data-lc-dialog-context) opens beside it. A Turbo frame in the dialog with
-//   data-lc-dialog-src loads that address as it opens, and again on every open, so what it shows
-//   is never staler than the page that opened it;
-// - an element with data-lc-dialog-close inside a dialog asks it to close, as Escape does, so the
-//   close it was registered with decides (a form asking whether to discard its changes). On a form,
-//   the dialog closes once the host has submitted the form and the server took it;
-// - an element with data-lc-dialog-close="render", that a Turbo Stream or a frame brings into a
-//   dialog, closes that dialog as it arrives and removes itself: the server saying "done in here".
+// One document listener opens any dialog by id, changes its review step or asks its registered
+// close handler to dismiss it. A data-lc-dialog-close="render" marker arriving from the server
+// instead closes the dialog outright and removes itself.
 export function delegateDialogs() {
   document.addEventListener("click", pressed)
   document.addEventListener("lc:arrive", ({ detail: { kind } }) => {
@@ -41,7 +34,72 @@ function pressed(event) {
     openDialog(dialog, { anchor: contextAnchor(dialog, opener) })
   } else if (closer && !isDisabled(closer)) {
     requestClose(closer.closest("dialog"))
+  } else {
+    const button = event.target.closest?.("[data-lc-dialog-review], [data-lc-dialog-back]")
+    const dialog = button?.closest("dialog")
+    if (!dialog || !isDialogOpen(dialog) || isDisabled(button)) return
+    event.preventDefault()
+    if (button.hasAttribute("data-lc-dialog-review")) review(dialog, button, event.detail > 0)
+    else dialogReviews.get(dialog)?.back()
   }
+}
+
+// Only this dialog's marked regions change. Keep its draft, shared facts and opener in place.
+function review(dialog, trigger, pointer) {
+  if (dialogReviews.has(dialog)) return
+  const own = (selector) =>
+    [...dialog.querySelectorAll(selector)].filter((part) => part.closest("dialog") === dialog)
+  const parts = own("[data-lc-dialog-step]")
+  if (!parts.some((part) => part.dataset.lcDialogStep === "review")) return
+
+  const changed = (step) =>
+    dialog.dispatchEvent(new CustomEvent("lc-dialog:step", { bubbles: true, detail: { step } }))
+  const release = parts.map((part) => {
+    part.hidden = part.dataset.lcDialogStep === "details"
+    return host.keep(part, ["hidden"])
+  })
+  const target = own("[data-lc-dialog-focus]")[0] ?? own("[data-lc-dialog-back]")[0] ?? dialog
+  if (pointer) release.push(guardReview(dialog, parts, target))
+  const entrance = pointer ? revealHeading(target) : null
+  const reset = () => {
+    entrance?.cancel()
+    dialogReviews.delete(dialog)
+    for (const stop of release) stop()
+    for (const part of parts) part.hidden = part.dataset.lcDialogStep === "review"
+  }
+  const back = () => {
+    reset()
+    focusOnReturn(trigger)
+    changed("details")
+  }
+  dialogReviews.set(dialog, { reset, back })
+  target.focus()
+  changed("review")
+}
+
+// A double click can land on Review then Send. Ignore the rest of the opening gesture
+// on newly revealed controls. The next independent click retires this guard.
+function guardReview(dialog, parts, target) {
+  const stop = () => dialog.removeEventListener("click", guard, true)
+  function guard(event) {
+    if (event.detail < 2) return stop()
+    if (!parts.some((part) => !part.hidden && part.contains(event.target))) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    target.focus()
+  }
+  dialog.addEventListener("click", guard, true)
+  return stop
+}
+
+function revealHeading(target) {
+  if (!target.matches("h1,h2,h3,h4,h5,h6,[role=heading]") || prefersReducedMotion()) return
+  const duration = motionToken("--lc-duration-enter-sm", target)
+  if (!duration) return
+  return target.animate(
+    { opacity: [0, 1], translate: ["0 4px", "none"] },
+    { duration, easing: motionToken("--lc-ease-decelerate", target) },
+  )
 }
 
 // A form with data-lc-dialog-close closes its dialog once the host says the server took it
@@ -57,10 +115,7 @@ function requestClose(dialog) {
   if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close()
 }
 
-// Where a context dialog (data-lc-dialog-context) opens: beside opener, the control that opened it,
-// unless that is going from the screen (an option in a menu or popover, which closes as the dialog
-// opens): then beside the dialog's own trigger, the opener that controls it, if it shows. null for
-// any other dialog, or with nothing to stand beside.
+// Anchor beside the opener, falling back to its dialog trigger for a disappearing menu item.
 export function contextAnchor(dialog, opener) {
   if (!dialog.hasAttribute("data-lc-dialog-context")) return null
   const placeable = (element) =>

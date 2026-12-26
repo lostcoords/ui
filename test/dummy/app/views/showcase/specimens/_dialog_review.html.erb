@@ -1,0 +1,15 @@
+<%= lc_dialog id: "EXAMPLE_ID-invitation", title: "Invite Mina Chen", description: "mina@example.com", label: "Invite a reviewer", size: :sm do |dialog| %>
+  <%= lc_text "Field notes · Viewer access" %>
+  <%= lc_text "Mina can read the project and its files.", tone: :muted %>
+  <%= lc_heading "Send this invitation?", level: 3, size: :compact, hidden: true, tabindex: -1, data: { lc_dialog_step: "review", lc_dialog_focus: true } %>
+  <%= dialog.footer data: { lc_dialog_step: "details" } do %>
+    <%= dialog.close %>
+    <%= lc_button "Review", data: { lc_dialog_review: true } %>
+  <% end %>
+  <form method="dialog" data-lc-dialog-step="review" hidden>
+    <%= dialog.footer do %>
+      <%= lc_button "Back", variant: :secondary, data: { lc_dialog_back: true } %>
+      <%= lc_button "Send invitation", type: :submit, value: "send" %>
+    <% end %>
+  </form>
+<% end %>

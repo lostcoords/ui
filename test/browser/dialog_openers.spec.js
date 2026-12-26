@@ -29,6 +29,66 @@ test.describe("on the dialog page", () => {
     await visit(page, "components/dialog")
   })
 
+  test("reopening during a review exit restores the details @LCUI-206-reopen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    const opener = page.getByRole("button", { name: "Invite a reviewer" })
+    await opener.click()
+    const dialog = page.getByRole("dialog", { name: "Invite Mina Chen" })
+    const review = dialog.getByRole("button", { name: "Review" })
+    await review.click()
+    await expect(dialog.getByRole("heading", { name: "Send this invitation?" })).toBeFocused()
+    await expect(dialog.getByText("Field notes · Viewer access")).toBeInViewport()
+    await expect(dialog.getByText("Mina can read the project and its files.")).toBeInViewport()
+    await expect(dialog.getByRole("button", { name: "Send invitation" })).toBeInViewport()
+
+    // Native close queues its event. A sheet can also reopen while its exit is playing.
+    await dialog.evaluate(async (element) => {
+      const { openDialog } = await import("lostcoords/ui/helpers/dialog")
+      element.close()
+      openDialog(element)
+    })
+    await expect(review).toBeVisible()
+    await expect(dialog.getByRole("button", { name: "Send invitation" })).toBeHidden()
+    await page.keyboard.press("Escape")
+    await expect(opener).toBeFocused()
+  })
+
+  test("a double click on Review cannot send the invitation @LCUI-206-double", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.getByRole("button", { name: "Invite a reviewer" }).click()
+    const dialog = page.getByRole("dialog", { name: "Invite Mina Chen" })
+    const review = dialog.getByRole("button", { name: "Review" })
+    const send = dialog.getByRole("button", { name: "Send invitation" })
+    await review.dblclick()
+    await expect(dialog).toHaveJSProperty("open", true)
+    await expect(dialog.getByRole("heading", { name: "Send this invitation?" })).toBeFocused()
+    await send.click()
+    await expect(dialog).toBeHidden()
+  })
+
+  test("only a pointer animates the new review heading, with motion enabled", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await page.getByRole("button", { name: "Invite a reviewer" }).click()
+    const dialog = page.getByRole("dialog", { name: "Invite Mina Chen" })
+    const review = dialog.getByRole("button", { name: "Review" })
+    const prompt = dialog.getByRole("heading", { name: "Send this invitation?" })
+    const durations = () =>
+      prompt.evaluate((node) => node.getAnimations().map((a) => a.effect.getTiming().duration))
+    // Hold the entrance long enough to interrupt it. Focus should already be on the prompt.
+    await dialog.evaluate((node) => node.style.setProperty("--lc-duration-enter-sm", "10s"))
+    await review.click()
+    await expect(prompt).toBeFocused()
+    expect(await durations()).toEqual([10000])
+    await page.keyboard.press("Escape")
+    await review.press("Enter")
+    expect(await durations()).toEqual([])
+    await page.keyboard.press("Escape")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await review.click()
+    expect(await durations()).toEqual([])
+  })
+
   test("no dialog sits in a host with a controller", async ({ page }) => {
     await expect(page.locator("[data-controller~='lc-dialog'], .lc-dialog-host")).toHaveCount(0)
     await expect(page.locator("[data-slot=dialog-trigger]").first()).toHaveAttribute(

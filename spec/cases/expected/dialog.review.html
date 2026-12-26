@@ -1,0 +1,44 @@
+<button aria-controls="invitation" aria-haspopup="dialog" class="lc-button lc-button--secondary lc-button--md" data-lc-dialog-open="invitation" data-slot="dialog-trigger" type="button">
+  Invite
+</button>
+<dialog aria-labelledby="invitation-title" class="lc-sheet lc-dialog lc-dialog--md" data-controller="lc-sheet" data-lc-sheet-detents="fit" data-slot="dialog" id="invitation">
+  <div data-slot="dialog-content">
+    <header data-slot="dialog-header">
+      <div>
+        <h2 class="lc-heading lc-heading--subheading" data-slot="dialog-title" id="invitation-title">
+          Invite Mina
+        </h2>
+      </div>
+      <button aria-label="Close Invite Mina" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm lc-sheet-close" data-lc-dialog-close="" data-slot="dialog-dismiss" type="button">
+        <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+          </path>
+        </svg>
+      </button>
+    </header>
+    <div data-slot="dialog-body">
+      <p>
+        mina@example.com
+      </p>
+      <div data-lc-dialog-step="details">
+        <input aria-label="Message">
+      </div>
+      <h3 data-lc-dialog-focus="" data-lc-dialog-step="review" hidden="" tabindex="-1">
+        Send this invitation?
+      </h3>
+      <div data-slot="dialog-footer">
+        <button class="lc-button" data-lc-dialog-review="" data-lc-dialog-step="details" type="button">
+          Review
+        </button>
+        <div data-lc-dialog-step="review" hidden="">
+          <button data-lc-dialog-back="" type="button">
+            Back
+          </button>
+          <button data-lc-dialog-close="" type="button">
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

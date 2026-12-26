@@ -1,6 +1,6 @@
 # Dialog
 
-A focused task, with a sheet layout on phones. On phones, an open modal covers the previous sheet and its scrim. Dismissing the top modal reveals the previous sheet with its form and scroll position intact.
+A focused task, with a sheet layout on phones. To review one action on the same record, keep its key facts visible and switch the prompt and actions in place. A separate modal covers the previous sheet on phones. Dismissing it restores the sheet with its form and scroll position intact.
 
 Online: https://ui.lostcoords.com/components/dialog
 
@@ -83,7 +83,7 @@ Parts:
 - `<LcDialog.Footer {...attributes}>{children}</LcDialog.Footer>`
 - `<LcDialog.Close label {...attributes} />`
 
-Events: `lc-dialog:close`, `lc-dialog:open`
+Events: `lc-dialog:close`, `lc-dialog:open`, `lc-dialog:step`
 
 ## lc_confirm_dialog
 
@@ -160,7 +160,7 @@ Events: `lc-remote-dialog:before-open`, `lc-remote-dialog:error`, `lc-remote-dia
 ## Keyboard and ARIA
 
 Pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
-- `Escape`: Closes it and puts focus back on what opened it
+- `Escape`: Returns from review to the details or closes the dialog and puts focus back on what opened it
 - `<dialog>`: Opened with showModal(), so the page behind it is inert; named by its title and described by description:
 - `aria-haspopup`: dialog, on its trigger, with aria-controls naming it
 
@@ -220,6 +220,63 @@ TypeScript:
     <LcDialog.Footer>
       <LcDialog.Close />
       <LcButton type="submit">Create project</LcButton>
+    </LcDialog.Footer>
+  </form>
+</LcDialog>
+```
+
+Review in the same dialog:
+
+Rails:
+
+```erb
+<%= lc_dialog id: "my-dialog-invitation", title: "Invite Mina Chen", description: "mina@example.com", label: "Invite a reviewer", size: :sm do |dialog| %>
+  <%= lc_text "Field notes · Viewer access" %>
+  <%= lc_text "Mina can read the project and its files.", tone: :muted %>
+  <%= lc_heading "Send this invitation?", level: 3, size: :compact, hidden: true, tabindex: -1, data: { lc_dialog_step: "review", lc_dialog_focus: true } %>
+  <%= dialog.footer data: { lc_dialog_step: "details" } do %>
+    <%= dialog.close %>
+    <%= lc_button "Review", data: { lc_dialog_review: true } %>
+  <% end %>
+  <form method="dialog" data-lc-dialog-step="review" hidden>
+    <%= dialog.footer do %>
+      <%= lc_button "Back", variant: :secondary, data: { lc_dialog_back: true } %>
+      <%= lc_button "Send invitation", type: :submit, value: "send" %>
+    <% end %>
+  </form>
+<% end %>
+```
+
+TypeScript:
+
+```tsx
+<LcDialog
+  id="my-dialog-invitation"
+  title="Invite Mina Chen"
+  description="mina@example.com"
+  label="Invite a reviewer"
+  size="sm"
+>
+  <LcText>Field notes · Viewer access</LcText>
+  <LcText tone="muted">Mina can read the project and its files.</LcText>
+  <LcHeading
+    level={3}
+    size="compact"
+    hidden
+    tabindex={-1}
+    data-lc-dialog-step="review"
+    data-lc-dialog-focus
+  >
+    Send this invitation?
+  </LcHeading>
+  <LcDialog.Footer data-lc-dialog-step="details">
+    <LcDialog.Close />
+    <LcButton data-lc-dialog-review>Review</LcButton>
+  </LcDialog.Footer>
+  <form method="dialog" data-lc-dialog-step="review" hidden>
+    <LcDialog.Footer>
+      <LcButton variant="secondary" data-lc-dialog-back>Back</LcButton>
+      <LcButton type="submit" value="send">Send invitation</LcButton>
     </LcDialog.Footer>
   </form>
 </LcDialog>

@@ -232,6 +232,9 @@
     }
   }
 
+  /* A marked region may itself be a flex button or footer, even without Preflight. */
+  [data-lc-dialog-step][hidden] { display: none; }
+
   [data-slot="dialog-footer"] {
     display: flex;
     flex-wrap: wrap;

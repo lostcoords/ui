@@ -59,6 +59,8 @@ module Showcase
         'Put an SVG file in app/assets/icons and use its name where an icon name goes: rubyonrails.svg is "rubyonrails". It draws in the text colour. An icon of yours replaces a Heroicon of the same name. In TypeScript, import each file with { type: "text" } and pass them to registerIcons once.'
       when :form_validate
         "The action validates and renders the form again without saving when the request only validates: return render :new, status: :unprocessable_content if lc_validating?(@project) || !@project.save. It needs Turbo 8.0.18 or newer. These docs are static pages, so here the server never answers."
+      when :dialog_review
+        "Keep the name and key facts outside the two steps. Mark only the actions if the rest stays put. Review focuses the marked heading or field, or Back by default. Back and Escape return focus to Review. Escape again closes the dialog. Listen for lc-dialog:step and read event.detail.step (review or details). This example closes on Send. For a request, keep the dialog open for errors and call dialog.close() on success. Reopening starts on details."
       when :dialog_remote
         "The link opens the shell immediately and fetches the body from its href. Return a frame with the same body id in the response, using lc_modal_frame or LcModalFrame. A direct visit can still show the full page. Keep the title and Close control in the shell. Reserve a height with --lc-remote-dialog-body-size or use remote_dialog: :fit (remoteDialog=\"fit\") to scroll with the surrounding dialog. With a skeleton, only screen readers hear the loading message."
       end
@@ -354,7 +356,7 @@ module Showcase
       Section.new(:tooltip, "Tooltip", "A short hint on hover and keyboard focus.", [
         Example.new(:tooltip, "Tooltips", :panel)
       ]),
-      Section.new(:dialog, "Dialog", "A focused task, with a sheet layout on phones. On phones, an open modal covers the previous sheet and its scrim. Dismissing the top modal reveals the previous sheet with its form and scroll position intact.", [
+      Section.new(:dialog, "Dialog", "A focused task, with a sheet layout on phones. To review one action on the same record, keep its key facts visible and switch the prompt and actions in place. A separate modal covers the previous sheet on phones. Dismissing it restores the sheet with its form and scroll position intact.", [
         Example.new(:modal_dialog, "Modal", :panel),
         Example.new(:dialog_fit, "Mobile dialog", :panel),
         Example.new(:dialog_heights, "Mobile height options", :panel),
@@ -370,7 +372,8 @@ module Showcase
         Example.new(:dialog_modal_frame, "Over any page, from the layout's modal frame", :panel),
         Example.new(:dialog_remote, "Open while the body loads", :panel),
         Example.new(:dialog_side, "Side drawer", :panel),
-        Example.new(:dialog_long, "A long body", :panel)
+        Example.new(:dialog_long, "A long body", :panel),
+        Example.new(:dialog_review, "Review in the same dialog", :panel)
       ], %i[lc_dialog lc_confirm_dialog lc_sheet lc_modal_frame]),
       Section.new(:toast, "Toast", "Brief feedback after an action.", [
         Example.new(:toast, "Brief feedback", :panel),

@@ -1085,10 +1085,14 @@
     "data-lc-date-format-style",
     "data-lc-date-format-type",
     "data-lc-dialog",
+    "data-lc-dialog-back",
     "data-lc-dialog-close",
     "data-lc-dialog-context",
+    "data-lc-dialog-focus",
     "data-lc-dialog-open",
+    "data-lc-dialog-review",
     "data-lc-dialog-src",
+    "data-lc-dialog-step",
     "data-lc-dirty",
     "data-lc-dock",
     "data-lc-docs-contents",
@@ -1285,6 +1289,7 @@
     "lc-copy:shared",
     "lc-dialog:close",
     "lc-dialog:open",
+    "lc-dialog:step",
     "lc-draft:restore",
     "lc-emoji-picker:change",
     "lc-emoji-picker:connect",
@@ -1552,6 +1557,15 @@
     "lc-dialog:open": {
       "doc": "The dialog has opened",
       "detail": {},
+      "bubbles": true,
+      "cancelable": false,
+      "internal": false
+    },
+    "lc-dialog:step": {
+      "doc": "Review, Back or Escape changed the step in the open dialog",
+      "detail": {
+        "step": "The step now showing, review or details"
+      },
       "bubbles": true,
       "cancelable": false,
       "internal": false

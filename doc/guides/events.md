@@ -153,6 +153,7 @@ Documented on the [Dialog](https://ui.lostcoords.com/components/dialog#lc_dialog
 | --- | --- | --- | --- | --- |
 | `lc-dialog:close` | The dialog has closed | None | yes | no |
 | `lc-dialog:open` | The dialog has opened | None | yes | no |
+| `lc-dialog:step` | Review, Back or Escape changed the step in the open dialog | `step`: The step now showing, review or details | yes | no |
 
 ### Emoji Picker
 
