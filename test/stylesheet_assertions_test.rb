@@ -76,6 +76,8 @@ module Lostcoords::Ui
           @import "tailwindcss";
           @import "../builds/tailwind/lostcoords_ui.css";
           @import "../builds/tailwind/lostcoords_ui_components.css";
+          @import "../builds/tailwind/lostcoords_ui_controls.css";
+          @import "../builds/tailwind/lostcoords_ui_document.css";
           @import "./host.css";
           @source "../views";
         CSS

@@ -7,7 +7,7 @@ module Lostcoords::Ui
   class StylesheetTest < ActiveSupport::TestCase
     ENTRY = Lostcoords::Ui::Engine.root.join("app/assets/tailwind/lostcoords_ui/engine.css")
 
-    test "the one entry builds on its own" do
+    test "the default entry builds on its own" do
       css = build(%(@import "tailwindcss";\n@import "#{ENTRY}";))
 
       assert_includes css, ".lc-button--secondary"
@@ -33,7 +33,9 @@ module Lostcoords::Ui
     end
 
     test "a host build reaches the gem's stylesheet through the engines entry" do
+      lock = DummyLock.exclusive
       Tailwindcss::Engines.bundle
+      Stylesheets.write(Rails.root, :all)
       generated = Rails.root.join("app/assets/builds/tailwind/lostcoords_ui.css").read
       target = generated[/@import "([^"]+)"/, 1]
 
@@ -49,6 +51,8 @@ module Lostcoords::Ui
       css = build(input)
       assert_includes css, ".lc-button--secondary"
       assert_includes css, ".lc-glass--menu"
+    ensure
+      lock&.close
     end
 
     # Chromium files a rule under the id, class, attribute or element of the compound it styles, and

@@ -1,5 +1,4 @@
-/* The kit's one stylesheet. A host imports the file tailwindcss-rails generates for it,
-   ../builds/tailwind/lostcoords_ui.css, and nothing else. */
+/* All components, in cascade order. Apps can opt into document.css separately. */
 @import "../../../../packages/ui/css/theme.css";
 @import "../../../../packages/ui/css/base.css";
 @import "../../../../packages/ui/css/utilities.css";

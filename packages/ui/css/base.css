@@ -1,5 +1,5 @@
-/* Document defaults and the accessibility floor: the focus ring, the reduced-motion guard and Japanese
-   type. They sit in the base layer, under every component and every host rule. */
+/* Shared by every entry. The page colours follow the theme, and focus, motion and language
+   defaults work on ordinary HTML too. Document typography is opt-in (document.css). */
 
 /* Kana and kanji in monospace text: the Japanese faces in front of the mono stack, for these
    characters only (the range), so Latin and symbols keep the mono face. Behind the stack they would
@@ -46,12 +46,6 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     line-height: 1.5;
-  }
-
-  h1, h2, h3, h4, h5 {
-    font-family: var(--font-display);
-    line-height: 1.2;
-    color: var(--foreground);
   }
 
   /* A passage in another language takes that language's font stack; inherited, it would keep
@@ -113,11 +107,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  button { cursor: pointer; background: none; }
+  /* Leave native button and overlay surfaces to the app. Kit parts have a slot, except for
+     buttons inserted by the remote-dialog and emoji-picker scripts. */
+  button:where([data-slot], .lc-button, [data-emoji]) { cursor: pointer; background: none; }
 
-  dialog { background: transparent; color: inherit; }
+  dialog:where([data-slot]) { background: transparent; color: inherit; }
 
-  :where([popover]) { color: inherit; }
+  :where([popover][data-slot]) { color: inherit; }
 
   /* data-lc-focus-quiet: focus handed back by a closed dialog or panel while the person is not
      on the keyboard (helpers/focus). */
@@ -136,11 +132,7 @@
     }
   }
 
-  dialog:focus-visible { outline: none; }
-
-  code:not(:where(pre code)) {
-    @apply lc-inline-code;
-  }
+  dialog:where([data-slot]):focus-visible { outline: none; }
 
   /* A spinner keeps turning under an app's own motion tiers (html[data-motion="reduced"] or "none"),
      whose rules may stop every animation: it says the page is working, and a still one reads as a

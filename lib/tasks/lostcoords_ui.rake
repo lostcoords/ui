@@ -1,5 +1,5 @@
 namespace :lostcoords_ui do
-  desc "Write app/assets/builds/tailwind/lostcoords_ui_components.css from config.lostcoords_ui.components"
+  desc "Write Tailwind imports for the configured components, common controls and optional document styles"
   task components: :environment do
     require "lostcoords/ui/stylesheets"
 
@@ -45,7 +45,6 @@ namespace :lostcoords_ui do
   end
 end
 
-# Before Tailwind builds or watches, in any order with tailwindcss-rails' own engines entry: an app
-# that imports only its components' stylesheets imports this file.
+# Before Tailwind builds or watches, in any order with tailwindcss-rails' own engines entry.
 task "tailwindcss:build" => "lostcoords_ui:components"
 task "tailwindcss:watch" => "lostcoords_ui:components"

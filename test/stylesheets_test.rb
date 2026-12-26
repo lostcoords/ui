@@ -68,6 +68,24 @@ module Lostcoords::Ui
       end
     end
 
+    test "a host can choose the controls entry and opt into document typography with any selection" do
+      Dir.mktmpdir do |root|
+        selection = Stylesheets.write(root, %i[lc_button])
+        controls = selection.dirname.join("lostcoords_ui_controls.css")
+        document = selection.dirname.join("lostcoords_ui_document.css")
+        css = build(%(@import "tailwindcss" source(none);\n@import "#{controls}";))
+
+        %w[lc-button--secondary lc-input lc-combobox lc-checkbox lc-toggle].each { |name| assert_includes css, ".#{name}" }
+        assert_not_includes css, ".lc-carousel"
+        assert_not_includes css, ".lc-prose"
+        assert_no_match(/^\s*code:not\(/, css)
+
+        css = build(%(@import "tailwindcss" source(none);\n@import "#{selection}";\n@import "#{document}";))
+        assert_match(/^\s*code:not\(:where\(pre code\)\)/, css)
+        assert_not_includes css, ".lc-combobox-field"
+      end
+    end
+
     test "a nav list alone includes the dock offsets and responsive room for the last control" do
       Dir.mktmpdir do |root|
         entry = Stylesheets.write(root, %i[lc_nav_list])

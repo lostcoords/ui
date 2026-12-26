@@ -415,3 +415,29 @@
     }
   }
 }
+
+/* Inline code inside running text. document.css applies it to inline <code> throughout the page;
+   prose.css
+   applies it inside .lc-prose. It is an inline-block that is at most the line wide: a token that
+   fits stays whole (a hyphen is no place to break app-header) and moves to the next line
+   instead; one longer than the line, such as a URL on a phone, wraps inside the box. */
+@utility lc-inline-code {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin-block: -0.125em;
+  text-align: start;
+  font-family: "LC Japanese Mono", var(--font-mono);
+  font-size: 0.875em;
+  font-weight: inherit;
+  line-height: inherit;
+  color: var(--foreground);
+  background-color: var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 0.125em 0.375em;
+  overflow-wrap: anywhere;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}

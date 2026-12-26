@@ -1,0 +1,13 @@
+/* Optional, after the kit. Give ordinary headings and inline code the same treatment
+   throughout a document. A class on the element can still override these defaults. */
+@layer base {
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    line-height: 1.2;
+    color: var(--foreground);
+  }
+
+  code:not(:where(pre code)) {
+    @apply lc-inline-code;
+  }
+}

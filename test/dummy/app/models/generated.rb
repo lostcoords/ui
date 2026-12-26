@@ -1,5 +1,7 @@
-# Every file bin/spec writes from spec/, config/locales, the controllers and the docs' sources, as
-# { path => content }: the TypeScript core's modules, the host loaders and the Markdown in doc/.
+require "lostcoords/ui/stylesheets"
+
+# Every file bin/spec writes, as { path => content }: the TypeScript core's modules,
+# the host loaders, the controls stylesheet and the Markdown in doc/.
 # test/generated_test.rb fails while any of them is out of date.
 module Generated
   DOC = Rails.root.join("../../doc")
@@ -7,6 +9,7 @@ module Generated
   def self.files
     Lostcoords::Ui::Typescript.files.transform_keys { Pathname(it) }
       .merge(Lostcoords::Ui::HostLoaders::FILE => Lostcoords::Ui::HostLoaders.generate)
+      .merge(Lostcoords::Ui::Stylesheets::ROOT.join("controls.css") => Lostcoords::Ui::Stylesheets.controls)
       .merge(DocsMarkdown.files.transform_keys { DOC.join(it) })
       .merge(agents_and_readme)
   end

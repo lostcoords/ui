@@ -87,9 +87,8 @@ module Lostcoords::Ui
     APP_ENTRY = "app/assets/tailwind/application.css"
     # An at-rule of a Tailwind entry whose quoted paths are relative to the entry's folder.
     DIRECTIVE = /^\s*@(?:import|source|plugin|reference|config)\b[^;{]*/
-    # The files tailwindcss-rails and the kit write before a build: the kit's engine entry and the
-    # stylesheet of config.lostcoords_ui.components.
-    GENERATED = %r{/builds/tailwind/(lostcoords_ui(?:_components)?)\.css\z}
+    # Entries written by tailwindcss-rails and the kit before a build.
+    GENERATED = %r{/builds/tailwind/(lostcoords_ui(?:_(?:components|#{Stylesheets::OPTIONAL.join("|")}))?\.css)\z}
 
     BUCKETED_PSEUDOS = %w[:root :host :focus :focus-visible :link :visited :any-link ::placeholder ::file-selector-button ::slotted ::part ::cue].freeze
 
@@ -230,13 +229,14 @@ module Lostcoords::Ui
         def build_copy(root, components)
           entry = File.expand_path(APP_ENTRY, root)
           Dir.mktmpdir do |dir|
-            generated = Hash.new do |files, name|
-              files[name] = name == "lostcoords_ui" ? Stylesheets::ENGINE.to_s : Stylesheets.write(dir, components).to_s
-            end
+            generated = Stylesheets.write(dir, components).dirname
             css = File.read(entry).gsub(DIRECTIVE) do |directive|
               directive.gsub(/"(\.\.?(?:\/[^"]*)?)"/) do
                 path = File.expand_path(Regexp.last_match(1), File.dirname(entry))
-                %("#{path.match(GENERATED) ? generated[path[GENERATED, 1]] : path}")
+                if (name = path[GENERATED, 1])
+                  path = name == "lostcoords_ui.css" ? Stylesheets::ENGINE : generated.join(name)
+                end
+                %("#{path}")
               end
             end
             File.write("#{dir}/application.css", css)

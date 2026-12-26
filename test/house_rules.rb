@@ -22,12 +22,15 @@ def tracked_files
   out.lines(chomp: true).uniq.select { |path| File.file?(path) }
 end
 
-# Tailwind's @import takes no globs, so engine.css lists every gem stylesheet. A host reaches it through the
-# file tailwindcss-rails' engines task generates before every build, so that import is not checked to exist.
-# A file nothing imports never reaches the build.
+# Follow the docs app's generated Rails imports to the files the gem ships, even on a clean
+# checkout. The controls entry is an alternative to the full kit, so check it separately.
 ENGINE_STYLESHEET = "app/assets/tailwind/lostcoords_ui/engine.css"
 GENERATED_ENGINE_IMPORT = "test/dummy/app/assets/builds/tailwind/lostcoords_ui.css"
-STYLESHEET_ENTRIES = [ HOST_STYLESHEET, ENGINE_STYLESHEET ].freeze
+GENERATED_IMPORTS = {
+  GENERATED_ENGINE_IMPORT => ENGINE_STYLESHEET,
+  "test/dummy/app/assets/builds/tailwind/lostcoords_ui_document.css" => "packages/ui/css/document.css"
+}.freeze
+STYLESHEET_ENTRIES = [ HOST_STYLESHEET, "packages/ui/css/controls.css" ].freeze
 
 def stylesheet_import_violations(files)
   imports = []
@@ -35,27 +38,28 @@ def stylesheet_import_violations(files)
   visited = []
   until pending.empty?
     entry = pending.shift
-    next if visited.include?(entry) || entry == GENERATED_ENGINE_IMPORT || !File.file?(entry)
+    next if visited.include?(entry) || !File.file?(entry)
 
     visited << entry
     File.readlines(entry, chomp: true).each_with_index do |line, index|
       next unless (target = line[/^\s*@import\s+["'](\.[^"']+)["']/, 1])
 
       path = Pathname(File.expand_path(target, File.dirname(entry))).relative_path_from(Dir.pwd).to_s
+      path = GENERATED_IMPORTS.fetch(path, path)
       imports << [ entry, path, index + 1 ]
       pending << path
     end
   end
 
-  missing = imports.reject { |_, path, _| path == GENERATED_ENGINE_IMPORT || File.file?(path) }.map do |entry, path, line|
+  missing = imports.reject { |_, path, _| File.file?(path) }.map do |entry, path, line|
     Violation.new(entry, line, "imports #{path}, which does not exist")
   end
 
-  engine_unreached = imports.none? { |entry, path, _| entry == HOST_STYLESHEET && path == GENERATED_ENGINE_IMPORT }
+  engine_unreached = imports.none? { |entry, path, _| entry == HOST_STYLESHEET && path == ENGINE_STYLESHEET }
   engine_violation = engine_unreached ? [ Violation.new(HOST_STYLESHEET, 1, "does not import #{GENERATED_ENGINE_IMPORT}, so the gem never builds") ] : []
 
   unimported = (files.grep(STYLESHEET) - visited).map do |path|
-    Violation.new(path, 1, "not imported by #{STYLESHEET_ENTRIES.last}, so Tailwind never builds it")
+    Violation.new(path, 1, "not imported by a stylesheet entry, so Tailwind never builds it")
   end
 
   missing + engine_violation + unimported

@@ -1,6 +1,7 @@
 require "test_helper"
 require "json"
 require "open3"
+require "tailwindcss/ruby"
 require "tmpdir"
 load File.expand_path("../bin/build", __dir__)
 
@@ -79,6 +80,25 @@ class BuildNpmTest < ActiveSupport::TestCase
       end
     end
     assert_includes (dist / "css/index.css").read, '@import "./theme.css"'
+  end
+
+  test "an installed app can import controls and add document styles by package name" do
+    Dir.mktmpdir do |root|
+      scope = Pathname(root).join("node_modules/@lostcoords")
+      scope.mkpath
+      File.symlink(dist, scope.join("ui"))
+      File.write("#{root}/app.css", <<~CSS)
+        @import "tailwindcss" source(none);
+        @import "@lostcoords/ui/css/controls.css";
+        @import "@lostcoords/ui/css/document.css";
+      CSS
+      _, error, status = Open3.capture3(Tailwindcss::Ruby.executable, "-i", "app.css", "-o", "out.css", chdir: root)
+      assert status.success?, error
+      css = File.read("#{root}/out.css")
+      assert_includes css, ".lc-button--secondary"
+      assert_includes css, "code:not(:where(pre code))"
+      assert_not_includes css, ".lc-carousel"
+    end
   end
 
   test "each export names a file the build holds, and npm pack lists them" do
