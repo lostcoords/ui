@@ -517,7 +517,8 @@ test.describe("a sheet by touch", () => {
       await swipe(page, { y: medium + 40, by: -60, hold: 200 })
       await settled(page)
       expect(Math.abs((await top(dialog)) - medium)).toBeLessThan(1)
-      await swipe(page, { y: medium + 40, by: -150, steps: 6 })
+      // Timestamp both flings at 1px/ms. A faster downward fling would dismiss the sheet.
+      await swipe(page, { y: medium + 40, by: -150, steps: 9, wait: 0, flick: true })
       await expect.poll(() => top(dialog)).toBeLessThan(medium - 100)
       await settled(page)
       const large = await top(dialog)
@@ -525,7 +526,7 @@ test.describe("a sheet by touch", () => {
       await swipe(page, { y: large + 40, by: 40, hold: 200 })
       await settled(page)
       expect(Math.abs((await top(dialog)) - large)).toBeLessThan(1)
-      await swipe(page, { y: large + 40, by: 200, steps: 6 })
+      await swipe(page, { y: large + 40, by: 200, steps: 12, wait: 0, flick: true })
       // At the first landing the height takes over from the drag transform.
       // Don't let a second transition slide the sheet back in from below.
       await expect.poll(() => top(dialog)).toBeCloseTo(medium, -1)
