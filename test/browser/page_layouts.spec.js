@@ -28,6 +28,8 @@ for (const width of [320, 390, 1440]) {
             frame.querySelectorAll(".lc-heading"),
             (el) => getComputedStyle(el).fontFamily,
           ),
+          // A stable scrollbar gutter takes space on Linux, unlike an overlay scrollbar.
+          available: document.documentElement.clientWidth,
           scrollWidth: document.documentElement.scrollWidth,
         }
       })
@@ -37,12 +39,12 @@ for (const width of [320, 390, 1440]) {
       for (const [edge, value] of Object.entries(directory.header)) {
         expect(result.header[edge]).toBeCloseTo(value, 1)
       }
-      expect(result.scrollWidth).toBe(width)
+      expect(result.scrollWidth).toBe(result.available)
       expect(result.fonts).toEqual(["monospace", "serif", "sans-serif", "sans-serif"])
     }
     expect(directory.header.width).toBeCloseTo(directory.first.width, 1)
     expect(settings.first.left).toBeCloseTo(directory.header.left, 1)
-    expect(article.first.left + article.first.right).toBeCloseTo(width, 0)
+    expect(article.first.left + article.first.right).toBeCloseTo(article.available, 0)
     if (width === 1440) {
       expect(article.first.width).toBeLessThan(directory.header.width)
       expect(settings.first.width).toBeLessThan(directory.header.width)
