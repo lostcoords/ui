@@ -177,16 +177,11 @@ export default class extends LcController {
     return target
   }
 
-  // The scroll came to rest, or the reader took it over: the slide most in view is the current one.
-  rest() {
-    this.target = null
-    this.reconcile()
-  }
-
   // Goes to a slide at once and reads it out, as it would for a button: a thumbnail pressed on the
   // page lands on its slide silently for the eye only. In a closed dialog the dialog's opening
   // reads it instead (the live region says nothing while the dialog is closed).
   jump(index) {
+    this.target = null
     this.pending = this.clamp(index)
     this.mark(this.pending)
     this.scrollPending()
@@ -234,7 +229,7 @@ export default class extends LcController {
 
   // The slide whose start is nearest the row's scroll position, read from the layout so it is
   // right as the scroll stops, before the observer has answered.
-  reconcile() {
+  rest() {
     if (this.pending != null || !this.viewport.clientWidth) return
     const slides = this.slides
     const first = slides[0].offsetLeft
@@ -244,6 +239,10 @@ export default class extends LcController {
       if (Math.abs(slide.offsetLeft - first - at) < Math.abs(slides[best].offsetLeft - first - at))
         best = index
     })
+    // WebKit can deliver the previous scroll's end after a new press. A swipe or wheel
+    // clears the target on input, so a reader who takes over still chooses the slide.
+    if (this.target != null && best !== this.target) return
+    this.target = null
     this.mark(best)
   }
 

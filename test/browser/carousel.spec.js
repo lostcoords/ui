@@ -307,6 +307,22 @@ const pressNext = (page, times) =>
     return { target: dot?.getAttribute("aria-label"), moved: row.scrollLeft !== start }
   }, times)
 
+test("a late scrollend keeps the latest dot selected @LCUI-216-retarget", async ({ page }) => {
+  await visit(page, "components/carousel")
+  const selected = await carousel(page).evaluate((root) => {
+    const dots = root.querySelectorAll("[data-slot=carousel-dot]")
+    const row = root.querySelector("[data-slot=carousel-viewport]")
+    dots[2].click()
+    dots[1].click()
+    // The previous scroll finishes before the new one has painted its first frame.
+    row.dispatchEvent(new Event("scrollend"))
+    return dots[1].getAttribute("aria-current")
+  })
+  expect(selected).toBe("true")
+  await expect.poll(() => shown(page)).toBe(1)
+  await expect(current(page)).toHaveAccessibleName("Slide 2")
+})
+
 for (const dir of ["ltr", "rtl"]) {
   test.describe(`a carousel's quick presses (${dir})`, () => {
     test.beforeEach(async ({ page }) => {

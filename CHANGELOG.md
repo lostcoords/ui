@@ -19,6 +19,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Carousel buttons and arrow keys keep the latest selection when an earlier scroll ends late. Swiping still takes over (LCUI-216).
 - Page budget failures report the slowest scripts even when Chromium returns a read-only list of timings (LCUI-213).
 - Both packages include the migration brief (`UPGRADING.md`) and this changelog.
 - Compose local components in ordinary HTML and CSS. Both view checkers accept grid, flex, numeric spacing and styling utilities on public roots. Focus, state and private markup checks still apply.
