@@ -19,6 +19,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ### Changes
 
+- Page budget failures report the slowest scripts even when Chromium returns a read-only list of timings (LCUI-213).
 - Both packages include the migration brief (`UPGRADING.md`) and this changelog.
 - Compose local components in ordinary HTML and CSS. Both view checkers accept grid, flex, numeric spacing and styling utilities on public roots. Focus, state and private markup checks still apply.
 - Import the smaller `lostcoords_ui_controls.css` or `@lostcoords/ui/css/controls.css` entry for forms and buttons. Use the full entry for overlays and navigation.

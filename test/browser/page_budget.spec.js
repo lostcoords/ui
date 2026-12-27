@@ -264,6 +264,33 @@ test("a long task fails, naming the function and its script", { tag: "@page-budg
   )
 })
 
+test("a slow frame reports its two longest scripts from a read-only list", async ({ page }) => {
+  await visit(page, "components/menu")
+  await page.evaluate(() => {
+    // Chromium exposes PerformanceLongAnimationFrameTiming.scripts as a FrozenArray.
+    const task = { startTime: 10, duration: 90 }
+    const scripts = Object.freeze([
+      { invoker: "setup", duration: 10 },
+      { invoker: "render", duration: 50 },
+      { invoker: "layout", duration: 30 },
+    ])
+    window.PerformanceObserver = class {
+      observe({ type }) {
+        this.type = type
+      }
+      takeRecords() {
+        if (this.type === "longtask") return [task]
+        if (this.type === "long-animation-frame") return [{ ...task, scripts }]
+        return []
+      }
+      disconnect() {}
+    }
+  })
+  await expect(assertPage(page, only({ back: false, largestImage: false }))).rejects.toThrow(
+    /90 ms at 10 ms, in render \(the page\) 50 ms and layout \(the page\) 30 ms/,
+  )
+})
+
 test("what keeps Back from a cache fails, naming the listener, the header and the meta tag", async ({
   page,
 }) => {
