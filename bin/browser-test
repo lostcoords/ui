@@ -146,8 +146,11 @@ const playwright = (more = [], env = {}) =>
   run("npx", ["--no-install", "playwright", "test", ...projects, ...args, ...more], env)
 
 // Only an unfiltered pass can detect missing scenarios. A focused run and a rerun can omit them.
-const complete = benchmark || (args.length === 0 && (quick || (process.env.ENGINES || "all") === "all"))
-const required = quick ? "chromium,htmx" : "chromium,webkit,firefox,htmx"
+const allProjects = "chromium,webkit,firefox,htmx"
+const singleProject = args.length === 1 && allProjects.split(",").includes(named[0]) ? named[0] : null
+const allEngines = (process.env.ENGINES || "all") === "all"
+const complete = benchmark || (args.length === 0 && (quick || allEngines)) || (singleProject && allEngines)
+const required = singleProject ?? (quick ? "chromium,htmx" : allProjects)
 const benchmarkEnv = { LCUI_BENCHMARK: required, ENGINES: "all" }
 const evidence = "test/dummy/tmp/interaction-benchmark.json"
 if (complete) {
