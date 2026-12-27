@@ -28,9 +28,10 @@ for (const width of [320, 390, 1440]) {
             frame.querySelectorAll(".lc-heading"),
             (el) => getComputedStyle(el).fontFamily,
           ),
-          // A stable scrollbar gutter takes space on Linux, unlike an overlay scrollbar.
-          available: document.documentElement.clientWidth,
-          scrollWidth: document.documentElement.scrollWidth,
+          // Chromium includes the stable gutter in the root's clientWidth. The body fills
+          // the space inside that gutter, so measure both widths on the body.
+          available: document.body.clientWidth,
+          scrollWidth: document.body.scrollWidth,
         }
       })
     })
