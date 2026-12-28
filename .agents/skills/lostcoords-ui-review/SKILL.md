@@ -22,6 +22,8 @@ Render a full viewport early with realistic volume, navigation and actions. Try 
 
 ## Implement and check
 
+- Trace one row from its first label to its last action. Keep related words and icons close and align values people compare. Try both short and long names. Group related dialog facts into one block so the section gap applies once. Check that the identifying facts, error and next action fit together on a short screen.
+- With normal motion, hover the row, its trailing icon and the boundary with its neighbour. Press and release. Check for a moving divider, an exposed seam or a second hover target. Keep the full target and keyboard focus ring when adjusting the painted area. Check reduced motion separately.
 - Build app-specific pieces with semantic HTML, CSS and local components. Extract shared patterns after demonstrated reuse. Map shared interactions to the installed kit’s controls. Use public options, variables and utilities on documented roots. Leave private parts, focus and interaction behaviour intact.
 - Read the first line of each result and its sheet. Lead with what identifies the record. Remove repeated category eyebrows and generic titles such as “Item details”. Check whether frequent filters justify their own row at the shortest usable height.
 - Where comparison matters, try a compact list of aligned labels and values. Wrap long values or stack each pair as space narrows.

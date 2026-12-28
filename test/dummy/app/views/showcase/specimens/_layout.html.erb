@@ -6,13 +6,13 @@
   <%= lc_section title: "Recent expenses", id: "EXAMPLE_ID-expenses", actions: add_expense do %>
     <%= lc_list_group variant: :plain do %>
       <%= lc_list_row "Dinner at Kiyamachi", subtitle: "Aiko Tanaka · Needs receipt" do %>
-        <%= lc_text "¥8,400", as: :span, class: "shrink-0 text-end tabular-nums" %>
+        <%= lc_text "¥8,400", as: :span, class: "shrink-0 min-w-16 text-end tabular-nums" %>
       <% end %>
       <%= lc_list_row "成田空港から新宿までの空港連絡バス", subtitle: "Emi Sato", lang: "ja" do %>
-        <%= lc_text "¥3,200", as: :span, class: "shrink-0 text-end tabular-nums" %>
+        <%= lc_text "¥3,200", as: :span, class: "shrink-0 min-w-16 text-end tabular-nums" %>
       <% end %>
       <%= lc_list_row "Train tickets from London to Bath", subtitle: "Alex Kim" do %>
-        <%= lc_text "£94.65", as: :span, class: "shrink-0 text-end tabular-nums" %>
+        <%= lc_text "£94.65", as: :span, class: "shrink-0 min-w-16 text-end tabular-nums" %>
       <% end %>
     <% end %>
   <% end %>

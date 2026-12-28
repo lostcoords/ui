@@ -124,6 +124,10 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 
 ## The kit's examples
 
+- In dense examples, align headings, tools and columns across states. Keep one primary action clear.
+  Test a long record, a failure and an empty result. Before changing the palette, compare the same
+  records with fewer tinted surfaces. Check selection, hover and keyboard focus together in each theme.
+
 - Keep shared guides, generated instructions and examples portable. Use generic app paths and
   sample data. Put app-specific setup and conventions in the consuming app’s own instructions.
 - Every helper has a showcase example: `Showcase.sections` in `test/dummy/app/models/showcase.rb`,

@@ -16,12 +16,12 @@ const FOREIGN =
 // the platform's own monospace face and tells us nothing about the kanji.
 const FIXTURE = `
   <div id="fx" style="display:grid;gap:8px;padding:16px;max-width:560px">
-    <h2 class="lc-heading" id="heading">見出しの文字:直骨角令</h2>
+    <h2 class="lc-heading" id="heading">見出しの文字：直骨角令</h2>
     <p class="lc-text" id="text">本文の文字。直す、骨、角、令和。</p>
     <p class="lc-text lc-text--label" id="label">今日の予定</p>
     <button class="lc-button lc-button--primary lc-button--md" id="button">保存して続ける</button>
     <input class="lc-input lc-input--outline lc-input--md" id="input" value="直す骨角令">
-    <div class="lc-field"><p class="lc-text lc-text--small" id="hint">ヒント:全角でもかまいません</p></div>
+    <div class="lc-field"><p class="lc-text lc-text--small" id="hint">ヒント：全角でもかまいません</p></div>
     <div role="menu" class="lc-menu"><button type="button" class="lc-menu-item" role="menuitem" id="menu-item">削除する</button></div>
     <div class="lc-toast lc-toast--success" id="toast">保存しました</div>
     <span class="lc-badge lc-badge--primary" id="badge">新着</span>

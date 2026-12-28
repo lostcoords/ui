@@ -10,13 +10,13 @@ const addExpense = (
   <LcSection title="Recent expenses" id="EXAMPLE_ID-expenses" actions={addExpense}>
     <LcListGroup variant="plain">
       <LcListRow title="Dinner at Kiyamachi" subtitle="Aiko Tanaka · Needs receipt">
-        <LcText as="span" class="shrink-0 text-end tabular-nums">¥8,400</LcText>
+        <LcText as="span" class="shrink-0 min-w-16 text-end tabular-nums">¥8,400</LcText>
       </LcListRow>
       <LcListRow title="成田空港から新宿までの空港連絡バス" subtitle="Emi Sato" lang="ja">
-        <LcText as="span" class="shrink-0 text-end tabular-nums">¥3,200</LcText>
+        <LcText as="span" class="shrink-0 min-w-16 text-end tabular-nums">¥3,200</LcText>
       </LcListRow>
       <LcListRow title="Train tickets from London to Bath" subtitle="Alex Kim">
-        <LcText as="span" class="shrink-0 text-end tabular-nums">£94.65</LcText>
+        <LcText as="span" class="shrink-0 min-w-16 text-end tabular-nums">£94.65</LcText>
       </LcListRow>
     </LcListGroup>
   </LcSection>

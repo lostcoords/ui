@@ -25,6 +25,15 @@ Consider a dispatcher with 48 held shipments and a collection deadline. The same
 
 Choose the composition that makes the frequent decision easiest. A shared search field and confirmation dialog can serve all three.
 
+## Use spacing to show what belongs together
+
+Before choosing components, mark the facts people read together and the values they compare down the page. Use the smallest gap within a phrase, a larger one between facts and the largest one between groups. Check the result with real text at the size people will use.
+
+- **Within a row.** Read “You → Mika Ito” as one phrase. Keep the arrow close to both names as their lengths change. Align dates and amounts across rows. A fixed column for each name can leave the arrow stranded after a short name. Try the shortest and longest names side by side.
+- **Across a screen.** Give a total one clear home. A desktop summary can carry it beside the list. When that panel disappears, move the total to the relevant group heading. Keep the unit and scope clear when search narrows the list.
+- **Inside a dialog.** Group the amount, parties and explanation into one summary with its own internal spacing. A separate child for every line can repeat the dialog’s section gap five times. Trigger a failure on a short phone. Can the person still verify the amount and recipient while reaching Retry?
+- **Between rows.** Rows that share a divider can touch. Keep their edges still on hover and press. If two rounded fills meet, try a small inset on the paint while keeping the full row clickable. Move the pointer across the divider and over the chevron. Check that only the intended row responds, including with motion enabled.
+
 ## Test the full screen
 
 Render the whole viewport early, including navigation, persistent actions and enough real-looking records to scroll. Start at the size people use most. Try the hardest state alongside the ordinary one before repeating a pattern across the app.

@@ -1,6 +1,8 @@
 <% contents = lc_toc do |toc| %>
   <%= toc.link "Choose the scope", "#task" %>
   <%= toc.link "Set the visual direction", "#direction" %>
+  <%= toc.link "Use spacing to show what belongs together", "#spacing" %>
+  <%= toc.link "Design a dense dashboard", "#dashboard" %>
   <%= toc.link "Test the full screen", "#frame" %>
   <%= toc.link "Compare decisions", "#decisions" %>
   <%= toc.link "Map the design to the kit", "#compose" %>
@@ -39,6 +41,30 @@
         <li><strong>Investigate a hold.</strong> A narrow queue keeps the next case in sight. A wide inspection pane pairs the label image with the scan history. Keep the selected shipment and release action visible while evidence scrolls.</li>
       </ul>
       <p>Choose the composition that makes the frequent decision easiest. A shared search field and confirmation dialog can serve all three.</p>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Use spacing to show what belongs together", id: "spacing", anchor: true do %>
+    <%= lc_prose do %>
+      <p>Before choosing components, mark the facts people read together and the values they compare down the page. Use the smallest gap within a phrase, a larger one between facts and the largest one between groups. Check the result with real text at the size people will use.</p>
+      <ul>
+        <li><strong>Within a row.</strong> Read “You → Mika Ito” as one phrase. Keep the arrow close to both names as their lengths change. Align dates and amounts across rows. A fixed column for each name can leave the arrow stranded after a short name. Try the shortest and longest names side by side.</li>
+        <li><strong>Across a screen.</strong> Give a total one clear home. A desktop summary can carry it beside the list. When that panel disappears, move the total to the relevant group heading. Keep the unit and scope clear when search narrows the list.</li>
+        <li><strong>Inside a dialog.</strong> Group the amount, parties and explanation into one summary with its own internal spacing. A separate child for every line can repeat the dialog’s section gap five times. Trigger a failure on a short phone. Can the person still verify the amount and recipient while reaching Retry?</li>
+        <li><strong>Between rows.</strong> Rows that share a divider can touch. Keep their edges still on hover and press. If two rounded fills meet, try a small inset on the paint while keeping the full row clickable. Move the pointer across the divider and over the chevron. Check that only the intended row responds, including with motion enabled.</li>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= lc_section title: "Design a dense dashboard", id: "dashboard", anchor: true do %>
+    <%= lc_prose do %>
+      <p>Start with one work surface. Align the title, filters and table. Use a heading, space and a fine rule to group related rows. Add a panel when it separates a distinct task. A tinted sidebar, a tinted group header and a filled button on every row can compete with the selected project.</p>
+      <ul>
+        <li><strong>Set priorities.</strong> Give the main action the strongest fill. Try quiet, labelled row actions. Keep a visible input edge on white and on cards. A divider can be subtle because alignment already groups the content. A control needs a way to recognise it without hovering.</li>
+        <li><strong>Separate states.</strong> Keep the current destination recognisable when a neighbour is hovered or focused. Pair a restrained tint with weight, an icon or an underline. Scope navigation colour to the list. Reserve status colours for meaning and keep the keyboard ring visible on every surface.</li>
+        <li><strong>Stress the layout.</strong> Filter from many rows to one error to none. Keep the selected filter, headers, counts and actions in place. Check a long path, a wrapped reason and a four-digit count. Try compact and regular rows, then tab through actions at phone width.</li>
+        <li><strong>Isolate the cause.</strong> Render the same records with fewer fills first. Then change only the neutral colours. Compare the views at the same size, including a dialog and its failed action. Check dark mode separately.</li>
+      </ul>
     <% end %>
   <% end %>
 
