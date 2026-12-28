@@ -89,13 +89,11 @@ test.describe("a page of 60 copies", () => {
 // as it loads, with its work budgets. Each budget is the page's size today plus 3%, rounded up
 // (test/size_budget.yml's rule): a change that makes a docs page heavier first tries to make it
 // lighter, and when it is the feature raises the number here to its new size plus 3%, with the reason
-// in its commit. Measured at 0.26 W9: home 129,104 B / 1,006 elements / 19 controllers; fast-pages
+// in its commit. Measured at 0.26 W9: fast-pages
 // 111,072 / 1,185 / 15; components/menu 311,781 / 3,249 / 32; stress/carousel 262,823 / 2,384 / 60.
 const PAGE_BUDGETS = {
-  // The landing page's bentos show about twenty components, composed: form steps, search, a carousel,
-  // a reorder list, an avatar upload, with the rest.
-  // 133 KB: the importmap names the new host halves (stream_sync for both hosts).
-  "": { htmlBytes: 133_000, elements: 1_050, controllers: 20 },
+  // LCUI-230: 18 examples in 121,928 bytes and 933 elements. The cards are their own articles.
+  "": { htmlBytes: 126_000, elements: 970, controllers: 20 },
   "fast-pages": { htmlBytes: 114_500, elements: 1_220, controllers: 16 },
   // Each example carries its source for both hosts (B35b): a code block and its tabs, a Stimulus
   // controller each, on the menu page's twelve examples. Each source is written for both renderers (F2),

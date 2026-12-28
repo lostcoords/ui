@@ -4,255 +4,206 @@
   example = section.examples.find { |candidate| candidate.specimen == specimen_id } || section.examples.first
   render inline: showcase_source(example, id:)
 end %>
-<div class="grid grid-cols-1 items-start gap-content md:grid-cols-2 xl:grid-cols-[1.15fr_1fr_0.85fr]">
+<div class="grid grid-cols-1 items-start gap-content md:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
   <%= lc_stack gap: :content, class: "min-w-0" do %>
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-workspace-title" } do %>
-        <%= render "showcase/bento_header", id: "workspace", title: "Workspace settings", component: :field %>
-        <div class="flex flex-1 flex-col justify-between gap-content">
-          <div class="flex items-center justify-between gap-related">
-            <div class="flex min-w-0 items-center gap-related">
-              <%= render_example.call(:avatar, :avatar_stack, "bento-workspace-avatars") %>
-              <div class="min-w-0"><p class="truncate text-sm font-medium">Alex, Sam and Jamie</p><p class="text-xs text-muted-foreground">Design team</p></div>
-            </div>
-            <%= lc_icon_badge shape: :round, tone: :primary, icon: "squares-2x2", size: :sm%>
-          </div>
-          <form class="flex flex-col gap-content" data-action="submit->showcase#save">
-            <%= lc_field label: "Name", id: "bento-workspace-name" do |field| %>
-              <%= lc_input value: "Design studio", required: true, **field %>
-            <% end %>
-            <%= lc_field label: "About", id: "bento-workspace-about" do |field| %>
-              <%= lc_textarea placeholder: "What are you working on?", rows: 3, **field %>
-            <% end %>
-            <div class="flex flex-wrap items-center justify-between gap-related">
-              <%= lc_badge "Private workspace" %>
-              <div class="flex flex-wrap items-center gap-related"><%= lc_copy_button "Copy invite", value: "https://app.example.com/invite/design", copied_label: "Copied", size: :sm %><%= lc_button "Save changes", type: :submit, size: :sm %></div>
-            </div>
-            <p role="status" class="text-sm text-primary" data-save-status hidden>Changes saved.</p>
-          </form>
-        </div>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-activity-title" } do %>
-        <%= render "showcase/bento_header", id: "activity", title: "Activity", component: :table %>
-        <div class="flex flex-1 items-center"><%= render_example.call(:table, :table, "bento-activity-table") %></div>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-code-title" } do %>
-        <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :copy_button %>
-        <%= lc_stack gap: :related do %>
-          <div class="flex flex-wrap items-center justify-between gap-related"><%= render_example.call(:copy_button, :copy_button, "bento-code-copy") %><%= render_example.call(:collapsible, :collapsible, "bento-code-disclosure") %></div>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-workspace-title" } do %>
+      <%= render "showcase/bento_header", id: "workspace", title: "Workspace settings", component: :field %>
+      <div class="flex min-w-0 items-center gap-related">
+        <%= render_example.call(:avatar, :avatar_stack, "bento-workspace-avatars") %>
+        <div class="min-w-0"><p class="truncate text-sm font-medium">Alex, Sam and Jamie</p><p class="text-xs text-muted-foreground">Design team</p></div>
+      </div>
+      <form class="flex flex-col gap-content" data-action="submit->showcase#save">
+        <%= lc_field label: "Name", id: "bento-workspace-name" do |field| %>
+          <%= lc_input value: "Design studio", required: true, **field %>
         <% end %>
-      <% end %>
-    </article>
+        <%= lc_field label: "About", id: "bento-workspace-about" do |field| %>
+          <%= lc_textarea placeholder: "What are you working on?", rows: 3, **field %>
+        <% end %>
+        <div class="flex flex-wrap items-center justify-between gap-related">
+          <%= lc_badge "Private workspace" %>
+          <div class="flex flex-wrap items-center gap-related"><%= lc_copy_button "Copy invite", value: "https://app.example.com/invite/design", copied_label: "Copied", size: :sm %><%= lc_button "Save changes", type: :submit, size: :sm %></div>
+        </div>
+        <p role="status" class="text-sm text-primary" data-save-status hidden>Changes saved.</p>
+      </form>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-steps-title" } do %>
-        <%= render "showcase/bento_header", id: "steps", title: "Set up a workspace", component: :stepper %>
-        <%= lc_form_with url: "#", class: "w-full" do |form| %>
-          <%= lc_form_steps id: "bento-steps-setup", label: "Setup progress", submit: "Create workspace" do |steps| %>
-            <%= steps.step "What is it called?", label: "Name" do %>
-              <%= lc_field label: "Workspace name", id: "bento-steps-name", required: true do |field| %>
-                <%= lc_input name: "workspace[name]", placeholder: "Design studio", **field %>
-              <% end %>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-activity-title" } do %>
+      <%= render "showcase/bento_header", id: "activity", title: "Activity", component: :table %>
+      <%= render_example.call(:table, :table, "bento-activity-table") %>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-code-title" } do %>
+      <%= render "showcase/bento_header", id: "code", title: "Share and explain", component: :copy_button %>
+      <%= lc_stack gap: :related do %>
+        <div class="flex flex-wrap items-center justify-between gap-related"><%= render_example.call(:copy_button, :copy_button, "bento-code-copy") %><%= render_example.call(:collapsible, :collapsible, "bento-code-disclosure") %></div>
+      <% end %>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-steps-title" } do %>
+      <%= render "showcase/bento_header", id: "steps", title: "Set up a workspace", component: :stepper %>
+      <%= lc_form_with url: "#", class: "w-full" do |form| %>
+        <%= lc_form_steps id: "bento-steps-setup", label: "Setup progress", submit: "Create workspace" do |steps| %>
+          <%= steps.step "What is it called?", label: "Name" do %>
+            <%= lc_field label: "Workspace name", id: "bento-steps-name", required: true do |field| %>
+              <%= lc_input name: "workspace[name]", placeholder: "Design studio", **field %>
             <% end %>
-            <%= steps.step "Who works with you?", label: "People" do %>
-              <%= lc_field label: "Email addresses", id: "bento-steps-emails", hint: "Separate addresses with commas.", optional: true do |field| %>
-                <%= lc_textarea name: "workspace[emails]", rows: 3, **field %>
-              <% end %>
+          <% end %>
+          <%= steps.step "Who works with you?", label: "People" do %>
+            <%= lc_field label: "Email addresses", id: "bento-steps-emails", hint: "Separate addresses with commas.", optional: true do |field| %>
+              <%= lc_textarea name: "workspace[emails]", rows: 3, **field %>
             <% end %>
-            <%= steps.step "Ready to go?", label: "Launch" do %>
-              <%= lc_checkbox "Send the invitations now", name: "workspace[send]", checked: true, id: "bento-steps-send" %>
-            <% end %>
+          <% end %>
+          <%= steps.step "Ready to go?", label: "Launch" do %>
+            <%= lc_checkbox "Send the invitations now", name: "workspace[send]", checked: true, id: "bento-steps-send" %>
           <% end %>
         <% end %>
       <% end %>
-    </article>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-stats-title" } do %>
-        <%= render "showcase/bento_header", id: "stats", title: "This week", component: :progress %>
-        <div class="flex items-end justify-between gap-related">
-          <div class="flex flex-col"><%= lc_text "Pages published", size: :caption, tone: :muted %><%= lc_heading "128", level: 3, size: :display, class: "tabular-nums" %></div>
-          <%= lc_badge "+12 this week", tone: :success, shape: :round %>
-        </div>
-        <%= lc_progress label: "Storage", value: 64, value_text: "6.4 of 10 GB" %>
-        <%= lc_meter label: "Review queue", value: 3, max: 12, low: 4, high: 8, optimum: 0, value_text: "3 waiting" %>
-        <%= lc_description_list do |list| %>
-          <%= list.item "Plan" do %><%= lc_badge "Team", tone: :primary %><% end %>
-          <%= list.item "Renews", "March 4, 2027" %>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-stats-title" } do %>
+      <%= render "showcase/bento_header", id: "stats", title: "This week", component: :progress %>
+      <div class="flex items-end justify-between gap-related">
+        <div class="flex flex-col"><%= lc_text "Pages published", size: :caption, tone: :muted %><%= lc_heading "128", level: 3, size: :display, class: "tabular-nums" %></div>
+        <%= lc_badge "+12 this week", tone: :success, shape: :round %>
+      </div>
+      <%= lc_progress label: "Storage", value: 64, value_text: "6.4 of 10 GB" %>
+      <%= lc_meter label: "Review queue", value: 3, max: 12, low: 4, high: 8, optimum: 0, value_text: "3 waiting" %>
+      <%= lc_description_list do |list| %>
+        <%= list.item "Plan" do %><%= lc_badge "Team", tone: :primary %><% end %>
+        <%= list.item "Renews", "March 4, 2027" %>
+      <% end %>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-profile-title" } do %>
+      <%= render "showcase/bento_header", id: "profile", title: "Your profile", component: :avatar_upload %>
+      <div class="flex items-center gap-content">
+        <%= lc_avatar_upload name: "profile[avatar]", person: "Alex Lee", size: :lg, initials_from: "bento-profile-name", input_attributes: { id: "bento-profile-avatar" } %>
+        <%= lc_field label: "Display name", id: "bento-profile-name", class: "min-w-0 flex-1" do |field| %>
+          <%= lc_input name: "profile[name]", value: "Alex Lee", **field %>
         <% end %>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-profile-title" } do %>
-        <%= render "showcase/bento_header", id: "profile", title: "Your profile", component: :avatar_upload %>
-        <div class="flex items-center gap-content">
-          <%= lc_avatar_upload name: "profile[avatar]", person: "Alex Lee", size: :lg, initials_from: "bento-profile-name", input_attributes: { id: "bento-profile-avatar" } %>
-          <%= lc_field label: "Display name", id: "bento-profile-name", class: "min-w-0 flex-1" do |field| %>
-            <%= lc_input name: "profile[name]", value: "Alex Lee", **field %>
-          <% end %>
-        </div>
-      <% end %>
-    </article>
+      </div>
+    <% end %>
 
   <% end %>
   <%= lc_stack gap: :content, class: "min-w-0" do %>
-    <article class="min-w-0">
-      <%= lc_card as: :section, aria: { labelledby: "bento-invite-title" } do %>
-        <%= lc_icon_badge shape: :round, icon: "user-plus", tone: :primary, size: :lg%>
-        <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
-        <p class="text-sm text-muted-foreground">Invite someone to your workspace.</p>
-        <form class="flex flex-col gap-related" data-action="submit->showcase#save">
-          <%= lc_field label: "Email address", id: "bento-invite-email" do |field| %>
-            <%= lc_input type: :email, placeholder: "name@example.com", required: true, **field %>
-          <% end %>
-          <%= lc_button "Send invitation", type: :submit, class: "w-full", icon: "arrow-right", icon_position: :end %>
-          <p role="status" class="text-sm text-primary" data-save-status hidden>Invitation sent.</p>
-        </form>
-      <% end %>
-    </article>
+    <%= lc_card as: :article, class: "min-w-0", aria: { labelledby: "bento-invite-title" } do %>
+      <%= lc_icon_badge shape: :round, icon: "user-plus", tone: :primary, size: :lg%>
+      <%= render "showcase/bento_header", id: "invite", title: "Invite a teammate", component: :field %>
+      <form class="flex flex-col gap-related" data-action="submit->showcase#save">
+        <%= lc_field label: "Email address", id: "bento-invite-email" do |field| %>
+          <%= lc_input type: :email, placeholder: "name@example.com", required: true, **field %>
+        <% end %>
+        <%= lc_button "Send invitation", type: :submit, class: "w-full", icon: "arrow-right", icon_position: :end %>
+        <p role="status" class="text-sm text-primary" data-save-status hidden>Invitation sent.</p>
+      </form>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-overview-title" } do %>
-        <%= render "showcase/bento_header", id: "overview", title: "Project overview", component: :toggle_group %>
-        <div class="flex flex-1 flex-col justify-between gap-content">
-          <div class="flex items-center justify-between gap-related">
-            <%= render_example.call(:toggle_group, :toggle_group, "bento-overview-period") %>
-            <%= lc_icon_button "Project settings", icon: "cog-6-tooth", size: :sm %>
-          </div>
-          <%= render_example.call(:toggle, :toggle, "bento-overview-topics") %>
-          <%= lc_progress label: "Projects completed", value: 24, max: 32, value_text: "24 of 32" %>
-          <%= render_example.call(:select, :select, "bento-overview-team") %>
-        </div>
-      <% end %>
-    </article>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-overview-title" } do %>
+      <%= render "showcase/bento_header", id: "overview", title: "Project overview", component: :toggle_group %>
+      <%= render_example.call(:toggle_group, :toggle_group, "bento-overview-period") %>
+      <%= render_example.call(:toggle, :toggle, "bento-overview-topics") %>
+      <%= lc_progress label: "Projects completed", value: 24, max: 32, value_text: "24 of 32" %>
+      <%= render_example.call(:select, :select, "bento-overview-team") %>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-feedback-title" } do %>
-        <%= render "showcase/bento_header", id: "feedback", title: "Feedback and loading", component: :alert %>
-        <div class="flex flex-1 flex-col justify-between gap-related">
-          <div class="flex flex-wrap gap-related"><%= lc_alert "Changes saved.", tone: :success %><%= lc_alert "That name is already taken.", tone: :destructive %></div>
-          <div class="flex items-center justify-between gap-related rounded-2xl bg-background p-related"><div class="flex items-center gap-related"><%= lc_spinner size: :sm, label: "Saving changes" %><span class="text-sm text-muted-foreground">Saving project…</span></div><%= lc_badge "In progress", tone: :warning %></div>
-          <%= render_example.call(:skeleton, :skeleton, "bento-feedback-skeleton") %>
-          <%= render_example.call(:toast, :toast, "bento-feedback-toast") %>
-        </div>
-      <% end %>
-    </article>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-feedback-title" } do %>
+      <%= render "showcase/bento_header", id: "feedback", title: "Feedback and loading", component: :alert %>
+      <div class="flex flex-1 flex-col justify-between gap-related">
+        <div class="flex flex-wrap gap-related"><%= lc_alert "Changes saved.", tone: :success %><%= lc_alert "That name is already taken.", tone: :destructive %></div>
+        <div class="flex items-center gap-related"><%= lc_spinner size: :sm, label: "Saving changes" %><span class="text-sm text-muted-foreground">Saving project…</span></div>
+        <%= render_example.call(:skeleton, :skeleton, "bento-feedback-skeleton") %>
+      </div>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-emoji-title" } do %>
-        <%= render "showcase/bento_header", id: "emoji", title: "Add a little personality", component: :emoji %>
-        <div class="flex flex-1 items-center justify-center"><%= render_example.call(:emoji, :html, "bento-emoji-picker") %></div>
-      <% end %>
-    </article>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-emoji-title" } do %>
+      <%= render "showcase/bento_header", id: "emoji", title: "Add a little personality", component: :emoji %>
+      <div class="flex flex-1 items-center justify-center"><%= render_example.call(:emoji, :html, "bento-emoji-picker") %></div>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-carousel-title" } do %>
-        <%= render "showcase/bento_header", id: "carousel", title: "Highlights", component: :carousel %>
-        <%= lc_carousel label: "Highlights", dots: true do |carousel| %>
-          <% [ [ "sparkles", :primary, "New", "Ready for any palette", "Colours, type and radii come from your theme." ],
-               [ "bolt", :warning, "Fast", "Loads only what a page uses", "Each behaviour arrives with its markup." ],
-               [ "language", :success, "Global", "Right to left and Japanese", "Layouts and type hold in every script." ],
-               [ "shield-check", :default, "Checked", "Tested in three engines", "Chromium, WebKit and Firefox, every release." ] ].each do |icon, tone, badge, title, text| %>
-            <%= carousel.slide do %>
-              <%= lc_card variant: :page, class: "flex flex-col gap-related" do %>
-                <div class="flex items-center justify-between gap-related"><%= lc_icon_badge icon: icon, tone: tone, shape: :round %><%= lc_badge badge, tone: tone %></div>
-                <%= lc_heading title, level: 3, size: :subheading %>
-                <%= lc_text text, tone: :muted, size: :small %>
-              <% end %>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-carousel-title" } do %>
+      <%= render "showcase/bento_header", id: "carousel", title: "Highlights", component: :carousel %>
+      <%= lc_carousel label: "Highlights", dots: true do |carousel| %>
+        <% [ [ "sparkles", :primary, "Ready for any palette", "Colours, type and radii come from your theme." ],
+             [ "bolt", :warning, "Loads only what a page uses", "Each behaviour arrives with its markup." ],
+             [ "language", :success, "Right to left and Japanese", "Layouts and type hold in every script." ],
+             [ "shield-check", :default, "Tested in three engines", "Chromium, WebKit and Firefox, every release." ] ].each do |icon, tone, title, text| %>
+          <%= carousel.slide do %>
+            <%= lc_card variant: :page, class: "gap-related" do %>
+              <%= lc_icon_badge icon: icon, tone: tone, shape: :round %>
+              <%= lc_heading title, level: 3, size: :subheading %>
+              <%= lc_text text, tone: :muted, size: :small %>
             <% end %>
           <% end %>
         <% end %>
       <% end %>
-    </article>
+    <% end %>
 
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-notes-title" } do %>
-        <%= render "showcase/bento_header", id: "notes", title: "Feedback after the fact", component: :toast %>
-        <%= lc_toast "Expense deleted.", tone: :success, undo: "/expenses/42/restoration", timeout: 0 %>
-        <%= lc_rating name: "review[stars]", label: "How was it?", value: 4, clearable: true %>
-      <% end %>
-    </article>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-notes-title" } do %>
+      <%= render "showcase/bento_header", id: "notes", title: "Feedback after the fact", component: :toast %>
+      <%= lc_toast "Expense deleted.", tone: :success, undo: "/expenses/42/restoration", timeout: 0 %>
+      <%= lc_rating name: "review[stars]", label: "How was it?", value: 4, clearable: true %>
+    <% end %>
   <% end %>
   <div class="flex min-w-0 flex-col gap-content md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:flex">
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-team-title" } do %>
-        <%= render "showcase/bento_header", id: "team", title: "Team", component: :avatar %>
-        <div class="flex flex-1 flex-col justify-between gap-related">
-          <% { "Alex Lee" => ["AL", "Owner", "success"], "Sam Kim" => ["SK", "Editor", "warning"], "Jamie Reed" => ["JR", "Editor", "destructive"] }.each do |name, (initials, role, tone)| %>
-            <div class="flex items-center gap-related">
-              <%= lc_avatar name, initials: initials, style: "--lc-avatar-bg: var(--color-#{tone}-soft); --lc-avatar-color: var(--foreground)" %>
-              <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium"><%= name %></p><p class="text-xs text-muted-foreground"><%= role %></p></div>
-            </div>
-          <% end %>
-          <div class="flex items-center justify-between pt-related"><%= lc_icon_badge icon: "user-group" %><%= render_example.call(:avatar, :avatar_stack, "bento-team-stack") %><%= lc_badge "3 people" %></div>
-        </div>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-actions-title" } do %>
-        <%= render "showcase/bento_header", id: "actions", title: "Quick actions", component: :menu %>
-        <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-related">
-          <%= render_example.call(:menu, :row_menu, "bento-actions-menu") %>
-          <%= render_example.call(:popover, :open_popover, "bento-actions-popover") %>
-          <%= render_example.call(:dialog, :modal_dialog, "bento-actions-dialog") %>
-          <%= render_example.call(:dialog, :dialog_fit, "bento-actions-sheet") %>
-        </div>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-empty-title" } do %>
-        <%= render "showcase/bento_header", id: "empty", title: "A clear starting point", component: :empty_state %>
-        <%= render_example.call(:empty_state, :empty_state, "bento-empty-projects") %>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-motion-title" } do %>
-        <%= render "showcase/bento_header", id: "motion", title: "Small, clear motion", component: :foundations %>
-        <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-related">
-          <%= render_example.call(:foundations, :motion_controls, "bento-motion-controls") %>
-          <%= render_example.call(:foundations, :motion_feedback, "bento-motion-feedback") %>
-        </div>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-reorder-title" } do %>
-        <%= render "showcase/bento_header", id: "reorder", title: "Put them in order", component: :reorder %>
-        <%= render_example.call(:reorder, :reorder, "bento-reorder-members") %>
-      <% end %>
-    </article>
-
-    <article class="flex min-w-0">
-      <%= lc_card as: :section, class: "flex w-full flex-col gap-content", aria: { labelledby: "bento-nav-title" } do %>
-        <%= render "showcase/bento_header", id: "nav", title: "Find your way", component: :search %>
-        <%= lc_search label: "Search the docs", placeholder: "Search pages and guides…", empty: "Nothing matches %{query}", id: "bento-search", shortcut: nil, class: "w-full" do %>
-          <%= lc_search_group "Pages" do %>
-            <%= lc_search_result "Button", component_path(:button), detail: "Variants, sizes and forms.", icon: "cursor-arrow-rays", keywords: "action submit" %>
-            <%= lc_search_result "Dialog", component_path(:dialog), detail: "Modal, side and sheet.", icon: "window", keywords: "modal sheet" %>
-          <% end %>
-          <%= lc_search_group "Guides" do %>
-            <%= lc_search_result "Theming", theming_path, detail: "Your palette and type.", icon: "swatch" %>
-            <%= lc_search_result "Forms", forms_path, detail: "Fields, validation and steps.", icon: "pencil-square" %>
-          <% end %>
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-team-title" } do %>
+      <%= render "showcase/bento_header", id: "team", title: "Team", component: :avatar %>
+      <div class="flex flex-1 flex-col justify-between gap-related">
+        <% { "Alex Lee" => ["AL", "Owner", "success"], "Sam Kim" => ["SK", "Editor", "warning"], "Jamie Reed" => ["JR", "Editor", "destructive"] }.each do |name, (initials, role, tone)| %>
+          <div class="flex items-center gap-related">
+            <%= lc_avatar name, initials: initials, style: "--lc-avatar-bg: var(--color-#{tone}-soft); --lc-avatar-color: var(--foreground)" %>
+            <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium"><%= name %></p><p class="text-xs text-muted-foreground"><%= role %></p></div>
+          </div>
         <% end %>
-        <%= lc_toc label: "On this page", orientation: :horizontal do |toc| %>
-          <%= toc.link "Settings", "#bento-workspace-title" %>
-          <%= toc.link "Setup", "#bento-steps-title" %>
-          <%= toc.link "Feedback", "#bento-feedback-title" %>
-          <%= toc.link "Team", "#bento-team-title" %>
+      </div>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-actions-title" } do %>
+      <%= render "showcase/bento_header", id: "actions", title: "Quick actions", component: :menu %>
+      <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-related">
+        <%= render_example.call(:menu, :row_menu, "bento-actions-menu") %>
+        <%= render_example.call(:popover, :open_popover, "bento-actions-popover") %>
+        <%= render_example.call(:dialog, :modal_dialog, "bento-actions-dialog") %>
+        <%= render_example.call(:dialog, :dialog_fit, "bento-actions-sheet") %>
+      </div>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-empty-title" } do %>
+      <%= render "showcase/bento_header", id: "empty", title: "A clear starting point", component: :empty_state %>
+      <%= render_example.call(:empty_state, :empty_state, "bento-empty-projects") %>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-motion-title" } do %>
+      <%= render "showcase/bento_header", id: "motion", title: "Small, clear motion", component: :foundations %>
+      <div class="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-related">
+        <%= render_example.call(:foundations, :motion_controls, "bento-motion-controls") %>
+        <%= render_example.call(:foundations, :motion_feedback, "bento-motion-feedback") %>
+      </div>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-reorder-title" } do %>
+      <%= render "showcase/bento_header", id: "reorder", title: "Put them in order", component: :reorder %>
+      <%= render_example.call(:reorder, :reorder, "bento-reorder-members") %>
+    <% end %>
+
+    <%= lc_card as: :article, class: "min-w-0 gap-content", aria: { labelledby: "bento-nav-title" } do %>
+      <%= render "showcase/bento_header", id: "nav", title: "Find your way", component: :search %>
+      <%= lc_search label: "Search the docs", placeholder: "Search pages and guides…", empty: "Nothing matches %{query}", id: "bento-search", shortcut: nil, class: "w-full" do %>
+        <%= lc_search_group "Pages" do %>
+          <%= lc_search_result "Button", component_path(:button), detail: "Variants, sizes and forms.", icon: "cursor-arrow-rays", keywords: "action submit" %>
+          <%= lc_search_result "Dialog", component_path(:dialog), detail: "Modal, side and sheet.", icon: "window", keywords: "modal sheet" %>
+        <% end %>
+        <%= lc_search_group "Guides" do %>
+          <%= lc_search_result "Theming", theming_path, detail: "Your palette and type.", icon: "swatch" %>
+          <%= lc_search_result "Forms", forms_path, detail: "Fields, validation and steps.", icon: "pencil-square" %>
         <% end %>
       <% end %>
-    </article>
+      <%= lc_toc label: "On this page", orientation: :horizontal do |toc| %>
+        <%= toc.link "Settings", "#bento-workspace-title" %>
+        <%= toc.link "Setup", "#bento-steps-title" %>
+        <%= toc.link "Feedback", "#bento-feedback-title" %>
+        <%= toc.link "Team", "#bento-team-title" %>
+      <% end %>
+    <% end %>
 
   </div>
 </div>

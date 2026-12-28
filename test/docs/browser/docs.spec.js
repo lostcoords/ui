@@ -10,6 +10,19 @@ test.describe("the catalog after simplification", () => {
     )
   })
 
+  test("The homepage keeps offscreen actions reachable from the keyboard", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await visit(page)
+    const actions = page.getByRole("article", { name: "Quick actions" })
+    const trigger = actions.getByRole("button", { name: "New project", exact: true })
+    await trigger.press("Enter")
+    const dialog = page.getByRole("dialog", { name: "Create project" })
+    await expect(dialog.getByRole("textbox")).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press("Escape")
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toBeInViewport({ ratio: 1 })
+  })
+
   test("The homepage collapsible fits its card without spilling into adjacent content", async ({ page }) => {
     await visit(page)
     const fit = await page.locator("[aria-labelledby=bento-code-title]").evaluate((card) => {
