@@ -79,7 +79,9 @@ jobs:
         project: [chromium, webkit, firefox, htmx, budgets, docs]
     needs: signoff
     if: needs.signoff.outputs.state != 'success'
-    runs-on: ubuntu-24.04
+    # The 50 ms first-load budget uses the same isolated macOS runner as the
+    # 0.30 baseline. Keep functional browser checks on Linux.
+    runs-on: ${{ matrix.project == 'budgets' && 'macos-latest' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -94,7 +96,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: npx playwright install --with-deps ${{ (matrix.project == 'webkit' || matrix.project == 'firefox') && matrix.project || 'chromium' }}
       # Playwright installs IPA Gothic, but the kit names Noto Sans CJK JP for Japanese.
-      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: bin/rails tailwindcss:build
       - if: matrix.project != 'budgets'
         run: bin/browser-test --project=${{ matrix.project }}
