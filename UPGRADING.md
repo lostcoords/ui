@@ -1,13 +1,13 @@
 # Upgrading lostcoords/ui in an app
 
-Give the following brief to the person or agent doing the upgrade. For 0.30.0, the
-[Upgrade checklist](CHANGELOG.md#0300) lists the changes to look for. The gem and npm package
-both contain this file and the changelog.
+Give the following brief to the person or agent doing the upgrade. Start with the target
+release’s copy of this file and its [changelog](CHANGELOG.md). Both ship in the gem and npm package.
 
 ## App migration brief
 
-Upgrade this app to version 0.30.0 of `lostcoords-ui` (Rails) or `@lostcoords/ui`
-(TypeScript or Astro). Keep the product’s identity, existing workflows and useful local components.
+Upgrade this app to the requested release of `lostcoords-ui` (Rails) or `@lostcoords/ui`
+(TypeScript or Astro). If the target is unspecified, use the first version heading in the
+changelog shipped with this brief. Keep the product’s identity, existing workflows and useful local components.
 Separate any redesign or new interaction from the compatibility changes.
 
 1. Read the current version from the lockfile. Read each **Upgrade** section in
@@ -42,7 +42,22 @@ The TypeScript checker scans `app/` by default. For a different tree, point at t
 source files. For example, `bunx lc-check --include 'src/**/*.{tsx,ts,js,mjs,css}'` replaces the
 default. Include every relevant root. An empty scan fails. Astro templates need their own check.
 
-## Decisions for 0.30
+## When crossing [0.31.0](CHANGELOG.md#0310)
+
+- **Check brand colors in both themes.** Start with the new defaults. Retain intentional app
+  colors. Set `--primary` and `--primary-foreground` together for actions and `--border` for
+  dividers if the app relied on gray scale overrides. Check the selected link against its fill,
+  including when the app sets `--lc-nav-indicator`. Check keyboard focus separately.
+- **Compare fields on the page, in a card and in a dialog.** Review local overrides that
+  compensated for the old fill. Where an outline is the only way to identify the control,
+  try `--lc-field-edge: var(--input)` on the form and verify contrast against the actual surface.
+- **Check neighboring rows together.** Hover and press a row next to a selected one. Add
+  `lc-button-row` to a full-row kit button if it moves away from the divider. Preserve native
+  links for navigation. Filter to zero results and back, then open the same record again.
+- **Exercise state changes.** Switch segments with reduced motion on and off. Open a sheet on
+  a scrollable page and check the page width, backdrop, Escape and focus return.
+
+## When crossing [0.30.0](CHANGELOG.md#0300)
 
 - **Keep the full CSS import** for an existing app with dialogs, sheets or navigation. The
   smaller `lostcoords_ui_controls.css` (Rails) or `@lostcoords/ui/css/controls.css` (npm)
