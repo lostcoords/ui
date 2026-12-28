@@ -20,6 +20,19 @@ test.describe("a dialog on a phone", () => {
     await expect(await open(page)).toHaveAttribute("data-lc-sheet-detents", "medium large")
   })
 
+  test("The dialog backdrop dims the scrollbar gutter", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.addStyleTag({ content: "html, body > header { background: #f06 }" })
+    const dialog = await open(page)
+    await settled(page)
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+    // Measure the paint itself. The gutter can be outside both 100% and 100vw.
+    const edge = () => page.screenshot({ clip: { x: 319, y: 4, width: 1, height: 1 } })
+    const dimmed = await edge()
+    await dialog.evaluate((element) => element.style.setProperty("--lc-scrim-sheet", "transparent"))
+    expect(dimmed.equals(await edge())).toBe(false)
+  })
+
   test("Mobile dialogs retain native modal semantics", async ({ page }) => {
     const dialog = await open(page)
     expect(await dialog.evaluate((dialog) => dialog.matches(":modal"))).toBe(true)

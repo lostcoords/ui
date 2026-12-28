@@ -1,6 +1,9 @@
 /* Shared by every entry. The page colours follow the theme, and focus, motion and language
    defaults work on ordinary HTML too. Document typography is opt-in (document.css). */
 
+/* Only the root needs the scrollbar width. Inheriting it would restyle the whole sheet. */
+@property --_lc-scroll-gutter { syntax: "*"; inherits: false; }
+
 /* Kana and kanji in monospace text: the Japanese faces in front of the mono stack, for these
    characters only (the range), so Latin and symbols keep the mono face. Behind the stack they would
    never be reached: its `monospace` is a generic family, which answers for every character with the
@@ -158,6 +161,12 @@
      the page's width when the scrollbar goes. */
   html { scrollbar-gutter: stable; }
   html[data-lc-scroll-lock] { overflow: hidden; }
+  html[data-lc-scroll-lock="full"] {
+    scrollbar-gutter: auto;
+
+    /* Chromium puts the gutter on the right even for right-to-left documents. */
+    padding-right: var(--_lc-scroll-gutter);
+  }
 
   /* Fixed boxes are placed in the viewport less that gutter, and where a scrollbar takes room
      (Windows, Linux) a backdrop would leave it an undimmed strip. The backdrop reaches past it to

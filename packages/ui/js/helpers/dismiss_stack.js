@@ -39,7 +39,9 @@ export function registerDismissable({
     }
     element.addEventListener("cancel", entry.cancel)
     // A panel tied to its trigger in CSS scrolls with the page (data-lc-page-scrolls).
-    entry.releaseScroll = element.hasAttribute("data-lc-page-scrolls") ? () => {} : holdScroll()
+    entry.releaseScroll = element.hasAttribute("data-lc-page-scrolls")
+      ? () => {}
+      : holdScroll(!element.hasAttribute("data-anchored"))
     updateModals()
   } else if ("CloseWatcher" in window) {
     // A manual popover gets no close watcher of its own, so Back would leave the page.
@@ -215,52 +217,25 @@ function dropRemoved() {
   }
 }
 
-// The page doesn't scroll behind a modal dialog. The stylesheet locks it
-// (html[data-lc-scroll-lock] { overflow: hidden }), so the page stays where it is and
-// window.scrollY stays true. PIN_BODY is the 0.17 lock, which pins the body instead: turn it on
-// if a browser scrolls the page behind a dialog anyway.
-const PIN_BODY = false
 let holds = 0
-let pinnedAt = 0
 
 // Locks the page's scroll until the returned function is called. Holds add up.
-export function holdScroll() {
-  holds++
-  syncScrollLock()
-
+export function holdScroll(coverGutter = false) {
+  const root = document.documentElement
+  // Anchored panels need the same fixed viewport they measured. Only the first lock
+  // can replace a stable gutter (which clips a modal backdrop) with page padding.
+  if (++holds === 1) {
+    const gutter = coverGutter && window.innerWidth - root.offsetWidth
+    if (gutter > 0) root.style.setProperty("--_lc-scroll-gutter", `${gutter}px`)
+    root.setAttribute("data-lc-scroll-lock", gutter > 0 ? "full" : "")
+  }
   let held = true
   return () => {
     if (!held) return
     held = false
-    holds--
-    syncScrollLock()
+    if (--holds === 0) {
+      root.removeAttribute("data-lc-scroll-lock")
+      root.style.removeProperty("--_lc-scroll-gutter")
+    }
   }
 }
-
-function syncScrollLock() {
-  const locked = holds > 0
-  if (locked === document.documentElement.hasAttribute("data-lc-scroll-lock")) return
-
-  document.documentElement.toggleAttribute("data-lc-scroll-lock", locked)
-  if (!PIN_BODY) return
-
-  const { style } = document.body
-  if (locked) {
-    pinnedAt = window.scrollY
-    Object.assign(style, {
-      inlineSize: getComputedStyle(document.body).inlineSize,
-      position: "fixed",
-      inset: "0",
-      top: `-${pinnedAt}px`,
-    })
-  } else {
-    Object.assign(style, { inlineSize: "", position: "", inset: "", top: "" })
-    window.scrollTo({ top: pinnedAt, behavior: "instant" })
-  }
-}
-
-// A page snapshotted for Back while its body was pinned comes back pinned.
-document.addEventListener("lc:leave", ({ detail: { incoming } }) => {
-  if (PIN_BODY && incoming)
-    Object.assign(incoming.style, { inlineSize: "", position: "", inset: "", top: "" })
-})
