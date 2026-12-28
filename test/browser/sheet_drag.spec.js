@@ -28,20 +28,30 @@ test.describe("a sheet by touch", () => {
         "pointerdown",
         (event) => {
           trace.down = trace.finger = event.clientY
+          trace.touch = 0
           trace.edge0 = top()
         },
         true,
       )
       document.addEventListener("pointermove", (event) => (trace.finger = event.clientY), true)
+      document.addEventListener(
+        "touchmove",
+        (event) => {
+          trace.touch = event.touches[0].clientY - trace.down
+        },
+        { capture: true, passive: true },
+      )
       document.addEventListener("pointerup", () => (trace.up = true), true)
       document.addEventListener("pointercancel", () => (trace.cancelled = true), true)
       // The sample is a task after the frame, once the sheet's own animation frame has run.
       const channel = new MessageChannel()
       let finger = 0
+      let touch = 0
       channel.port1.onmessage = () => {
         if (trace.down === null || trace.up) return
         trace.frames.push({
           finger,
+          touch,
           edge: top() - trace.edge0,
           size: element.style.blockSize,
           transition: element.style.transition,
@@ -49,6 +59,7 @@ test.describe("a sheet by touch", () => {
       }
       const frame = () => {
         finger = trace.finger - trace.down
+        touch = trace.touch
         channel.port2.postMessage(0)
         requestAnimationFrame(frame)
       }
@@ -77,7 +88,19 @@ test.describe("a sheet by touch", () => {
   // between the two legs.
   const swipe = async (
     page,
-    { x = 195, y, by, back = 0, steps = 20, hold = 0, wait = 2, flick = false, held, turned },
+    {
+      x = 195,
+      y,
+      by,
+      back = 0,
+      steps = 20,
+      hold = 0,
+      wait = 2,
+      flick = false,
+      held,
+      turned,
+      pauseAt,
+    },
   ) => {
     const client = await page.context().newCDPSession(page)
     // A flick has a specific velocity. Supply its event times so the time
@@ -94,7 +117,7 @@ test.describe("a sheet by touch", () => {
     if (wait) await frames(page, wait)
     for (let step = 1; step <= steps; step++) {
       await touch("touchMove", y + (by * step) / steps)
-      if (!flick) await frames(page)
+      if (!flick) await frames(page, step === pauseAt ? 5 : 1)
     }
     await turned?.()
     for (let step = 1; back && step <= steps; step++) {
@@ -284,14 +307,14 @@ test.describe("a sheet by touch", () => {
       expect(await body.evaluate((element) => element.scrollTop)).toBeLessThan(scrolled)
       // Down at the top of the body: the sheet moves, and keeps its edge on the finger.
       await body.evaluate((element) => (element.scrollTop = 0))
+      // A scrollable body follows touchmove. Chromium can report pointermove at 15px
+      // while still withholding touchmove. Pause there to exercise that gap, then
+      // check every frame, including the first move the sheet actually receives.
       await watch(page, "#drag-sheet")
-      await swipe(page, { y: 400, by: 150, steps: 30, hold: 200 })
+      await swipe(page, { y: 400, by: 150, steps: 30, pauseAt: 3, hold: 200 })
       const { frames } = await trace(page)
       expect(Math.max(...frames.map((frame) => frame.edge))).toBeGreaterThan(100)
-      // The first claimed move may have held back part of the finger's path (Chromium keeps a
-      // touch's first touchmoves from the page), so the sheet catches up in one step.
-      for (const frame of afterSlop(frames).slice(3))
-        expect(Math.abs(frame.edge - frame.finger)).toBeLessThanOrEqual(2)
+      for (const frame of frames) expect(Math.abs(frame.edge - frame.touch)).toBeLessThanOrEqual(2)
     })
   })
 
