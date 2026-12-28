@@ -324,6 +324,12 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
           const beforeBlur = rows.find((r) => r.ms >= blur)
           expect(beforeBlur.field).toBe("short-form-name")
           expect(Math.abs(beforeBlur.bottom - beforeBlur.keyboard)).toBeLessThanOrEqual(2)
+          // Safari can wait 461ms after Done to restore the visual viewport.
+          // The sheet should already be home before that last resize.
+          if (browser === "Safari" && scenario === "B4") {
+            const returning = rows.find((r) => r.ms >= blur + 360)
+            expect(returning.bottom).toBeCloseTo(start.bottom, 0)
+          }
           oneWay(rows.slice(0, rows.indexOf(peak) + 1).map((r) => -r.top))
           oneWay(rows.slice(rows.indexOf(peak)).map((r) => r.top))
           expect(end.top).toBeCloseTo(start.top, 0)
@@ -454,6 +460,26 @@ for (const [browser, scenarios] of Object.entries(recordings)) {
     }
   })
 }
+
+test("resuming a short form interrupts the return before a viewport resize @LCUI-232-refocus", async ({
+  page,
+}) => {
+  const sheet = await openPhone(page, "short-form", 796, 440)
+  const rows = await sheet.evaluate(replay, {
+    browser: "Safari",
+    steps: [
+      [0, 796, 796],
+      [0, "focus", "short-form-name"],
+      [100, 474, 796],
+      [500, "blur"],
+      [650, "focus", "short-form-name"],
+      [1050, 474, 796],
+    ],
+  })
+  expect(rows.find((row) => row.ms >= 640).bottom).toBeGreaterThan(475)
+  expect(rows.at(-1).field).toBe("short-form-name")
+  expect(rows.at(-1).bottom).toBeCloseTo(474, 0)
+})
 
 // Stress the hand-off independently of the recorded phone. The browser starts
 // resizing late, backs up one frame, then stops partway through the keyboard rise.
@@ -865,6 +891,28 @@ test.describe("a sheet over the on-screen keyboard", () => {
       await expect(phone).toBeFocused()
       await settled(page)
       expect(await form.evaluate((sheet) => sheet.scrollTop)).toBe(257)
+    })
+
+    test("tapping a short form leaves no target for a Safari pan @LCUI-232-pan", async ({
+      page,
+    }) => {
+      const dialog = await open(page, "short-form")
+      const field = dialog.getByLabel("Project name")
+      const bottom = await field.evaluate((input) => {
+        window.addEventListener(
+          "focusin",
+          () => {
+            input.dataset.opacity = input.style.opacity
+          },
+          { once: true },
+        )
+        return input.getBoundingClientRect().bottom
+      })
+      await field.tap()
+      await expect(field).toBeFocused()
+      await expect(field).toHaveAttribute("data-opacity", "0")
+      await expect(field).toHaveCSS("opacity", "1")
+      await expect.poll(async () => (await box(field)).bottom).toBeCloseTo(bottom, 0)
     })
 
     test("a tap that reopens the keyboard leaves Safari no page pan target", async ({ page }) => {

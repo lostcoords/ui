@@ -194,6 +194,14 @@ export default class extends LcController {
       if (was && full) this.keepScroll(scroll, Math.max(0, this.room - height))
       if (full || (!was && !this.ride)) this.room = height
     }
+    // A late resize confirms the return already in flight. Do not start it twice.
+    if (this.anticipating) {
+      if (!keyboard) {
+        this.anticipating = false
+        if (!this.ride) this.releaseFloor()
+      }
+      return
+    }
     if (!full && (keyboard || was)) this.moveFloor(previous, floor, !keyboard)
     if (keyboard) this.reveal()
   }
@@ -201,6 +209,7 @@ export default class extends LcController {
   // The bottom edge can lag innerHeight by two paints. Animate once from the top.
   moveFloor(previous, floor, returning) {
     const sheet = this.element
+    this.anticipating = returning && Boolean(this.keyboard)
     const from = sheet.hasAttribute("data-sheet-lifted") ? layoutBottom(sheet) : previous
     this.ride?.cancel()
     sheet.setAttribute("data-sheet-lifted", "")
@@ -213,7 +222,7 @@ export default class extends LcController {
     ride.onfinish = () => {
       if (this.ride !== ride) return
       this.ride = null
-      if (returning) {
+      if (returning && !this.keyboard) {
         this.releaseFloor()
         this.room = window.innerHeight
       }
@@ -221,6 +230,7 @@ export default class extends LcController {
   }
 
   releaseFloor() {
+    this.anticipating = false
     this.ride?.cancel()
     this.ride = null
     this.element.removeAttribute("data-sheet-lifted")
@@ -296,7 +306,23 @@ export default class extends LcController {
 
   // Centre the next field before Safari chooses which fields its arrows
   // can reach and pans the page. A tap keeps the field under the finger.
-  handOn({ relatedTarget }) {
+  handOn({ target, relatedTarget }) {
+    // Done can blur a field well before Safari restores the visual viewport.
+    // Only anticipate the return when the layout itself has stayed put. Let
+    // the browser carry a panned or resized sheet back, including during IME.
+    if (
+      !relatedTarget &&
+      target.matches(TYPED) &&
+      this.keyboard &&
+      !this.detent?.large &&
+      !this.pan &&
+      !this.composing &&
+      !this.drag &&
+      !this.exiting &&
+      this.element.open &&
+      fixedBox().height === this.room
+    )
+      this.moveFloor(this.visible, this.room, true)
     this.revealing = null
     this.setLength("--_lc-sheet-editor")
     if (this.composing || !this.keyboard || this.pressing || !this.element.contains(relatedTarget))
@@ -308,6 +334,8 @@ export default class extends LcController {
   // Expand once. The keyboard then covers the bottom without moving the header.
   focused({ target }) {
     const typed = this.isSheet && target.matches?.(TYPED)
+    if (typed && this.anticipating && this.keyboard)
+      this.moveFloor(this.room, this.visible + this.pan, false)
     const edit = this.composing
     const tapped = typed && this.detent?.large && (this.pressing || edit?.tap === target)
     // Fit the editor before Chrome centres it during IME commit.
@@ -331,6 +359,15 @@ export default class extends LcController {
     }
     this.reveal()
     if (tapped && !editor) this.preventPan(target)
+    else if (typed && this.pressing && !this.keyboard && !this.detent?.large) {
+      // Short sheets focus on touchend, before the native click places the
+      // caret. Moving the input offscreen would send that click elsewhere.
+      const opacity = target.style.opacity
+      target.style.opacity = "0"
+      requestAnimationFrame(() => {
+        target.style.opacity = opacity
+      })
+    }
   }
 
   // Safari animates a pan even with preventScroll. Hide the pan target for
