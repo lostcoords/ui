@@ -42,6 +42,38 @@ The TypeScript checker scans `app/` by default. For a different tree, point at t
 source files. For example, `bunx lc-check --include 'src/**/*.{tsx,ts,js,mjs,css}'` replaces the
 default. Include every relevant root. An empty scan fails. Astro templates need their own check.
 
+## What to record in the app’s upgrade issue
+
+Pick a real task and one hard state. Use fixture records. Keep the browser, viewport, theme,
+fonts, data and motion setting fixed. Run the installed version first, then the new kit with
+only required edits. Try optional cleanup separately, one override at a time.
+
+| Evidence | Record before and after |
+| --- | --- |
+| Layout | Screenshot of the same record, fully visible rows, first action position and what moved on filtering |
+| Product identity | Which colors, type, illustrations and information hierarchy should survive the upgrade |
+| Customization | App file and rule, what it fixes, whether removing it changes the result, and remaining checker warnings |
+| CSS cost | Count removed app declarations separately from the change in generated CSS bytes, using the same build |
+| Recovery | Keys or taps, visible result, focused control after failure and recovery, and number of submissions |
+| Reuse | Two concrete uses, behavior they share and what each product needs to control |
+
+Exclude generated files and vendored CSS from the count of app overrides. Check whether a
+local name such as `--muted` means text in the app and a surface in the kit. Keep intentional
+brand choices. A high count alone says little about how much work the kit created.
+
+After a keyboard submission fails, check focus **before** pressing Tab or clicking again.
+If the failed action was replaced, assert the actual recovery control has focus. Then use
+`assertFocusRing` and `assertScreenLayout` (Rails `assert_lc_focus_ring` and
+`assert_lc_screen_layout`) from the [testing guide](doc/guides/testing.md). For app-owned
+shortcuts, try Enter and Escape during text composition, including Safari’s key code 229.
+Check that the draft survives and that an ordinary key press still works after composition.
+Record simulated events and physical keyboard results separately.
+
+Use a separate exercise to evaluate design guidance. Give independent first drafts the same
+brief, content, controls and time. Vary only the guidance. Save the drafts before review,
+hide which is which, and compare the first decision, distinctiveness, density and recovery
+at both widths. Record any subsequent fixes separately.
+
 ## When crossing [0.31.0](CHANGELOG.md#0310)
 
 - **Check brand colors in both themes.** Start with the new defaults. Retain intentional app
@@ -51,6 +83,8 @@ default. Include every relevant root. An empty scan fails. Astro templates need 
 - **Compare fields on the page, in a card and in a dialog.** Review local overrides that
   compensated for the old fill. Where an outline is the only way to identify the control,
   try `--lc-field-edge: var(--input)` on the form and verify contrast against the actual surface.
+- **Build with the production CSS settings.** For apps using Tailwind `source(none)`, verify
+  the actual hover and press behavior of a dynamically rendered button after rebuilding.
 - **Check neighboring rows together.** Hover and press a row next to a selected one. Add
   `lc-button-row` to a full-row kit button if it moves away from the divider. Preserve native
   links for navigation. Filter to zero results and back, then open the same record again.
