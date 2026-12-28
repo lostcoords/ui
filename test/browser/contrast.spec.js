@@ -41,7 +41,7 @@ test.describe("contrast floors", () => {
       }
       return results
     }
-    // A field rests on its fill alone; the edge it shows on hover is --input.
+    // Hover strengthens a field's resting edge to --input.
     if (kind === "field") {
       return [...stage.querySelectorAll("input")].map((input) => ({
         control: input.getAttribute("placeholder") || input.name,

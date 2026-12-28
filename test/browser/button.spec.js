@@ -827,17 +827,13 @@ test.describe("button surfaces", () => {
               // A share dialog also has a dismiss button with its own surface rules.
               for (const control of stage.querySelectorAll('[data-slot="copy"] button, input')) {
                 const ghost = control.classList.contains("lc-icon-button--ghost")
-                // The stage gives tiles the page's colour; a field is measured at its own fill,
-                // which is what tells it apart on any surface.
-                if (control.tagName === "INPUT")
-                  control.style.setProperty("--lc-tile-bg", "initial")
                 for (const animation of control.getAnimations()) animation.finish()
                 const css = getComputedStyle(control)
                 const fill = color(css.backgroundColor, backdrop, Number(css.opacity))
                 const difference = Math.max(
                   ...fill.slice(0, 3).map((n, i) => Math.abs(n - background[i])),
                 )
-                // An edge counts when it is drawn: secondary buttons on a canvas page.
+                // On a matching surface the edge distinguishes an outlined control.
                 const edge =
                   Number.parseFloat(css.borderTopWidth) > 0
                     ? Math.max(
@@ -847,9 +843,8 @@ test.describe("button surfaces", () => {
                       )
                     : 0
                 if (control.tagName === "INPUT") {
-                  // Fields rest without an edge, filled with a tint of the ink (--lc-field-fill).
-                  if (difference < 8)
-                    failures.push(`${theme} ${surface}: field fill blends into its surface`)
+                  if (difference < 8 && edge < 24)
+                    failures.push(`${theme} ${surface}: field blends into its surface`)
                 } else if (ghost) {
                   if (color(css.backgroundColor)[3] !== 0)
                     failures.push(`${theme} ${surface}: ghost is filled`)

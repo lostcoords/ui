@@ -1,4 +1,5 @@
 <%= lc_stack gap: :related, class: "w-full max-w-sm" do %>
   <%= lc_input type: :search, icon: "magnifying-glass", name: "q", placeholder: "Search projects", aria: { label: "Search projects" } %>
+  <%= lc_input type: :search, icon: "magnifying-glass", name: "team_q", placeholder: "Search teams", aria: { label: "Search teams" }, class: "[--lc-field-edge:transparent] [--lc-field-fill:color-mix(in_oklab,var(--foreground)_6%,transparent)]" %>
   <%= lc_input type: :search, variant: :filled, icon: "magnifying-glass", name: "currency_q", placeholder: "Search currencies", aria: { label: "Search currencies" } %>
 <% end %>

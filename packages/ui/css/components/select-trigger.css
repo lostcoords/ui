@@ -110,8 +110,9 @@
   /* A form field: lc_input's fill, its edge on hover, its invalid edge and halo, and its disabled
      fill. */
   .lc-select-trigger--field {
-    --lc-button-bg: var(--lc-tile-bg, var(--lc-field-fill));
+    --lc-button-bg: var(--lc-field-fill);
 
+    border-color: var(--lc-field-edge);
     border-radius: --theme(--radius-xl inline);
     font-size: 1rem;
     line-height: 1.5;
@@ -131,6 +132,6 @@
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
     }
 
-    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill))); }
+    @variant lc-disabled { --lc-button-bg: color-mix(in oklab, var(--foreground) 4%, var(--lc-field-fill)); }
   }
 }

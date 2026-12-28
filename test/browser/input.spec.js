@@ -1,4 +1,4 @@
-import { expect, test, visit } from "./support.js"
+import { expect, resolveColor, test, visit } from "./support.js"
 
 test.describe("field placeholders on surfaces", () => {
   test("Input placeholders retain readable contrast", async ({ page }) => {
@@ -69,6 +69,7 @@ test.describe("field placeholders on surfaces", () => {
 test.describe("a field in a card", () => {
   const field = (page) =>
     page.evaluate(() => {
+      document.documentElement.style.setProperty("--lc-field-edge", "rgb(1, 2, 3)")
       document.documentElement.style.setProperty("--input", "rgb(4, 5, 6)")
       document.documentElement.style.setProperty("--background", "rgb(7, 8, 9)")
       const inCard = document.querySelector(".lc-card input")
@@ -87,11 +88,62 @@ test.describe("a field in a card", () => {
     expect((await field(page)).fill).toBe("rgb(7, 8, 9)")
   })
 
-  test("a field rests without an edge and shows --input on hover", async ({ page }) => {
-    expect((await field(page)).edge).toBe("rgba(0, 0, 0, 0)")
+  test("an outline field rests with its own edge and shows --input on hover", async ({ page }) => {
+    expect((await field(page)).edge).toBe("rgb(1, 2, 3)")
     await page.locator(".lc-card input").first().hover()
     expect((await field(page)).edge).toBe("rgb(4, 5, 6)")
   })
+})
+
+test("Search fields can use an outline, a soft rectangle or a filled pill", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await visit(page, "components/input")
+  const search = (name) => page.locator(`#example-2 .lc-input-group:has(input[name="${name}"])`)
+  const outline = search("q")
+  const soft = search("team_q")
+  const pill = search("currency_q")
+  const transparent = "rgba(0, 0, 0, 0)"
+  await expect(outline).toHaveCSS("background-color", await resolveColor(page, "var(--background)"))
+  const edge = await resolveColor(page, "var(--lc-field-edge)")
+  await expect(outline).toHaveCSS("border-top-color", edge)
+  await expect(soft).toHaveCSS("border-top-color", transparent)
+  await expect(soft).toHaveCSS(
+    "background-color",
+    await resolveColor(page, "color-mix(in oklab, var(--foreground) 6%, transparent)"),
+  )
+  const radius = await outline.evaluate((field) => getComputedStyle(field).borderTopLeftRadius)
+  await expect(soft).toHaveCSS("border-top-left-radius", radius)
+  await expect(pill).not.toHaveCSS("border-top-left-radius", radius)
+  await expect(pill).toHaveCSS("border-top-color", transparent)
+  await pill.hover()
+  await expect(pill).toHaveCSS("background-color", await resolveColor(page, "var(--accent)"))
+  await expect(pill).toHaveCSS("border-top-color", transparent)
+  await soft.hover()
+  await expect(soft).toHaveCSS("border-top-color", await resolveColor(page, "var(--input)"))
+})
+
+test("A hovered search field keeps its focus ring and shows validation, then disables", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await visit(page, "components/input")
+  const field = page.locator('#example-2 .lc-input-group:has(input[name="q"])')
+  const input = field.locator("input")
+  await field.hover()
+  await input.focus()
+  await expect(field).toHaveCSS("outline-style", "solid")
+  await input.evaluate((control) => control.setAttribute("aria-invalid", "true"))
+  await expect(field).toHaveCSS("border-top-color", await resolveColor(page, "var(--destructive)"))
+  await expect(input).toBeFocused()
+  await input.evaluate((control) => {
+    control.removeAttribute("aria-invalid")
+    control.disabled = true
+  })
+  await expect(field).toHaveCSS("cursor", "not-allowed")
+  const edge = await resolveColor(page, "var(--lc-field-edge)")
+  await expect(field).toHaveCSS("border-top-color", edge)
+  const background = await resolveColor(page, "var(--background)")
+  await expect(field).not.toHaveCSS("background-color", background)
 })
 
 test("A one-time code is centred in even digits", async ({ page }) => {
@@ -129,16 +181,17 @@ test("char_count writes the count out of maxlength as the text changes, and desc
   await expect(bio.locator("output")).toHaveText("5 / 120")
 })
 
-test("--lc-field-edge gives fields a resting edge and --lc-field-font-size sets their text apart from their height", async ({
+test("--lc-field-edge and --lc-field-font-size change the edge and text without resizing fields", async ({
   page,
 }) => {
   await visit(page, "components/input")
   const small = page.locator("#example-7 input")
-  const plain = page.locator("#example-0 input").first()
-  await expect(small).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
-  await expect(plain).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+  const standard = page.locator("#example-0 input").first()
+  await expect(small).toHaveCSS("border-top-color", await resolveColor(page, "var(--input)"))
+  const edge = await resolveColor(page, "var(--lc-field-edge)")
+  await expect(standard).toHaveCSS("border-top-color", edge)
   await expect(small).toHaveCSS("font-size", "18px")
-  await expect(plain).toHaveCSS("font-size", "16px")
+  await expect(standard).toHaveCSS("font-size", "16px")
   // The larger text leaves the small control's height alone.
   expect((await small.boundingBox()).height).toBe(32)
   await expect(page.locator("#example-7 textarea")).toHaveCSS("font-size", "18px")

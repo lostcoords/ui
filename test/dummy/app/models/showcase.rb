@@ -235,7 +235,7 @@ module Showcase
       Section.new(:input, "Input", "Native single-line input.", [
         Example.new(:input, "Sizes", :panel),
         Example.new(:input_states, "Disabled and read-only", :panel),
-        Example.new(:input_icon, "Leading icon", :panel),
+        Example.new(:input_icon, "Search with an outline, soft fill or pill", :panel),
         Example.new(:input_otp, "One-time code", :panel),
         Example.new(:input_date, "Dates and times, with min and max", :panel),
         Example.new(:input_date_japanese, "A date written out in Japanese", :panel),

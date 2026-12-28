@@ -257,19 +257,16 @@
     --popover-foreground: var(--foreground);
     --accent-foreground: var(--foreground);
 
-    /* Controls. Fields are filled, not outlined: the tiles' fill on a card, --lc-field-fill
-       elsewhere, and --input (step 9, 3:1 against the page and a card) is the edge a hovered
-       field shows. Secondary buttons, chips and select triggers use --accent on the page and
-       --secondary on a tinted surface (context.css). */
+    /* Mix some --input into the divider colour so the field edge stays visible on muted
+       surfaces. Hover uses the full --input (3:1 against the page and a card). Secondary buttons,
+       chips and select triggers take --secondary on a tinted surface (context.css). */
     --primary: var(--lc-gray-12);
     --primary-foreground: var(--lc-gray-1);
     --secondary: #ebebe8;
     --secondary-foreground: var(--foreground);
     --input: var(--lc-gray-9);
-
-    /* A field's fill where no card gives one (--lc-tile-bg): a wash of the ink, so a field with no
-       outline still shows on the page, in a dialog or on a sheet. */
-    --lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --lc-field-fill: var(--background);
+    --lc-field-edge: color-mix(in oklab, var(--border) 70%, var(--input));
 
     /* The segmented control's track is a tint of the text color rather than a gray, so it is
        one step darker (lighter in dark) than whatever it sits on: the page, a card or a sheet.

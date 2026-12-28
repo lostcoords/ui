@@ -1,11 +1,6 @@
-/* lc_input, lc_textarea and lc_select: the kit's text fields. --lc-field-edge is the edge a field
-   rests with (none by default; an app that wants a stronger one sets it, such as var(--input)) and
-   --lc-field-font-size its text, 1rem by default so iOS doesn't zoom in on focus, apart from the
-   control's height, which size: sets. Their fill marks them, not an outline: on a card or list (which set --lc-tile-bg) the tiles' fill, so a field and a choice tile
-   in one card match, and elsewhere --lc-field-fill, a wash of the ink that shows on the page, in a
-   dialog and on a sheet. The --input edge comes back on hover; an invalid field keeps a red one. An
-   input with an icon, leading: or trailing: is a span (lc-input-group) that draws the field around
-   a bare input. */
+/* lc_input, lc_textarea and lc_select share the same outline on pages and cards. Hosts can
+   change --lc-field-edge and --lc-field-fill together, or set --lc-field-font-size apart from
+   the control height (size:). The default 1rem keeps iOS from zooming on focus. */
 @layer components.lc {
   /* A :plain input is left out of the field's rules altogether; it has its own below. */
   .lc-input:where(:not(.lc-input--plain)), .lc-input-group, .lc-textarea, .lc-select select, .lc-select-group select {
@@ -13,9 +8,9 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     padding-inline: --spacing(3);
-    border: thin solid var(--lc-field-edge, transparent);
+    border: thin solid var(--lc-field-edge);
     border-radius: --theme(--radius-xl inline);
-    background: var(--lc-tile-bg, var(--lc-field-fill));
+    background: var(--lc-field-fill);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--lc-field-font-size, 1rem);
@@ -35,7 +30,7 @@
 
     /* Read-only text can be selected and copied but not edited: the disabled fill with normal ink. */
     &[readonly] {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-field-fill));
       cursor: default;
     }
   }
@@ -86,17 +81,22 @@
 
       @media (forced-colors: active) { outline-color: Highlight; }
     }
-    @media (hover: hover) { &:has(> input:enabled):hover:not(:has(> input:is([aria-invalid="true"], [readonly]))) { border-color: var(--input); } }
+
+    @media (hover: hover) {
+      &:not(.lc-input-group--filled):hover:has(> input:enabled:not([aria-invalid="true"], [readonly])) {
+        border-color: var(--input);
+      }
+    }
 
     &:has(> input[aria-invalid="true"]) {
       border-color: var(--destructive);
       box-shadow: 0 0 0 --spacing(0.75) color-mix(in oklab, var(--destructive) 16%, transparent);
     }
 
-    &:has(> input[readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill))); }
+    &:has(> input[readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--lc-field-fill)); }
 
     &:has(> input:disabled) {
-      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+      background: color-mix(in oklab, var(--foreground) 4%, var(--lc-field-fill));
       color: color-mix(in oklab, var(--foreground) 38%, transparent);
       cursor: not-allowed;
     }
@@ -109,19 +109,16 @@
   /* The filled pill: a search field inside a picker or a sheet. It takes the tile fill, so it shows
      on a card too. */
   .lc-input--filled, .lc-input-group--filled {
+    --lc-field-fill: var(--lc-tile-bg, var(--muted));
+
     border-color: transparent;
     border-radius: --theme(--radius-pill inline);
-    background: var(--lc-tile-bg, var(--muted));
   }
 
   .lc-input--filled {
     @variant lc-enabled {
       @media (hover: hover) {
-        &:hover:not([aria-invalid="true"]) {
-          border-color: transparent;
-
-          background: var(--accent);
-        }
+        &:hover:not([aria-invalid="true"], [readonly]) { background: var(--accent); }
       }
     }
   }
@@ -130,10 +127,7 @@
     padding-inline-end: --spacing(4);
 
     @media (hover: hover) {
-      &:has(> input:enabled:not([aria-invalid="true"])):hover {
-        border-color: transparent;
-        background: var(--accent);
-      }
+      &:has(> input:enabled:not([aria-invalid="true"], [readonly])):hover { background: var(--accent); }
     }
   }
 
@@ -331,11 +325,10 @@
 }
 
 @utility lc-field-states {
-  /* Hover brings back the edge rather than a darker fill, which in dark mode would be a card's. */
-  @media (hover: hover) { &:enabled:hover:not([aria-invalid="true"], [readonly]) { border-color: var(--input); } }
+  @media (hover: hover) { &:enabled:hover:not(.lc-input--filled, [aria-invalid="true"], [readonly]) { border-color: var(--input); } }
 
   @variant lc-disabled {
-    background: color-mix(in oklab, var(--foreground) 4%, var(--lc-tile-bg, var(--lc-field-fill)));
+    background: color-mix(in oklab, var(--foreground) 4%, var(--lc-field-fill));
     color: color-mix(in oklab, var(--foreground) 38%, transparent);
     cursor: not-allowed;
   }

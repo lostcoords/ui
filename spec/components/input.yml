@@ -73,8 +73,9 @@ options:
   - lg
   default: md
 - name: variant
-  doc: outline; filled is a pill with no edge, for search in a picker or sheet; plain
-    is text alone, for a row that draws the focus ring
+  doc: outline has a fine edge and the page colour, filled is a pill for search in
+    a picker or sheet, and plain is text alone for a row that draws the focus ring.
+    For a soft rectangle set --lc-field-edge to transparent and tint --lc-field-fill
   values:
   - outline
   - filled

@@ -21,7 +21,7 @@ module KitTokens
     "--success" => "Successful actions and positive feedback",
     "--warning" => "Warnings and items needing attention",
     "--border" => "Dividers and outlines, drawn one device pixel thick",
-    "--input" => "Field borders: text fields, selects and text areas",
+    "--input" => "Border of hovered fields and open select triggers",
     "--ring" => "Keyboard focus ring; unset, it follows --primary"
   }.freeze
   FONTS = %w[--font-sans --font-display --font-mono --font-japanese].freeze

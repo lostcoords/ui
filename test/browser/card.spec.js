@@ -22,6 +22,10 @@ test.describe("cards holding forms", () => {
         invalidEdge: getComputedStyle(invalidCard).boxShadow,
         defaultEdge: root.boxShadow,
       }
+      formCard.style.setProperty("--lc-card-surface", "var(--background)")
+      for (const animation of formCard.getAnimations()) animation.finish()
+      result.matching = getComputedStyle(formCard).backgroundColor
+      result.matchingEdge = getComputedStyle(input).borderTopColor
       formCard.style.setProperty("--lc-surface", "#123456")
       for (const animation of formCard.getAnimations()) animation.finish()
       result.custom = getComputedStyle(formCard).backgroundColor
@@ -35,12 +39,13 @@ test.describe("cards holding forms", () => {
   })
 
   for (const theme of ["light", "dark"]) {
-    test(`${theme}: inputs on a card take the tiles' fill and rest without an edge`, async ({
-      page,
-    }) => {
+    test(`${theme}: inputs on a card have the page fill and a visible edge`, async ({ page }) => {
       const result = await card(page, theme)
       expect(result.input, JSON.stringify(result)).toBe(result.page)
-      expect(result.inputEdge, JSON.stringify(result)).toBe("rgba(0, 0, 0, 0)")
+      expect(result.inputEdge).not.toBe("rgba(0, 0, 0, 0)")
+      expect(result.inputEdge).not.toBe(result.input)
+      expect(result.matching).toBe(result.input)
+      expect(result.matchingEdge).toBe(result.inputEdge)
     })
 
     test(`${theme}: validation feedback marks the containing card`, async ({ page }) => {
@@ -137,8 +142,7 @@ test.describe("a card's edge", () => {
       })
 })
 
-// Fields and tiles derive their fill from the surface: on a card both take the page's colour; on a
-// page-coloured card (variant: :page) tiles are muted and fields take --lc-field-fill, as on the page.
+// On a page-coloured card the field edge separates it from the card. Tiles switch to muted.
 test.describe("fills that follow the surface", () => {
   const fills = (page, theme) =>
     page.evaluate((theme) => {
@@ -156,6 +160,7 @@ test.describe("fills that follow the surface", () => {
       const read = (element) => ({
         fill: getComputedStyle(element).backgroundColor,
         input: getComputedStyle(element.querySelector("input")).backgroundColor,
+        edge: getComputedStyle(element.querySelector("input")).borderTopColor,
         badge: getComputedStyle(element.querySelector(".lc-badge")).backgroundColor,
       })
       return {
@@ -163,7 +168,6 @@ test.describe("fills that follow the surface", () => {
         page: read(pageCard),
         background: probe("var(--background)"),
         muted: probe("var(--muted)"),
-        field: probe("var(--lc-field-fill)"),
       }
     }, theme)
 
@@ -180,21 +184,23 @@ test.describe("fills that follow the surface", () => {
       expect(result.card.fill).not.toBe(result.background)
     })
 
-    test(`${theme}: on a page-coloured card tiles are muted and fields take the field fill`, async ({
+    test(`${theme}: on a page-coloured card tiles are muted and fields keep their edge`, async ({
       page,
     }) => {
       const result = await fills(page, theme)
       expect(result.page.fill, JSON.stringify(result)).toBe(result.background)
       expect(result.page.badge, JSON.stringify(result)).toBe(result.muted)
-      expect(result.page.input, JSON.stringify(result)).toBe(result.field)
+      expect(result.page.input, JSON.stringify(result)).toBe(result.background)
+      expect(result.page.edge).not.toBe(result.page.fill)
+      expect(result.page.edge).not.toBe("rgba(0, 0, 0, 0)")
     })
   }
 
-  test("a field on the page takes the field fill, a faint tint of the ink", async ({ page }) => {
+  test("a field on the page takes the page colour", async ({ page }) => {
     const { fill, field } = await page.evaluate(() => {
       const input = Object.assign(document.createElement("input"), { className: "lc-input" })
       const probe = document.createElement("span")
-      probe.style.backgroundColor = "var(--lc-field-fill)"
+      probe.style.backgroundColor = "var(--background)"
       document.body.append(input, probe)
       return {
         fill: getComputedStyle(input).backgroundColor,
