@@ -3,6 +3,22 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.32.0
+
+### Upgrade
+
+- Update the gem or npm package to 0.32.0, rebuild assets and refresh the app’s AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. No API replacements are required.
+- Find radio styles that override `:indeterminate` to hide the mark or background in unanswered groups → remove those workarounds. Check initial state, selection and reset. Keep mixed checkbox styles.
+
+### Changes
+
+- Unanswered radio groups now look empty. A mixed checkbox still displays its mark.
+- Short phone sheets start returning when editing ends, even if Safari reports the viewport change late. Tapping back into the field interrupts the return.
+- The design guide explains where spacing alone groups choices and where a fine divider helps readers follow a dense row.
+- The exploration checklist now covers the original row, counts and totals after a successful action.
+- The docs homepage keeps all 18 examples with fewer elements and tighter page budgets.
+- Sheet drag tests now compare the sheet position with each delivered touch move, including a pause before scrolling starts.
+
 ## 0.31.0
 
 ### Upgrade
