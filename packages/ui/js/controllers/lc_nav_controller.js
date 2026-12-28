@@ -72,7 +72,8 @@ export default class extends LcController {
       this.currentLink?.setAttribute("data-lc-nav-initial", "")
       this.markList(Boolean(this.currentLink))
     }
-    this.reveal()
+    // Measuring a vertical sidebar here forces layout before its scroll keeper runs.
+    if (this.element.classList.contains("lc-nav-list--horizontal")) this.reveal()
   }
 
   teardown() {

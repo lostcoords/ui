@@ -8,10 +8,23 @@ export default class extends LcController {
   static attrs = { key: String }
 
   setup() {
-    const saved = Number.parseFloat(this.read())
-    if (Number.isFinite(saved)) this.element.scrollTop = saved
-    this.reveal(this.element.querySelector('[aria-current="page"]'))
     this.listenToLeaves()
+    const saved = Number.parseFloat(this.read())
+    if (Number.isFinite(saved)) {
+      this.element.scrollTop = saved
+      this.reveal()
+    } else {
+      // Reveal after layout and before paint, unless the user scrolled first.
+      this.firstLayout = new ResizeObserver(() => {
+        this.firstLayout.disconnect()
+        if (!this.element.scrollTop) this.reveal()
+      })
+      this.firstLayout.observe(this.element)
+    }
+  }
+
+  teardown() {
+    this.firstLayout?.disconnect()
   }
 
   // Not at the page's snapshot (kind cache): a visit to an address on the same page (an anchor) takes
@@ -23,7 +36,8 @@ export default class extends LcController {
   }
 
   // scrollIntoView would also scroll the page, so only the container moves.
-  reveal(link) {
+  reveal() {
+    const link = this.element.querySelector('[aria-current="page"]')
     if (!link) return
     const frame = this.element.getBoundingClientRect()
     const box = link.getBoundingClientRect()

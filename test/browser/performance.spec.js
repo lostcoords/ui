@@ -1171,6 +1171,33 @@ test.describe("a Turbo visit to a page with a dock", () => {
   })
 })
 
+// A fresh sidebar on an already loaded page isolates the first reveal from the rest of startup.
+test("a sidebar reveals its current link without forcing layout on connect", async ({ page }) => {
+  await visit(page, "components/tooltip")
+  await settled(page)
+  const sidebar = page.locator('[data-slot="docs-shell-sidebar"]')
+  const replace = async (scrollTop) => {
+    await sidebar.evaluate((previous, top) => {
+      const fresh = previous.cloneNode(true)
+      fresh.dataset.lcScrollKeeperKey = "first-visit"
+      previous.replaceWith(fresh)
+      if (top) {
+        requestAnimationFrame(() => {
+          fresh.scrollTop = top
+        })
+      }
+    }, scrollTop)
+    await frames(page, 2)
+  }
+  const { layouts } = await work(page, () => replace(0))
+  expect(kitForced(layouts)).toEqual([])
+  await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 })
+
+  // A scroll after connect but before the first layout wins over the automatic reveal.
+  await replace(24)
+  await expect(sidebar).toHaveJSProperty("scrollTop", 24)
+})
+
 // Turbo writes the new page's lang and dir on <html> at every page render: a visit, Back from its
 // cache and a page-refresh morph. Chromium restyles every element for a lang or dir write, even of
 // the value the root has, and the next read or frame pays: as Turbo is about to swap the body,
