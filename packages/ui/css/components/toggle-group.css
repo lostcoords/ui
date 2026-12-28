@@ -123,9 +123,6 @@
     @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
       @scope (html:not([data-motion="none"], [data-motion="reduced"]) .lc-toggle-group--segmented) {
         .lc-toggle-group--segmented:scope {
-          --lc-toggle-selected-bg: transparent;
-          --lc-toggle-selected-shadow: none;
-
           /* Keep the fixed indicator inside its own track when the track scrolls. */
           translate: 0;
           anchor-scope: --_lc-toggle-to, --_lc-toggle-from;
@@ -151,6 +148,10 @@
             anchor-name: --_lc-toggle-to;
             animation: lc-toggle-travel var(--lc-duration-enter-sm) var(--lc-ease-standard);
 
+            /* Move the same fill and shadow to the sliding indicator. */
+            background: transparent;
+            box-shadow: none;
+
             /* A lingering press transform would make the selected option, instead of the
                track, the fixed indicator's containing block during the slide. */
             transition-property: none;
@@ -160,8 +161,8 @@
               z-index: -1;
               border-radius: var(--_lc-toggle-item-radius);
               corner-shape: inherit;
-              background-color: var(--_lc-toggle-thumb);
-              box-shadow: var(--lc-shadow-sm);
+              background: var(--lc-toggle-selected-bg, var(--_lc-toggle-thumb));
+              box-shadow: var(--lc-toggle-selected-shadow, var(--lc-shadow-sm));
             }
           }
 

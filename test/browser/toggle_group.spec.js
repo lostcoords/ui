@@ -92,6 +92,32 @@ test.describe("toggle group selection", () => {
       .not.toEqual(await surface(item(page, "Monthly")))
   })
 
+  test("the selected segment keeps its custom fill and shadow with either motion setting", async ({
+    page,
+  }) => {
+    await page.addStyleTag({
+      content: ":root { --lc-toggle-selected-bg: #ffefdb; --lc-toggle-selected-shadow: none }",
+    })
+    for (const [motion, choice] of [
+      ["reduce", "Annual"],
+      ["no-preference", "Monthly"],
+    ]) {
+      await page.emulateMedia({ reducedMotion: motion })
+      const option = item(page, choice)
+      await option.click()
+      const paint = await option.evaluate((node) =>
+        [getComputedStyle(node), getComputedStyle(node, "::after")].map((style) => [
+          style.backgroundColor,
+          style.boxShadow,
+        ]),
+      )
+      expect(paint.sort()).toEqual([
+        ["rgb(255, 239, 219)", "none"],
+        ["rgba(0, 0, 0, 0)", "none"],
+      ])
+    }
+  })
+
   test("the segmented indicator travels between differently sized native choices @LCUI-160-travel", async ({
     page,
   }) => {
