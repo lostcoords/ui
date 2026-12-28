@@ -9,12 +9,13 @@ permissions:
   contents: read
 
 jobs:
-  # Skipped for a commit bin/ci signed off, so a tag publishes in about a minute.
+  # Reuse successful main CI or bin/ci for the same commit. Always check the release contract.
   checks:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
       statuses: read
+      actions: read
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -27,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
       # The npm build declares the JavaScript's types with the repository's own tsc.
       - uses: actions/setup-node@v7
         with:
@@ -37,10 +40,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: ruby -r ./lib/lostcoords/ui/version -e 'abort "Tag does not match gem version" unless ENV.fetch("RELEASE_TAG") == "v#{Lostcoords::Ui::VERSION}"'
-      - name: Check the release's contract
-        # A block, so YAML never reads " #{" as the start of a comment.
-        run: |
-          ruby -r ./lib/lostcoords/ui/version -e 'file = "test/contracts/#{Lostcoords::Ui::VERSION}.json"; abort "No #{file}: run bin/contract-check --write" unless File.exist?(file)'
+      - run: bin/contract-check --release
       - run: bin/build gem --output lostcoords-ui.gem
       # Built before anything is pushed, so a broken package stops the release while it can.
       - run: bin/build npm

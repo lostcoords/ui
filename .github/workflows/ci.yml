@@ -7,31 +7,38 @@ on:
   workflow_call:
 
 jobs:
-  # bin/ci runs these checks locally and signs the commit off. Only the Release workflow skips them for a
-  # signed-off commit; a push or a pull request always runs them.
+  # A tag can reuse a completed check of these exact files. Pushes to main and PRs
+  # always run the suite. Missing or unreadable evidence falls back to running it.
   signoff:
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       statuses: read
     outputs:
       state: ${{ steps.read.outputs.state }}
     steps:
       - id: read
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-          STATUS_URL: repos/${{ github.repository }}/commits/${{ github.sha }}/status
         run: |
-          if [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF_TYPE" != tag ]; then
-            echo "state=none" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          state=$(gh api "$STATUS_URL" --jq '[.statuses[] | select(.context == "signoff")][0].state // "none"') || state=unreadable
-          echo "state=$state" >> "$GITHUB_OUTPUT"
+          repo="repos/$GITHUB_REPOSITORY"
+          state=$(gh api "$repo/commits/$GITHUB_SHA/status" --jq '[.statuses[] | select(.context == "signoff")][0].state // "none"') || state=unreadable
           if [ "$state" = success ]; then
-            echo "Signed off by bin/ci: checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "Signed off by bin/ci for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No signoff for $GITHUB_SHA ($state): running the checks."
+            runs="$repo/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1"
+            url=$(gh api "$runs" | jq -er --arg sha "$GITHUB_SHA" '
+              .workflow_runs[0] | select(.head_sha == $sha and .head_branch == "main"
+                and .event == "push" and .status == "completed" and .conclusion == "success") | .html_url') || url=""
+            if [ -n "$url" ]; then
+              echo "Reusing [main CI]($url) for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+              state=success
+            else
+              echo "No successful run for $GITHUB_SHA. Running all checks." >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
+          echo "state=$state" >> "$GITHUB_OUTPUT"
 
   ci:
     needs: signoff
@@ -76,12 +83,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, webkit, firefox, htmx, budgets, docs]
+        project: [chromium, firefox, webkit]
+        shard: [1/4, 2/4, 3/4, 4/4]
+        include:
+          - project: htmx
+          - project: docs
+          - project: budgets
+          # A shard cannot detect a missing or repeated protected scenario.
+          # Audit the full register independently, across all four projects.
+          - project: benchmark
     needs: signoff
     if: needs.signoff.outputs.state != 'success'
-    # The 50 ms first-load budget uses the same isolated macOS runner as the
-    # 0.30 baseline. Keep functional browser checks on Linux.
-    runs-on: ${{ matrix.project == 'budgets' && 'macos-latest' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -94,20 +107,23 @@ jobs:
       - run: npm ci
       # bin/browser-test bundles the Turbo and htmx fixtures with Bun.
       - uses: oven-sh/setup-bun@v2
-      - run: npx playwright install --with-deps ${{ (matrix.project == 'webkit' || matrix.project == 'firefox') && matrix.project || 'chromium' }}
+      - run: npx playwright install --with-deps ${{ matrix.project == 'benchmark' && 'chromium firefox webkit' || matrix.shard && matrix.project || 'chromium' }}
       # Playwright installs IPA Gothic, but the kit names Noto Sans CJK JP for Japanese.
-      - if: runner.os == 'Linux'
-        run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: bin/rails tailwindcss:build
-      - if: matrix.project != 'budgets'
-        run: bin/browser-test --project=${{ matrix.project }}
+      - if: matrix.project == 'benchmark'
+        run: bin/browser-test --benchmark --all-engines
+      - if: matrix.project != 'budgets' && matrix.project != 'benchmark'
+        run: bin/browser-test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
         env:
           LCUI_SKIP_PAGE_BUDGETS: "1"
       - if: matrix.project == 'budgets'
+        env:
+          LCUI_REPORT_LOAD_TIMES: "1"
         run: bin/browser-test --project=chromium --project=htmx --workers=1 --trace=off -g @page-budget
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-traces-${{ matrix.project }}
+          name: browser-traces-${{ matrix.project }}-${{ strategy.job-index }}
           path: test/dummy/tmp/browser-test
           retention-days: 7

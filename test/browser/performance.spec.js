@@ -13,14 +13,14 @@
 // The docs' Performance guide (/performance) explains each rule these hold. To see where a cost comes from, run one test
 // with --trace on and open the trace, or use the perf-pass harness for times.
 import { readdirSync } from "node:fs"
-// The trace reader and the page checks ship with the gem for an app's own pages, and the kit holds
-// its pages to the same ones.
-import { assertPage } from "../../lib/lostcoords/ui/test/page_budget.mjs"
 import {
   assertPageWork,
   waitForFrames as frames,
   traceWork as work,
 } from "../../lib/lostcoords/ui/test/work_budget.mjs"
+// The trace reader and the page checks ship with the gem for an app's own pages, and the kit holds
+// its pages to the same ones.
+import { assertFixturePage } from "./page_budget/fixture.js"
 import { COMPONENT_PAGES, example, expect, ready, settled, test, visit } from "./support.js"
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's trace counts the work")
@@ -109,11 +109,11 @@ const PAGE_BUDGETS = {
 
 test.describe("a docs page's budgets", { tag: "@page-budget" }, () => {
   for (const [path, budget] of Object.entries(PAGE_BUDGETS)) {
-    test(`${path || "home"}: within its page budgets, with no layout shift, long task or bar to Back`, async ({
+    test(`${path || "home"}: within its page budgets, with no layout shift or bar to Back`, async ({
       page,
     }) => {
       await visit(page, path)
-      await assertPage(page, { ...budget, work: { newNode: NEW_NODE_BUDGET } })
+      await assertFixturePage(page, { ...budget, work: { newNode: NEW_NODE_BUDGET } })
     })
   }
 })

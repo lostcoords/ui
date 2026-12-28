@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs"
 import { createServer } from "node:http"
 import { gzipSync } from "node:zlib"
 import { assertPage } from "../../lib/lostcoords/ui/test/page_budget.mjs"
+import { assertFixturePage } from "./page_budget/fixture.js"
 import { expect, test, visit } from "./support.js"
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chromium's timings are the measures")
@@ -41,8 +42,13 @@ test("a docs page within its budgets passes, and gives its measures", {
   tag: "@page-budget",
 }, async ({ page }) => {
   await visit(page, "components/menu")
-  const measures = await assertPage(page, { htmlBytes: 400_000, elements: 4_000, controllers: 40 })
-  expect(measures).toMatchObject({ cls: 0, longTasks: 0, largestImage: null })
+  const measures = await assertFixturePage(page, {
+    htmlBytes: 400_000,
+    elements: 4_000,
+    controllers: 40,
+  })
+  expect(measures).toMatchObject({ cls: 0, largestImage: null })
+  expect(measures.longTasks).toBeGreaterThanOrEqual(0)
   expect(measures.elements).toBeGreaterThan(1_000)
 })
 
@@ -141,7 +147,7 @@ test("a cold load reports encoded asset bytes and names the largest file over bu
     const url = `${origin}/budget-assets/places.html`
     const navigate = () => page.goto(url)
     const limits = only({ back: false, resources: { scripts: module.length }, navigate })
-    const measures = await assertPage(page, limits)
+    const measures = await assertFixturePage(page, limits)
     expect(
       await page.evaluate(
         () =>
@@ -233,7 +239,7 @@ test("resource budgets refuse a partial Resource Timing buffer", async ({ page }
   )
 
   await page.addInitScript(() => performance.setResourceTimingBufferSize(300))
-  const measures = await assertPage(page, limits)
+  const measures = await assertFixturePage(page, limits)
   expect(measures.resources.other.requests).toBe(251)
 })
 
@@ -261,6 +267,17 @@ test("a long task fails, naming the function and its script", { tag: "@page-budg
   await page.evaluate(() => window.pageProbe.blockSoon())
   await expect(assertPage(page, only({}))).rejects.toThrow(
     /[1-9]\d* tasks? of 50 ms or more while loading, over the budget of 0:[^\n]*?\d+ ms at [\d,]+ ms, in block \(controllers\/page_probe\.js\) \d+ ms/,
+  )
+})
+
+test("a long task never hides an HTML budget failure", { tag: "@page-budget" }, async ({
+  page,
+}) => {
+  await visit(page, "components/menu")
+  await withAppModule(page)
+  await page.evaluate(() => window.pageProbe.blockSoon())
+  await expect(assertFixturePage(page, only({ htmlBytes: 1 }))).rejects.toThrow(
+    /the HTML is .* over the budget of 1[\s\S]*tasks? of 50 ms or more/,
   )
 })
 

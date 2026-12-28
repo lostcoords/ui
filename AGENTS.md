@@ -88,6 +88,13 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - Only what needs Rails stays in Ruby tests (the form builder, request, importmap, docs); browser specs hold what needs
   a browser; `test/unit` holds the plain JavaScript.
 
+Hosted CI runs the three browser engines in shards on Linux. A separate unsharded
+`bin/browser-test --benchmark --all-engines` verifies the protected register. The isolated
+`@page-budget` job reports 50 ms cold-load tasks on shared runners. Size, layout shift, work
+counts, Back navigation and the deliberately blocking tests still fail the build. To reproduce
+timings strictly, run `bin/browser-test --project=chromium --project=htmx --workers=1 --trace=off -g @page-budget`
+on an idle machine without `LCUI_REPORT_LOAD_TIMES`.
+
 ## Regression checks
 
 - Start a bug fix with a failing case against the old behavior. Keep the smallest deterministic
@@ -163,7 +170,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 1. Bump `lib/lostcoords/ui/version.rb` and the README's install line. Run `bin/spec` to refresh the versioned guides.
 2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
 3. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
-4. `bin/ci`, then `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
+4. Run `bin/ci` or, when using hosted CI, push `main` and verify its CI workflow passed for the exact release commit.
+   The tag workflow reuses that result or the local signoff, and always checks the release contract. Then run `jj tag set vX.Y.Z -r main && jj push --remote origin --tag vX.Y.Z`. The tag's Release workflow
    pushes the gem and the npm package by trusted publishing (no stored token). It skips a version
    already published, so a run that failed half way runs again with `gh workflow run release.yml --ref vX.Y.Z`.
 

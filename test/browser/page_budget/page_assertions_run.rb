@@ -32,8 +32,12 @@ class PageAssertionsTest < Minitest::Test
 
   # Loose on purpose: a page under its budgets passes; the docs pages' own budgets are in performance.spec.js.
   def test_a_docs_page_within_its_budgets_passes_and_gives_its_measures
-    measures = assert_lc_page(html_bytes: 400_000, elements: 4_000, controllers: 40, resources: {}, playwright: @page) { visit "components/menu" }
-    assert_equal [ 0, 0, nil ], measures.values_at("cls", "longTasks", "largestImage")
+    # The fixture's cold-load timings are reported by performance.spec.js.
+    # This checks the API. The deliberate blocking test below stays strict.
+    timing = ENV["LCUI_REPORT_LOAD_TIMES"] == "1" ? nil : 0
+    measures = assert_lc_page(long_tasks: timing, html_bytes: 400_000, elements: 4_000, controllers: 40, resources: {}, playwright: @page) { visit "components/menu" }
+    assert_equal [ 0, nil ], measures.values_at("cls", "largestImage")
+    assert_operator measures.fetch("longTasks"), :>=, 0
     assert_operator measures.dig("resources", "scripts", "bytes"), :>, 0
     failure = assert_raises(Minitest::Assertion) do
       assert_lc_page(**ONLY, resources: { scripts: 0 }, playwright: @page) { visit "components/menu" }

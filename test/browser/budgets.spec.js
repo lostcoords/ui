@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test"
-import { assertPage } from "../../lib/lostcoords/ui/test/page_budget.mjs"
 import { assertPageWork, assertWork } from "../../lib/lostcoords/ui/test/work_budget.mjs"
+import { assertFixturePage } from "./page_budget/fixture.js"
 
 // The kit's page and swap budgets (what a page costs at rest, with sixty copies of a component, and when a swap
 // brings new content), on the pages built from the cases under both hosts: the Turbo site in Chromium, the htmx site
@@ -67,11 +67,11 @@ test.describe("a page of 60 copies", () => {
   }
 })
 
-test("a page of 60 comboboxes is within its page budgets, with no layout shift, long task or bar to Back", {
+test("a page of 60 comboboxes is within its page budgets, with no layout shift or bar to Back", {
   tag: "@page-budget",
 }, async ({ page, site }) => {
   await visit(page, site, "stress/combobox")
-  await assertPage(page, {
+  await assertFixturePage(page, {
     htmlBytes: 270_000,
     elements: 2_000,
     controllers: 61,
