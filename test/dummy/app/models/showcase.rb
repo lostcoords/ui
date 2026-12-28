@@ -49,6 +49,8 @@ module Showcase
         "Name each radio with its image. The check uses an opaque surface so it stays visible on both pictures. Arrow keys change the selection and Reset restores the initial values."
       when :image
         "Rails reads the asset's size from its file. In TypeScript, use connectHost(() => ({ image: resolveImage })). The resolver takes the logical name and returns { src, width, height } synchronously. Width and height can each be overridden. Use an empty alt for decoration and CSS to set the displayed size. The outline variant gives a photograph an inset edge. The photograph is by Hannah Wei and is available under CC0."
+      when :button_rows
+        "Put lc-button-row on each adjacent action. Hover and press change the fill while the row stays still. Leave the corners square for a flush edge or set --lc-button-radius for rounded corners. For data in columns, use a table. Its sm padding makes rows denser. The none option removes only the outer columns’ edge padding."
       when :button_custom_icon
         'For custom SVGs, use data-icon="inline-start" or data-icon="inline-end". The button reduces padding on that edge for optical balance. The icon: option sets this automatically.'
       when :badge_brands
@@ -120,7 +122,8 @@ module Showcase
         Example.new(:button_cooldown, "Resend cooldown", :panel),
         Example.new(:icon_button_count, "Icon buttons with a count", :panel),
         Example.new(:button_elevated, "Elevated over a map or a photo", :bare),
-        Example.new(:button_stacked, "Stacked toolbar, tight chips and corners", :panel)
+        Example.new(:button_stacked, "Stacked toolbar, tight chips and corners", :panel),
+        Example.new(:button_rows, "Adjacent actions", :panel)
       ], %i[lc_button lc_button_link_to lc_button_to lc_icon_button lc_icon_button_link_to lc_icon_button_to lc_icon lc_select_trigger lc_split_button]),
       Section.new(:copy_button, "Copy button", "Copy text or a live field value with animated confirmation and accessible feedback.", [
         Example.new(:copy_button, "Labels, icons and disabled controls", :panel),

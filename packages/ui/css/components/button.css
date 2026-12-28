@@ -332,3 +332,15 @@
      caller's row or grid. */
   .lc-button-form { display: contents; }
 }
+
+/* Adjacent actions share an edge. Keep the fill feedback, but stop the lift and its
+   compensating hit layer. On touch, give the row its full target inside its own box. */
+@utility lc-button-row {
+  translate: none;
+  overflow: clip;
+  border-radius: var(--lc-button-radius, 0);
+  --_lc-focus-offset: calc(var(--lc-focus-clearance) * -0.5);
+
+  /* stylelint-disable-next-line no-invalid-position-declaration -- an @utility body nests like a rule */
+  @media (pointer: coarse) { min-block-size: var(--spacing-target); }
+}

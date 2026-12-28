@@ -21,6 +21,8 @@ classes:
 - lc-button--sm
 - lc-button--stacked
 - lc-button-form
+utilities:
+- lc-button-row
 slots:
 - button
 - button-ready

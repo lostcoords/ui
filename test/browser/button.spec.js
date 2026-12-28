@@ -1,4 +1,4 @@
-import { expect, installColor, near, test, visit } from "./support.js"
+import { expect, installColor, near, tab, test, visit } from "./support.js"
 
 test.describe("buttons", () => {
   const preview = (page, text) =>
@@ -61,6 +61,41 @@ test.describe("buttons", () => {
     const lifted = await button.boundingBox()
     expect(lifted.y).toBeLessThan(rest.y)
   })
+
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    test(`adjacent actions own their edges and stay put (${reducedMotion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion })
+      const rows = preview(page, "Rename project").getByRole("button")
+      const first = rows.first()
+      const next = rows.last()
+      await next.hover()
+      // Align the shared boundary to a whole CSS pixel so the two pointer samples are
+      // unambiguous even when the examples above the pair have fractional heights.
+      await first.evaluate((row) => {
+        const { bottom } = row.getBoundingClientRect()
+        row.parentElement.style.translate = `0 ${Math.round(bottom) - bottom}px`
+      })
+      const rest = await first.boundingBox()
+      const fill = () => first.evaluate((row) => getComputedStyle(row).backgroundColor)
+      const idle = await fill()
+      const x = rest.x + rest.width / 2
+      const edge = Math.round(rest.y + rest.height)
+      await page.mouse.move(x, edge - 1)
+      expect(await first.evaluate((row) => row.matches(":hover"))).toBe(true)
+      expect(await first.boundingBox()).toEqual(rest)
+      expect(await fill()).not.toBe(idle)
+      await page.mouse.down()
+      expect(await first.evaluate((row) => row.matches(":active"))).toBe(true)
+      expect(await first.boundingBox()).toEqual(rest)
+      await page.mouse.up()
+      await page.mouse.move(x, edge)
+      expect(await next.evaluate((row) => row.matches(":hover"))).toBe(true)
+      await first.focus()
+      await tab(page)
+      await expect(next).toBeFocused()
+      await expect(next).toHaveCSS("outline-style", "solid")
+    })
+  }
 
   test.describe("destructive tones", () => {
     // The four destructive buttons on the page background: the ghost's resting fill and each ink's contrast.

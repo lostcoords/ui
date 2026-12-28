@@ -16,7 +16,7 @@ module DocsMarkdown
   # Complete workflows need the app controller and both renderers together. Keep these
   # separate from the 2,400-byte allowance for short optional examples.
   WORKFLOWS = %i[expense_editor expense_split].freeze
-  FEATURED = %i[page_layouts card_link switch_reminder copy_button_dialog dialog_review nav_list_sidebar image_choices].freeze
+  FEATURED = %i[button_rows page_layouts card_link switch_reminder copy_button_dialog dialog_review nav_list_sidebar image_choices].freeze
   HOSTS = { rails: "Rails", typescript: "TypeScript" }.freeze
 
   # { "guides/forms.md" => "# Forms…", "components/button.md" => … }
