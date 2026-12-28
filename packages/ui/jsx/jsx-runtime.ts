@@ -20,7 +20,9 @@ export function jsxs(type: string | Component<never>, props: Props): Html {
   return h(type, rest, ...(children as Child[]))
 }
 
-export const jsxDEV = jsxs
+// The development transform uses one entry for every arity. Pass children through intact.
+// Spreading them would throw for a missing child and unwrap a component's single-item array.
+export const jsxDEV = jsx
 
 export namespace JSX {
   export type Element = Html

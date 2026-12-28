@@ -135,6 +135,22 @@ describe("what a render reads at render time", () => {
 })
 
 describe("the automatic runtime", () => {
+  test("the development transform accepts empty, single and multiple children", async () => {
+    const { jsx, jsxDEV, jsxs } = await import("./jsx-runtime.ts")
+    expect(jsxDEV("img", { alt: "" })).toEqual(jsx("img", { alt: "" }))
+    const label = jsx("b", { children: "A&B" })
+    for (const children of [label, 0, "a < b", null, [], [label], ["a", label]]) {
+      expect(jsxDEV("p", { children })).toEqual(jsx("p", { children }))
+    }
+    expect(jsxDEV("p", { children: [label, "b"] })).toEqual(jsxs("p", { children: [label, "b"] }))
+    const items = [label]
+    const List = ({ children }: { children: unknown }) => {
+      expect(children).toBe(items)
+      return label
+    }
+    jsxDEV(List, { children: items })
+  })
+
   test("writes what h writes", async () => {
     const { jsx, jsxs, Fragment } = await import("./jsx-runtime.ts")
     expect(jsx("p", { class: "x", children: "a<" }).toString()).toBe('<p class="x">a&lt;</p>')
