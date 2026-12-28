@@ -33,6 +33,30 @@ const refusing = {
   },
 }
 
+test("history stays optional when the browser blocks access to localStorage itself", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage")
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("Denied", "SecurityError")
+    },
+  })
+  try {
+    const entry = { url: "/maps", title: "Maps", detail: "" }
+    assert.deepEqual(recentQueries("q"), [])
+    assert.deepEqual(rememberQuery("q", "park", 3), ["park"])
+    assert.deepEqual(recentResults("r"), [])
+    assert.deepEqual(rememberResult("r", entry, 3), [entry])
+    forgetQueries("q")
+    const store = memory()
+    rememberQuery("q", "park", 3, store)
+    assert.deepEqual(recentQueries("q", store), ["park"])
+  } finally {
+    if (original) Object.defineProperty(globalThis, "localStorage", original)
+    else Reflect.deleteProperty(globalThis, "localStorage")
+  }
+})
+
 describe("rememberQuery", () => {
   test("puts the newest first, once, and keeps the limit", () => {
     const storage = memory()
