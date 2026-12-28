@@ -5,6 +5,7 @@ import { describe, test } from "node:test"
 import {
   cleanQuery,
   forgetQueries,
+  forgetRecent,
   recentQueries,
   recentResults,
   rememberQuery,
@@ -48,6 +49,7 @@ test("history stays optional when the browser blocks access to localStorage itse
     assert.deepEqual(recentResults("r"), [])
     assert.deepEqual(rememberResult("r", entry, 3), [entry])
     forgetQueries("q")
+    forgetRecent("q", "park", false)
     const store = memory()
     rememberQuery("q", "park", 3, store)
     assert.deepEqual(recentQueries("q", store), ["park"])
@@ -55,6 +57,12 @@ test("history stays optional when the browser blocks access to localStorage itse
     if (original) Object.defineProperty(globalThis, "localStorage", original)
     else Reflect.deleteProperty(globalThis, "localStorage")
   }
+})
+
+test("a refused removal leaves the stored history intact", () => {
+  const store = memory({ q: '["one","two"]' })
+  forgetRecent("q", "one", false, { ...store, setItem: refusing.setItem })
+  assert.deepEqual(recentQueries("q", store), ["one", "two"])
 })
 
 describe("rememberQuery", () => {

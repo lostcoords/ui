@@ -322,6 +322,13 @@
     }
   }
 
+  [data-slot="search-history-list"] > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: --theme(--spacing-related inline);
+    align-items: center;
+  }
+
   [data-slot="search-recent"] > svg:first-child {
     flex-shrink: 0;
     inline-size: --spacing(5);

@@ -111,9 +111,11 @@ module Lostcoords::Ui
         else
           tag.button(content, **lc_piece(Search, :recent, {}, nil, { class: "lc-search-result", type: "button" }))
         end
+        remove = lc_icon_button(lc_t("lostcoords.ui.search.remove", label: "%{label}"), icon: "x-mark", size: :sm,
+          data: { slot: "search-history-remove" })
         tag.div(hidden: true, role: "group", aria: { labelledby: title_id }, data: { slot: "search-history" }) do
           safe_join([ tag.div(title + clear, data: { slot: "search-history-header" }), tag.div(data: { slot: "search-history-list" }),
-            tag.template(row, data: { slot: "search-history-row" }) ])
+            tag.template(tag.div(row + remove), data: { slot: "search-history-row" }) ])
         end
       end
 

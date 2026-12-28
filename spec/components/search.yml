@@ -24,6 +24,7 @@ slots:
 - search-history-clear
 - search-history-header
 - search-history-list
+- search-history-remove
 - search-history-row
 - search-input
 - search-panel
@@ -115,7 +116,7 @@ options:
 - name: history
   doc: 'Keeps the queries a person searched with on this device and offers them while
     the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>"
-    for true)'
+    for true). Remove one entry or clear the group.'
   values:
   - false
   - true

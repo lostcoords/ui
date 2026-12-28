@@ -771,6 +771,7 @@
     "search-history-clear",
     "search-history-header",
     "search-history-list",
+    "search-history-remove",
     "search-history-row",
     "search-input",
     "search-panel",

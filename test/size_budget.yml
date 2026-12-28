@@ -82,7 +82,9 @@ js:
   # LCUI-94 adds the shared sheet gestures and keyboard handling measured below.
   # 0.26.3: form reset and cancellation of queued image work in both upload controls.
   # The modal stack keeps only the front sheet visible on phones.
-  modules: { bytes: 722600, gzip: 259900 }
+  # 0.31 adds individual history removal and focus recovery to lazy search. The full
+  # module set is about 728 KB before compression and 262 KB compressed.
+  modules: { bytes: 750000, gzip: 269600 }
   # import "lostcoords/ui", on every page, and what it imports (0.21.1: 61232 B, 23778 B gzip).
   index: { bytes: 89000, gzip: 30800 }
   # The htmx host's entry (js/htmx.js), as a bundler ships it before any controller: what it imports

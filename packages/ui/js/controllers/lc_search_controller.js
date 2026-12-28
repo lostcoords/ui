@@ -7,6 +7,7 @@ import { keyboardInset, watchKeyboard } from "lostcoords/ui/helpers/keyboard"
 import { fieldKeydown, filterRows, optionKeydown, showMatches } from "lostcoords/ui/helpers/listbox"
 import {
   forgetQueries,
+  forgetRecent,
   recentQueries,
   recentResults,
   rememberQuery,
@@ -52,6 +53,7 @@ export default class extends LcController {
       "search-clear": "clear",
       "search-cancel": "close",
       "search-history-clear": "forget",
+      "search-history-remove": "removeRecent",
       "search-recent": "recall",
       "search-dialog": "dismiss",
     },
@@ -327,6 +329,27 @@ export default class extends LcController {
     this.input()
   }
 
+  removeRecent(_event, button) {
+    const results = this.historyItems === "results"
+    const identity = (row) =>
+      results
+        ? row.getAttribute("href")
+        : row.querySelector("[data-slot=search-result-title]").textContent
+    const rows = this.visibleRecent()
+    const index = this.parts("search-history-remove").indexOf(button)
+    if (!rows[index]) return
+    const next = rows[index + 1] ?? rows[index - 1]
+    const value = identity(rows[index])
+    forgetRecent(this.history, value, results)
+    this.showHistory()
+    if (button.isConnected) return
+    const current = this.visibleRecent()
+    const target = next && current.find((row) => identity(row) === identity(next))
+    const row = target ?? current.at(-1)
+    const remove = row?.parentElement.querySelector("[data-slot=search-history-remove]")
+    ;(remove ?? this.#field).focus()
+  }
+
   forget() {
     forgetQueries(this.history)
     this.#field.focus()
@@ -355,13 +378,16 @@ export default class extends LcController {
     if (entries.map(key).join("\n") !== shown.join("\n")) {
       this.part("search-history-list").replaceChildren(
         ...entries.map(({ url, title, detail }) => {
-          const row = this.part("search-history-row").content.firstElementChild.cloneNode(true)
+          const item = this.part("search-history-row").content.firstElementChild.cloneNode(true)
+          const row = item.querySelector("[data-slot=search-recent]")
+          const remove = item.querySelector("[data-slot=search-history-remove]")
+          remove.ariaLabel = remove.ariaLabel.replace("%{label}", () => title)
           row.querySelector("[data-slot=search-result-title]").textContent = title
           if (results) {
             row.setAttribute("href", url)
             row.querySelector("[data-slot=search-result-detail]").textContent = detail
           }
-          return row
+          return item
         }),
       )
     }

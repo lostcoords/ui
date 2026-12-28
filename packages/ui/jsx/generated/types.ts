@@ -1744,7 +1744,7 @@ export type LcSearchProps = ElementAttributes<"div"> & {
   shortcut?: string
   /** The dialog's id, for a page with two searches */
   id?: string
-  /** Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true) */
+  /** Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true). Remove one entry or clear the group. */
   history?: false | true | string
   /** How many recent queries history: keeps */
   historyLimit?: number

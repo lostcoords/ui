@@ -11,6 +11,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Find overrides of `--lc-gray-1` and `--lc-gray-12` used to brand actions → set `--primary` and `--primary-foreground` directly. For custom dark borders previously driven by steps 6 and 7, set `--border`. Check both themes, including dialogs and selected navigation.
 - Find `--lc-field-fill: var(--background)` on the root → remove that redundant declaration. Keep intentional scoped overrides. Review `--lc-field-edge` separately.
 - Find outlined fields on cards and tinted surfaces → review the new edge in both themes. To keep a soft rectangle, set `--lc-field-edge: transparent` and `--lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent)` on the field or its form. Filled and plain remain available.
+- Find custom remove buttons around `search-recent` links → remove the extra wrappers, storage edits and focus handlers. Keep each existing history key. Use the kit’s `search-history-remove` button and test the last removal.
 - Find full-row buttons against dividers → add `lc-button-row` to the button to keep the hover and press inside its row. Keep links for navigation. No API renames are required.
 
 ### Changes
@@ -18,6 +19,7 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 - Light mode uses dark ink on white. Dark mode uses soft white on graphite and lifts nested surfaces inside dialogs and popovers.
 - Outlined fields share a visible edge and background across native inputs, grouped controls and selects.
 - The opt-in `lc-button-row` utility keeps neighboring actions stationary and separates their touch targets. It ships even when Tailwind source scanning is disabled.
+- Search lets people remove a single recent query or destination, keeps other tabs’ newer choices and returns focus to a neighboring remove button or the field.
 - Search still works when the browser denies access to local storage.
 - The migration brief includes a repeatable comparison of app CSS, identity, density and keyboard recovery.
 - Segmented controls respect custom selection colours and shadows with motion enabled or reduced.

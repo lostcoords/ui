@@ -131,6 +131,7 @@ en:
       search:
         recent: "Recent searches"
         recent_results: "Recently opened"
+        remove: "Remove %{label}"
         forget: "Clear"
         trigger: "Search…"
         clear: "Clear Search"

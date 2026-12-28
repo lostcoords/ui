@@ -19,6 +19,21 @@ test.describe("recent searches", () => {
       queries,
     })
 
+  test("remove a query without recalling it, then clear the last one", async ({ page }) => {
+    await keep(page, ["Sam", "Ada"])
+    await visit(page, "components/search")
+    await open(page)
+    await history(page).getByRole("button", { name: "Remove Ada" }).click()
+    expect(JSON.parse(await stored(page))).toEqual(["Sam"])
+    await expect(field(page)).toHaveValue("")
+    const last = history(page).getByRole("button", { name: "Remove Sam" })
+    await expect(last).toBeFocused()
+    await last.press("Enter")
+    await expect(field(page)).toBeFocused()
+    await expect(history(page)).toBeHidden()
+    expect(await stored(page)).toBeNull()
+  })
+
   test("With nothing kept there is no recent group", async ({ page }) => {
     await visit(page, "components/search")
     await open(page)
@@ -131,6 +146,28 @@ test.describe("recently opened results", () => {
       key: KEY,
       entries,
     })
+
+  test("remove by URL without opening it or losing a newer choice from another tab", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    const first = { url: "#one", title: "A $& B", detail: "One" }
+    const second = { url: "#two", title: "Two", detail: "" }
+    const added = { url: "#three", title: "Three", detail: "" }
+    await keep(page, [first, second])
+    await visit(page, "components/search")
+    await open(page)
+    const url = page.url()
+    await page.evaluate(({ key, entries }) => localStorage.setItem(key, JSON.stringify(entries)), {
+      key: KEY,
+      entries: [added, first, second],
+    })
+    await history(page).getByRole("button", { name: "Remove A $& B" }).press("Enter")
+    await expect(page).toHaveURL(url)
+    await expect(history(page).getByRole("button", { name: "Remove Two" })).toBeFocused()
+    expect(await stored(page)).toEqual([added, second])
+    await expect(recent(page)).toHaveCount(2)
+  })
 
   test("Opening a result keeps it, and it comes back with its title and detail", async ({
     page,

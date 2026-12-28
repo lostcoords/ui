@@ -131,6 +131,7 @@ ja:
       search:
         recent: "最近の検索"
         recent_results: "最近開いたもの"
+        remove: "%{label}を削除"
         forget: "消去"
         trigger: "検索…"
         clear: "検索をクリア"

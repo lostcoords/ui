@@ -39,7 +39,7 @@ TypeScript:
 
 - `anchored:` Opens as a dropdown from the trigger, or from the nearest element around it marked data-lc-search-anchor, instead of over the whole page: the field lands on that box, the results hang under it, and the page stays clear. Below sm it spans the screen at the box's top
 - `empty:` The note for a query with no results; %{query} stands for the query
-- `history:` (false, true, HTML) Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true)
+- `history:` (false, true, HTML) Keeps the queries a person searched with on this device and offers them while the field is empty: true, or the localStorage key to keep them under ("lc-search:<id>" for true). Remove one entry or clear the group.
 - `history_items:` (:queries, :results) What history: keeps: the queries searched with, which a press searches again, or the results opened (each one's link, title and detail), which a press opens again
 - `history_limit:` (HTML) How many recent queries history: keeps
 - `id:` The dialog's id, for a page with two searches

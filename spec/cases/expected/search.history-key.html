@@ -44,22 +44,30 @@
           <div data-slot="search-history-list">
           </div>
           <template data-slot="search-history-row">
-            <a class="lc-search-result" data-slot="search-recent" href="#">
-              <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round">
-                </path>
-              </svg>
-              <span data-slot="search-result-text">
-                <span data-slot="search-result-title">
+            <div>
+              <a class="lc-search-result" data-slot="search-recent" href="#">
+                <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round">
+                  </path>
+                </svg>
+                <span data-slot="search-result-text">
+                  <span data-slot="search-result-title">
+                  </span>
+                  <span data-slot="search-result-detail">
+                  </span>
                 </span>
-                <span data-slot="search-result-detail">
-                </span>
-              </span>
-              <svg aria-hidden="true" class="lc-icon" data-slot="search-result-enter" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499" stroke-linecap="round" stroke-linejoin="round">
-                </path>
-              </svg>
-            </a>
+                <svg aria-hidden="true" class="lc-icon" data-slot="search-result-enter" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5V4.499" stroke-linecap="round" stroke-linejoin="round">
+                  </path>
+                </svg>
+              </a>
+              <button aria-label="Remove %{label}" class="lc-icon-button lc-icon-button--ghost lc-icon-button--sm" data-slot="search-history-remove" type="button">
+                <svg aria-hidden="true" class="lc-icon" data-slot="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round">
+                  </path>
+                </svg>
+              </button>
+            </div>
           </template>
         </div>
         <div data-slot="search-results">

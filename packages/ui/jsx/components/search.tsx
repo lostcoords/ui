@@ -81,7 +81,17 @@ function history(id: string, items: string): Html {
         </LcButton>
       </div>
       <div data-slot="search-history-list" />
-      <template data-slot="search-history-row">{row}</template>
+      <template data-slot="search-history-row">
+        <div>
+          {row}
+          <LcIconButton
+            label={t("lostcoords.ui.search.remove", { label: "%{label}" })}
+            icon="x-mark"
+            size="sm"
+            data-slot="search-history-remove"
+          />
+        </div>
+      </template>
     </div>
   )
 }

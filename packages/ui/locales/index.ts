@@ -161,6 +161,7 @@ export const en: Messages = {
   "search": {
     "recent": "Recent searches",
     "recent_results": "Recently opened",
+    "remove": "Remove %{label}",
     "forget": "Clear",
     "trigger": "Search…",
     "clear": "Clear Search",
@@ -444,6 +445,7 @@ export const es: Messages = {
   "search": {
     "recent": "Búsquedas recientes",
     "recent_results": "Abiertos recientemente",
+    "remove": "Quitar %{label}",
     "forget": "Borrar",
     "trigger": "Buscar…",
     "clear": "Borrar búsqueda",
@@ -727,6 +729,7 @@ export const ja: Messages = {
   "search": {
     "recent": "最近の検索",
     "recent_results": "最近開いたもの",
+    "remove": "%{label}を削除",
     "forget": "消去",
     "trigger": "検索…",
     "clear": "検索をクリア",

@@ -41,6 +41,22 @@ export function rememberQuery(key, query, limit, storage) {
   return kept
 }
 
+// Another tab may have changed the list since it was painted. Match the selected
+// destination or query against the current storage, never against a stale index.
+export function forgetRecent(key, value, results, storage) {
+  try {
+    const store = getStorage(storage)
+    const entries = JSON.parse(store.getItem(key) ?? "[]")
+    if (!Array.isArray(entries)) return
+    const kept = entries.filter((entry) => (results ? entry?.url : entry) !== value)
+    if (kept.length === entries.length) return
+    if (kept.length) store.setItem(key, JSON.stringify(kept))
+    else store.removeItem(key)
+  } catch {
+    // Leave the visible list intact if the browser refuses the write.
+  }
+}
+
 export function forgetQueries(key, storage) {
   try {
     getStorage(storage).removeItem(key)
