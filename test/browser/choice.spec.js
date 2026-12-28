@@ -87,3 +87,34 @@ test.describe("choice chips", () => {
     await expect(chips.nth(2).locator("input")).toHaveAttribute("name", /genre\[\]$/)
   })
 })
+
+test("unanswered radios stay empty when a selection is cleared", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await visit(page, "components/radio")
+  const radios = example(page, "Radio group").getByRole("radio")
+  const marks = () =>
+    radios.evaluateAll((inputs) => inputs.map((input) => getComputedStyle(input, "::before").scale))
+  const clear = () =>
+    radios.evaluateAll((inputs) => {
+      for (const input of inputs) input.checked = false
+    })
+
+  await clear()
+  expect(await marks()).toEqual(["0", "0", "0"])
+  await expect(radios.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+  await radios.first().press("ArrowDown")
+  await expect(radios.nth(1)).toBeChecked()
+  expect(await marks()).toEqual(["0", "1", "0"])
+  await clear()
+  expect(await marks()).toEqual(["0", "0", "0"])
+})
+
+test("a mixed checkbox keeps its mark", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await visit(page, "components/checkbox")
+  const box = page.locator("[data-example-preview]").first().getByRole("checkbox").nth(1)
+  await box.evaluate((input) => {
+    input.indeterminate = true
+  })
+  await expect(box).toHaveCSS("scale", "1", { pseudo: "before" })
+})

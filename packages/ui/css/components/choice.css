@@ -32,7 +32,8 @@
       @variant motion-safe { transition: scale var(--lc-duration-enter-sm) var(--lc-ease-spring-subtle); }
     }
 
-    &:is(:checked, :indeterminate) {
+    /* Every radio in an unanswered group matches :indeterminate. Only checkboxes have a mixed mark. */
+    &:checked, &:where(.lc-checkbox):indeterminate {
       border-color: var(--primary);
       background: var(--primary);
 
