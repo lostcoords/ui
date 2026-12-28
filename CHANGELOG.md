@@ -8,11 +8,13 @@ Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 ### Upgrade
 
 - Find installations on 0.30.x → update the gem or npm package to 0.31.0, rebuild assets and refresh the app’s AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. Apps on 0.29 should also follow the 0.30 checklist.
+- Find overrides of `--lc-gray-1` and `--lc-gray-12` used to brand actions → set `--primary` and `--primary-foreground` directly. For custom dark borders previously driven by steps 6 and 7, set `--border`. Check both themes, including dialogs and selected navigation.
 - Find outlined fields on cards and tinted surfaces → review the new edge in both themes. To keep a soft rectangle, set `--lc-field-edge: transparent` and `--lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent)` on the field or its form. Filled and plain remain available.
 - Find full-row buttons against dividers → add `lc-button-row` to the button to keep the hover and press inside its row. Keep links for navigation. No API renames are required.
 
 ### Changes
 
+- Light mode uses dark ink on white. Dark mode uses soft white on graphite and lifts nested surfaces inside dialogs and popovers.
 - Outlined fields share a visible edge and background across native inputs, grouped controls and selects.
 - The opt-in `lc-button-row` utility keeps neighboring actions stationary and separates their touch targets.
 - Segmented controls respect custom selection colours and shadows with motion enabled or reduced.

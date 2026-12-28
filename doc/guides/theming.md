@@ -324,9 +324,11 @@ html {
 
 ## Stack surfaces
 
-The default palette uses neutral grays on white in light mode and warm grays in dark mode. The page uses `--background`, grouped content uses `--card` (from `--muted`), and floating content uses `--popover`. Secondary buttons and chips rest on `--accent` on the page and `--secondary` on a card, row, dialog or popover. Set `--lc-pill-bg` on your own surface to give those controls a shared fill.
+The default palette uses dark ink on white in light mode and soft white on graphite in dark mode. The page uses `--background`, grouped content uses `--card` (from `--muted`), and floating content uses `--popover`. Secondary buttons and chips rest on `--accent` on the page and `--secondary` on a card, row, dialog or popover. Set `--lc-pill-bg` on your own surface to give those controls a shared fill.
 
-The kit includes eleven Radix Gray steps in each theme and omits step 8. The primary pair uses steps 12 and 1. In light mode, `--border` defaults to `#e4e4e1` and field edges use step 9. Dark borders mix steps 6 and 7, and field edges mix steps 9 and 10. Surfaces and text have their own theme values. Segmented tracks use a translucent tint of the foreground, and the focus ring uses `--ring` or `--primary`. Theme the named roles to preserve their purpose across components.
+For a dense view, start with one page surface. Align headings and rows, group related values with spacing and use `--border` for dividers. Reserve a separate fill for a group that needs to stand apart. For a stronger field outline, set `--lc-field-edge: var(--input)` on the form.
+
+Set `--primary` and `--primary-foreground` together on `:root` in unlayered app CSS after the kit. Check the pair in both themes. Give selected navigation its own fill with `--lc-nav-indicator` on the nav list. Keyboard focus uses the primary color by default. Set `--ring` for an independent focus color. The eleven Radix Gray steps remain available in both themes.
 
 A custom surface can set `--lc-surface` to its fill so details such as avatar cutouts match the surface beneath them.
 

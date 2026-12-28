@@ -129,14 +129,12 @@
 
 @layer components.lc {
   .lc-nav-list {
-    /* The current link's ink: on --accent, a mid-tone brand primary is pulled a little toward the
-       text to keep 4.5:1 in light mode; dark mode's --accent leaves it room. */
+    /* Pull mid-tone brand colors toward the text color in both themes to keep the
+       current link readable on --accent. */
     --_lc-nav-current-ink: color-mix(in oklab, var(--primary) 85%, var(--foreground));
 
     position: relative;
     min-inline-size: 0;
-
-    @variant dark { --_lc-nav-current-ink: var(--primary); }
 
     /* A docked list's glass shows only while it is the dock. */
     & > [data-slot="nav-list-glass"] { display: none; }

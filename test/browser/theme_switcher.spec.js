@@ -274,7 +274,7 @@ test.describe("theme-color", () => {
     await visit(page, PAGE)
     expect(await media(page)).toEqual([
       ["#ffffff", LIGHT],
-      ["#181716", DARK],
+      ["#16181b", DARK],
     ])
 
     await choose(page, "Dark").click()
@@ -282,21 +282,21 @@ test.describe("theme-color", () => {
       .poll(() => media(page))
       .toEqual([
         ["#ffffff", "not all"],
-        ["#181716", "all"],
+        ["#16181b", "all"],
       ])
     await choose(page, "Light").click()
     await expect
       .poll(() => media(page))
       .toEqual([
         ["#ffffff", "all"],
-        ["#181716", "not all"],
+        ["#16181b", "not all"],
       ])
     await choose(page, "System").click()
     await expect
       .poll(() => media(page))
       .toEqual([
         ["#ffffff", LIGHT],
-        ["#181716", DARK],
+        ["#16181b", DARK],
       ])
   })
 
@@ -309,7 +309,7 @@ test.describe("theme-color", () => {
       .poll(() => media(page))
       .toEqual([
         ["#ffffff", "not all"],
-        ["#181716", "all"],
+        ["#16181b", "all"],
       ])
     await page.locator('aside a[href="/components/toggle_group"]').first().click()
     await page.waitForFunction(() => document.title.startsWith("Toggle group"))
@@ -318,7 +318,7 @@ test.describe("theme-color", () => {
       .poll(() => media(page))
       .toEqual([
         ["#ffffff", "not all"],
-        ["#181716", "all"],
+        ["#16181b", "all"],
       ])
   })
 })

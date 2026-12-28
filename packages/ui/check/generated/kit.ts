@@ -3793,20 +3793,20 @@ export const kit = {
       "calc(100% + 2rem)"
     ],
     "--accent": [
-      "#2b2928",
-      "#2e2b29",
-      "#efefed"
+      "#2a2e34",
+      "#31363d",
+      "#edf0f4"
     ],
     "--accent-foreground": [
       "var(--foreground)"
     ],
     "--background": [
-      "#181716",
+      "#16181b",
       "#fff"
     ],
     "--border": [
-      "#e4e4e1",
-      "color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7))"
+      "#40464f",
+      "#dce1e8"
     ],
     "--breakpoint-2xl": [
       "96rem"
@@ -3944,8 +3944,8 @@ export const kit = {
       "var(--font-latin, -apple-system), blinkmacsystemfont, \"Segoe UI\", ui-sans-serif, system-ui, sans-serif"
     ],
     "--foreground": [
-      "#242423",
-      "#e8e6e2"
+      "#19202b",
+      "#e7eaee"
     ],
     "--input": [
       "color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10))",
@@ -4205,26 +4205,28 @@ export const kit = {
       "color-mix(in oklab, var(--foreground) 9%, transparent)"
     ],
     "--muted": [
-      "#21201e",
-      "#272523",
-      "#f8f8f7"
+      "#1e2125",
+      "#2a2e34",
+      "#f7f8fa"
     ],
     "--muted-foreground": [
-      "#646461",
-      "#bcb9b3"
+      "#586373",
+      "#b5bcc5"
     ],
     "--popover": [
-      "#211f1e",
+      "#22252a",
       "var(--background)"
     ],
     "--popover-foreground": [
       "var(--foreground)"
     ],
     "--primary": [
-      "var(--lc-gray-12)"
+      "#1a202a",
+      "#edf0f4"
     ],
     "--primary-foreground": [
-      "var(--lc-gray-1)"
+      "#16181b",
+      "#fff"
     ],
     "--radius": [
       "0.5rem"
@@ -4251,8 +4253,9 @@ export const kit = {
       "calc(var(--radius) * 1.5 * var(--_lc-squircle, 1))"
     ],
     "--secondary": [
-      "#383533",
-      "#ebebe8"
+      "#353a42",
+      "#3a4048",
+      "#e8ecf1"
     ],
     "--secondary-foreground": [
       "var(--foreground)"

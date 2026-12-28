@@ -88,20 +88,20 @@ test.describe("dark theme roles", () => {
     const label = surface === "canvas" ? "dark canvas" : "dark"
 
     for (const [where, role, hex] of [
-      ["page", "background", "181716"],
-      ["page", "card", "21201e"],
-      ["page", "popover", "211f1e"],
-      ["page", "muted", "21201e"],
-      ["page", "accent", "2b2928"],
-      ["page", "border", "414141"],
+      ["page", "background", "16181b"],
+      ["page", "card", "1e2125"],
+      ["page", "popover", "22252a"],
+      ["page", "muted", "1e2125"],
+      ["page", "accent", "2a2e34"],
+      ["page", "border", "40464f"],
       ["page", "input", "747474"],
-      ["page", "secondary", "383533"],
-      ["page", "foreground", "e8e6e2"],
-      ["page", "muted-foreground", "bcb9b3"],
-      ["card", "secondary", "383533"],
-      ["sheet-card", "card", "272523"],
-      ["sheet", "accent", "2e2b29"],
-      ["sheet", "secondary", "383533"],
+      ["page", "secondary", "353a42"],
+      ["page", "foreground", "e7eaee"],
+      ["page", "muted-foreground", "b5bcc5"],
+      ["card", "secondary", "353a42"],
+      ["sheet-card", "card", "2a2e34"],
+      ["sheet", "accent", "31363d"],
+      ["sheet", "secondary", "3a4048"],
     ]) {
       test(`${label}: --${role} ${where === "page" ? "" : `in the ${where.replace("-", " ")} `}is #${hex}`, async ({
         page,
@@ -156,6 +156,7 @@ test.describe("default palette", () => {
         "--secondary",
         "--border",
         "--primary",
+        "--primary-foreground",
         "--success",
         "--warning",
         "--destructive",
@@ -183,18 +184,24 @@ test.describe("default palette", () => {
   test("Light mode uses a brighter page than its cards", async ({ page }) => {
     const { tokens } = await measure(page, "light")
     expect(tokens["--background"]).toEqual([255, 255, 255])
-    expect(tokens["--muted"]).toEqual([248, 248, 247])
-    expect(tokens["--accent"]).toEqual([239, 239, 237])
-    expect(tokens["--secondary"]).toEqual([235, 235, 232])
+    expect(tokens["--muted"]).toEqual([247, 248, 250])
+    expect(tokens["--accent"]).toEqual([237, 240, 244])
+    expect(tokens["--secondary"]).toEqual([232, 236, 241])
+    expect(tokens["--border"]).toEqual([220, 225, 232])
+    expect(tokens["--foreground"]).toEqual([25, 32, 43])
+    expect(tokens["--muted-foreground"]).toEqual([88, 99, 115])
     expect(luminance(tokens["--background"])).toBeGreaterThan(luminance(tokens["--muted"]))
   })
 
   for (const theme of ["light", "dark"]) {
     test(`${theme}: default primary actions stay neutral`, async ({ page }) => {
       const { tokens, button } = await measure(page, theme)
-      expect(spread(tokens["--primary"])).toBeLessThanOrEqual(1)
-      expect(spread(button.background), JSON.stringify(button)).toBeLessThanOrEqual(1)
-      expect(spread(button.text), JSON.stringify(button)).toBeLessThanOrEqual(1)
+      const fill = theme === "light" ? [26, 32, 42] : [237, 240, 244]
+      const ink = theme === "light" ? [255, 255, 255] : [22, 24, 27]
+      expect(tokens["--primary"]).toEqual(fill)
+      expect(tokens["--primary-foreground"]).toEqual(ink)
+      expect(button.background).toEqual(fill)
+      expect(button.text).toEqual(ink)
     })
 
     test(`${theme}: primary action text meets AA contrast`, async ({ page }) => {

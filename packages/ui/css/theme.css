@@ -228,9 +228,8 @@
        --lc-toast-offset-top and --lc-toast-offset-bottom override one edge. */
     --lc-toast-offset: var(--spacing-gutter);
 
-    /* Eleven steps from Radix Colors gray 3.0, converted to OKLCH. The default theme uses
-       steps 1 and 12 for the primary pair and step 9 for light field edges. Dark mode mixes
-       steps 6 and 7 for borders and 9 and 10 for field edges. Step 8 is unused and omitted. */
+    /* Radix Gray 3.0 in OKLCH, omitting step 8. The field edge draws on step 9 in light
+       mode and steps 9 and 10 in dark mode. Brand actions use their own pair of roles. */
     --lc-gray-1: oklch(99.11% 0 0deg);
     --lc-gray-2: oklch(98.21% 0 0deg);
     --lc-gray-3: oklch(95.51% 0 0deg);
@@ -247,12 +246,12 @@
     --background: #fff;
     --card: var(--muted);
     --popover: var(--background);
-    --muted: #f8f8f7;
-    --accent: #efefed;
+    --muted: #f7f8fa;
+    --accent: #edf0f4;
 
     /* Text. Muted labels also sit on the primary-soft fill of a selected choice. */
-    --foreground: #242423;
-    --muted-foreground: #646461;
+    --foreground: #19202b;
+    --muted-foreground: #586373;
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
     --accent-foreground: var(--foreground);
@@ -260,9 +259,9 @@
     /* Mix some --input into the divider colour so the field edge stays visible on muted
        surfaces. Hover uses the full --input (3:1 against the page and a card). Secondary buttons,
        chips and select triggers take --secondary on a tinted surface (context.css). */
-    --primary: var(--lc-gray-12);
-    --primary-foreground: var(--lc-gray-1);
-    --secondary: #ebebe8;
+    --primary: #1a202a;
+    --primary-foreground: #fff;
+    --secondary: #e8ecf1;
     --secondary-foreground: var(--foreground);
     --input: var(--lc-gray-9);
     --lc-field-fill: var(--background);
@@ -275,7 +274,7 @@
 
 
     /* Lines, drawn as hairlines (--lc-hairline). */
-    --border: #e4e4e1;
+    --border: #dce1e8;
 
     /* Status: text and soft fills. */
     --destructive: oklch(50% 0.151 41.4deg);
@@ -408,8 +407,7 @@
      server that renders "system" and leaves it to the stylesheet (lc-dark-tokens). */
   html {
     @variant lc-dark-tokens {
-      /* The dark scale. Every role follows it; the surfaces, text, status colors and what
-         isn't a plain color (scrims, shadows, glass) need their own dark value. */
+      /* Radix Gray in dark mode. */
       --lc-gray-1: oklch(17.76% 0 0deg);
       --lc-gray-2: oklch(21.34% 0 0deg);
       --lc-gray-3: oklch(25.20% 0 0deg);
@@ -422,18 +420,20 @@
       --lc-gray-11: oklch(76.99% 0 0deg);
       --lc-gray-12: oklch(94.91% 0 0deg);
 
-      /* Warm dark surfaces step from the canvas to cards, controls and overlays. Main ink
+      /* Graphite surfaces step from the canvas to cards, controls and overlays. Main ink
          keeps APCA Lc 88 on the page and cards; muted ink keeps Lc 60 on all these surfaces. */
-      --background: #181716;
-      --muted: #21201e;
-      --popover: #211f1e;
-      --accent: #2b2928;
-      --secondary: #383533;
-      --border: color-mix(in oklab, var(--lc-gray-6), var(--lc-gray-7));
+      --background: #16181b;
+      --muted: #1e2125;
+      --popover: #22252a;
+      --accent: #2a2e34;
+      --primary: #edf0f4;
+      --primary-foreground: #16181b;
+      --secondary: #353a42;
+      --border: #40464f;
       --input: color-mix(in oklab, var(--lc-gray-9), var(--lc-gray-10));
       --lc-toggle-track: color-mix(in oklab, var(--foreground) 9%, transparent);
-      --foreground: #e8e6e2;
-      --muted-foreground: #bcb9b3;
+      --foreground: #e7eaee;
+      --muted-foreground: #b5bcc5;
       --destructive: oklch(78% 0.120 41.4deg);
       --success: oklch(78% 0.089 144.3deg);
       --warning: oklch(80% 0.110 86deg);
@@ -483,14 +483,13 @@
           0 8px 24px -6px rgb(0 0 0 / 0.6);
       }
 
-      /* A dialog, sheet or popover is a card's gray, so what sits inside one steps up again: a
-         card or list group in a dialog still shows, and so do hover and pills on it. Each role is
-         set here, since a role that points at another is resolved where it's set. */
+      /* Lift nested surfaces inside overlays. Resolve --card here too so it picks up
+         the local --muted instead of inheriting the page's computed color. */
       & :where(dialog), & :where([popover]) {
-        --muted: #272523;
+        --muted: #2a2e34;
         --card: var(--muted);
-        --accent: #2e2b29;
-        --secondary: #383533;
+        --accent: #31363d;
+        --secondary: #3a4048;
       }
     }
   }
