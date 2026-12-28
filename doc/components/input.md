@@ -32,7 +32,7 @@ TypeScript:
 - `trailing:` Text or markup inside the field's end, such as a unit or a clear button
 - `type:` (:text, :search, :email, :password, :tel, :url, :number, :date, :time, "datetime-local", :month, :week, :otp) The input type, with its keyboard and autofill defaults; otp is a one-time code in even, spaced digits
 - `value:` Its value; a Date or Time is written the way type: :date, :time, :datetime-local, :month or :week reads it, and so are min: and max:
-- `variant:` (:outline, :filled, :plain) outline; filled is a pill with no edge, for search in a picker or sheet; plain is text alone, for a row that draws the focus ring
+- `variant:` (:outline, :filled, :plain) outline has a fine edge and the page colour, filled is a pill for search in a picker or sheet, and plain is text alone for a row that draws the focus ring. For a soft rectangle set --lc-field-edge to transparent and tint --lc-field-fill
 
 ## Keyboard and ARIA
 

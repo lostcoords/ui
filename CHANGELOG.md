@@ -3,6 +3,24 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.31.0
+
+### Upgrade
+
+- Find installations on 0.30.x → update the gem or npm package to 0.31.0, rebuild assets and refresh the app’s AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. Apps on 0.29 should also follow the 0.30 checklist.
+- Find outlined fields on cards and tinted surfaces → review the new edge in both themes. To keep a soft rectangle, set `--lc-field-edge: transparent` and `--lc-field-fill: color-mix(in oklab, var(--foreground) 6%, transparent)` on the field or its form. Filled and plain remain available.
+- Find full-row buttons against dividers → add `lc-button-row` to the button to keep the hover and press inside its row. Keep links for navigation. No API renames are required.
+
+### Changes
+
+- Outlined fields share a visible edge and background across native inputs, grouped controls and selects.
+- The opt-in `lc-button-row` utility keeps neighboring actions stationary and separates their touch targets.
+- Segmented controls respect custom selection colours and shadows with motion enabled or reduced.
+- Modal backdrops cover the scrollbar gutter while the content behind them keeps its width.
+- The development JSX runtime preserves single children, including zero and null, and supports elements without children.
+- A fresh sidebar waits for initial layout before revealing the current link. Vertical navigation skips horizontal scroll measurements.
+- The interface design guide shows how to group related information, place icons and totals, and check row states across widths.
+
 ## 0.30.0
 
 ### Upgrade

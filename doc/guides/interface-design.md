@@ -34,6 +34,15 @@ Before choosing components, mark the facts people read together and the values t
 - **Inside a dialog.** Group the amount, parties and explanation into one summary with its own internal spacing. A separate child for every line can repeat the dialog’s section gap five times. Trigger a failure on a short phone. Can the person still verify the amount and recipient while reaching Retry?
 - **Between rows.** Rows that share a divider can touch. Keep their edges still on hover and press. If two rounded fills meet, try a small inset on the paint while keeping the full row clickable. Move the pointer across the divider and over the chevron. Check that only the intended row responds, including with motion enabled.
 
+## Design a dense dashboard
+
+Start with one work surface. Align the title, filters and table. Use a heading, space and a fine rule to group related rows. Add a panel when it separates a distinct task. A tinted sidebar, a tinted group header and a filled button on every row can compete with the selected project.
+
+- **Set priorities.** Give the main action the strongest fill. Try quiet, labelled row actions. Keep a visible input edge on white and on cards. A divider can be subtle because alignment already groups the content. A control needs a way to recognise it without hovering.
+- **Separate states.** Keep the current destination recognisable when a neighbour is hovered or focused. Pair a restrained tint with weight, an icon or an underline. Scope navigation colour to the list. Reserve status colours for meaning and keep the keyboard ring visible on every surface.
+- **Stress the layout.** Filter from many rows to one error to none. Keep the selected filter, headers, counts and actions in place. Check a long path, a wrapped reason and a four-digit count. Try compact and regular rows, then tab through actions at phone width.
+- **Isolate the cause.** Render the same records with fewer fills first. Then change only the neutral colours. Compare the views at the same size, including a dialog and its failed action. Check dark mode separately.
+
 ## Test the full screen
 
 Render the whole viewport early, including navigation, persistent actions and enough real-looking records to scroll. Start at the size people use most. Try the hardest state alongside the ordinary one before repeating a pattern across the app.

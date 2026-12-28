@@ -251,7 +251,7 @@ You only need to override the roles you want to change. Status colors control bo
 | `--success` | Successful actions and positive feedback |
 | `--warning` | Warnings and items needing attention |
 | `--border` | Dividers and outlines, drawn one device pixel thick |
-| `--input` | Field borders: text fields, selects and text areas |
+| `--input` | Border of hovered fields and open select triggers |
 | `--ring` | Keyboard focus ring; unset, it follows --primary |
 
 ## Switch themes
@@ -429,7 +429,7 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | Emoji picker |  |  |
 | `--lc-emoji-cell` | `2.25rem; a touch target (2.75rem) on touch screens` | Smallest cell in the emoji grid |
 | Input |  |  |
-| `--lc-field-edge` | `transparent` | The edge a text field, textarea and select rest with: none by default, so the fill marks them; set it (var(--input), say) for a stronger field. Hover and invalid keep theirs |
+| `--lc-field-edge` | `color-mix(in oklab, var(--border) 70%, var(--input))` | The resting edge of outlined fields. Use var(--input) for a stronger edge or transparent with a contrasting --lc-field-fill. Hover and invalid states keep their own edges |
 | `--lc-field-font-size` | `1rem` | The text size of a text field, textarea and select, apart from the control's height (size:). Under 1rem, iOS zooms in as the field takes focus |
 | Icon badge |  |  |
 | `--lc-icon-badge-size` | `2.5rem` | Size of an icon badge; size: sets it |

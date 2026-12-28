@@ -394,6 +394,7 @@ export const kit = {
       "lc-tooltip"
     ],
     "utilities": [
+      "lc-button-row",
       "lc-copy-icon",
       "lc-feedback-elevated",
       "lc-feedback-press",
@@ -4020,8 +4021,11 @@ export const kit = {
     "--lc-ease-standard": [
       "cubic-bezier(0.2, 0, 0, 1)"
     ],
+    "--lc-field-edge": [
+      "color-mix(in oklab, var(--border) 70%, var(--input))"
+    ],
     "--lc-field-fill": [
-      "color-mix(in oklab, var(--foreground) 6%, transparent)"
+      "var(--background)"
     ],
     "--lc-glass-bar-edge": [
       "var(--lc-glass-edge)"

@@ -424,7 +424,7 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
   },
   {
     "id": "compose_for_the_task",
-    "text": "Preserve working patterns for fixes. For new designs, respect the brand. Use beige, cream or display serifs only for a product reason. Lead with names, skip repeated category eyebrows and title record sheets with the record. Test the full frame early in easy and hard states. Rethink layouts that hide the decision. Compare before and after on desktop and phones, including 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.",
+    "text": "Preserve working patterns and brand. Use beige, cream or display serifs only for a product reason. Lead with names. Skip category eyebrows. Title sheets with the record. Group facts tightly and align values. Try spacing and dividers before tinted panels. Keep actions stable. Test full screens early with hard data. Compare before and after on desktop and phones, including 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.",
     "checks": []
   }
 ]

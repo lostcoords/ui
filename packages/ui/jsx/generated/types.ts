@@ -1078,7 +1078,7 @@ export type LcInputProps = ElementAttributes<"input"> & {
   type?: "text" | "search" | "email" | "password" | "tel" | "url" | "number" | "date" | "time" | "datetime-local" | "month" | "week" | "otp"
   /** Height and padding */
   size?: "sm" | "md" | "lg"
-  /** outline; filled is a pill with no edge, for search in a picker or sheet; plain is text alone, for a row that draws the focus ring */
+  /** outline has a fine edge and the page colour, filled is a pill for search in a picker or sheet, and plain is text alone for a row that draws the focus ring. For a soft rectangle set --lc-field-edge to transparent and tint --lc-field-fill */
   variant?: "outline" | "filled" | "plain"
   /** A number typed as text with the digit keyboard, so nothing spins, scrolls or rounds it */
   numeric?: "integer" | "decimal" | null

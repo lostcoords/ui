@@ -337,3 +337,23 @@ TypeScript:
 ```tsx
 <LcButton>Create project</LcButton>
 ```
+
+Adjacent actions:
+
+Rails:
+
+```erb
+<div class="grid w-full">
+  <%= lc_button "Rename project", variant: :ghost, block: true, class: "lc-button-row justify-start" %>
+  <%= lc_button "Duplicate project", variant: :ghost, block: true, class: "lc-button-row justify-start" %>
+</div>
+```
+
+TypeScript:
+
+```tsx
+<div class="grid w-full">
+  <LcButton variant="ghost" block class="lc-button-row justify-start">Rename project</LcButton>
+  <LcButton variant="ghost" block class="lc-button-row justify-start">Duplicate project</LcButton>
+</div>
+```
