@@ -20,6 +20,7 @@ Use the [repeatable comparisons](references/regressions.md) to test dense rows, 
 - Choose the product and visual direction before opening a component catalogue. Use whichever medium proves it quickly, including plain HTML and CSS. Set the density, typography, imagery and navigation for this task.
 - Decide what reads as a phrase and what needs a shared column. Keep a name, direction arrow and destination close together as text changes. Give a total one clear home at each size. Align comparable dates and figures. Space sections more generously than facts within a section. Try the shortest and longest records together, then check what stays visible when a dialog gains an error.
 - Start rows with the identifying content. Skip repeated category eyebrows unless they materially help selection. Title a record sheet with the record’s name. For a single frequent filter, try one toggle beside search before adding a row of pills.
+- Reject decorative leading stripes on rows, cards and notices, including inset shadows and pseudo-elements. Use text, weight, an icon or a restrained fill. Keep a stripe only when an existing product convention gives it a specific meaning. Check the active and hovered rows side by side.
 - Keep an established brand. On a fresh design or redesign, avoid beige or cream paper, display serifs or their pairing as a shortcut to character. Tie each choice to something specific in the product, brand or content.
 - For a broad exploration, two or three distinct directions usually suffice. Change what people can see, compare or do. A dispatcher might work down an aligned ledger or investigate a case beside a live queue. For a specific question, vary only the part under study.
 - Render the entire frame early at the primary viewport. Include navigation, persistent controls and realistic volume. Compare ordinary and difficult states with the same fictional records, language, permissions and clock. Check the structure without photos and with long or incomplete records.
@@ -30,6 +31,8 @@ Use the [repeatable comparisons](references/regressions.md) to test dense rows, 
 When a dashboard feels heavy, keep the layout, viewport and records fixed. Remove repeated fills from headers, panels and secondary actions. Compare that version with the original before changing the palette. Verify that selection still reads next to hover and keyboard focus. Check dark mode separately.
 
 ## Review and decide
+
+Open overlays with the actual app reset and styles loaded. Inspect the full viewport for the intended position, including after a validation error. A standalone native modal may need `margin: auto` after a reset. Verify a centered dialog stays centered, a sheet stays anchored and the primary action remains reachable. Reject misplaced overlays even when keyboard tests pass.
 
 Compare matching screenshots in the browser at the host’s sizes, including a representative desktop and a short phone such as 320 × 568 CSS pixels. Inspect the whole frame, then text, images and controls at actual size. Check that actions remain visible as bars and the on-screen keyboard take space. Exercise repetition, cancellation and recovery. In nested controls, check which layer Escape closes and where focus returns. Check relevant themes and scripts. The [capture guide](references/capture.md) covers local comparisons.
 
