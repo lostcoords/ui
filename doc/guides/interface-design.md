@@ -35,13 +35,18 @@ Before choosing components, mark the facts people read together and the values t
 - **Across a screen.** Give a total one clear home. A desktop summary can carry it beside the list. When that panel disappears, move the total to the relevant group heading. Keep the unit and scope clear when search narrows the list.
 - **Inside a dialog.** Group the amount, parties and explanation into one summary with its own internal spacing. A separate child for every line can repeat the dialog’s section gap five times. Trigger a failure on a short phone. Can the person still verify the amount and recipient while reaching Retry?
 - **After a failure.** Keep the recovery action where the person just acted. Check that a shorter Retry label does not slide Back into the same spot. If the old action disappears, move focus to the next useful control.
-- **Between rows.** Rows that share a divider can touch. Keep their edges still on hover and press. If two rounded fills meet, try a small inset on the paint while keeping the full row clickable. Move the pointer across the divider and over the chevron. Check that only the intended row responds, including with motion enabled.
+- **Between rows.** Try the same rows with and without dividers. Keep the content, spacing and hit areas fixed. Can you tell where each action starts and match each value to its label before hovering?
+- **Short choices.** A question and aligned radio circles usually group the answers. Give a wrapped label room to continue under its first word. A chevron can identify a disclosure without lines above and below it.
+- **Destinations.** Icons, titles and chevrons can mark each link. Keep a subtitle close to its title. One divider before “Leave workspace” can separate that action from settings without splitting every pair of links.
+- **Dense tables.** Trace a long, wrapped name across to the last column. Keep a subtle row divider if your eye slips to the next amount or time. Check the same row on a narrow screen.
+
+Keep control edges, keyboard focus and forced-colour borders visible. Rows can touch. Keep their edges still on hover and press. If two rounded fills meet, inset the paint while keeping the full row clickable. Move the pointer across the boundary and over the chevron with motion enabled. Only the intended row should respond.
 
 ## Design a dense dashboard
 
-Start with one work surface. Align the title, filters and table. Use a heading, space and a fine rule to group related rows. Add a panel when it separates a distinct task. A tinted sidebar, a tinted group header and a filled button on every row can compete with the selected project.
+Start with one work surface. Align the title, filters and table. Group related rows under a heading with space above it. Add a panel when it separates a distinct task. A tinted sidebar, a tinted group header and a filled button on every row can compete with the selected project.
 
-- **Set priorities.** Give the main action the strongest fill. Try quiet, labelled row actions. Keep a visible input edge on white and on cards. A divider can be subtle because alignment already groups the content. A control needs a way to recognise it without hovering.
+- **Set priorities.** Give the main action the strongest fill. Try quiet, labelled row actions. Keep a visible input edge on white and on cards. A control needs a way to recognise it without hovering.
 - **Separate states.** Keep the current destination recognisable when a neighbour is hovered or focused. Pair a restrained tint with weight, an icon or an underline. Skip decorative stripes along the leading edge of rows, cards and notices, including those drawn with inset shadows. Keep one only when it carries an established product meaning. Scope navigation colour to the list. Reserve status colours for meaning and keep the keyboard ring visible on every surface.
 - **Stress the layout.** Filter from many rows to one error to none. Keep the selected filter, headers, counts and actions in place. Check a long path, a wrapped reason and a four-digit count. Try compact and regular rows, then tab through actions at phone width.
 - **Isolate the cause.** Render the same records with fewer fills first. Then change only the neutral colours. Compare the views at the same size, including a dialog and its failed action. Check dark mode separately.
