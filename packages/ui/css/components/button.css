@@ -333,6 +333,9 @@
   .lc-button-form { display: contents; }
 }
 
+/* Runtime-rendered buttons need this class even in builds with source(none). */
+@source inline("lc-button-row");
+
 /* Adjacent actions share an edge. Keep the fill feedback, but stop the lift and its
    compensating hit layer. On touch, give the row its full target inside its own box. */
 @utility lc-button-row {

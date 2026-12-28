@@ -96,6 +96,7 @@ class BuildNpmTest < ActiveSupport::TestCase
       assert status.success?, error
       css = File.read("#{root}/out.css")
       assert_includes css, ".lc-button--secondary"
+      assert_match(/\.lc-button-row\s*\{[^}]*translate:\s*none/, css)
       assert_includes css, "code:not(:where(pre code))"
       assert_not_includes css, ".lc-carousel"
     end
