@@ -69,9 +69,14 @@ export default class extends LcController {
     this.listen(window, "lc-snap-sheet:snap", this.resized)
     this.sizes = new ResizeObserver(() => this.measure())
     this.sizes.observe(this.element)
-    // A scroller that changes height without the window (a sheet pulled up) moves its lines too.
-    this.rootSizes = new ResizeObserver(([entry]) => {
-      if (entry.target.clientHeight !== this.height) this.resized()
+    // A sheet can grow without the window resizing. A title appearing above sticky tabs can
+    // change the headings' scroll margins without resizing the sheet or the tab list itself.
+    this.rootSizes = new ResizeObserver(() => {
+      if (
+        (this.watchedRoot && this.watchedRoot.clientHeight !== this.height) ||
+        this.watchedRow?.offsetHeight !== this.rowHeight
+      )
+        this.resized()
     })
     // A link added to the list or taken out of it later changes the list.
     this.members = new MutationObserver(() => this.syncLinks())
@@ -83,6 +88,8 @@ export default class extends LcController {
     this.members.disconnect()
     this.sizes.disconnect()
     this.rootSizes.disconnect()
+    this.watchedRoot = null
+    this.watchedRow = null
     cancelAnimationFrame(this.frame)
     this.frame = null
     this.unobserve()
@@ -200,11 +207,16 @@ export default class extends LcController {
       this.watch(region((element ? height : innerHeight) - NUDGE), targets, this.onScreen),
     )
     this.observers.push(...this.watchEnd(element, height))
-    this.watchStuck(element)
-    if (element !== this.watchedRoot) {
+    const sticky = this.findSticky(element)
+    this.watchStuck(element, sticky)
+    const row = this.horizontal ? sticky?.box : null
+    this.rowHeight = row?.offsetHeight
+    if (element !== this.watchedRoot || row !== this.watchedRow) {
       this.rootSizes.disconnect()
       if (element) this.rootSizes.observe(element)
+      if (row) this.rootSizes.observe(row, { box: "border-box" })
       this.watchedRoot = element
+      this.watchedRow = row
     }
     // Each observer says where all its elements are once; the first answer waits for all of them.
     this.waiting = new Set(this.observers)
@@ -251,8 +263,7 @@ export default class extends LcController {
   // A sticky toc is stuck once it stops at its inset, which a scroller counts from inside its
   // padding: then its top sits a pixel above a region that starts a pixel under that line and
   // reaches far down and sideways, so it is no longer wholly in.
-  watchStuck(element) {
-    const sticky = this.findSticky(element)
+  watchStuck(element, sticky) {
     if (!sticky || Number.isNaN(sticky.top)) {
       this.element.removeAttribute("data-lc-stuck")
       return
@@ -300,7 +311,8 @@ export default class extends LcController {
     const moved = targets.some((target, i) => target !== this.sections[i]?.target)
     if (moved || targets.length !== this.sections.length) return this.observe()
 
-    let current = null
+    // Section tabs start on the first available section, including above its heading.
+    let current = this.horizontal ? (this.sections[0]?.link ?? null) : null
     for (const section of this.sections) if (this.past.has(section.target)) current = section.link
     if (this.atEnd) {
       const visible = this.sections.filter((section) => this.onScreen.has(section.target))

@@ -52,9 +52,9 @@ Parts:
 
 ## Keyboard and ARIA
 
-- `Enter`: On a link, goes to its section and moves focus there, as a skip link does, so reading and Tab go on from there
+- `Enter`: Follows the link and focuses its section. The browser handles the fragment and history unless the app intercepts the jump
 - `<nav>`: Named by label:
-- `aria-current`: location, on the link to the section the reader has scrolled to
+- `aria-current`: location, on the link to the section the reader has scrolled to. Horizontal tabs mark the first linked section before its heading reaches the sticky row. Vertical lists wait for a heading to reach the scroll position
 
 ## Examples
 

@@ -309,6 +309,84 @@ test.describe("a table of contents as a row of section tabs", () => {
     await expect.poll(() => current(page)).toEqual(["#example-3-hours"])
   })
 
+  test("Overview stays current before the first heading, including on return to the top", async ({
+    page,
+  }) => {
+    await panel(page).evaluate((box) => {
+      const header = document.createElement("header")
+      header.style.height = "8rem"
+      box.prepend(header)
+    })
+    await expect(nav(page)).not.toHaveAttribute("data-lc-stuck")
+    await expect.poll(() => current(page)).toEqual(["#example-3-overview"])
+    await scrollTo(page, "#example-3-reviews")
+    await expect.poll(() => current(page)).toEqual(["#example-3-reviews"])
+    await panel(page).evaluate((box) => {
+      box.scrollTop = 0
+    })
+    await expect.poll(() => current(page)).toEqual(["#example-3-overview"])
+    await expect.poll(() => underline(page)).toBe(true)
+  })
+
+  test("A sticky title changes the section line after the sheet opens @LCUI-235-sticky", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await panel(page).evaluate((body) => {
+      const sheet = document.createElement("div")
+      sheet.className = "lc-snap-sheet lc-snap-sheet--until-lg"
+      sheet.dataset.controller = "lc-snap-sheet"
+      sheet.dataset.snap = "half"
+      sheet.style.setProperty("--lc-snap-sheet-full", "32rem")
+      sheet.innerHTML = '<button type="button" data-slot="snap-sheet-handle">Resize</button>'
+      body.className = "lc-snap-sheet-body"
+      body.dataset.slot = "snap-sheet-body"
+      body.style.overflowAnchor = "none"
+      const nav = body.querySelector("nav")
+      nav.classList.remove("sticky")
+      nav.dataset.action = "click->lc-snap-sheet#settle"
+      nav.dataset.lcSnapSheetSnapParam = "full"
+      const row = document.createElement("div")
+      row.className = "sticky top-0"
+      nav.before(row)
+      row.append(nav)
+      body.insertAdjacentHTML("afterbegin", '<header style="height: 8rem">Place</header>')
+      sheet.append(body)
+      document.body.append(sheet)
+    })
+    await expect(panel(page)).toHaveCSS("overflow-y", "hidden")
+    await nav(page).getByRole("link", { name: "Hours" }).press("Enter")
+    await expect(panel(page)).toHaveCSS("overflow-y", "auto")
+    await expect(nav(page)).toHaveAttribute("data-lc-stuck", "")
+    await expect(page.locator("#example-3-hours")).toBeFocused()
+    await expect.poll(() => current(page)).toEqual(["#example-3-hours"])
+
+    // The app adds a title above the tabs, keeping each heading's gap below the row.
+    // Neither the tab list nor the sheet body changes size.
+    await panel(page).evaluate((body) => {
+      const row = body.querySelector("nav").parentElement
+      row.insertAdjacentHTML("afterbegin", '<div style="height: 35px">Place</div>')
+      for (const heading of body.querySelectorAll("h3")) {
+        heading.style.scrollMarginTop = `${row.offsetHeight + 16}px`
+      }
+    })
+    await page.locator("#example-3-photos").evaluate((target) => target.scrollIntoView())
+    await expect
+      .poll(() =>
+        panel(page).evaluate((body) => {
+          const photos = body.querySelector("#example-3-photos")
+          return Math.round(
+            photos.getBoundingClientRect().top -
+              body.querySelector("nav").getBoundingClientRect().bottom,
+          )
+        }),
+      )
+      .toBe(16)
+    await expect.poll(() => current(page)).toEqual(["#example-3-photos"])
+    await expect.poll(() => underline(page)).toBe(true)
+  })
+
   const settle = (page, overflow) =>
     panel(page).evaluate((box, overflow) => {
       box.style.overflowY = overflow

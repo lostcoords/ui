@@ -1,5 +1,6 @@
 {
   "kit": [
+    "@LCUI-235-sticky",
     "@LCUI-216-retarget",
     "@LCUI-203-submit",
     "@LCUI-194-resolve",
