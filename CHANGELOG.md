@@ -3,6 +3,16 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## Unreleased
+
+### Upgrade
+
+- Find workarounds that hold back a morphing page refresh while a menu, popover, combobox or search is open → remove them. Open one, send a live update and check that it stays open. No API replacements are required.
+
+### Changes
+
+- Menus, popovers, comboboxes, search and remote dialogs stay open, with what was typed, when a live update morphs the page. They closed before, with Turbo and with htmx.
+
 ## 0.32.0
 
 ### Upgrade

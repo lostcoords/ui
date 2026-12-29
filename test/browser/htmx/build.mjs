@@ -185,6 +185,10 @@ for (const [component, name] of [["tabs", "default"], ["dialog", "default"], ["c
 const swapPage = readFileSync(join(root, "test/browser/htmx/swaps.html"), "utf8")
 const tabs = cases.tabs["tabs.default"]
 write("swaps.html", page({ title: "swaps", body: swapPage.replace("<!-- tabs -->", tabs) }))
+// One of each thing a person can have open while a live update morphs the page (refresh.spec.js). The
+// components' own pages repeat ids, which a morph matches elements by.
+const openable = ["menu.default", "combobox.choices", "search.default"].map((name) => cases[name.split(".")[0]][name])
+write("refresh.html", page({ title: "refresh", body: openable.join("\n") }))
 write("forms.html", page({ title: "forms", body: readFileSync(join(root, "test/browser/htmx/forms.html"), "utf8") }))
 // Use the actual TSX examples. The docs conformance test compares them to Rails.
 const specimens = ["editor", "split"].map((name) =>

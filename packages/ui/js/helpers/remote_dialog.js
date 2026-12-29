@@ -116,7 +116,8 @@ export function delegateRemoteDialogs() {
   // A refresh preserves the loaded body. Links and forms inside it still belong to the host.
   host.watch((element) => element.matches?.(BODY))
   document.addEventListener("lc:leave", (event) => {
-    const { kind, target } = event.detail
+    const { kind, target, renderMethod } = event.detail
+    if (renderMethod === "morph") return
     if (kind === "morph" && [...sessions.values()].some(({ frame }) => frame === target)) {
       event.preventDefault()
     } else if (kind === "render" || kind === "cache" || kind === "unload") {

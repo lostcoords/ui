@@ -203,9 +203,11 @@ function dismissOnBackdrop(event) {
   pressedBackdrop = false
 }
 
-// A cached page never keeps an open panel. A region replaced in place (a frame) leaves the rest.
+// A cached page never keeps an open panel. A region replaced in place (a frame) leaves the rest, and
+// a page that morphs into itself (a live update) keeps them all.
 function leavePage(event) {
   if (event.detail && event.detail.target !== document) return
+  if (event.detail?.renderMethod === "morph") return
   for (const entry of stack.toReversed()) entry.leave?.()
 }
 

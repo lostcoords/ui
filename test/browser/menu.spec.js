@@ -37,6 +37,29 @@ test.describe("a menu opened with Enter", () => {
       .toBe(false)
   })
 
+  // A live update refreshes the page in place, with the menu open over it.
+  test("a page refresh that morphs leaves an open menu open", async ({ page }) => {
+    await page.evaluate(() =>
+      document.head.insertAdjacentHTML(
+        "beforeend",
+        '<meta name="turbo-refresh-method" content="morph">',
+      ),
+    )
+    await openWithEnter(page)
+    await page.evaluate(async () => {
+      const rendered = new Promise((resolve) =>
+        document.addEventListener("turbo:render", ({ detail }) => resolve(detail.renderMethod), {
+          once: true,
+        }),
+      )
+      window.Turbo.session.refresh(location.href)
+      window.renderMethod = await rendered
+    })
+    expect(await page.evaluate(() => window.renderMethod)).toBe("morph")
+    await expect(page.getByRole("menu")).toBeVisible()
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "true")
+  })
+
   test("the open menu is as wide as its content wherever it is placed", async ({ page }) => {
     await openWithEnter(page)
     await settled(page)

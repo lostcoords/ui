@@ -13,8 +13,8 @@ import { host } from "lostcoords/ui/helpers/host"
 //                  element and hears the part by its `data-slot`; the slot "" is the element itself.
 //   setup()        after the listeners are bound (Stimulus's connect)
 //   teardown()     after they are gone and the kept attributes are released (disconnect)
-//   pageLeaving()  when the page is about to be replaced or cached (lc:leave on the document); a
-//                  controller without it adds no document listener
+//   pageLeaving()  when the page is about to be replaced or cached (lc:leave on the document), not
+//                  when it morphs into itself; a controller without it adds no document listener
 //   listen(target, type, handler, options)  a listener that disconnect removes
 //   part(slot), parts(slot)  the slot's elements that belong to this controller
 //   keepAttributes(elements, names)  attributes a morph leaves as they are, released on disconnect
@@ -113,7 +113,7 @@ export class LcController extends Controller {
     }
     if (this.pageLeaving) {
       this.listen(document, "lc:leave", ({ detail }) => {
-        if (detail.target === document) this.pageLeaving()
+        if (detail.target === document && detail.renderMethod !== "morph") this.pageLeaving()
       })
     }
     this.setup?.()
