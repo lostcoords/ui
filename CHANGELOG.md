@@ -3,11 +3,12 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
-## Unreleased
+## 0.32.1
 
 ### Upgrade
 
-- Find workarounds that hold back a morphing page refresh while a menu, popover, combobox or search is open → remove them. Open one, send a live update and check that it stays open. No API replacements are required.
+- Update the gem or npm package to 0.32.1, rebuild assets and refresh the app’s AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. No API replacements are required.
+- Find workarounds that hold back a morphing page refresh while a menu, popover, combobox or search is open → remove them. Open one, send a live update and check that it stays open.
 
 ### Changes
 
