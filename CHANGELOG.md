@@ -3,6 +3,18 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.32.2
+
+### Upgrade
+
+- Update the gem or npm package to 0.32.2, rebuild assets and refresh the app's AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. No API replacements are required.
+- If you skipped 0.32.1, follow its checklist below for the fix that keeps overlays open during live updates.
+
+### Changes
+
+- Lazy frames accept `link_rel:` in Rails and `linkRel` in JSX to set the fallback link's `rel` attribute.
+- Horizontal section tabs highlight the first tab above the first heading and keep tracking the current section when the sticky row changes height.
+
 ## 0.32.1
 
 ### Upgrade
