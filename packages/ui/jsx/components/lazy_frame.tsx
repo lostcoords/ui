@@ -33,7 +33,7 @@ function pollInterval(poll: unknown): string | null {
  * says so, with a button that tries again. Without JavaScript it shows a link to `src`.
  */
 export function LcLazyFrame({ children, id, ...props }: LcLazyFrameProps): Html {
-  const [{ src, skeleton, poll, linkLabel, padding, errorAttributes }, rest] = parse(
+  const [{ src, skeleton, poll, linkLabel, linkRel, padding, errorAttributes }, rest] = parse(
     "lazy_frame",
     "LcLazyFrame",
     props,
@@ -61,7 +61,9 @@ export function LcLazyFrame({ children, id, ...props }: LcLazyFrameProps): Html 
         <span class="lc-sr-only">{t("lostcoords.ui.lazy_frame.loading")}</span>
       </div>
       <p data-slot="lazy-frame-fallback">
-        <LcLink url={src}>{linkLabel}</LcLink>
+        <LcLink url={src} rel={linkRel}>
+          {linkLabel}
+        </LcLink>
       </p>
       <div {...attributes({}, errorAttributes, { data: { slot: "lazy-frame-error" } })}>
         <p

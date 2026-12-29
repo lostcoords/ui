@@ -9,7 +9,7 @@ Online: https://ui.lostcoords.com/components/lazy_frame
 Rails:
 
 ```ruby
-lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section", padding: :none, error_attributes: {}, **attributes, &block)
+lc_lazy_frame(id, src:, skeleton: 3, poll: nil, link_label: "Open This Section", link_rel: nil, padding: :none, error_attributes: {}, **attributes, &block)
 ```
 
 TypeScript:
@@ -23,6 +23,7 @@ TypeScript:
   skeleton={3}
   poll?
   linkLabel="Open This Section"
+  linkRel?
   padding="none"
   errorAttributes={{}}
   {...attributes}
@@ -33,6 +34,7 @@ TypeScript:
 
 - `error_attributes:` HTML attributes for the row a failed load shows, its message and retry, such as data:
 - `link_label:` The link to src: that stands in for the frame without JavaScript
+- `link_rel:` The rel attribute on the fallback link, such as "nofollow"
 - `padding:` (:none, :sm, :md) Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile
 - `poll:` Reloads it this often, such as "15s" or 15.seconds; nil never does
 - `skeleton:` (HTML) How many skeleton lines stand in for the content

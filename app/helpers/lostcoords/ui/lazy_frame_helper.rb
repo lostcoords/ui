@@ -9,7 +9,7 @@ module Lostcoords::Ui
     # Without JavaScript it shows a link to src: instead. `import "lostcoords/ui"` handles the
     # failure, and reloads a frame with data-lc-poll.
     def lc_lazy_frame(id, **options, &block)
-      LazyFrame.parse(options) => [ { src:, skeleton:, poll:, link_label:, padding:, error_attributes: }, attributes ]
+      LazyFrame.parse(options) => [ { src:, skeleton:, poll:, link_label:, link_rel:, padding:, error_attributes: }, attributes ]
       lc_label!(id, :id)
       lc_label!(src, :src)
       lc_label!(link_label, :link_label)
@@ -19,7 +19,7 @@ module Lostcoords::Ui
       frame = { id: id, src: src, loading: "lazy", class: lc_class("lc-lazy-frame", (:"padding-#{padding}" unless padding == :none)), aria: { busy: true }, data: { slot: "lazy-frame", lc_poll: lc_poll_interval(poll) } }
       content_tag("turbo-frame", **lc_attributes(frame, attributes)) do
         tag.div(placeholder + tag.span(lc_t("lostcoords.ui.lazy_frame.loading"), class: "lc-sr-only"), data: { slot: "lazy-frame-placeholder" }) +
-          tag.p(lc_link(link_label, src), data: { slot: "lazy-frame-fallback" }) +
+          tag.p(lc_link(link_label, src, rel: link_rel), data: { slot: "lazy-frame-fallback" }) +
           tag.div(**lc_attributes({}, error_attributes, { data: { slot: "lazy-frame-error" } })) do
             tag.p(role: "alert", data: { slot: "lazy-frame-message", message: lc_t("lostcoords.ui.lazy_frame.error") }) +
               lc_button(lc_t("lostcoords.ui.lazy_frame.retry"), variant: :outline, size: :sm, icon: "arrow-path", data: { lc_lazy_frame_retry: true })

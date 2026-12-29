@@ -72,6 +72,12 @@ cases:
   props:
     src: "/activity"
     link_label: Recent activity
+- name: link-rel
+  args:
+  - activity
+  props:
+    src: "/activity?filter=recent"
+    link_rel: nofollow
 - name: error-attributes-reach-the-failure-row
   args:
   - activity

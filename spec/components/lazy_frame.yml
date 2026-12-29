@@ -54,6 +54,9 @@ options:
   type: Child
   default:
     t: lostcoords.ui.lazy_frame.open
+- name: link_rel
+  doc: The rel attribute on the fallback link, such as "nofollow"
+  type: string | null
 - name: padding
   doc: 'Pads what the frame shows of its own until its content arrives (the placeholder,
     the message and retry a failed load shows, the link without JavaScript), not the

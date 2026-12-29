@@ -1118,6 +1118,8 @@ export type LcLazyFrameProps = ElementAttributes<"turbo-frame" | "div"> & {
   poll?: string | number | null
   /** The link to src: that stands in for the frame without JavaScript */
   linkLabel?: Child
+  /** The rel attribute on the fallback link, such as "nofollow" */
+  linkRel?: string | null
   /** Pads what the frame shows of its own until its content arrives (the placeholder, the message and retry a failed load shows, the link without JavaScript), not the content: sm or md, as a card pads, where the frame sits flush in a tile */
   padding?: "none" | "sm" | "md"
   /** HTML attributes for the row a failed load shows, its message and retry, such as data: */
