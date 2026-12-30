@@ -1898,6 +1898,20 @@ export type LcSheetFooterProps = ElementAttributes<"footer"> & {
   children?: Child
 }
 
+/** The props of LcSidebar. */
+export type LcSidebarProps = ElementAttributes<"div"> & {
+  /** The workspace beside the panel. Put data-lc-sidebar-toggle on a button here to open the panel. */
+  children?: Child
+  /** The root id. The panel adds -panel and the drawer adds -drawer. */
+  id: string
+  /** Accessible name for the panel and its drawer */
+  label: string
+  /** Your sidebar content. Put data-lc-sidebar-toggle on a button inside it to close the panel. Set its width with --lc-sidebar-width on the root. */
+  panel: Child
+  /** Below md (48rem by default), the same panel opens in a drawer at the start edge. Set false to keep the panel inline at every width. */
+  drawer?: true | false
+}
+
 /** The props of LcSkeleton. */
 export type LcSkeletonProps = ElementAttributes<"span"> & {
   /** line is a rounded bar, round a pill, circle a pill as wide as it is tall (an avatar); line and round are full width unless class: sizes them */

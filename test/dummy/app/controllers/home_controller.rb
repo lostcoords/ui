@@ -1,4 +1,3 @@
-
 class HomeController < ApplicationController
   def index
     @sections = Showcase.sections
@@ -11,69 +10,11 @@ class HomeController < ApplicationController
   end
 
   def components
-    @sections = Showcase.sections
-    @components = @sections.reject { |section| section.id == :foundations }.sort_by(&:title)
-  end
-
-  def installation
-    @sections = Showcase.sections
+    @components = Showcase.component_pages
   end
 
   def starter
     render plain: DocsInstallation.stylesheet, content_type: "text/css"
-  end
-
-  def theming
-    @sections = Showcase.sections
-  end
-
-  def performance
-    @sections = Showcase.sections
-  end
-
-  def fast_pages
-    @sections = Showcase.sections
-  end
-
-  def forms
-    @sections = Showcase.sections
-  end
-
-  def requests
-    @sections = Showcase.sections
-  end
-
-  def turbo
-    @sections = Showcase.sections
-  end
-
-  def htmx
-    @sections = Showcase.sections
-  end
-
-  def testing
-    @sections = Showcase.sections
-  end
-
-  # The pages that only read the showcase for the navigation.
-  %i[agents accessibility interface_design strings javascript rules].each do |action|
-    define_method(action) { @sections = Showcase.sections }
-  end
-
-  def errors
-    @sections = Showcase.sections
-  end
-
-  def events
-    @sections = Showcase.sections
-  end
-
-  def motion
-    @sections = Showcase.sections
-  end
-
-  def browser_support
-    @sections = Showcase.sections
   end
 
   # A page the request examples load into their Turbo frames: the static export has no server.

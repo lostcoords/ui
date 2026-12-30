@@ -172,7 +172,8 @@ source guide. Run `bin/spec` to update the copies consumed by apps and agents.
 
 ## Release
 
-1. Bump `lib/lostcoords/ui/version.rb` and the README's install line. Run `bin/spec` to refresh the versioned guides.
+1. Bump `lib/lostcoords/ui/version.rb` and run `bin/spec` to refresh the guides and the README install line.
+   A prerelease leaves the install line on the previous stable release.
 2. `bin/contract-check --write` writes `test/contracts/<version>.json`.
 3. Write the CHANGELOG entry: an Upgrade checklist first, then one line per change.
 4. Run `bin/ci` or, when using hosted CI, push `main` and verify its CI workflow passed for the exact release commit.

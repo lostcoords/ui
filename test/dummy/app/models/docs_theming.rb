@@ -134,6 +134,7 @@ module DocsTheming
     Setting.new("Dialog", "--lc-dialog-title-size", "var(--text-subheading)", "Size of a dialog's title"),
     Setting.new("Dialog", "--lc-dialog-title-leading", "var(--text-subheading--line-height)", "Line height of a dialog's title, such as 1 for a wordmark set solid"),
     Setting.new("Dialog", "--lc-dialog-origin", "center", "Where a context dialog grows from as it opens"),
+    Setting.new("Sidebar", "--lc-sidebar-width", "16rem", "Width of the panel beside the workspace and in its side sheet"),
     Setting.new("Docs shell", "--lc-docs-shell-sidebar-width", "13rem", "Width of the sidebar, from lg"),
     Setting.new("Docs shell", "--lc-docs-shell-contents-width", "11rem", "Width of the contents column, from xl"),
     Setting.new("Sheet", "--lc-sheet-bg", "var(--popover)", "Fill of a phone sheet or floating dialog; a wide modal uses --background"),

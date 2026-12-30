@@ -85,7 +85,7 @@ module DocsSearch
     helpers = ->(example) { example.source.scan(/\blc_\w+/).uniq.map(&:to_sym) & names }
 
     [
-      *all.reject { |section| section.id == :foundations }.sort_by(&:title).map do |section|
+      *Showcase.component_pages.map do |section|
         Document.new(group: "Components", title: section.title, detail: section.description, url: component_path(section.id), keywords: section.components.join(" "))
       end,
       *components.filter_map do |component|

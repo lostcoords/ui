@@ -53,6 +53,14 @@ document.addEventListener("lc:arrive", ({ detail: { kind, target } }) => {
 export default class extends LcController {
   static on = { click: { "nav-list-link": "select" } }
 
+  // Turbo snapshots are new elements. Moving a live list between a sidebar and
+  // drawer reconnects the same controller and must keep the current selection.
+  initialize() {
+    const initial = this.links.find((link) => link.hasAttribute("data-lc-nav-initial"))
+    if (initial) this.mark(initial)
+    else this.currentLink?.setAttribute("data-lc-nav-initial", "")
+  }
+
   setup() {
     this.releases = [
       // A docked nav list hides with the dock while the on-screen keyboard is open, and one that
@@ -63,15 +71,7 @@ export default class extends LcController {
         : () => {},
     ]
     this.keepAttributes(this.links, ["data-lc-nav-initial"])
-    // The link the server marked keeps a data attribute, so a page restored from Turbo's cache
-    // marks it again instead of the link clicked before leaving. A click on a link to the same
-    // page, such as an anchor, keeps the clicked link current.
-    const initial = this.links.find((link) => link.hasAttribute("data-lc-nav-initial"))
-    if (initial) this.mark(initial)
-    else {
-      this.currentLink?.setAttribute("data-lc-nav-initial", "")
-      this.markList(Boolean(this.currentLink))
-    }
+    this.markList(Boolean(this.currentLink))
     // Measuring a vertical sidebar here forces layout before its scroll keeper runs.
     if (this.element.classList.contains("lc-nav-list--horizontal")) this.reveal()
   }

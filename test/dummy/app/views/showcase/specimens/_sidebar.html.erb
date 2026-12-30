@@ -1,0 +1,49 @@
+<% screens = [
+  [ "Overview", "The totals now include archived projects." ],
+  [ "Search results", "The matching words stay visible in long titles." ],
+  [ "Filters", "Clearing the dates keeps the other filters." ],
+  [ "No matches", "The reset link returns to all projects." ],
+  [ "Project details", "The owner and due date share a line." ],
+  [ "Activity", "Updates are grouped by day." ],
+  [ "Attachments", "Long filenames keep their extensions." ],
+  [ "Image preview", "The caption moves below the photo on phones." ],
+  [ "Comments", "Replies show the name of the person quoted." ],
+  [ "New project", "The title gets focus when the form opens." ],
+  [ "Invitations", "Pending invitations show their expiry date." ],
+  [ "Members", "Owners appear first in the list." ],
+  [ "Permissions", "The current role stays marked in the menu." ],
+  [ "Sharing", "Private links show who has access." ],
+  [ "Notifications", "Muted projects have a separate section." ],
+  [ "Saved searches", "Each search shows its active filters." ],
+  [ "Archive", "Restoring a project keeps its members." ],
+  [ "Export", "The download includes the selected dates." ],
+  [ "Offline", "The last sync time stays visible." ],
+  [ "Recovery", "Retrying a failed save keeps the draft." ]
+] %>
+<% panel = capture do %>
+  <%= lc_inline as: :header, class: "sticky top-0 z-raised h-12 justify-between bg-background ps-inset pe-related" do %>
+    <%= lc_heading "Review queue", level: 4, size: :subheading %>
+    <%= lc_icon_button "Collapse queue", icon: "chevron-left", size: :sm, data: { lc_sidebar_toggle: true } %>
+  <% end %>
+  <%= lc_nav_list label: "Screens", scroll: false,
+    class: "p-related [--lc-nav-indicator:var(--secondary)] [--accent:color-mix(in_oklab,var(--foreground)_4%,transparent)]" do |nav| %>
+    <% screens.each_with_index do |(title, _note), index| %>
+      <%= nav.link title, "#EXAMPLE_ID-review-#{index}", current: index.zero? ? :page : false,
+        data: { lc_dialog_close: true }, class: "scroll-mt-12 lc-press motion-safe:transition-transform duration-(--lc-duration-feedback)" %>
+    <% end %>
+  <% end %>
+<% end %>
+<%= lc_sidebar id: "EXAMPLE_ID-review", label: "Review queue", panel: panel,
+  class: "h-80 w-full overflow-clip rounded-2xl border border-border bg-background [--lc-sheet-bg:var(--background)]" do %>
+  <%= lc_inline as: :header, class: "sticky top-0 z-raised h-12 bg-background px-inset" do %>
+    <%= lc_icon_button "Show queue", icon: "bars-3", size: :sm, data: { lc_sidebar_toggle: true } %>
+    <%= lc_heading "Review notes", level: 4, size: :subheading %>
+  <% end %>
+  <% screens.each_with_index do |(title, note), index| %>
+    <%= lc_stack as: :section, id: "EXAMPLE_ID-review-#{index}", gap: :tight,
+      class: "scroll-mt-12 px-inset py-related target:bg-accent" do %>
+      <%= lc_text title, as: :h5, size: :label %>
+      <%= lc_text note, size: :small, tone: :muted %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,70 @@
+# sidebar: the source of its options, parts and names (see lib/lostcoords/ui/spec.rb)
+component: sidebar
+cases: required
+classes:
+- lc-sidebar
+slots:
+- sidebar
+- sidebar-panel
+- sidebar-workspace
+variables:
+- "--lc-sidebar-width"
+attributes:
+- data-lc-sidebar-toggle
+controllers:
+- lc-sidebar
+elements:
+- tags:
+  - div
+root:
+  class: lc-sidebar
+  slot: sidebar
+pieces:
+  panel:
+    slot: sidebar-panel
+    attrs:
+      tabindex: 0
+  workspace:
+    slot: sidebar-workspace
+    attrs:
+      tabindex: 0
+arguments:
+- name: block
+  doc: The workspace beside the panel. Put data-lc-sidebar-toggle on a button here
+    to open the panel.
+  type: Child
+options:
+- name: id
+  doc: The root id. The panel adds -panel and the drawer adds -drawer.
+  type: string
+  required: true
+- name: label
+  doc: Accessible name for the panel and its drawer
+  type: string
+  required: true
+- name: panel
+  doc: Your sidebar content. Put data-lc-sidebar-toggle on a button inside it to close
+    the panel. Set its width with --lc-sidebar-width on the root.
+  type: Child
+  required: true
+- name: drawer
+  doc: Below md (48rem by default), the same panel opens in a drawer at the start
+    edge. Set false to keep the panel inline at every width.
+  values:
+  - true
+  - false
+keyboard:
+- keys:
+  - Enter
+  - Space
+  action: Opens the panel from the workspace button or closes it from the panel button
+- keys:
+  - Escape
+  action: Closes the open drawer
+aria:
+- name: "<aside>"
+  doc: The panel, named by label
+- name: aria-controls
+  doc: Identifies the panel or drawer controlled by each toggle
+- name: aria-expanded
+  doc: Tells both toggle buttons whether the panel is open

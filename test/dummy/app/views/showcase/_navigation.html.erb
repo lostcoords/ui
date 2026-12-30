@@ -1,21 +1,15 @@
 <%# The groups are DocsGuides::GROUPS; a guide's label: is its name here. Components lists the component pages. %>
-<% current = ->(guide) { action_name == guide.action && :page } %>
 <%= lc_nav_list label: "Documentation" do |nav| %>
   <% DocsGuides::GROUPS.each do |group| %>
     <%= nav.group group do %>
       <% case group %>
       <% when "Foundations" %>
-        <%= nav.link "Layout and type", component_path(:foundations), current: (@section&.id == :foundations && :page) %>
+        <%= nav.link "Layout and type", component_path(:foundations) %>
       <% when "Components" %>
-        <%= nav.link "All components", components_path, current: (action_name == "components" && :page) %>
-        <% @sections.each do |section| %>
-          <% next if section.id == :foundations %>
-          <%= nav.link section.title, component_path(section.id), current: (@section&.id == section.id && :page) %>
-        <% end %>
+        <%= nav.link "All components", components_path %>
+        <%= safe_join(Showcase.component_pages.map { |page| nav.link page.title, component_path(page.id) }) %>
       <% end %>
-      <% DocsGuides::ALL.select { it.group == group }.each do |guide| %>
-        <%= nav.link guide.label, guide.path, current: current.(guide) %>
-      <% end %>
+      <%= safe_join(DocsGuides::ALL.filter_map { |guide| nav.link(guide.label, guide.path) if guide.group == group }) %>
       <% if group == "Reference" %>
         <%= nav.link "api.json", "/api.json" %>
         <%= nav.link "contract.json", "/contract.json" %>

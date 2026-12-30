@@ -317,6 +317,7 @@ export const kit = {
       "lc-sheet--end",
       "lc-sheet--start",
       "lc-sheet-close",
+      "lc-sidebar",
       "lc-skeleton",
       "lc-skeleton--circle",
       "lc-skeleton--round",
@@ -803,6 +804,9 @@ export const kit = {
       "sheet-footer",
       "sheet-grabber",
       "sheet-header",
+      "sidebar",
+      "sidebar-panel",
+      "sidebar-workspace",
       "skeleton",
       "skip-link",
       "snap-sheet",
@@ -1012,6 +1016,7 @@ export const kit = {
       "--lc-sheet-bg",
       "--lc-sheet-padding-block-end",
       "--lc-sheet-radius",
+      "--lc-sidebar-width",
       "--lc-skeleton-height",
       "--lc-skeleton-radius",
       "--lc-snap-sheet-*",
@@ -1203,6 +1208,7 @@ export const kit = {
       "data-lc-sheet-no-drag",
       "data-lc-sheet-open",
       "data-lc-sheet-page-url",
+      "data-lc-sidebar-toggle",
       "data-lc-skip-if",
       "data-lc-slow",
       "data-lc-snap-sheet-rests",
@@ -1275,6 +1281,7 @@ export const kit = {
       "lc-search",
       "lc-selection",
       "lc-sheet",
+      "lc-sidebar",
       "lc-snap-sheet",
       "lc-table",
       "lc-tabs",
@@ -1669,6 +1676,7 @@ export const kit = {
     "lc-sheet--end",
     "lc-sheet--start",
     "lc-sheet-close",
+    "lc-sidebar",
     "lc-skeleton",
     "lc-skeleton--circle",
     "lc-skeleton--round",
@@ -3380,6 +3388,23 @@ export const kit = {
         "lc-sheet"
       ],
       "setsDisplay": false
+    },
+    "sidebar": {
+      "helpers": [
+        "lc_sidebar"
+      ],
+      "classes": [
+        "lc-sidebar"
+      ],
+      "slots": [
+        "sidebar",
+        "sidebar-panel",
+        "sidebar-workspace"
+      ],
+      "controllers": [
+        "lc-sidebar"
+      ],
+      "setsDisplay": true
     },
     "skeleton": {
       "helpers": [

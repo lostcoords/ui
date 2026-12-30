@@ -19,6 +19,30 @@ class TsxTest < ActionDispatch::IntegrationTest
     assert_equal %(<LcCard class="w-full" data-lc-x="1">\n  <p>Hi <b>there</b></p>\n  <LcBadge aria-label="Fresh">New</LcBadge>\n</LcCard>), result.source
   end
 
+  test "a captured block supplies one TSX prop even when it contains siblings" do
+    result = tsx(<<~ERB)
+      <% actions = capture do %>
+        <%= lc_button "Save" %>
+        <%= lc_button "Cancel" %>
+      <% end %>
+      <%= lc_section title: "Projects", actions: actions do %>
+        <p>Overview</p>
+      <% end %>
+    ERB
+    assert_equal <<~TSX.strip, result.source
+      const actions = (
+        <>
+          <LcButton>Save</LcButton>
+          <LcButton>Cancel</LcButton>
+        </>
+      )
+
+      <LcSection title="Projects" actions={actions}>
+        <p>Overview</p>
+      </LcSection>
+    TSX
+  end
+
   test "a block that yields a builder holds its parts, written as static members of the component" do
     result = tsx(%(<%= lc_dialog id: "d", title: "Delete" do |dialog| %>\n  <p>Sure?</p>\n  <%= dialog.footer do %><%= dialog.close "Stay" %><% end %>\n<% end %>))
     assert_includes result.source, '<LcDialog.Close label="Stay" />'

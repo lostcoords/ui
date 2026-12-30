@@ -3,6 +3,24 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.33.0
+
+### Upgrade
+
+- Update the gem or npm package to 0.33.0, rebuild assets and refresh the app's AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`. All published component names remain available.
+- Find toggles that need a resting tint and set `variant: :filled` in Rails or `variant="filled"` in TSX. The default is now `outline`. On outlined choices `--lc-pill-bg` controls the hover fill.
+- Check filter groups for custom borders, checkmarks and padding. Remove overrides that duplicate the new defaults and check long labels at phone width.
+
+### Changes
+
+- [Sidebar](doc/components/sidebar.md) (`lc_sidebar` / `LcSidebar`) gives space back to the workspace as it collapses. Mark a button on each side with `data-lc-sidebar-toggle` for keyboard focus handoff and expanded state.
+- Below `md`, Sidebar moves the same panel into a start-edge sheet. Escape returns focus to the opener. Set `drawer: false` to stay inline. The [review queue example](doc/components/sidebar.md#examples) shows independently scrolling content.
+- Nav lists keep the current link when a panel moves. Restoring a cached page still restores its original link.
+- Toggles and checkbox and radio chips use a quieter outline. Selected text choices show a check without shifting their neighbours. Long labels wrap and forced colours keep the selection visible.
+- The docs derive part names and signatures from the component specs and show the signature in the chosen language.
+- The docs navigation, component index and search share a single list of component pages. Guide pages no longer need a controller action to prepare their menus.
+- The generator renders the shared Markdown once and updates the README install version for stable releases.
+
 ## 0.32.2
 
 ### Upgrade

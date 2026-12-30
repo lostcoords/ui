@@ -1,0 +1,31 @@
+# sidebar: the inputs every markup implementation is held to (see lib/lostcoords/ui/cases.rb)
+component: sidebar
+cases:
+- name: default
+  props:
+    id: library
+    label: Library
+    panel: { html: '<nav><a href="/books">Books</a></nav>' }
+  content: Recent books
+- name: toggles-and-host-attributes
+  props:
+    id: inbox
+    label: Folders
+    panel: { html: '<button type="button" data-lc-sidebar-toggle="">Close folders</button>' }
+    drawer: true
+    class: mail
+    data: { controller: mailbox }
+  content:
+  - helper: lc_button
+    args: [Open folders]
+    props: { data: { lc_sidebar_toggle: "" } }
+- name: desktop-only
+  props:
+    id: catalogue
+    label: Search
+    panel: { html: '<button type="button" data-lc-sidebar-toggle="">Hide search</button>' }
+    drawer: false
+  content:
+  - helper: lc_button
+    args: [Show search]
+    props: { data: { lc_sidebar_toggle: "" } }

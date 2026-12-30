@@ -76,6 +76,7 @@ module DocsTsx
   Loop = Data.define(:collection, :children)
   # <% name = value %>, the declaration the TSX opens with.
   Assign = Data.define(:name, :js)
+  Capture = Data.define(:name, :children)
   # popover.trigger { |attrs| ... }: the element of yours that is the trigger, a function of the wiring the panel gives it.
   # I18n.with_locale(:ja) do: the TSX takes the locale from the host (connectLocale), so it marks where the block's begins and ends.
   Locale = Data.define(:name, :children)
@@ -311,7 +312,7 @@ module DocsTsx
 
       def close
         frame = @stack.pop
-        raise Unsupported, "an end with no block" unless [ Call, Loop, Element, Trigger, Locale ].any? { frame.first.is_a?(it) }
+        raise Unsupported, "an end with no block" unless [ Call, Loop, Element, Trigger, Locale, Capture ].any? { frame.first.is_a?(it) }
 
         @scopes.pop
         return current.concat([ Comment.new("locale: #{frame.first.name}"), *frame.last, Comment.new("locale: #{I18n.default_locale}") ]) if frame.first.is_a?(Locale)
@@ -389,6 +390,10 @@ module DocsTsx
 
       def assign(code)
         raise Unsupported, "a declaration inside an element: #{code[0, 40]}" unless @stack.size == 1
+        if (capture = code.match(/\A(\w+)\s*=\s*capture do\z/))
+          @locals << capture[1]
+          return push(Capture.new(capture[1], nil))
+        end
 
         node = expression_of(code)
         raise Unsupported, "Ruby that is not a helper call: #{code[0, 40]}" unless node.is_a?(Prism::LocalVariableWriteNode)
@@ -606,9 +611,13 @@ module DocsTsx
 
     # The declarations (const photos = [...]) come first, then the markup.
     def source
-      declarations, markup = @nodes.partition { it.is_a?(Assign) }
+      declarations, markup = @nodes.partition { it.is_a?(Assign) || it.is_a?(Capture) }
       body = markup.empty? ? [] : lines(markup)
-      prelude = declarations.map { "const #{it.name} = #{it.js}" }
+      prelude = declarations.flat_map do |node|
+        next "const #{node.name} = #{node.js}" if node.is_a?(Assign)
+
+        [ "const #{node.name} = (", *indent(wrap(lines(node.children))), ")" ]
+      end
       [ *prelude, *("" if prelude.any? && body.any?), *body ].join("\n")
     end
 

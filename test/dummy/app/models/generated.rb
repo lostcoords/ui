@@ -7,23 +7,28 @@ module Generated
   DOC = Rails.root.join("../../doc")
 
   def self.files
+    docs = DocsMarkdown.files
     Lostcoords::Ui::Typescript.files.transform_keys { Pathname(it) }
       .merge(Lostcoords::Ui::HostLoaders::FILE => Lostcoords::Ui::HostLoaders.generate)
       .merge(Lostcoords::Ui::Stylesheets::ROOT.join("controls.css") => Lostcoords::Ui::Stylesheets.controls)
-      .merge(DocsMarkdown.files.transform_keys { DOC.join(it) })
-      .merge(agents_and_readme)
+      .merge(docs.transform_keys { DOC.join(it) })
+      .merge(agents_and_readme(docs))
   end
 
   # doc/agents/<host>.md and the README with its rules section: all from packages/ui/rules.json. The
   # Rails block's index reads the Markdown this run writes, not what was on disk.
-  def self.agents_and_readme
-    docs = DocsMarkdown.files
+  def self.agents_and_readme(docs)
     agents = Lostcoords::Ui::Agents
     readme = Lostcoords::Ui::Engine.root.join("README.md")
+    text = readme.read.sub(agents::README_RULES) { agents.readme_rules }
+    version = Lostcoords::Ui::VERSION
+    unless Gem::Version.new(version).prerelease?
+      text.sub!(/^gem "lostcoords-ui", "~> [\d.]+"$/) { %(gem "lostcoords-ui", "~> #{version}") }
+    end
     {
       DOC.join("agents/rails.md") => agents.block(docs),
       DOC.join("agents/typescript.md") => agents.render("typescript", Lostcoords::Ui.npm_version),
-      readme => readme.read.sub(agents::README_RULES) { agents.readme_rules }
+      readme => text
     }
   end
   private_class_method :agents_and_readme

@@ -414,6 +414,8 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-dialog-title-size` | `var(--text-subheading)` | Size of a dialog's title |
 | `--lc-dialog-title-leading` | `var(--text-subheading--line-height)` | Line height of a dialog's title, such as 1 for a wordmark set solid |
 | `--lc-dialog-origin` | `center` | Where a context dialog grows from as it opens |
+| Sidebar |  |  |
+| `--lc-sidebar-width` | `16rem` | Width of the panel beside the workspace and in its side sheet |
 | Docs shell |  |  |
 | `--lc-docs-shell-sidebar-width` | `13rem` | Width of the sidebar, from lg |
 | `--lc-docs-shell-contents-width` | `11rem` | Width of the contents column, from xl |

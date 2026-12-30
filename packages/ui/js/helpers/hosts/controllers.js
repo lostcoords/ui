@@ -19,6 +19,7 @@ export const CONTROLLERS = [
   { identifier: "lc-search", load: () => import("lostcoords/ui/controllers/lc_search_controller") },
   { identifier: "lc-selection", load: () => import("lostcoords/ui/controllers/lc_selection_controller") },
   { identifier: "lc-sheet", load: () => import("lostcoords/ui/controllers/lc_sheet_controller") },
+  { identifier: "lc-sidebar", load: () => import("lostcoords/ui/controllers/lc_sidebar_controller") },
   { identifier: "lc-snap-sheet", load: () => import("lostcoords/ui/controllers/lc_snap_sheet_controller") },
   { identifier: "lc-table", load: () => import("lostcoords/ui/controllers/lc_table_controller") },
   { identifier: "lc-tabs", load: () => import("lostcoords/ui/controllers/lc_tabs_controller") },

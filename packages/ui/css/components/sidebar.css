@@ -1,0 +1,58 @@
+@layer components.lc {
+  .lc-sidebar {
+    --_lc-sidebar-size: var(--lc-sidebar-width, 16rem);
+
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+
+    & [data-lc-sidebar-toggle]:not([aria-controls]) { display: none; }
+
+    & [data-slot="sidebar-panel"], & > [data-slot="sidebar-workspace"] {
+      min-inline-size: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: var(--lc-focus-clearance);
+      scroll-padding: var(--lc-focus-clearance);
+
+      &:focus-visible { @apply lc-focus-ring-inset; }
+    }
+
+    & > [data-slot="sidebar-workspace"] { flex: 1; }
+
+    & > [data-slot="sidebar-panel"] {
+      flex: none;
+      inline-size: var(--_lc-sidebar-size);
+      border-inline-end: thin solid var(--border);
+
+      @variant motion-safe {
+        /* exception: the workspace reclaims the panel's width throughout the slide. */
+        transition: margin-inline-start var(--lc-duration-sheet) var(--lc-ease-sheet);
+      }
+
+      &[inert] {
+        visibility: hidden;
+        margin-inline-start: calc(-1 * var(--_lc-sidebar-size));
+
+        @variant motion-safe {
+          /* exception: release the space while the panel slides out of view. */
+          transition:
+            margin-inline-start var(--lc-duration-sheet-exit) var(--lc-ease-sheet),
+            visibility 0s var(--lc-duration-sheet-exit);
+        }
+      }
+    }
+
+    & > .lc-sheet {
+      --lc-dialog-width: var(--_lc-sidebar-size);
+
+      @variant motion-reduce {
+        --lc-duration-sheet: 0s;
+        --lc-duration-sheet-exit: 0s;
+      }
+
+      & > [data-slot="sidebar-panel"] { block-size: 100%; }
+    }
+  }
+}

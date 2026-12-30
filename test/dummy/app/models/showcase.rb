@@ -43,6 +43,8 @@ module Showcase
 
     def note
       case specimen
+      when :sidebar
+        "Set the height on the sidebar. The panel and workspace scroll independently. Mark a button in each with data-lc-sidebar-toggle to enable collapsing and reopening. The panel stays inline without both buttons. Set drawer: false to keep the same layout at phone widths."
       when :image_card
         "Keep the cutout beside the card so its corners still clip the photo. The caption names the whole link. When a record has no photo, keep its space with a placeholder."
       when :image_choices
@@ -85,7 +87,7 @@ module Showcase
   end
 
   def self.sections
-    [
+    @sections ||= [
       Section.new(:foundations, "Foundations", "Typography, spacing and reading rhythm shared by every app.", [
         Example.new(:typography, "Text styles", :panel),
         Example.new(:typography_japanese, "Japanese text", :panel),
@@ -272,6 +274,9 @@ module Showcase
         Example.new(:nav_list_tabs_scroll, "A row that scrolls when it overflows", :bare),
         Example.new(:nav_list_dock, "Tabs that become the phone's dock", :panel),
         Example.new(:nav_list_sidebar, "One sidebar that docks below md", :bare)
+      ]),
+      Section.new(:sidebar, "Sidebar", "A collapsible panel beside a workspace. Below md the same panel opens in a side sheet and keeps its scroll position.", [
+        Example.new(:sidebar, "Review queue and notes", :bare)
       ]),
       Section.new(:toc, "Table of contents", "An \"On this page\" list that marks the section the reader has scrolled to.", [
         Example.new(:toc, "Links you list", :panel),
@@ -496,8 +501,10 @@ module Showcase
         Example.new(:snap_sheet_settle, "Moved by your own controls and events", :panel),
         Example.new(:snap_sheet_two, "Two rests", :panel)
       ])
-    ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }
+    ].sort_by { |section| [ section.id == :foundations ? 0 : 1, section.title.downcase ] }.freeze
   end
+
+  def self.component_pages = @component_pages ||= sections.reject { it.id == :foundations }.freeze
 
   def self.description(id) = sections.find { |section| section.id == id }.description
   def self.owner(name) = sections.find { |section| section.components.include?(name) }
