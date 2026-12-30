@@ -1,10 +1,26 @@
-<%# locals: (id:, title:, signature:, inputs:, level: 3, tsx_title: nil, tsx_signature: nil, tsx_inputs: nil) %>
-<%# The Rails spelling, and with tsx_*: the TSX one, which the reader's chosen tab shows. %>
+<%# locals: (component:, part: nil) %>
+<%
+  item = part || component
+  title = part ? part.rails_name : component.name
+  id = part ? "#{part.receiver}-#{part.name}" : component.name
+  tsx = component.tsx?
+  inputs = item.inputs
+%>
 <%= lc_stack do %>
-  <%= lc_heading level:, size: :subheading, id:, anchor: true do %><%= tag.code(title, data: { host_panel: (:rails if tsx_title) }.compact) %><%= tag.code(tsx_title, data: { host_panel: :typescript }) if tsx_title %><% end %>
-  <%= render "showcase/source_code", rails: signature, language: :ruby, id: "#{id}-signature", label: "#{title} signature", typescript: tsx_signature %>
+  <%= lc_heading level: (part ? 4 : 3), size: :subheading, id:, anchor: true do %>
+    <%= tag.code(title, data: { host_panel: (:rails if tsx) }.compact) %>
+    <%= tag.code(item.tsx_name, data: { host_panel: :typescript }) if tsx %>
+  <% end %>
+  <% if part %>
+    <p class="text-small wrap-anywhere">
+      <%= tag.code(item.signature, data: { host_panel: (:rails if tsx) }.compact) %>
+      <%= tag.code(item.tsx_signature, data: { host_panel: :typescript }) if tsx %>
+    </p>
+  <% else %>
+    <%= render "showcase/source_code", rails: item.signature, language: :ruby, id: "#{id}-signature", label: "#{title} signature", typescript: (item.tsx_signature if tsx) %>
+  <% end %>
   <% if inputs.any? %>
-    <%= render "showcase/signature_table", rows: inputs, label: title, host: (:rails if tsx_title) %>
-    <%= render "showcase/signature_table", rows: tsx_inputs, label: tsx_title, host: :typescript if tsx_title %>
+    <%= render "showcase/signature_table", rows: inputs, label: title, host: (:rails if tsx) %>
+    <%= render "showcase/signature_table", rows: item.tsx_inputs, label: item.tsx_name, host: :typescript if tsx %>
   <% end %>
 <% end %>
