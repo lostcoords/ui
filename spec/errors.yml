@@ -1,5 +1,5 @@
-# Each wrong call of a helper, and what each renderer says of it: Ruby's message and TypeScript's (TSX's words).
-# test/conformance_test.rb and packages/ui/jsx/errors.test.ts both read it.
+# Each invalid call gives either the option to check against its declared values (invalid)
+# or the exact messages for Ruby (error) and TypeScript (tsx).
 - helper: lc_image
   args: [https://example.com/a.png]
   props:
@@ -23,10 +23,7 @@
   - New
   props:
     tone: huge
-  error: 'Invalid tone: "huge" for lc_badge. Expected one of: :default, :primary,
-    :success, :warning, :destructive'
-  tsx: 'Invalid tone: "huge" for LcBadge. Expected one of: "default", "primary", "success",
-    "warning", "destructive"'
+  invalid: tone
 - helper: lc_badge
   args:
   - New
@@ -46,9 +43,7 @@
   - Use
   props:
     icon_position: middle
-  error: 'Invalid icon_position: "middle" for lc_button. Expected one of: :start,
-    :end'
-  tsx: 'Invalid iconPosition: "middle" for LcButton. Expected one of: "start", "end"'
+  invalid: icon_position
 - helper: lc_button
   args:
   - Use
@@ -160,8 +155,7 @@
 - helper: lc_row_link
   props:
     as: div
-  error: 'Invalid as: "div" for lc_row_link. Expected one of: :a, :button, :label'
-  tsx: 'Invalid as: "div" for LcRowLink. Expected one of: "a", "button", "label"'
+  invalid: as
 - helper: lc_row_link
   args:
   - "/x"
@@ -179,8 +173,7 @@
   - x
   props:
     tone: warning
-  error: 'Invalid tone: "warning" for lc_list_item. Expected one of: :default, :destructive'
-  tsx: 'Invalid tone: "warning" for LcListItem. Expected one of: "default", "destructive"'
+  invalid: tone
 - helper: lc_list_row
   props:
     href: "/x"
@@ -192,8 +185,7 @@
   - "/x"
   props:
     bleed: 'yes'
-  error: 'Invalid bleed: "yes" for lc_row_link. Expected one of: false, true'
-  tsx: 'Invalid bleed: "yes" for LcRowLink. Expected one of: '
+  invalid: bleed
 - helper: lc_list_row
   props:
     padded: false
@@ -228,8 +220,7 @@
   - Security
   props:
     level: 7
-  error: 'Invalid level: 7 for lc_list_section. Expected one of: 2, 1, 3, 4, 5, 6'
-  tsx: 'Invalid level: 7 for LcListSection. Expected one of: 2, 1, 3, 4, 5, 6'
+  invalid: level
 - helper: lc_list_field
   args:
   - Paid by
@@ -243,25 +234,21 @@
   - Paid by
   props:
     as: label
-  error: 'Invalid as: "label" for lc_list_field. Expected one of: :div, :fieldset,
-    :span'
-  tsx: 'Invalid as: "label" for LcListField. Expected one of: "div", "fieldset", "span"'
+  invalid: as
 - helper: lc_dialog
   props:
     id: d
     title: Dialog
     label: Open
     variant: nope
-  error: 'Invalid variant: "nope" for lc_dialog. Expected one of: :modal, :context'
-  tsx: 'Invalid variant: "nope" for LcDialog. Expected one of: "modal", "context"'
+  invalid: variant
 - helper: lc_dialog
   props:
     id: d
     title: Dialog
     label: Open
     size: huge
-  error: 'Invalid size: "huge" for lc_dialog. Expected one of: :sm, :md, :lg, :xl'
-  tsx: 'Invalid size: "huge" for LcDialog. Expected one of: "sm", "md", "lg", "xl"'
+  invalid: size
 - helper: lc_dialog
   props:
     id: ''
@@ -275,9 +262,7 @@
     title: Sheet
     label: Open
     detents: short
-  error: 'Invalid detents: "short" for lc_dialog. Expected one of: :fit, :large, [:medium,
-    :large]'
-  tsx: 'Invalid detents: "short" for LcDialog. Expected one of: "fit", "large", ["medium","large"]'
+  invalid: detents
 - helper: lc_dialog
   props:
     id: d
@@ -302,8 +287,7 @@
     title: Welcome
     label: Open
     title_align: end
-  error: 'Invalid title_align: "end" for lc_dialog. Expected one of: :start, :center'
-  tsx: 'Invalid titleAlign: "end" for LcDialog. Expected one of: "start", "center"'
+  invalid: title_align
 - helper: lc_dialog
   props:
     id: c
@@ -318,8 +302,7 @@
     title: X
     label: X
     edge: top
-  error: 'Invalid edge: "top" for lc_dialog. Expected one of: :start, :end'
-  tsx: 'Invalid edge: "top" for LcDialog. Expected one of: "start", "end"'
+  invalid: edge
 - helper: lc_dialog
   props:
     id: x
@@ -345,8 +328,7 @@
     label: X
     variant: context
     side: start
-  error: 'Invalid side: "start" for lc_dialog. Expected one of: :bottom, :top'
-  tsx: 'Invalid side: "start" for LcDialog. Expected one of: "bottom", "top"'
+  invalid: side
 - helper: lc_dialog
   props:
     id: m
@@ -362,8 +344,7 @@
     label: x
     variant: context
     side: left
-  error: 'Invalid side: "left" for lc_dialog. Expected one of: :bottom, :top'
-  tsx: 'Invalid side: "left" for LcDialog. Expected one of: "bottom", "top"'
+  invalid: side
 - helper: lc_dialog
   props:
     id: a
@@ -379,8 +360,7 @@
     title: x
     label: x
     anchored: 'yes'
-  error: 'Invalid anchored: "yes" for lc_dialog. Expected one of: false, true'
-  tsx: 'Invalid anchored: "yes" for LcDialog. Expected one of: '
+  invalid: anchored
 - helper: lc_rating
   props:
     name: stars
@@ -410,10 +390,7 @@
 - helper: lc_theme_script
   props:
     choice: sepia
-  error: 'Invalid choice: "sepia" for lc_theme_script. Expected one of: :system, :light,
-    :dark'
-  tsx: 'Invalid choice: "sepia" for LcThemeScript. Expected one of: "system", "light",
-    "dark"'
+  invalid: choice
 - helper: lc_theme_script
   props:
     storage_key: ''
@@ -422,31 +399,23 @@
 - helper: lc_theme_script
   props:
     default: sepia
-  error: 'Invalid default: "sepia" for lc_theme_script. Expected one of: :system,
-    :light, :dark'
-  tsx: 'Invalid default: "sepia" for LcThemeScript. Expected one of: "system", "light",
-    "dark"'
+  invalid: default
 - helper: lc_theme_script
   props:
     force: system
-  error: 'Invalid force: "system" for lc_theme_script. Expected one of: :light, :dark'
-  tsx: 'Invalid force: "system" for LcThemeScript. Expected one of: "light", "dark"'
+  invalid: force
 - helper: lc_badge
   args:
   - x
   props:
     tone: neutral
-  error: 'Invalid tone: "neutral" for lc_badge. Expected one of: :default, :primary,
-    :success, :warning, :destructive'
-  tsx: 'Invalid tone: "neutral" for LcBadge. Expected one of: "default", "primary",
-    "success", "warning", "destructive"'
+  invalid: tone
 - helper: lc_badge
   args:
   - x
   props:
     shape: circle
-  error: 'Invalid shape: "circle" for lc_badge. Expected one of: :square, :round'
-  tsx: 'Invalid shape: "circle" for LcBadge. Expected one of: "square", "round"'
+  invalid: shape
 - helper: lc_badge
   args:
   - x
@@ -464,10 +433,7 @@
 - helper: lc_glass
   props:
     variant: blob
-  error: 'Invalid variant: "blob" for lc_glass. Expected one of: :bar, :panel, :disc,
-    :menu, :picker'
-  tsx: 'Invalid variant: "blob" for LcGlass. Expected one of: "bar", "panel", "disc",
-    "menu", "picker"'
+  invalid: variant
 - helper: lc_glass
   props:
     shape: panel
@@ -495,22 +461,15 @@
 - helper: lc_separator
   props:
     orientation: diagonal
-  error: 'Invalid orientation: "diagonal" for lc_separator. Expected one of: :horizontal,
-    :vertical'
-  tsx: 'Invalid orientation: "diagonal" for LcSeparator. Expected one of: "horizontal",
-    "vertical"'
+  invalid: orientation
 - helper: lc_separator
   props:
     tone: loud
-  error: 'Invalid tone: "loud" for lc_separator. Expected one of: :default, :primary,
-    :success, :warning, :destructive'
-  tsx: 'Invalid tone: "loud" for LcSeparator. Expected one of: "default", "primary",
-    "success", "warning", "destructive"'
+  invalid: tone
 - helper: lc_prose
   props:
     size: huge
-  error: 'Invalid size: "huge" for lc_prose. Expected one of: :body, :large'
-  tsx: 'Invalid size: "huge" for LcProse. Expected one of: "body", "large"'
+  invalid: size
 - helper: lc_tooltip
   args:
   - ''
@@ -522,8 +481,7 @@
   - Hint
   props:
     side: left
-  error: 'Invalid side: "left" for lc_tooltip. Expected one of: :top, :bottom'
-  tsx: 'Invalid side: "left" for LcTooltip. Expected one of: "top", "bottom"'
+  invalid: side
 - helper: lc_card
   props:
     href: "/x"
@@ -553,8 +511,7 @@
   - Alex
   props:
     shape: star
-  error: 'Invalid shape: "star" for lc_checkbox. Expected one of: :square, :round'
-  tsx: 'Invalid shape: "star" for LcCheckbox. Expected one of: "square", "round"'
+  invalid: shape
 - helper: lc_tag_input
   props:
     aria:
@@ -574,41 +531,32 @@
   - Save
   props:
     variant: loud
-  error: 'Invalid variant: "loud" for lc_button. Expected one of: :primary, :secondary,
-    :outline, :ghost, :glass, :inset'
-  tsx: 'Invalid variant: "loud" for LcButton. Expected one of: "primary", "secondary",
-    "outline", "ghost", "glass", "inset"'
+  invalid: variant
 - helper: lc_button
   args:
   - Save
   props:
     tone: warning
-  error: 'Invalid tone: "warning" for lc_button. Expected one of: :default, :destructive'
-  tsx: 'Invalid tone: "warning" for LcButton. Expected one of: "default", "destructive"'
+  invalid: tone
 - helper: lc_button
   args:
   - Save
   props:
     size: xl
-  error: 'Invalid size: "xl" for lc_button. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid size: "xl" for LcButton. Expected one of: "sm", "md", "lg"'
+  invalid: size
 - helper: lc_button
   args:
   - Save
   props:
     icon: plus
     icon_position: top
-  error: 'Invalid icon_position: "top" for lc_button. Expected one of: :start, :end'
-  tsx: 'Invalid iconPosition: "top" for LcButton. Expected one of: "start", "end"'
+  invalid: icon_position
 - helper: lc_button
   args:
   - Delete
   props:
     variant: destructive
-  error: 'Invalid variant: "destructive" for lc_button. Expected one of: :primary,
-    :secondary, :outline, :ghost, :glass, :inset'
-  tsx: 'Invalid variant: "destructive" for LcButton. Expected one of: "primary", "secondary",
-    "outline", "ghost", "glass", "inset"'
+  invalid: variant
 - helper: lc_button_to
   args:
   - Archive
@@ -640,8 +588,7 @@
   props:
     href: "/groups"
     current: 'yes'
-  error: 'Invalid current: "yes" for lc_menu_option. Expected one of: false, true'
-  tsx: 'Invalid current: "yes" for LcMenuOption. Expected one of: '
+  invalid: current
 - helper: lc_menu_option
   args:
   - Rename
@@ -653,26 +600,17 @@
   props:
     id: m
     trigger: link
-  error: 'Invalid trigger: "link" for lc_menu. Expected one of: :button, :icon, false,
-    ActiveSupport::SafeBuffer'
-  tsx: 'Invalid trigger: "link" for LcMenu. Expected one of: "button", "icon", false,
-    html'
+  invalid: trigger
 - helper: lc_menu
   props:
     id: m
     trigger: select
-  error: 'Invalid trigger: "select" for lc_menu. Expected one of: :button, :icon,
-    false, ActiveSupport::SafeBuffer'
-  tsx: 'Invalid trigger: "select" for LcMenu. Expected one of: "button", "icon", false,
-    html'
+  invalid: trigger
 - helper: lc_menu
   props:
     id: m
     trigger: "<b>raw</b>"
-  error: 'Invalid trigger: "<b>raw</b>" for lc_menu. Expected one of: :button, :icon,
-    false, ActiveSupport::SafeBuffer'
-  tsx: 'Invalid trigger: "<b>raw</b>" for LcMenu. Expected one of: "button", "icon",
-    false, html'
+  invalid: trigger
 - helper: lc_menu_checkbox
   args:
   - Dark
@@ -695,8 +633,7 @@
   - Bad
   props:
     checked: 'yes'
-  error: 'Invalid checked: "yes" for lc_menu_radio. Expected one of: true, false'
-  tsx: 'Invalid checked: "yes" for LcMenuRadio. Expected one of: true, false'
+  invalid: checked
 - helper: lc_menu_radio
   args:
   - Bad
@@ -716,14 +653,12 @@
   - Loud
   props:
     tone: loud
-  error: 'Invalid tone: "loud" for lc_menu_option. Expected one of: :default, :destructive'
-  tsx: 'Invalid tone: "loud" for LcMenuOption. Expected one of: "default", "destructive"'
+  invalid: tone
 - helper: lc_menu
   props:
     id: menu
     align: middle
-  error: 'Invalid align: "middle" for lc_menu. Expected one of: :end, :start, :center'
-  tsx: 'Invalid align: "middle" for LcMenu. Expected one of: "end", "start", "center"'
+  invalid: align
 - helper: lc_menu_option
   args:
   - Disabled link
@@ -761,8 +696,7 @@
     choices:
     - A
     size: xl
-  error: 'Invalid size: "xl" for lc_combobox. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid size: "xl" for LcCombobox. Expected one of: "sm", "md", "lg"'
+  invalid: size
 - helper: lc_combobox
   props:
     id: cafe
@@ -783,33 +717,25 @@
   - x
   props:
     size: body
-  error: 'Invalid size: "body" for lc_heading. Expected one of: :heading, :display,
-    :title, :compact, :subheading'
-  tsx: 'Invalid size: "body" for LcHeading. Expected one of: "heading", "display", "title",
-    "compact", "subheading"'
+  invalid: size
 - helper: lc_heading
   args:
   - x
   props:
     level: 0
-  error: 'Invalid level: 0 for lc_heading. Expected one of: 2, 1, 3, 4, 5, 6'
-  tsx: 'Invalid level: 0 for LcHeading. Expected one of: 2, 1, 3, 4, 5, 6'
+  invalid: level
 - helper: lc_heading
   args:
   - x
   props:
     level: '2'
-  error: 'Invalid level: "2" for lc_heading. Expected one of: 2, 1, 3, 4, 5, 6'
-  tsx: 'Invalid level: "2" for LcHeading. Expected one of: 2, 1, 3, 4, 5, 6'
+  invalid: level
 - helper: lc_text
   args:
   - x
   props:
     size: heading
-  error: 'Invalid size: "heading" for lc_text. Expected one of: :body, :small, :label,
-    :caption'
-  tsx: 'Invalid size: "heading" for LcText. Expected one of: "body", "small", "label",
-    "caption"'
+  invalid: size
 - helper: lc_text
   args:
   - x
@@ -822,10 +748,7 @@
   - x
   props:
     tone: neutral
-  error: 'Invalid tone: "neutral" for lc_text. Expected one of: :default, :muted,
-    :primary, :success, :warning, :destructive, :on_primary'
-  tsx: 'Invalid tone: "neutral" for LcText. Expected one of: "default", "muted", "primary",
-    "success", "warning", "destructive", "on_primary"'
+  invalid: tone
 - helper: lc_text
   args:
   - x
@@ -840,10 +763,7 @@
   - x
   props:
     tone: neutral
-  error: 'Invalid tone: "neutral" for lc_heading. Expected one of: :default, :muted,
-    :primary, :success, :warning, :destructive, :on_primary'
-  tsx: 'Invalid tone: "neutral" for LcHeading. Expected one of: "default", "muted",
-    "primary", "success", "warning", "destructive", "on_primary"'
+  invalid: tone
 - helper: lc_heading
   args:
   - x
@@ -867,8 +787,7 @@
   - x
   props:
     size_from: title
-  error: 'Invalid size_from: "title" for lc_heading. Expected one of: Hash'
-  tsx: 'Invalid sizeFrom: "title" for LcHeading. Expected one of: hash'
+  invalid: size_from
 - helper: lc_carousel
   props: {}
   error: 'missing keyword: :label'
@@ -914,16 +833,14 @@
   props:
     icon: plus
     shape: star
-  error: 'Invalid shape: "star" for lc_icon_button. Expected one of: :round, :square'
-  tsx: 'Invalid shape: "star" for LcIconButton. Expected one of: "round", "square"'
+  invalid: shape
 - helper: lc_icon_button
   args:
   - Add
   props:
     icon: plus
     icon_size: xl
-  error: 'Invalid icon_size: "xl" for lc_icon_button. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid iconSize: "xl" for LcIconButton. Expected one of: "sm", "md", "lg"'
+  invalid: icon_size
 - helper: lc_link
   args: ["Guide",~]
   props: {}
@@ -935,8 +852,7 @@
   - "/"
   props:
     tone: loud
-  error: 'Invalid tone: "loud" for lc_link. Expected one of: :default, :muted, :primary'
-  tsx: 'Invalid tone: "loud" for LcLink. Expected one of: "default", "muted", "primary"'
+  invalid: tone
 - helper: lc_link
   args:
   - Guide
@@ -951,13 +867,11 @@
   - "/terms"
   props:
     size: large
-  error: 'Invalid size: "large" for lc_link. Expected one of: :default, :small'
-  tsx: 'Invalid size: "large" for LcLink. Expected one of: "default", "small"'
+  invalid: size
 - helper: lc_app_header
   props:
     variant: frosted
-  error: 'Invalid variant: "frosted" for lc_app_header. Expected one of: :thick, :bar'
-  tsx: 'Invalid variant: "frosted" for LcAppHeader. Expected one of: "thick", "bar"'
+  invalid: variant
 - helper: lc_app_header
   props:
     glass: bar
@@ -975,8 +889,7 @@
   props:
     title: Invite
     variant: ghost
-  error: 'Invalid variant: "ghost" for lc_collapsible. Expected one of: :card, :plain'
-  tsx: 'Invalid variant: "ghost" for LcCollapsible. Expected one of: "card", "plain"'
+  invalid: variant
 - helper: lc_collapsible
   props:
     title: Invite
@@ -1004,10 +917,7 @@
     title: A
     indicator: chevron
     indicator_position: top
-  error: 'Invalid indicator_position: "top" for lc_collapsible. Expected one of: :end,
-    :start'
-  tsx: 'Invalid indicatorPosition: "top" for LcCollapsible. Expected one of: "end",
-    "start"'
+  invalid: indicator_position
 - helper: lc_collapsible
   props: {}
   error: 'lc_collapsible needs a title: or a summary part'
@@ -1016,10 +926,7 @@
   props:
     title: Details
     indicator: arrow
-  error: 'Invalid indicator: "arrow" for lc_collapsible. Expected one of: :marker,
-    :chevron, :none'
-  tsx: 'Invalid indicator: "arrow" for LcCollapsible. Expected one of: "marker", "chevron",
-    "none"'
+  invalid: indicator
 - helper: lc_avatar_upload
   props:
     name: photo
@@ -1031,8 +938,7 @@
     name: project[emoji]
     label: Icon
     size: xl
-  error: 'Invalid size: "xl" for lc_emoji_picker. Expected one of: :md, :lg'
-  tsx: 'Invalid size: "xl" for LcEmojiPicker. Expected one of: "md", "lg"'
+  invalid: size
 - helper: lc_emoji_picker
   props:
     name: project[emoji]
@@ -1120,9 +1026,7 @@
     label: Search
     history: true
     history_items: pages
-  error: 'Invalid history_items: "pages" for lc_search. Expected one of: :queries,
-    :results'
-  tsx: 'Invalid historyItems: "pages" for LcSearch. Expected one of: "queries", "results"'
+  invalid: history_items
 - helper: lc_textarea
   args:
   - a
@@ -1133,15 +1037,11 @@
 - helper: lc_avatar_stack
   props:
     size: xl
-  error: 'Invalid size: "xl" for lc_avatar_stack. Expected one of: :xs, :sm, :md,
-    :lg, Numeric'
-  tsx: 'Invalid size: "xl" for LcAvatarStack. Expected one of: "xs", "sm", "md", "lg",
-    number'
+  invalid: size
 - helper: lc_avatar_stack
   props:
     overlap: lg
-  error: 'Invalid overlap: "lg" for lc_avatar_stack. Expected one of: :md, :sm'
-  tsx: 'Invalid overlap: "lg" for LcAvatarStack. Expected one of: "md", "sm"'
+  invalid: overlap
 - helper: lc_avatar
   args:
   - AL
@@ -1193,8 +1093,7 @@
   - Alex Lee
   props:
     as: a
-  error: 'Invalid as: "a" for lc_avatar. Expected one of: :span, :button'
-  tsx: 'Invalid as: "a" for LcAvatar. Expected one of: "span", "button"'
+  invalid: as
 - helper: lc_avatar_badge
   args:
   - camera
@@ -1243,15 +1142,13 @@
   - More
   props:
     variant: ghost
-  error: 'Invalid variant: "ghost" for lc_toggle. Expected one of: :filled, :dashed'
-  tsx: 'Invalid variant: "ghost" for LcToggle. Expected one of: "filled", "dashed"'
+  invalid: variant
 - helper: lc_sheet
   props:
     size: huge
     aria:
       label: x
-  error: 'Invalid size: "huge" for lc_sheet. Expected one of: :sm, :md, :lg, :xl'
-  tsx: 'Invalid size: "huge" for LcSheet. Expected one of: "sm", "md", "lg", "xl"'
+  invalid: size
 - helper: lc_sheet
   props: {}
   error: 'a sheet needs a name: aria: { label: } or aria: { labelledby: }'
@@ -1261,9 +1158,7 @@
     detents: huge
     aria:
       label: x
-  error: 'Invalid detents: "huge" for lc_sheet. Expected one of: :fit, :large, [:medium,
-    :large]'
-  tsx: 'Invalid detents: "huge" for LcSheet. Expected one of: "fit", "large", ["medium","large"]'
+  invalid: detents
 - helper: lc_sheet
   props:
     detents:
@@ -1271,10 +1166,7 @@
     - medium
     aria:
       label: x
-  error: 'Invalid detents: ["large", "medium"] for lc_sheet. Expected one of: :fit,
-    :large, [:medium, :large]'
-  tsx: 'Invalid detents: ["large","medium"] for LcSheet. Expected one of: "fit", "large",
-    ["medium","large"]'
+  invalid: detents
 - helper: lc_sheet
   props:
     anchored: true
@@ -1316,8 +1208,7 @@
   props:
     value: a
     icon_only: wide
-  error: 'Invalid icon_only: "wide" for lc_copy_button. Expected one of: false, true'
-  tsx: 'Invalid iconOnly: "wide" for LcCopyButton. Expected one of: '
+  invalid: icon_only
 - helper: lc_copy_button
   props:
     share: https://example.com
@@ -1405,9 +1296,7 @@
   props:
     value: a
     icon_only_until: xl
-  error: 'Invalid icon_only_until: "xl" for lc_copy_button. Expected one of: :sm,
-    :md, :lg'
-  tsx: 'Invalid iconOnlyUntil: "xl" for LcCopyButton. Expected one of: "sm", "md", "lg"'
+  invalid: icon_only_until
 - helper: lc_meter
   props:
     label: Disk
@@ -1420,16 +1309,12 @@
   props:
     label: x
     tone: primary
-  error: 'Invalid tone: "primary" for lc_progress. Expected one of: :default, :success,
-    :warning, :destructive'
-  tsx: 'Invalid tone: "primary" for LcProgress. Expected one of: "default", "success",
-    "warning", "destructive"'
+  invalid: tone
 - helper: lc_section
   props:
     title: Balances
     header_from: xl
-  error: 'Invalid header_from: "xl" for lc_section. Expected one of: :sm'
-  tsx: 'Invalid headerFrom: "xl" for LcSection. Expected one of: "sm"'
+  invalid: header_from
 - helper: lc_section
   props:
     title: Balances
@@ -1441,37 +1326,28 @@
 - helper: lc_stack
   props:
     gap: huge
-  error: 'Invalid gap: "huge" for lc_stack. Expected one of: :tight, :related, :heading,
-    :content, :group, :inset, :section, :region'
-  tsx: 'Invalid gap: "huge" for LcStack. Expected one of: "tight", "related", "heading",
-    "content", "group", "inset", "section", "region"'
+  invalid: gap
 - helper: lc_section
   props:
     title: Usage
     level: 7
-  error: 'Invalid level: 7 for lc_section. Expected one of: 2, 1, 3, 4, 5, 6'
-  tsx: 'Invalid level: 7 for LcSection. Expected one of: 2, 1, 3, 4, 5, 6'
+  invalid: level
 - helper: lc_container
   props:
     size: wide
-  error: 'Invalid size: "wide" for lc_container. Expected one of: :page, :reading,
-    :form'
-  tsx: 'Invalid size: "wide" for LcContainer. Expected one of: "page", "reading", "form"'
+  invalid: size
 - helper: lc_split
   props:
     aside: xl
-  error: 'Invalid aside: "xl" for lc_split. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid aside: "xl" for LcSplit. Expected one of: "sm", "md", "lg"'
+  invalid: aside
 - helper: lc_columns
   props:
     count: 4
-  error: 'Invalid count: 4 for lc_columns. Expected one of: 2, 3'
-  tsx: 'Invalid count: 4 for LcColumns. Expected one of: 2, 3'
+  invalid: count
 - helper: lc_input
   props:
     numeric: float
-  error: 'Invalid numeric: "float" for lc_input. Expected one of: :integer, :decimal'
-  tsx: 'Invalid numeric: "float" for LcInput. Expected one of: "integer", "decimal"'
+  invalid: numeric
 - helper: lc_input
   props:
     type: number
@@ -1481,24 +1357,15 @@
 - helper: lc_input
   props:
     size: xl
-  error: 'Invalid size: "xl" for lc_input. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid size: "xl" for LcInput. Expected one of: "sm", "md", "lg"'
+  invalid: size
 - helper: lc_input
   props:
     type: checkbox
-  error: 'Invalid type: "checkbox" for lc_input. Expected one of: :text, :search,
-    :email, :password, :tel, :url, :number, :date, :time, :"datetime-local", :month,
-    :week, :otp'
-  tsx: 'Invalid type: "checkbox" for LcInput. Expected one of: "text", "search", "email",
-    "password", "tel", "url", "number", "date", "time", "datetime-local", "month", "week",
-    "otp"'
+  invalid: type
 - helper: lc_input
   props:
     variant: ghost
-  error: 'Invalid variant: "ghost" for lc_input. Expected one of: :outline, :filled,
-    :plain'
-  tsx: 'Invalid variant: "ghost" for LcInput. Expected one of: "outline", "filled",
-    "plain"'
+  invalid: variant
 - helper: lc_input
   props:
     wrapper_attributes: {}
@@ -1510,8 +1377,7 @@
   props:
     name: q
     focus_on_load: 'yes'
-  error: 'Invalid focus_on_load: "yes" for lc_input. Expected one of: true, :initial'
-  tsx: 'Invalid focusOnLoad: "yes" for LcInput. Expected one of: true, "initial"'
+  invalid: focus_on_load
 - helper: lc_input
   props:
     variant: plain
@@ -1580,15 +1446,13 @@
   - []
   props:
     size: xl
-  error: 'Invalid size: "xl" for lc_select. Expected one of: :sm, :md, :lg'
-  tsx: 'Invalid size: "xl" for LcSelect. Expected one of: "sm", "md", "lg"'
+  invalid: size
 - helper: lc_field
   props:
     label: Name
     id: name
     size: lg
-  error: 'Invalid size: "lg" for lc_field. Expected one of: :md, :sm'
-  tsx: 'Invalid size: "lg" for LcField. Expected one of: "md", "sm"'
+  invalid: size
 - helper: lc_fieldset
   props:
     legend: " "
@@ -1599,10 +1463,7 @@
   - Saved
   props:
     tone: neutral
-  error: 'Invalid tone: "neutral" for lc_alert. Expected one of: :default, :primary,
-    :success, :warning, :destructive'
-  tsx: 'Invalid tone: "neutral" for LcAlert. Expected one of: "default", "primary",
-    "success", "warning", "destructive"'
+  invalid: tone
 - helper: lc_alert
   props: {}
   error: lc_alert needs a message, a title or a block
@@ -1638,17 +1499,13 @@
   - Saved
   props:
     tone: missing
-  error: 'Invalid tone: "missing" for lc_toast. Expected one of: :default, :primary,
-    :success, :warning, :destructive'
-  tsx: 'Invalid tone: "missing" for LcToast. Expected one of: "default", "primary",
-    "success", "warning", "destructive"'
+  invalid: tone
 - helper: lc_popover
   props:
     id: panel
     label: Open
     align: left
-  error: 'Invalid align: "left" for lc_popover. Expected one of: :end, :start, :center'
-  tsx: 'Invalid align: "left" for LcPopover. Expected one of: "end", "start", "center"'
+  invalid: align
 - helper: lc_kbd
   args:
   - ''
@@ -1665,10 +1522,7 @@
   - plus
   props:
     variant: duotone
-  error: 'Invalid variant: "duotone" for lc_icon. Expected one of: :outline, :solid,
-    :mini, :micro'
-  tsx: 'Invalid variant: "duotone" for LcIcon. Expected one of: "outline", "solid",
-    "mini", "micro"'
+  invalid: variant
 - helper: lc_icon
   args:
   - plus
@@ -1682,8 +1536,7 @@
 - helper: lc_dock
   props:
     until: xl
-  error: 'Invalid until: "xl" for lc_dock. Expected one of: :sm, :md, :lg, false'
-  tsx: 'Invalid until: "xl" for LcDock. Expected one of: "sm", "md", "lg", false'
+  invalid: until
 - helper: lc_dock
   props: {}
   error: lc_dock needs a block
@@ -1726,8 +1579,7 @@
 - helper: lc_list_group
   props:
     variant: inset
-  error: 'Invalid variant: "inset" for lc_list_group. Expected one of: :grouped, :plain, :activity'
-  tsx: 'Invalid variant: "inset" for LcListGroup. Expected one of: "grouped", "plain", "activity"'
+  invalid: variant
 - helper: lc_toast
   props: {}
   error: message must not be blank
@@ -1807,8 +1659,7 @@
     label: Progress
     step: ship
   content: ''
-  error: 'Invalid step: "ship" for lc_stepper. Expected one of: Integer'
-  tsx: 'Invalid step: "ship" for LcStepper. Expected one of: integer'
+  invalid: step
 - helper: lc_stepper
   props:
     label: Progress
@@ -1903,8 +1754,7 @@
   - code
   props:
     copy: never
-  error: 'Invalid copy: "never" for lc_code_block. Expected one of: true, :hover'
-  tsx: 'Invalid copy: "never" for LcCodeBlock. Expected one of: true, "hover"'
+  invalid: copy
 - helper: lc_app_header
   props:
     transition_name: ''
@@ -1969,8 +1819,7 @@
     name: x
     value: a
     type: switch
-  error: 'Invalid type: "switch" for lc_list_choice. Expected one of: :radio, :checkbox'
-  tsx: 'Invalid type: "switch" for LcListChoice. Expected one of: "radio", "checkbox"'
+  invalid: type
 - helper: lc_select_trigger
   props:
     label: Currency
@@ -1992,9 +1841,7 @@
   props:
     label: Currency
     popup: listbox
-  error: 'Invalid popup: "listbox" for lc_select_trigger. Expected one of: :menu,
-    :dialog'
-  tsx: 'Invalid popup: "listbox" for LcSelectTrigger. Expected one of: "menu", "dialog"'
+  invalid: popup
 - helper: lc_select_trigger
   args:
   - EUR
@@ -2076,8 +1923,7 @@
   props:
     src: "/activity"
     padding: lg
-  error: 'Invalid padding: "lg" for lc_lazy_frame. Expected one of: :none, :sm, :md'
-  tsx: 'Invalid padding: "lg" for LcLazyFrame. Expected one of: "none", "sm", "md"'
+  invalid: padding
 - helper: lc_lazy_frame
   args:
   - ''
@@ -2098,8 +1944,7 @@
   props:
     next: "/places?page=2"
     as: section
-  error: 'Invalid as: "section" for lc_infinite_scroll. Expected one of: :ul, :ol, :div'
-  tsx: 'Invalid as: "section" for LcInfiniteScroll. Expected one of: "ul", "ol", "div"'
+  invalid: as
 - helper: lc_infinite_scroll
   args:
   - places
@@ -2217,8 +2062,7 @@
   props:
     href: "/x"
     current: maybe
-  error: 'Invalid current: "maybe" for lc_toggle. Expected one of: true, false, :page'
-  tsx: 'Invalid current: "maybe" for LcToggle. Expected one of: true, false, "page"'
+  invalid: current
 - helper: lc_toggle
   args:
   - X

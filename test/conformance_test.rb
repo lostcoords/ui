@@ -112,11 +112,19 @@ module Lostcoords::Ui
     ERRORS = YAML.safe_load_file(File.expand_path("../spec/errors.yml", __dir__), aliases: false)
 
     ERRORS.each do |row|
-      test "#{row['helper']} #{row.fetch('args', []).inspect} #{row['props'].inspect} says #{row['error']}" do
+      helper = row.fetch("helper")
+      message = row.fetch("error") do
+        key = row.fetch("invalid")
+        option = Component.for(helper).options_for(helper).find { it.name == key.to_sym }
+        value = row.fetch("props").fetch(key)
+        "Invalid #{key}: #{value.inspect} for #{helper}. Expected one of: #{option.values.map(&:inspect).join(', ')}"
+      end
+
+      test "#{helper} #{row.fetch('args', []).inspect} #{row['props'].inspect} says #{message}" do
         error = assert_raises(ArgumentError) { Cases.render(view, row, nil) }
 
         # <root> is the checkout the test runs in, so the row holds on any machine.
-        assert_equal row["error"].gsub("<root>", Rails.root.to_s.delete_suffix("/test/dummy")), error.message
+        assert_equal message.gsub("<root>", Rails.root.to_s.delete_suffix("/test/dummy")), error.message
       end
     end
 

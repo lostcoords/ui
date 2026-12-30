@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   call,
+  camel,
   caseFiles,
   casesDirectory,
   components,
@@ -44,17 +45,36 @@ for (const { component, cases: list } of caseFiles()) {
   })
 }
 
+type Refusal = { helper: string; args?: unknown[]; props: Record<string, unknown> } & (
+  | { invalid: string }
+  | { tsx: string }
+)
+
+function invalidOption(owner: string, helper: string, key: string, value: unknown) {
+  const prop = camel(key)
+  const option = specs[owner]?.takers[helper]?.options.find(({ name }) => name === prop)
+  // TSX leaves the list empty for flags. Ruby spells out false and true.
+  const values = option?.flag ? [] : option?.values
+  if (!values) throw new Error(`No declared values for ${helper}.${prop}`)
+  const list = values.map((item) =>
+    item && typeof item === "object" && "type" in item ? item.type : JSON.stringify(item),
+  )
+  return `Invalid ${prop}: ${JSON.stringify(value)} for ${helper}. Expected one of: ${list.join(", ")}`
+}
+
 describe("errors", () => {
   const rows = Bun.YAML.parse(
     readFileSync(join(import.meta.dir, "../../../spec/errors.yml"), "utf8"),
-  ) as { helper: string; args?: unknown[]; props: Record<string, unknown>; tsx: string }[]
+  ) as Refusal[]
   for (const row of rows) {
-    test(`${row.helper} ${JSON.stringify([row.args ?? [], row.props])} says ${row.tsx}`, () => {
-      const name = pascal(row.helper)
-      const owner = Object.keys(specs).find((component) => specs[component]?.takers[name]) as string
+    const name = pascal(row.helper)
+    const owner = Object.keys(specs).find((component) => specs[component]?.takers[name]) as string
+    const message =
+      "tsx" in row ? row.tsx : invalidOption(owner, name, row.invalid, row.props[row.invalid])
+    test(`${row.helper} ${JSON.stringify([row.args ?? [], row.props])} says ${message}`, () => {
       expect(() =>
         (components[name] as (props: unknown) => Html)(call(owner, name, row, name)),
-      ).toThrow(new Error(row.tsx))
+      ).toThrow(new Error(message))
     })
   }
 })
