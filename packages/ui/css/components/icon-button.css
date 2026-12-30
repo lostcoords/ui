@@ -10,11 +10,13 @@
     block-size: var(--spacing-control-md);
     padding: 0;
     border-radius: var(--lc-button-radius, --theme(--radius-pill inline));
-    transition-property: background-color, color, transform;
+    transition-property: background-color, color;
     transition-duration: var(--lc-duration-hover-out);
     transition-timing-function: var(--lc-ease-standard);
 
     @apply lc-press;
+
+    @variant motion-safe { transition-property: background-color, color, transform; }
 
     /* The icon keeps about the same share of the button at every size; icon_size: picks another tier. */
     & svg { inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); }

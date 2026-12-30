@@ -65,9 +65,7 @@
       cursor: pointer;
 
       /* The chosen item changes at once: the one left goes dark as the next lights. Only the press moves. */
-      transition-property: transform;
-      transition-duration: var(--lc-duration-hover-out);
-      transition-timing-function: var(--lc-ease-standard);
+      @variant motion-safe { transition: transform var(--lc-duration-hover-out) var(--lc-ease-standard); }
 
       @apply text-label lc-press lc-target;
 

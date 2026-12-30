@@ -26,9 +26,9 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
     cursor: pointer;
-    transition: transform var(--lc-duration-hover-out) var(--lc-ease-standard);
-
     @apply text-label lc-press lc-press-fill lc-target;
+
+    @variant motion-safe { transition: transform var(--lc-duration-hover-out) var(--lc-ease-standard); }
 
     @media (prefers-contrast: more) { border-color: var(--muted-foreground); }
 
