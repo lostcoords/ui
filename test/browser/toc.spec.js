@@ -355,6 +355,7 @@ test.describe("a table of contents as a row of section tabs", () => {
       sheet.append(body)
       document.body.append(sheet)
     })
+    await ready(page)
     await expect(panel(page)).toHaveCSS("overflow-y", "hidden")
     await nav(page).getByRole("link", { name: "Hours" }).press("Enter")
     await expect(panel(page)).toHaveCSS("overflow-y", "auto")

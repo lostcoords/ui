@@ -1,4 +1,4 @@
-import { expect, settled, tab, test, visit } from "./support.js"
+import { expect, ready, settled, tab, test, visit } from "./support.js"
 
 const sheet = (page) => page.locator("#example-0-sheet")
 // The example's frame, which holds the sheet: scrolling the sheet into view would scroll the frame.
@@ -22,8 +22,8 @@ const recordSnaps = (page) =>
   })
 
 // A sheet of the app's own, added to the page: until: :lg, at the screen's bottom edge.
-const addSheet = (page, { until = "lg", snap = "half" } = {}) =>
-  page.evaluate(
+async function addSheet(page, { until = "lg", snap = "half" } = {}) {
+  await page.evaluate(
     ({ until, snap }) => {
       const element = document.createElement("div")
       element.id = "added-sheet"
@@ -34,16 +34,11 @@ const addSheet = (page, { until = "lg", snap = "half" } = {}) =>
       element.innerHTML = `<button type="button" data-slot="snap-sheet-handle" aria-label="Resize"></button>
         <div class="lc-snap-sheet-body" data-slot="snap-sheet-body"><p>Results</p></div>`
       document.body.append(element)
-      return new Promise((resolve) => {
-        const connected = () =>
-          window.Stimulus.getControllerForElementAndIdentifier(element, "lc-snap-sheet")
-            ? resolve()
-            : requestAnimationFrame(connected)
-        connected()
-      })
     },
     { until, snap },
   )
+  await ready(page)
+}
 
 test.describe("a snap sheet", () => {
   test.use({ reducedMotion: "reduce" })
