@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { expect, test } from "@playwright/test"
+import { contrast, expect, resolveColor, settled, test, visit } from "./support.js"
 
 const stylesheet = fileURLToPath(
   new URL("../dummy/app/assets/builds/tailwind.css", import.meta.url),
@@ -12,6 +12,7 @@ async function setThemeFixture(page, theme) {
       <button id="page-action" class="lc-button lc-button--secondary">Invite</button>
       <button id="page-icon" class="lc-icon-button lc-icon-button--secondary" aria-label="Search">⌕</button>
       <button id="page-toggle" class="lc-toggle">Select</button>
+      <button id="filled-toggle" class="lc-toggle lc-toggle--filled">Following</button>
       <div class="lc-card">
         <button id="card-action" class="lc-button lc-button--secondary">Details</button>
         <button id="card-icon" class="lc-icon-button lc-icon-button--secondary" aria-label="More">⋯</button>
@@ -22,53 +23,104 @@ async function setThemeFixture(page, theme) {
       </div>
     </body></html>`)
   await page.addStyleTag({ path: stylesheet })
+  await settled(page)
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`${theme}: secondary actions and toggles share the fill of their surface`, async ({
+  test(`${theme}: choices rest on their surface and secondary actions keep a tint`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await setThemeFixture(page, theme)
     const fill = (id) => page.locator(id).evaluate((node) => getComputedStyle(node).backgroundColor)
-    const pageFill = await fill("#page-toggle")
-    const cardFill = await fill("#card-toggle")
+    const pageFill = await fill("#page-action")
+    const cardFill = await fill("#card-action")
 
     expect(pageFill).not.toBe(cardFill)
-    for (const id of ["#page-action", "#page-icon", "#page-card-action"]) {
+    for (const choice of ["#page-toggle", "#card-toggle"]) {
+      const surface = await resolveColor(page, "var(--lc-surface, var(--background))", choice)
+      await expect(page.locator(choice)).toHaveCSS("background-color", surface)
+      await expect(page.locator(choice)).toHaveCSS(
+        "color",
+        await resolveColor(page, "var(--foreground)"),
+      )
+    }
+    for (const id of ["#page-icon", "#page-card-action", "#filled-toggle"]) {
       await expect(page.locator(id)).toHaveCSS("background-color", pageFill)
     }
-    for (const id of ["#card-action", "#card-icon"]) {
-      await expect(page.locator(id)).toHaveCSS("background-color", cardFill)
-    }
-
-    const contrasts = await page.locator("button").evaluateAll((buttons) => {
-      const context = document.createElement("canvas").getContext("2d")
-      function luminance(color) {
-        context.clearRect(0, 0, 1, 1)
-        context.fillStyle = color
-        context.fillRect(0, 0, 1, 1)
-        const channels = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => {
-          const channel = value / 255
-          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-        })
-        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
-      }
-      return buttons.map((button) => {
-        const { backgroundColor, color } = getComputedStyle(button)
-        const ink = luminance(color)
-        const background = luminance(backgroundColor)
-        return {
-          id: button.id,
-          ratio: (Math.max(ink, background) + 0.05) / (Math.min(ink, background) + 0.05),
-        }
-      })
-    })
-    for (const { id, ratio } of contrasts) {
-      expect(ratio, id).toBeGreaterThanOrEqual(4.5)
+    await expect(page.locator("#card-icon")).toHaveCSS("background-color", cardFill)
+    const colors = await page.locator("button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { color, backgroundColor } = getComputedStyle(button)
+        return [button.id, color, backgroundColor]
+      }),
+    )
+    for (const [id, ink, background] of colors) {
+      expect(contrast(ink, background), id).toBeGreaterThanOrEqual(4.5)
     }
   })
+
+  test(`${theme}: increased contrast gives available choices a stronger border`, async ({
+    page,
+  }) => {
+    // Firefox evaluates this media query when the fixture stylesheet loads.
+    await page.emulateMedia({ contrast: "more" })
+    await setThemeFixture(page, theme)
+    await expect(page.locator("#page-toggle")).toHaveCSS(
+      "border-color",
+      await resolveColor(page, "var(--muted-foreground)"),
+    )
+  })
 }
+
+test("a long chip wraps in place and a check follows selection without moving its neighbours", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await visit(page, "components/toggle")
+  const group = page.getByRole("group", { name: "Topics" })
+  const options = group.getByRole("button")
+  await group.evaluate((group) => {
+    group.style.maxWidth = "280px"
+    group.lastElementChild.textContent = "Show branches with missing information"
+  })
+  const positions = () =>
+    options.evaluateAll((items) =>
+      items.map((item) => [item.offsetLeft, item.offsetTop, item.offsetWidth, item.offsetHeight]),
+    )
+  const initial = await positions()
+  const long = options.last()
+  const marked = () =>
+    long.evaluate((item) => getComputedStyle(item, "::after").maskImage !== "none")
+  expect(await marked()).toBe(false)
+  expect(await long.evaluate((el) => el.offsetHeight)).toBeGreaterThan(initial[0][3])
+  expect(await group.evaluate((group) => group.scrollWidth <= group.clientWidth)).toBe(true)
+  await long.click()
+  await expect(long).toHaveAttribute("aria-pressed", "true")
+  expect(await marked()).toBe(true)
+  expect(await positions()).toEqual(initial)
+  await long.press("Space")
+  await expect(long).toHaveAttribute("aria-pressed", "false")
+  expect(await marked()).toBe(false)
+  expect(await positions()).toEqual(initial)
+})
+
+test("a disabled native chip ignores pointer feedback", async ({ page }) => {
+  await visit(page, "components/checkbox")
+  const chip = page.locator("[data-example-preview] .lc-choice--chip").last()
+  await chip.locator("input[type=checkbox]").evaluate((input) => (input.disabled = true))
+  const state = () =>
+    chip.evaluate((node) => [
+      getComputedStyle(node).backgroundColor,
+      getComputedStyle(node).transform,
+    ])
+  const idle = await state()
+  await chip.hover()
+  expect(await state()).toEqual(idle)
+  await page.mouse.down()
+  expect(await state()).toEqual(idle)
+  await page.mouse.up()
+})
 
 test("compact headings scale by size role while preserving heading semantics", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
@@ -162,6 +214,7 @@ test("grouped fields and sheet headers paint the corner shape of their frame", a
       </div>
     </body></html>`)
   await page.addStyleTag({ path: stylesheet })
+  await settled(page)
   const shape = await page.evaluate(() => CSS.supports("corner-shape", "squircle"))
   const field = page.locator("#field")
   const row = page.locator("#row")

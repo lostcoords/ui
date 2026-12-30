@@ -61,8 +61,8 @@ options:
 - name: variant
   doc: card draws the whole label as a selectable tile, for plan or theme pickers;
     a block adds content under the label; tile draws it as a card with no drawn box,
-    its selection shown by the border and fill; chip draws it as a pill with only
-    the label, filled when chosen, for a filter or a set of tags
+    its selection shown by the border and fill; chip draws a lightly outlined pill
+    with a solid fill and a check when chosen
   values:
   - default
   - card

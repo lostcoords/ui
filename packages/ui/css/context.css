@@ -14,8 +14,7 @@
     border-width: 0;
   }
 
-  /* Secondary buttons, chips and filled select triggers rest on --accent on the page. A filled
-     surface uses --secondary for separation; a page-coloured card uses the page fill rule. */
+  /* Filled controls use this tint at rest and outlined choices use it on hover. */
   :where(dialog), :where([popover]), :where(.lc-card), :where(.lc-list-group), :where(.lc-list-row) { --lc-pill-bg: var(--secondary); }
   :where(.lc-card--page) { --lc-pill-bg: initial; }
 

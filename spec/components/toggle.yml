@@ -7,6 +7,7 @@ helpers:
 classes:
 - lc-toggle
 - lc-toggle--dashed
+- lc-toggle--filled
 - lc-toggle--icon-only
 - lc-toggle--lg
 - lc-toggle--sm
@@ -36,6 +37,7 @@ root:
   slot: toggle
 modifiers:
 - option: variant
+  omit: outline
 - option: size
 - option: icon_only
   name: icon_only
@@ -59,8 +61,10 @@ options:
     is on'
   flag: true
 - name: variant
-  doc: filled, or dashed with no fill, for an optional choice among chips
+  doc: A quiet outline by default. Use filled for a tint or dashed for an optional
+    choice. Selected chips show a check unless they already have an icon or avatar.
   values:
+  - outline
   - filled
   - dashed
 - name: size

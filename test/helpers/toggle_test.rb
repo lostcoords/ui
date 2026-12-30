@@ -11,7 +11,7 @@ module Lostcoords::Ui
       assert_equal "true", on["aria-pressed"]
       assert_equal "lc-toggle", off["data-controller"]
       assert_equal "click->editor#format", off["data-action"]
-      assert_equal %w[lc-toggle lc-toggle--filled lc-toggle--md], off["class"].split
+      assert_equal %w[lc-toggle lc-toggle--md], off["class"].split
     end
 
     test "a caller that passes aria-pressed owns the state" do
@@ -36,7 +36,7 @@ module Lostcoords::Ui
       assert_equal "true", button["aria-pressed"]
       assert_equal "submit", button["type"]
       assert_nil button["data-controller"]
-      assert_equal %w[lc-toggle lc-toggle--filled lc-toggle--md], button["class"].split
+      assert_equal %w[lc-toggle lc-toggle--md], button["class"].split
       assert_equal "Wants to go", button.text.strip
 
       off = fragment(view.lc_toggle_to("/saves", variant: :dashed) { "Save" })

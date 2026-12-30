@@ -8,6 +8,7 @@
   <%= toc.link "Map the design to the kit", "#compose" %>
   <%= toc.link "Connect related screens", "#cohesion" %>
   <%= toc.link "Phone starting points", "#mobile-defaults" %>
+  <%= toc.link "Filters and choices", "#choices" %>
   <%= toc.link "Light and dark surfaces", "#surfaces" %>
   <%= toc.link "Review before and after", "#verify" %>
 <% end %>
@@ -124,10 +125,18 @@
     <% end %>
   <% end %>
 
+  <%= lc_section title: "Filters and choices", id: "choices", anchor: true do %>
+    <%= lc_prose do %>
+      <p>Choose the interaction first. Use checkboxes for several form values, radios for one and a toggle for an independent on/off action. Use links when a filter changes the address. A toggle group with buttons or radios selects one value at a time, even when it looks like a row of pills.</p>
+      <p>Group short options under a visible heading. The kit gives each text chip a quiet edge and shows selection with a solid fill and a check. An existing icon or avatar keeps its place. Let the control state draw the check. Adding a second icon or changing the padding on selection can move the next option.</p>
+      <p>Try the longest translation at phone width, then select several options and clear one. Let filters wrap when people need to see the whole set. Use a scrolling row for shortcuts. Switch to rows when several labels need descriptions or people compare counts down a column.</p>
+    <% end %>
+  <% end %>
+
   <%= lc_section title: "Light and dark surfaces", id: "surfaces", anchor: true do %>
     <%= lc_prose do %>
       <p>Test labels, placeholders, icons, focus and selection against the surfaces where they appear, including media, overlays and sticky headers. Pair colour with text or shape for status. Check the busiest image crop and the missing-image state.</p>
-      <p>Secondary kit controls use <code>--accent</code> on the page and <code>--secondary</code> on tinted surfaces. Set <code>--lc-pill-bg</code> on a surface to share a different resting fill. Check contrast in both themes.</p>
+      <p>Give secondary actions a tint. Keep the edges of empty fields and unchecked boxes visible. A lighter outline works for labelled choices when people can identify each control from its content and group. Check this on a blank screen, with several choices selected and with increased contrast.</p>
       <p><%= lc_link "Text contrast", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" %> · <%= lc_link "Contrast for controls and meaningful graphics", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" %></p>
     <% end %>
   <% end %>

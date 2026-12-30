@@ -62,7 +62,8 @@ Each fact is tested once, in the layer that owns it; shared data plus one thin r
 - `spec/cases/*.yml` hold the markup: Ruby writes `expected/` (`bin/spec --expected`), bun holds the TSX renderer to
   it (`packages/ui/jsx/conformance.test.ts`, which fails on a case it can't render). `untested:` in a case file lists
   what no case gives yet, each with a reason.
-- `spec/errors.yml` holds each refusal, in Ruby's words and TSX's.
+- For an invalid option, use `invalid: <option>` in `spec/errors.yml`. Both runners read the allowed
+  values from the component spec. Write out the error only for a custom refusal.
 - `packages/ui/jsx/fuzz.test.ts` fuzzes both renderers against each other through `bin/spec --serve`: fixed seed in
   `bin/test`, random in `bin/ci`, `FUZZ_SEED=n FUZZ_RUNS=n` by hand. A failure prints a case to paste.
 - `packages/ui/jsx/fuzz.test.ts` also runs a deterministic pairwise cover per helper (every pair of enum and flag values in
@@ -130,6 +131,10 @@ on an idle machine without `LCUI_REPORT_LOAD_TIMES`.
   survivors. A passing baseline alone says nothing about untested sequences.
 
 ## The kit's examples
+
+Keep evidence for shared defaults in `research/` (see the [choice study](research/choices.md)). Record the screen, options,
+tradeoff and what would change the decision. Teach the current default in the showcase and its
+source guide. Run `bin/spec` to update the copies consumed by apps and agents.
 
 - In dense examples, align headings, tools and columns across states. Keep one primary action clear.
   Test a long record, a failure and an empty result. Before changing the palette, compare the same

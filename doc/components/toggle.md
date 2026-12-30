@@ -9,7 +9,7 @@ Online: https://ui.lostcoords.com/components/toggle
 Rails:
 
 ```ruby
-lc_toggle(label = nil, pressed: false, variant: :filled, size: :md, href: nil, current: nil, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
+lc_toggle(label = nil, pressed: false, variant: :outline, size: :md, href: nil, current: nil, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
 ```
 
 TypeScript:
@@ -20,7 +20,7 @@ TypeScript:
 <LcToggle
   label
   pressed={false}
-  variant="filled"
+  variant="outline"
   size="md"
   href?
   current?
@@ -42,7 +42,7 @@ TypeScript:
 - `pressed:` Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on
 - `size:` (:md, :sm, :lg) Height and padding
 - `tooltip:` Text that describes it, or true to echo the label, as on lc_icon_button; the lc-tooltip span around it is then its outer element, which class: and the other attributes land on
-- `variant:` (:filled, :dashed) filled, or dashed with no fill, for an optional choice among chips
+- `variant:` (:outline, :filled, :dashed) A quiet outline by default. Use filled for a tint or dashed for an optional choice. Selected chips show a check unless they already have an icon or avatar.
 
 Events: `lc-toggle:change`
 
@@ -51,7 +51,7 @@ Events: `lc-toggle:change`
 Rails:
 
 ```ruby
-lc_toggle_to(label = nil, url = nil, pressed: false, variant: :filled, size: :md, form_attributes: {}, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
+lc_toggle_to(label = nil, url = nil, pressed: false, variant: :outline, size: :md, form_attributes: {}, icon: nil, icon_only: false, tooltip: nil, button_attributes: {}, **attributes, &block)
 ```
 
 TypeScript:
@@ -63,7 +63,7 @@ TypeScript:
   label
   url
   pressed={false}
-  variant="filled"
+  variant="outline"
   size="md"
   formAttributes={{}}
   icon?

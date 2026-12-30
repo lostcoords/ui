@@ -144,7 +144,7 @@ module Showcase
       Section.new(:toggle, "Toggle", "Pressed controls, filter links and radio choices.", [
         Example.new(:toggle, "Filters", :panel),
         Example.new(:toggle_links, "Navigation", :panel),
-        Example.new(:toggle_disabled, "Disabled and ghost", :panel),
+        Example.new(:toggle_disabled, "Disabled, filled and dashed", :panel),
         Example.new(:toggle_icons, "Icon-only toggles", :panel),
         Example.new(:toggle_to, "A toggle that saves on the server", :panel)
       ], %i[lc_toggle lc_toggle_to]),

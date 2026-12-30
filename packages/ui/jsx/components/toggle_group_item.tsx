@@ -1,9 +1,10 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 /** @jsxRuntime classic */
-import { type Attrs, attributes, lcClass } from "../attributes.ts"
+import { type Attrs, attributes } from "../attributes.ts"
 import type { LcToggleGroupItemProps } from "../generated/types.ts"
 import { Html, h } from "../jsx.ts"
+import { rootDefaults } from "../root.ts"
 import { parse } from "../spec.ts"
 import { toggleContent, toggleLink } from "./toggle.tsx"
 import { type Group, ITEM_ARGUMENTS, itemIn, toId } from "./toggle_group.tsx"
@@ -27,7 +28,7 @@ export function LcToggleGroupItem({ children, label, ...props }: LcToggleGroupIt
     const content = toggleContent(label, icon, iconOnly, children, children !== undefined)
     const look =
       group.variant === "pills"
-        ? lcClass("lc-toggle", "filled", group.size, iconOnly ? "icon_only" : null)
+        ? rootDefaults("toggle", { size: group.size, iconOnly }).class
         : null
     const defaults: Attrs = {
       class: look,

@@ -49,8 +49,8 @@ options:
   - div
   - nav
 - name: variant
-  doc: segmented is one track with a sliding selection; pills lays the items out as
-    chips
+  doc: Use segmented for a single track with a sliding selection. Use pills for outlined
+    choices that wrap and mark the chosen text with a check.
   values:
   - segmented
   - pills

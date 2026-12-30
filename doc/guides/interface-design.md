@@ -97,11 +97,19 @@ For a touch-first screen, try these starting values if the app has no establishe
 - Try 16 px at the edges, 8–12 px within a group and 24–32 px between sections. Let a filter group move to another line when it crowds the title.
 - Aim for 44 px tap targets on frequent controls. Check neighbouring targets for overlap. Keep sheet actions reachable as content grows and the keyboard opens.
 
+## Filters and choices
+
+Choose the interaction first. Use checkboxes for several form values, radios for one and a toggle for an independent on/off action. Use links when a filter changes the address. A toggle group with buttons or radios selects one value at a time, even when it looks like a row of pills.
+
+Group short options under a visible heading. The kit gives each text chip a quiet edge and shows selection with a solid fill and a check. An existing icon or avatar keeps its place. Let the control state draw the check. Adding a second icon or changing the padding on selection can move the next option.
+
+Try the longest translation at phone width, then select several options and clear one. Let filters wrap when people need to see the whole set. Use a scrolling row for shortcuts. Switch to rows when several labels need descriptions or people compare counts down a column.
+
 ## Light and dark surfaces
 
 Test labels, placeholders, icons, focus and selection against the surfaces where they appear, including media, overlays and sticky headers. Pair colour with text or shape for status. Check the busiest image crop and the missing-image state.
 
-Secondary kit controls use `--accent` on the page and `--secondary` on tinted surfaces. Set `--lc-pill-bg` on a surface to share a different resting fill. Check contrast in both themes.
+Give secondary actions a tint. Keep the edges of empty fields and unchecked boxes visible. A lighter outline works for labelled choices when people can identify each control from its content and group. Check this on a blank screen, with several choices selected and with increased contrast.
 
 [Text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Contrast for controls and meaningful graphics](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 

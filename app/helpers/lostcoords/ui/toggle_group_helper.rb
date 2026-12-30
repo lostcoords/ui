@@ -50,7 +50,7 @@ module Lostcoords::Ui
       raise ArgumentError, "an item of a nav toggle group needs href:" if group[:mode] == :links && !href
 
       content = lc_toggle_content(label, icon, icon_only, &block)
-      look = lc_class("lc-toggle", :filled, group[:size], (:icon_only if icon_only)) if group[:variant] == :pills
+      look = lc_root(Toggle, { size: group[:size], icon_only: }, {})[:class] if group[:variant] == :pills
       defaults = { class: look, data: { slot: "toggle-group-item", icon_only: (true if icon_only && !look) } }
       if group[:mode] == :links
         group[:selected] ||= current.present?

@@ -381,6 +381,7 @@ export const kit = {
       "lc-toc--horizontal",
       "lc-toggle",
       "lc-toggle--dashed",
+      "lc-toggle--filled",
       "lc-toggle--icon-only",
       "lc-toggle--lg",
       "lc-toggle--sm",
@@ -1732,6 +1733,7 @@ export const kit = {
     "lc-toc--horizontal",
     "lc-toggle",
     "lc-toggle--dashed",
+    "lc-toggle--filled",
     "lc-toggle--icon-only",
     "lc-toggle--lg",
     "lc-toggle--sm",
@@ -3724,6 +3726,7 @@ export const kit = {
       "classes": [
         "lc-toggle",
         "lc-toggle--dashed",
+        "lc-toggle--filled",
         "lc-toggle--icon-only",
         "lc-toggle--lg",
         "lc-toggle--sm"
@@ -3791,6 +3794,9 @@ export const kit = {
     }
   },
   "theme": {
+    "--_lc-choice-mark": [
+      "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E\")"
+    ],
     "--_lc-sheet-offscreen": [
       "calc(100% + 2rem)"
     ],

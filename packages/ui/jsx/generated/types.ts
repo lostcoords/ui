@@ -306,7 +306,7 @@ export type LcCheckboxProps = ElementAttributes<"label" | "input"> & {
   error?: Child
   /** Attributes for the <input> beyond its id, aria: and its own (disabled:, required:, form:), which reach it as keywords, such as its data:; class: and the rest place the label */
   inputAttributes?: Attributes
-  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill; chip draws it as a pill with only the label, filled when chosen, for a filter or a set of tags */
+  /** card draws the whole label as a selectable tile, for plan or theme pickers; a block adds content under the label; tile draws it as a card with no drawn box, its selection shown by the border and fill; chip draws a lightly outlined pill with a solid fill and a check when chosen */
   variant?: "default" | "card" | "tile" | "chip"
   /** The icon of the tile that leads a variant: :tile choice, in the kit or the app (see lc_icon) */
   icon?: string
@@ -2308,8 +2308,8 @@ export type LcToggleProps = ElementAttributes<"button" | "a"> & {
   children?: Child
   /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
   pressed?: boolean
-  /** filled, or dashed with no fill, for an optional choice among chips */
-  variant?: "filled" | "dashed"
+  /** A quiet outline by default. Use filled for a tint or dashed for an optional choice. Selected chips show a check unless they already have an icon or avatar. */
+  variant?: "outline" | "filled" | "dashed"
   /** Height and padding */
   size?: "md" | "sm" | "lg"
   /** Makes it a link */
@@ -2336,8 +2336,8 @@ export type LcToggleToProps = ElementAttributes<"button", "button_to"> & {
   children?: Child
   /** Starts on; aria: { pressed: } instead means the caller owns the state and the toggle drops its controller. On lc_toggle_to, whether the server's state is on */
   pressed?: boolean
-  /** filled, or dashed with no fill, for an optional choice among chips */
-  variant?: "filled" | "dashed"
+  /** A quiet outline by default. Use filled for a tint or dashed for an optional choice. Selected chips show a check unless they already have an icon or avatar. */
+  variant?: "outline" | "filled" | "dashed"
   /** Height and padding */
   size?: "md" | "sm" | "lg"
   /** Attributes for button_to's form */
@@ -2366,7 +2366,7 @@ export type LcToggleGroupProps = ElementAttributes<"div" | "nav"> & {
   value?: string | number
   /** :nav makes its items links, the current one marked with aria-current */
   as?: "div" | "nav"
-  /** segmented is one track with a sliding selection; pills lays the items out as chips */
+  /** Use segmented for a single track with a sliding selection. Use pills for outlined choices that wrap and mark the chosen text with a check. */
   variant?: "segmented" | "pills"
   /** Sizes pills */
   size?: "md" | "sm" | "lg"

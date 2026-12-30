@@ -324,7 +324,7 @@ html {
 
 ## Stack surfaces
 
-The default palette uses dark ink on white in light mode and soft white on graphite in dark mode. The page uses `--background`, grouped content uses `--card` (from `--muted`), and floating content uses `--popover`. Secondary buttons and chips rest on `--accent` on the page and `--secondary` on a card, row, dialog or popover. Set `--lc-pill-bg` on your own surface to give those controls a shared fill.
+The default palette uses dark ink on white in light mode and soft white on graphite in dark mode. The page uses `--background`, grouped content uses `--card` (from `--muted`), and floating content uses `--popover`. Secondary buttons, filled toggles and filled select triggers use `--accent` on the page and `--secondary` on grouped surfaces. Set `--lc-pill-bg` to change that tint. Outlined choices use it on hover and rest on `--lc-surface` or the page background.
 
 For a dense view, start with one page surface. Align headings and rows, group related values with spacing and use `--border` for dividers. Reserve a separate fill for a group that needs to stand apart. For a stronger field outline, set `--lc-field-edge: var(--input)` on the form.
 

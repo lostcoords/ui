@@ -302,7 +302,11 @@
 
   &::-webkit-scrollbar { display: none; }
 
-  & > :where([data-slot]) { flex-shrink: 0; }
+  & > :where([data-slot]) {
+    flex-shrink: 0;
+    max-inline-size: none;
+    white-space: nowrap;
+  }
 
   @variant motion-safe { scroll-behavior: smooth; }
 }

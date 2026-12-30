@@ -49,12 +49,8 @@
     }
   }
 
-  .lc-checkbox {
-    --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
-
-    &:indeterminate {
-      --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
-    }
+  .lc-checkbox:indeterminate {
+    --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
   }
 
   /* A 22px circle, for rows you include or select. */
@@ -122,9 +118,8 @@
     &:disabled:not(.lc-choice *) { opacity: 0.6; }
   }
 
-  /* The label row. The control is centred on the first line of the label's text, so a hint wraps
-     under the label and not under the control. */
-  .lc-choice {
+  /* Row controls align with the first line of text. Chips get their layout from lc-toggle. */
+  .lc-choice:where(:not(.lc-choice--chip)) {
     display: inline-flex;
     align-items: flex-start;
     gap: --theme(--spacing-related inline);
@@ -245,33 +240,7 @@
     &:has(:focus-visible) { @apply lc-focus-ring; }
   }
 
-  /* chip: the label alone as a pill, the look of an lc_toggle (toggle.css): it rests on --lc-pill-bg,
-     and chosen it is a solid primary fill with a semibold label. No box is drawn; the input stays
-     in the page and the Tab order, and the pill shows the focus ring. */
   .lc-choice--chip {
-    --lc-button-bg: var(--lc-pill-bg, var(--accent));
-    --lc-button-ink: var(--muted-foreground);
-    --lc-button-hover-bg: color-mix(in oklab, var(--lc-button-bg) 94%, var(--foreground));
-    --lc-button-hover-ink: var(--foreground);
-
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    block-size: var(--spacing-control-md);
-    padding-block: 0;
-    padding-inline: --spacing(4);
-    border: thin solid transparent;
-    border-radius: --theme(--radius-pill inline);
-    color: var(--_lc-press-ink, var(--lc-button-ink));
-    white-space: nowrap;
-
-    /* A chip switches at once, so a row of them never shows two lit; only the press moves. */
-    transition-property: transform;
-    transition-duration: var(--lc-duration-hover-out);
-    transition-timing-function: var(--lc-ease-standard);
-
-    @apply text-label lc-press lc-press-fill lc-target;
-
     & > [data-slot="choice-control"] {
       position: absolute;
       inline-size: calc(var(--spacing) * 0.25);
@@ -279,17 +248,6 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
-    }
-
-    @variant lc-selected {
-      --lc-button-bg: var(--primary);
-      --lc-button-ink: var(--primary-foreground);
-      --lc-button-hover-bg: initial;
-      --lc-button-hover-ink: initial;
-
-      font-weight: 600;
-
-      @apply lc-selected-fill;
     }
 
     &:has(:focus-visible) { @apply lc-focus-ring; }

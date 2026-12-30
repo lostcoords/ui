@@ -3,7 +3,7 @@
 /** @jsxRuntime classic */
 import { type Attrs, flat, merge } from "../attributes.ts"
 import { type Child, Fragment, type Html, h } from "../jsx.ts"
-import { pieceAttrs, pieceDefaults, rootAttrs } from "../root.ts"
+import { pieceAttrs, pieceDefaults, rootAttrs, rootDefaults } from "../root.ts"
 import type { Options } from "../spec.ts"
 import { lcLabel } from "../support.tsx"
 import { controlAttributes, fieldMessages, messages } from "./field.tsx"
@@ -113,8 +113,12 @@ export function choiceLabel(
   const control = (
     <span {...pieceAttrs("choice", "control", {}, null)}>{render(merge(input, wiring))}</span>
   )
+  const defaults = {
+    data: { slot },
+    class: variant === "chip" ? rootDefaults("toggle", {}).class : null,
+  }
   return (
-    <label {...rootAttrs("choice", { variant, bare: !label }, attrs, { data: { slot } })}>
+    <label {...rootAttrs("choice", { variant, bare: !label }, attrs, defaults)}>
       {label ? (
         <>
           {control}

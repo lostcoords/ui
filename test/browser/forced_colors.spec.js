@@ -97,6 +97,11 @@ test.describe("forced colors", () => {
   const chosen = [
     ["components/toggle", "main [data-slot=toggle][aria-pressed=true]", (item) => item],
     [
+      "components/checkbox",
+      "main .lc-choice--chip:has(:checked)",
+      (item) => item.getByRole("checkbox"),
+    ],
+    [
       "components/list_group",
       "main .lc-list-choice:has(input:checked)",
       (item) => item.locator("input"),
@@ -139,6 +144,10 @@ test.describe("forced colors", () => {
         })
       expect((await look()).fill).toBe(highlight)
       expect((await look()).text, "its text is HighlightText").toEqual([highlightText])
+      // A forced backplate behind HighlightText can hide the text even when the ink is correct.
+      for (const label of await item.locator("[data-slot=choice-label]").all()) {
+        await expect(label).toHaveCSS("forced-color-adjust", "none")
+      }
       expect((await look()).ring).toBe("none")
 
       const target = focusable(item)

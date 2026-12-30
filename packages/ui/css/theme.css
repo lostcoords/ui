@@ -242,6 +242,8 @@
     --lc-gray-11: oklch(50.32% 0 0deg);
     --lc-gray-12: oklch(24.35% 0 0deg);
 
+    --_lc-choice-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+
     /* Neutral grays distinguish content and controls on the white page. */
     --background: #fff;
     --card: var(--muted);
@@ -257,8 +259,8 @@
     --accent-foreground: var(--foreground);
 
     /* Mix some --input into the divider colour so the field edge stays visible on muted
-       surfaces. Hover uses the full --input (3:1 against the page and a card). Secondary buttons,
-       chips and select triggers take --secondary on a tinted surface (context.css). */
+       surfaces. Hover uses the full --input (3:1 against the page and a card). Secondary buttons
+       and filled select triggers take --secondary on a tinted surface (context.css). */
     --primary: #1a202a;
     --primary-foreground: #fff;
     --secondary: #e8ecf1;

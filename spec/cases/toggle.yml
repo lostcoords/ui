@@ -4,7 +4,7 @@ component: toggle
 cases:
 - name: default
   args: [Starred]
-  props: { variant: filled, size: md }
+  props: { variant: outline, size: md }
   interactions:
   - name: a press toggles it and says so
     steps:
@@ -16,6 +16,9 @@ cases:
 - name: pressed
   args: [Starred]
   props: { pressed: true }
+- name: filled
+  args: [Starred]
+  props: { variant: filled }
 - name: dashed
   args: [Optional]
   props: { variant: dashed }
@@ -73,7 +76,7 @@ cases:
 - name: to-block
   helper: lc_toggle_to
   args: [/saved]
-  props: { button_attributes: { id: save } }
+  props: { variant: outline, button_attributes: { id: save } }
   content: Save <i>it</i>
 - name: a-tooltip-wraps-the-toggle
   helper: lc_toggle

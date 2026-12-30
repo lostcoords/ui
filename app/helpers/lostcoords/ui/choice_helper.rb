@@ -84,7 +84,8 @@ module Lostcoords::Ui
         described = [ ("#{base}-hint" if base && hint.present?), ("#{base}-error" if base && errors.any?) ].compact
         wiring = { aria: { labelledby: ("#{base}-label" if base && label), describedby: described.join(" ").presence, invalid: (true if errors.any?) }.compact }
         control = tag.span(yield(lc_attributes(input, wiring)), **lc_piece(Choice, :control, {}))
-        tag.label(**lc_root(Choice, { variant: variant, bare: !label }, attributes, { data: { slot: slot } })) do
+        defaults = { data: { slot: }, class: (Toggle.root.fetch("class") if variant == :chip) }
+        tag.label(**lc_root(Choice, { variant:, bare: !label }, attributes, defaults)) do
           next control unless label
 
           body = [
