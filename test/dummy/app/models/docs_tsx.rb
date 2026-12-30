@@ -63,9 +63,10 @@ module DocsTsx
   }.freeze
   VOID = %w[area base br col embed hr img input link meta source track wbr].freeze
   WIDTH = 100
-  # helper: the helper called, or the part's name when receiver (the builder variable) is set.
-  # builder: the variable of the block it opens, if the block takes one.
-  Call = Data.define(:helper, :receiver, :args, :props, :builder, :children, :names, :replaced, :owner, :child)
+  Call = Data.define(:helper, :part, :args, :props, :builder, :children, :names, :replaced, :child) do
+    def tsx_name = part ? part.tsx_name : DocsTsx.pascal(helper)
+    def parts = part ? part.parts : DocsParts.children(helper)
+  end
   Element = Data.define(:tag, :attributes, :children)
   Text = Data.define(:text)
   # A Ruby expression as the TSX writes it: `variant` in variant={variant}, or {day} as a child.
@@ -79,7 +80,7 @@ module DocsTsx
   # I18n.with_locale(:ja) do: the TSX takes the locale from the host (connectLocale), so it marks where the block's begins and ends.
   Locale = Data.define(:name, :children)
   Comment = Data.define(:text)
-  Trigger = Data.define(:owner, :param, :attributes, :children)
+  Trigger = Data.define(:name, :param, :attributes, :children)
 
   # The helpers that have a TSX component, from the spec (Lostcoords::Ui::Typescript.component_helpers).
   def self.helpers = @helpers ||= Lostcoords::Ui::Typescript.component_helpers
@@ -138,34 +139,20 @@ module DocsTsx
       .gsub(/(?<![\w:]):([a-z][a-z_]*)\b/) { %("#{$1}") }
   end
 
-  # The docs classes reload together. Read each component once, preserving spec order
-  # for parts shared between builders.
-  def self.arguments
-    @arguments ||= Lostcoords::Ui::Spec.names.to_h { |name| [ name, Array(Lostcoords::Ui::Spec.read(name)["arguments"]) ] }
+  def self.spec_for(component)
+    @specs ||= {}
+    @specs[component] ||= Lostcoords::Ui::Spec.read(component.name)
   end
 
-  def self.arguments_for(owner) = arguments.fetch(owner.name.demodulize.underscore)
+  def self.arguments_for(component, taker)
+    spec = spec_for(component)
+    helpers = component.helpers.map(&:to_s)
+    Array(spec["arguments"]).select { Lostcoords::Ui::Typescript.takes?(it, taker.to_s, helpers) }
+  end
 
-  # Whether the component's children are a function of a builder (its spec's block argument says so); lc_form_with's
-  # block gets Rails' form builder, which TSX has no use for.
+  # A function child gets the builder. Rails' form builder has no TSX equivalent.
   def self.yields?(helper)
-    owner = Lostcoords::Ui::Component.for(helper) or return false
-    arguments_for(owner).any? { it["type"].to_s.include?("=>") && (Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s)) }
-  end
-
-  # The argument of a helper that is its content: the TSX writes it as the children.
-  def self.child_argument(helper)
-    owner = Lostcoords::Ui::Component.for(helper) or return
-    arguments_for(owner).find do
-      (Array(it["only"]).empty? || Array(it["only"]).include?(helper.to_s)) && (it["name"] == "content" || it["as"] == "children")
-    end&.dig("name")
-  end
-
-  # The component a part's block holds the parts of, when it is another's (a dock's nav holds LcNavList's links).
-  def self.parts_of(owner_name, part)
-    owner = Lostcoords::Ui::Component.all.find { |component| component.helpers.any? { pascal(it) == owner_name } } or return
-    argument = arguments_for(owner).find { it["parts"] && Array(it["only"]).include?(part.to_s) }
-    argument && pascal(argument["parts"])
+    arguments_for(Lostcoords::Ui::Component.for(helper), helper).any? { it["type"].to_s.include?("=>") }
   end
 
   def self.signature(helper)
@@ -225,7 +212,6 @@ module DocsTsx
       @scanner = StringScanner.new(source)
       @stack = [ [ nil, [] ] ]
       @scopes = [ {} ]
-      @owners = [ {} ]
       @locals = []
       @hashes = []
     end
@@ -314,8 +300,7 @@ module DocsTsx
         node = call(code, block && block[1].to_s.split(",").map(&:strip))
         if block
           @stack << [ node, [] ]
-          @scopes << (node.builder ? { node.builder => node.helper } : {})
-          @owners << (node.builder ? { node.builder => yielded_owner(node) } : {})
+          @scopes << (node.builder ? { node.builder => node } : {})
         else
           current << node
         end
@@ -329,7 +314,6 @@ module DocsTsx
         raise Unsupported, "an end with no block" unless [ Call, Loop, Element, Trigger, Locale ].any? { frame.first.is_a?(it) }
 
         @scopes.pop
-        @owners.pop
         return current.concat([ Comment.new("locale: #{frame.first.name}"), *frame.last, Comment.new("locale: #{I18n.default_locale}") ]) if frame.first.is_a?(Locale)
 
         current << (frame.first.is_a?(Element) ? Element.new(frame.first.tag, frame.first.attributes, frame.last) : frame.first.with(children: frame.last))
@@ -338,7 +322,6 @@ module DocsTsx
       def push(node)
         @stack << [ node, [] ]
         @scopes << {}
-        @owners << {}
       end
 
       def expression_of(code)
@@ -389,18 +372,18 @@ module DocsTsx
         param = braces ? node.block&.parameters&.parameters&.requireds&.first&.name.to_s : block[1].to_s.strip
         raise Unsupported, "a trigger the TSX can't read: #{code[0, 40]}" if param.empty?
 
-        owner = owner_of(node.receiver.name.to_s) or raise Unsupported, "#{node.receiver.name}.trigger has no component to be a part of"
+        part = part_of(node.receiver.name.to_s, :trigger)
         keywords = node.arguments&.arguments.to_a.last
         attributes = keywords ? hash(keywords, code).flat_map { |key, value| DocsTsx.flatten(key, value) } : []
-        frame = Trigger.new(owner, param, attributes, nil)
+        frame = Trigger.new(part.tsx_name, param, attributes, nil)
         if braces
-          @scopes << { param => "trigger" }
+          @scopes << { param => nil }
           body = call(node.block.body.body.first.slice, nil)
           @scopes.pop
           current << frame.with(children: [ body ])
         else
           push(frame)
-          @scopes[-1] = { param => "trigger" }
+          @scopes[-1] = { param => nil }
         end
       end
 
@@ -527,19 +510,17 @@ module DocsTsx
         receiver = receiver_of(node)
         name = node.name.to_s
         if receiver
-          part = part_of(receiver, name) or raise Unsupported, "#{receiver}.#{name}, which no kit builder has"
-          name = part.taker
-          names = part.names
-          child = part.child
-          owner = owner_of(receiver) or raise Unsupported, "#{receiver}.#{name} has no component to be a part of"
+          part = part_of(receiver, node.name)
+          arguments = part.arguments
+          names = arguments.pluck("name") - %w[block attributes]
         else
           raise Unsupported, "#{name}, which has no TSX component" unless DocsTsx.helpers.include?(name)
 
           names = DocsTsx.signature(name)
-          child = DocsTsx.child_argument(name)
+          arguments = DocsTsx.arguments_for(Lostcoords::Ui::Component.for(name), name)
         end
-        builder_name = builder&.first
-        owner ||= nil
+        child = arguments.find { it["name"] == "content" || it["as"] == "children" }&.dig("name")
+        replaced = arguments.find { it["replaces"] }&.dig("replaces")
         args = node.arguments&.arguments.to_a
         raise Unsupported, "a block argument or splat in #{code[0, 40]}" if args.any? { it.is_a?(Prism::SplatNode) || it.is_a?(Prism::BlockArgumentNode) } || node.block
 
@@ -548,17 +529,13 @@ module DocsTsx
         props = keywords ? hash(keywords, code) : {}
         raise Unsupported, "more arguments than #{name} takes" if positional.size > names.size
 
-        Call.new(helper: name, receiver:, args: names.first(positional.size).zip(positional), props:, builder: builder_name, children: nil, names:, replaced: part&.replaced, owner:, child:)
+        Call.new(helper: name, part:, args: names.first(positional.size).zip(positional), props:, builder: builder&.first, children: nil, names:, replaced:, child:)
       end
 
-      # The component whose parts a block's variable writes: the helper's own, or what its part's block holds.
-      def yielded_owner(node)
-        return DocsTsx.pascal(node.helper) unless node.receiver
-
-        DocsTsx.parts_of(owner_of(node.receiver), node.helper) || owner_of(node.receiver)
+      def part_of(variable, name)
+        scope = @scopes.reverse_each.find { it.key?(variable) }
+        scope&.fetch(variable)&.parts&.find { it.name == name } or raise Unsupported, "#{variable}.#{name}, which the builder does not declare"
       end
-
-      def owner_of(variable) = @owners.reverse.filter_map { it[variable] }.first
 
       def in_scope?(variable) = @scopes.any? { it.key?(variable) }
 
@@ -568,44 +545,6 @@ module DocsTsx
         raise Unsupported, "a call on #{receiver.slice[0, 30]}" unless receiver.is_a?(Prism::CallNode) && receiver.receiver.nil? && receiver.arguments.nil?
 
         receiver.name.to_s
-      end
-
-      Part = Data.define(:names, :replaced, :child, :taker)
-
-      # The builder a block variable names, from the helper whose block declared it.
-      def part_of(variable, name)
-        owner = @scopes.reverse.each_with_object([]) { |scope, found| found << scope[variable] if scope[variable] }.first
-        raise Unsupported, "#{variable}.#{name} outside a block that yields #{variable}" unless owner
-
-        builders = DocsParts.all.select { |helper, _| helper.to_s == owner }.values.flatten.map(&:builder).uniq
-        # A builder DocsParts doesn't list, named for its helper (lc_reorder yields Parts::Reorder).
-        own = owner.delete_prefix("lc_").camelize
-        builders = [ own ] if builders.empty? && Lostcoords::Ui::Parts.const_defined?(own, false)
-        # A variable a part's block declared (dock.menu do |menu|) names its own builder.
-        builders = DocsParts.all.values.flatten.select { it.receiver == variable }.map(&:builder).uniq if builders.empty?
-        builders = DocsParts.all.values.flatten.map(&:builder).uniq if builders.empty?
-        builders.each do |builder|
-          klass = Lostcoords::Ui::Parts.const_get(builder)
-          next unless klass.public_method_defined?(name)
-
-          positional = klass.instance_method(name).parameters.select { |kind, _| %i[req opt].include?(kind) }.map { |_, parameter| parameter.to_s }
-          return Part.new(*spec_names(owner, name, positional), (builder == "DockMenu" ? "menu_#{name}" : name))
-        end
-        nil
-      end
-
-      # The names the TSX props go by: the component's spec lists a part's positional arguments (a link's `content` is
-      # its children), where Ruby's builder names them as it likes. The owner's own spec first, then any that has the part.
-      def spec_names(owner, part, ruby_names)
-        component = Lostcoords::Ui::Component.for(owner)
-        own = DocsTsx.arguments_for(component) if component
-        [ own, *DocsTsx.arguments.values ].compact.each do |declarations|
-          arguments = declarations.select { Array(it["only"]).include?(part) }
-          declared = arguments.map { it["name"] } - [ "block" ]
-          child = arguments.find { it["name"] == "content" || it["as"] == "children" }&.dig("name")
-          return [ declared, arguments.find { it["replaces"] }&.dig("replaces"), child ] if declared.size == ruby_names.size
-        end
-        [ ruby_names, nil, nil ]
       end
 
       def value(node, code)
@@ -706,7 +645,7 @@ module DocsTsx
         when Trigger
           kids = trim(node.children)
           body = [ "{(#{node.param}) => (", *indent(kids.size > 1 ? wrap(lines(kids)) : lines(kids)), ")}" ]
-          element_with("#{node.owner}.Trigger", node.attributes.map { |name, value| prop(name, value) }, body)
+          element_with(node.name, node.attributes.map { |name, value| prop(name, value) }, body)
         when Loop
           kids = trim(node.children)
           body = lines(kids)
@@ -747,15 +686,15 @@ module DocsTsx
       # A helper as its component, a part as a static member of the component it belongs to: <LcAlert.Actions>. The argument
       # that is the helper's content is the children, ahead of the block's.
       def call(node)
-        name = node.receiver ? "#{node.owner}.#{DocsTsx.pascal(node.helper)}" : DocsTsx.pascal(node.helper)
+        name = node.tsx_name
         # With a block, a part's first argument skips the one the block replaces (a link's content: its url comes first).
-        if node.receiver && node.children && node.replaced
+        if node.part && node.children && node.replaced
           values = node.args.map(&:last)
           node = node.with(args: (node.names - [ node.replaced ]).zip(values))
         end
         attributes = props(node)
         children = node.children ? trim(node.children) : []
-        if node.builder && !node.receiver && DocsTsx.yields?(node.helper)
+        if node.builder && !node.part && DocsTsx.yields?(node.helper)
           body = [ "{(#{node.builder}) => (", *indent(wrap(lines(children))), ")}" ]
           return element_with(name, attributes, body)
         end

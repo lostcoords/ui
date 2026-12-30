@@ -26,6 +26,38 @@ class TsxTest < ActionDispatch::IntegrationTest
     refute_includes result.source, "=>"
   end
 
+  test "nested parts belong to the builder that yielded them, whatever the block variable is called" do
+    result = tsx(<<~ERB)
+      <%= lc_dock do |bar| %>
+        <%= bar.action "Search", icon: "magnifying-glass" %>
+        <%= bar.menu label: "Create" do |actions| %>
+          <%= actions.action "Note", icon: "plus", primary: true %>
+        <% end %>
+        <%= bar.nav label: "Sections" do |links| %>
+          <%= links.link "Home", "/" %>
+        <% end %>
+      <% end %>
+    ERB
+    assert_includes result.source, '<LcDock.Action label="Search"'
+    assert_includes result.source, '<LcDock.MenuAction label="Note"'
+    assert_includes result.source, '<LcNavList.Link url="/">Home</LcNavList.Link>'
+  end
+
+  test "the public reference keeps Rails builder methods and TSX members distinct" do
+    components = DocsReference.components.index_by { it[:name] }
+    dock = components.fetch(:lc_dock)
+    assert_equal %w[dock.action dock.menu dock.nav menu.action], dock[:parts].pluck(:name).sort
+    tsx = dock.dig(:renderers, :tsx)
+    signatures = tsx[:parts].to_h { [ it[:name], it[:signature] ] }
+    assert_equal %w[LcDock.Action LcDock.Menu LcDock.MenuAction LcDock.Nav], signatures.keys.sort
+    assert_includes tsx[:signature], "<LcDock.Menu><LcDock.MenuAction /></LcDock.Menu>"
+    assert_includes signatures.fetch("LcDock.MenuAction"), "<LcDock.MenuAction label icon href? primary={false}"
+    assert_equal %w[LcNavList.Group LcNavList.Link], components.dig(:lc_nav_list, :renderers, :tsx, :parts).pluck(:name).sort
+    assert_includes components.dig(:lc_picker_panel, :renderers, :tsx, :signature), "<LcPickerPanel.Body />"
+    assert_includes components.dig(:lc_dialog, :renderers, :tsx, :signature), "<LcDialog.Trigger />"
+    assert_includes components.dig(:lc_menu, :renderers, :tsx, :signature), "<LcMenu.Trigger />"
+  end
+
   test "an example with Rails-only Ruby has no TSX, and says what" do
     assert_match(/no_such_path/, tsx(%(<%= lc_button_link_to "Go", no_such_path %>)).blocked)
     assert_match(/Turbo only/, DocsTsx.turbo_only(%(<%= turbo_frame_tag "x" %>)))

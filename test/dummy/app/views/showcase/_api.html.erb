@@ -8,7 +8,7 @@
         <%= lc_stack gap: :content do %>
           <p class="text-sm text-muted-foreground"><code><%= component.name %></code> yields a builder, <code><%= parts.first.receiver %></code>, with these parts. Each part carries <code>data-slot</code> and merges <code>class:</code> and native attributes.</p>
           <% parts.each do |part| %>
-            <%= render "showcase/signature", id: "#{part.receiver}-#{part.name}", title: "#{part.receiver}.#{part.name}", signature: part.signature, inputs: part.inputs, level: 4, **(component.tsx? ? { tsx_title: "#{part.receiver}.#{part.name}", tsx_signature: part.tsx_signature, tsx_inputs: part.tsx_inputs } : {}) %>
+            <%= render "showcase/signature", id: "#{part.receiver}-#{part.name}", title: part.rails_name, signature: part.signature, inputs: part.inputs, level: 4, **(component.tsx? ? { tsx_title: part.tsx_name, tsx_signature: part.tsx_signature, tsx_inputs: part.tsx_inputs } : {}) %>
           <% end %>
         <% end %>
       <% end %>

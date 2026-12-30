@@ -31,6 +31,8 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcReorder.Item />
+  <LcReorder.Handle />
 </LcReorder>
 ```
 
@@ -44,6 +46,20 @@ TypeScript:
 - `submit:` Submits the form around the list after each move, through Turbo, so the new order saves as it is made
 - `url:` Sends the order here after each move, from a form of the list's own, so the list needs no form around it and its rows can hold forms of their own; needs name:
 - `variant:` (:grouped, :plain; only `lc_reorder`) plain draws no list group and wraps no row in a padded list row: the list is the items you give it, and class: on an item styles its row
+
+Rails:
+
+Parts:
+
+- `list.item(title, value:, draggable: true, subtitle: nil, icon: nil, **attributes, &block)`: `draggable:` (true, false; only `item`) false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again; `icon:` (only `item`) As on lc_list_row; `subtitle:` (only `item`) As on lc_list_row; `value:` (only `item`) The item's hidden field's value, such as its record's id
+- `list.handle(**attributes)`
+
+TypeScript:
+
+Parts:
+
+- `<LcReorder.Item title value draggable subtitle? icon? {...attributes}> {children} </LcReorder.Item>`: `draggable:` (true, false; only `item`) false makes an item that can't be dragged or picked up for now: it stays in the list and its field is sent, and the others can move past it. It renders data-fixed and its handle hidden; your script removes data-fixed to let it move (a language switched on) and sets it to stop it again; `icon:` (only `item`) As on lc_list_row; `subtitle:` (only `item`) As on lc_list_row; `value:` (only `item`) The item's hidden field's value, such as its record's id
+- `<LcReorder.Handle {...attributes} />`
 
 Events: `lc-reorder:change`
 

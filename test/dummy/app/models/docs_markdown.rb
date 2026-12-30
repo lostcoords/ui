@@ -62,14 +62,8 @@ module DocsMarkdown
       lines += labelled(host, :typescript, [ "`#{tsx[:name]}`, from `#{tsx[:package]}`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition=\"end\"`), and the content is the children.", "", "```tsx", tsx[:signature], "```", "" ]) if tsx
       lines += options(entry[:options], shown)
       if entry[:parts]
-        tsx_parts = tsx&.dig(:parts).to_a
-        rails_parts = entry[:parts].map { |part| "- `#{part[:signature]}`#{part[:options].present? ? ": #{part[:options].map { option(it) }.join("; ")}" : ""}" }
-        typescript_parts = entry[:parts].each_with_index.map do |part, index|
-          signature = tsx_parts.dig(index, :signature).to_s
-          "- #{signature.include?("\n") ? "\n  ```tsx\n#{signature.gsub(/^/, "  ")}\n  ```" : "`#{signature}`"}#{part[:options].present? ? ": #{part[:options].map { option(it) }.join("; ")}" : ""}"
-        end
-        lines += labelled(host, :rails, [ "Parts:", "", *rails_parts, "" ])
-        lines += labelled(host, :typescript, [ "Parts:", "", *typescript_parts, "" ]) if tsx
+        lines += labelled(host, :rails, parts(entry[:parts]))
+        lines += labelled(host, :typescript, parts(entry[:parts], tsx.fetch(:parts))) if tsx
       end
       events = declared&.surface&.fetch(:events).to_a
       lines += [ "Events: #{events.map { "`#{it}`" }.join(", ")}", "" ] if events.any? && declared.helpers.first == name
@@ -77,6 +71,15 @@ module DocsMarkdown
     lines += accessibility(section)
     lines += examples(section, lines.join("\n").bytesize, host)
     lines.join("\n").gsub(/\n{3,}/, "\n\n").strip + "\n"
+  end
+
+  def self.parts(parts, signatures = parts)
+    rows = parts.zip(signatures).map do |part, renderer|
+      signature = renderer.fetch(:signature).gsub(/\n */, " ")
+      options = part[:options].map { option(it) }.join("; ")
+      [ "- `#{signature}`", options.presence ].compact.join(": ")
+    end
+    [ "Parts:", "", *rows, "" ]
   end
 
   # A host's lines: bare for a host's own file, headed "Rails:" or "TypeScript:" in the file of both (host nil), and

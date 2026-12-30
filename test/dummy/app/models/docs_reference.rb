@@ -16,7 +16,7 @@ module DocsReference
       owner = Showcase.owner(component.name)
       declared = Lostcoords::Ui::Component.for(component.name)
       parts = DocsParts.for(component.name).map do |part|
-        { name: "#{part.receiver}.#{part.name}", signature: part.signature, **part.component.reference(part.taker).slice(:element, :options) }
+        { name: part.rails_name, signature: part.signature, **part.component.reference(part.taker).slice(:element, :options) }
       end
       url = ("#{Kiln.config.url}#{component_path(owner.id, anchor: component.name)}" if owner)
       reference = declared.reference(component.name)
@@ -37,7 +37,7 @@ module DocsReference
     end
     props = reference[:options].map { |option| option.merge(name: DocsTsx.camel(option[:name]), doc: DocsTsx.prose(option[:doc])) }
     { rails:, tsx: { name: component.tsx_name, package: DocsTsx::PACKAGE, import: %(import { #{component.tsx_name} } from "#{DocsTsx::PACKAGE}"), signature: component.tsx_signature,
-                     props:, parts: parts.map { { name: it.receiver + "." + it.name.to_s, signature: it.tsx_signature } }.presence, examples: tsx } }
+                     props:, parts: parts.map { { name: it.tsx_name, signature: it.tsx_signature } }.presence, examples: tsx } }
   end
 
   # The document-level features and the hosts that load each (the Turbo host loads all of them; the

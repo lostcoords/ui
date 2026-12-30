@@ -25,6 +25,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcSnapSheet.Body />
 </LcSnapSheet>
 ```
 
@@ -32,6 +33,18 @@ TypeScript:
 - `rests:` (%i[peek half full], %i[peek full], %i[half full]) The heights it rests at, lowest first: the handle steps through them and a drag lands on the nearest. Focusing a text field opens the sheet to its highest rest unless the field is in a popover or modal dialog. It returns to the previous rest when the keyboard closes. A header with a heading and buttons uses the same centred title and inset as a modal sheet.
 - `snap:` (:peek, :half, :full) The rest it shows as the page loads; the lowest by default
 - `until:` (:sm, :md, :lg, false) The breakpoint from which it is a plain element in your own frame, or false for a sheet at every width
+
+Rails:
+
+Parts:
+
+- `sheet.body(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcSnapSheet.Body {...attributes}>{children}</LcSnapSheet.Body>`
 
 Events: `lc-snap-sheet:settle`, `lc-snap-sheet:snap`
 

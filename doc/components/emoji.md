@@ -47,12 +47,36 @@ TypeScript:
 `LcPickerPanel`, from `@lostcoords/ui/jsx`. Options are camelCase props, symbols are strings (`iconPosition: :end` is `iconPosition="end"`), and the content is the children.
 
 ```tsx
-<LcPickerPanel id label size="md" {...attributes}>{children}</LcPickerPanel>
+<LcPickerPanel id label size="md" {...attributes}>
+  {children}
+  <LcPickerPanel.Search />
+  <LcPickerPanel.Tabs />
+  <LcPickerPanel.Body />
+  <LcPickerPanel.Footer />
+</LcPickerPanel>
 ```
 
 - `id:` The dialog's id, which data-lc-dialog-open="<id>" on an element opens it by
 - `label:` Names the dialog
 - `size:` (:md, :lg) Its width from sm up
+
+Rails:
+
+Parts:
+
+- `panel.search(**attributes, &block)`
+- `panel.tabs(**attributes, &block)`
+- `panel.body(**attributes, &block)`
+- `panel.footer(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcPickerPanel.Search {...attributes}>{children}</LcPickerPanel.Search>`
+- `<LcPickerPanel.Tabs {...attributes}>{children}</LcPickerPanel.Tabs>`
+- `<LcPickerPanel.Body {...attributes}>{children}</LcPickerPanel.Body>`
+- `<LcPickerPanel.Footer {...attributes}>{children}</LcPickerPanel.Footer>`
 
 ## Keyboard and ARIA
 

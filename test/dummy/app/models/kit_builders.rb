@@ -12,7 +12,7 @@ module KitBuilders
     def inputs = KitBuilders.inputs(Lostcoords::Ui::Helpers.instance_method(name), component, name)
     def tsx_name = DocsTsx.pascal(name)
     def tsx? = DocsTsx.helpers.include?(name.to_s)
-    def tsx_signature = KitBuilders.tsx_signature(tsx_name, Lostcoords::Ui::Helpers.instance_method(name), component, name, DocsParts.for(name).map { "#{tsx_name}.#{DocsTsx.pascal(it.name)}" })
+    def tsx_signature = KitBuilders.tsx_signature(tsx_name, Lostcoords::Ui::Helpers.instance_method(name), component, name, DocsParts.children(name))
     def tsx_inputs = KitBuilders.tsx_inputs(inputs, component, name)
     def component = Lostcoords::Ui::Component.for(name)
 
@@ -73,7 +73,7 @@ module KitBuilders
       end
     end.uniq
     open = props.empty? ? "<#{name}" : "<#{name} #{props.join(" ")}"
-    body = [ *("{children}" if content), *parts.map { "<#{it} />" } ]
+    body = [ *("{children}" if content), *parts.map(&:tsx_tag) ]
     return "#{open} />" if body.empty?
 
     one = "#{open}>#{body.join}</#{name}>"
@@ -94,7 +94,7 @@ module KitBuilders
 
   # Whether an argument is the content, which the TSX takes as children.
   def self.children?(component, taker, name)
-    name.to_s == "content" || Array(Lostcoords::Ui::Spec.read(component.name)["arguments"]).any? { it["name"] == name.to_s && it["as"] == "children" }
+    name.to_s == "content" || DocsTsx.arguments_for(component, taker).any? { it["name"] == name.to_s && it["as"] == "children" }
   end
 
   # The rows of the inputs table as the TSX component takes them.

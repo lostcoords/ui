@@ -20,8 +20,7 @@ TypeScript:
 <LcDock until="sm" transitionName? {...attributes}>
   {children}
   <LcDock.Nav />
-  <LcDock.Menu />
-  <LcDock.Action />
+  <LcDock.Menu><LcDock.MenuAction /></LcDock.Menu>
   <LcDock.Action />
 </LcDock>
 ```
@@ -43,9 +42,9 @@ TypeScript:
 Parts:
 
 - `<LcDock.Nav {...attributes}>{children}</LcDock.Nav>`
-- `<LcDock.Menu label icon="plus" id? {...attributes}>{children}</LcDock.Menu>`: `icon:` (only `menu`) The button's Heroicon; `id:` (only `menu`) The menu's id; made from the label by default; `label:` (only `menu`) Names the button and its menu
+- `<LcDock.Menu label icon="plus" id? {...attributes}> {children} <LcDock.MenuAction /> </LcDock.Menu>`: `icon:` (only `menu`) The button's Heroicon; `id:` (only `menu`) The menu's id; made from the label by default; `label:` (only `menu`) Names the button and its menu
 - `<LcDock.Action label icon href? {...attributes} />`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon
-- `<LcDock.Action label icon href? primary={false} {...attributes} />`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon; `primary:` (only `menu_action`) Fills the main action
+- `<LcDock.MenuAction label icon href? primary={false} {...attributes} />`: `href:` (only `action`, `menu_action`) Makes it a link; `icon:` (only `action`, `menu_action`) Its Heroicon; `primary:` (only `menu_action`) Fills the main action
 
 ## Keyboard and ARIA
 

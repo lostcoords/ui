@@ -28,6 +28,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcToast.Action />
 </LcToast>
 ```
 
@@ -38,6 +39,18 @@ TypeScript:
 - `undo:` A path that reverses the action: an Undo button after the message submits to it through the host. The toast stays 10 seconds and closes only by its buttons
 - `undo_method:` (:post, :patch, :put, :delete) The HTTP method of the undo request
 - `undo_params:` Parameters the undo request sends, as button_to's params: (a list becomes name[] fields, such as ids: [3, 4])
+
+Rails:
+
+Parts:
+
+- `toast.action(&block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcToast.Action>{children}</LcToast.Action>`
 
 Events: `lc-request:failed`, `lc-toast-region:toggle`, `lc:announce`, `lc:toast`
 

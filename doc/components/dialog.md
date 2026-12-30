@@ -42,6 +42,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcDialog.Trigger />
   <LcDialog.Footer />
   <LcDialog.Close />
 </LcDialog>
@@ -73,6 +74,7 @@ Rails:
 
 Parts:
 
+- `dialog.trigger(**attributes, &block)`
 - `dialog.footer(**attributes, &block)`
 - `dialog.close(label = nil, **attributes)`
 
@@ -80,6 +82,7 @@ TypeScript:
 
 Parts:
 
+- `<LcDialog.Trigger {...attributes}>{children}</LcDialog.Trigger>`
 - `<LcDialog.Footer {...attributes}>{children}</LcDialog.Footer>`
 - `<LcDialog.Close label {...attributes} />`
 
@@ -124,6 +127,9 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcSheet.Header />
+  <LcSheet.Close />
+  <LcSheet.Footer />
 </LcSheet>
 ```
 
@@ -133,6 +139,22 @@ TypeScript:
 - `open:` Opens it as it arrives: a sheet in a Turbo frame's response or a stream opens by itself, and once closed leaves a frame it is all the contents of
 - `page_url:` With open:, the address the page takes as the sheet arrives on a visit of its own: the page behind it, so a reload or a save's refresh shows that page. Loaded into a frame by a link, it leaves the address alone
 - `size:` (:sm, :md, :lg, :xl) Draws the dialog's frame at lc_dialog's width from sm up; without it the frame is yours
+
+Rails:
+
+Parts:
+
+- `sheet.header(**attributes, &block)`
+- `sheet.close(label, **attributes)`
+- `sheet.footer(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcSheet.Header {...attributes}>{children}</LcSheet.Header>`
+- `<LcSheet.Close label {...attributes} />`
+- `<LcSheet.Footer {...attributes}>{children}</LcSheet.Footer>`
 
 Events: `lc-sheet:before-close`, `lc-sheet:exit`
 

@@ -29,6 +29,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcCarousel.Slide />
 </LcCarousel>
 ```
 
@@ -40,6 +41,18 @@ TypeScript:
 - `previous_label:` Names the previous button
 - `start:` (HTML) The slide it opens at, counting from 0
 - `viewport_attributes:` Attributes for the row that scrolls
+
+Rails:
+
+Parts:
+
+- `carousel.slide(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcCarousel.Slide {...attributes}>{children}</LcCarousel.Slide>`
 
 Events: `lc-carousel:change`
 

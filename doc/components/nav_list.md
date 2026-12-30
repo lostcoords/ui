@@ -32,7 +32,6 @@ TypeScript:
   {...attributes}
 >
   {children}
-  <LcNavList.Current? />
   <LcNavList.Link />
   <LcNavList.Group />
 </LcNavList>
@@ -54,7 +53,6 @@ Rails:
 
 Parts:
 
-- `nav.current?`
 - `nav.link(content = nil, url = nil, icon: nil, current: :auto, count: nil, **attributes, &block)`: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
 - `nav.group(title, **attributes, &block)`
 
@@ -62,13 +60,7 @@ TypeScript:
 
 Parts:
 
-- `<LcNavList.Current? />`
-- 
-  ```tsx
-  <LcNavList.Link url icon? current="auto" count? {...attributes}>
-    {children}
-  </LcNavList.Link>
-  ```: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
+- `<LcNavList.Link url icon? current="auto" count? {...attributes}> {children} </LcNavList.Link>`: `count:` (only `link`) A muted number after the label; `current:` (:auto, :page, false; only `link`) aria-current: page marks the page the reader is on; auto does when the link's URL is the page's, false never; `icon:` (only `link`) A Heroicon before the label
 - `<LcNavList.Group title {...attributes}>{children}</LcNavList.Group>`
 
 ## Keyboard and ARIA

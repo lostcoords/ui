@@ -34,7 +34,6 @@ TypeScript:
   <LcTable.SelectAll />
   <LcTable.Select />
   <LcTable.Actions />
-  <LcTable.ActionsForm />
 </LcTable>
 ```
 
@@ -56,7 +55,6 @@ Parts:
 - `table.select_all(matching: nil, matching_name: "all_matching", **attributes)`: `matching:` (HTML; only `select_all`) How many rows match across every page: once every row shown is selected, the bar offers to select them all; `matching_name:` (only `select_all`) The hidden field the actions form sends, with the value true, while every matching row is selected
 - `table.select(value, label:, checked: false, **attributes)`: `checked:` (only `select`) Starts selected; `label:` (only `select`) Names the row's checkbox: "Select <label>"
 - `table.actions(url, **attributes, &block)`
-- `table.actions_form`
 
 TypeScript:
 
@@ -66,7 +64,6 @@ Parts:
 - `<LcTable.SelectAll matching? matchingName="all_matching" {...attributes} />`: `matching:` (HTML; only `select_all`) How many rows match across every page: once every row shown is selected, the bar offers to select them all; `matching_name:` (only `select_all`) The hidden field the actions form sends, with the value true, while every matching row is selected
 - `<LcTable.Select value label checked={false} {...attributes} />`: `checked:` (only `select`) Starts selected; `label:` (only `select`) Names the row's checkbox: "Select <label>"
 - `<LcTable.Actions url {...attributes}>{children}</LcTable.Actions>`
-- `<LcTable.ActionsForm />`
 
 Events: `lc-table:change`
 

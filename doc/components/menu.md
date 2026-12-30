@@ -31,6 +31,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcMenu.Trigger />
 </LcMenu>
 ```
 
@@ -44,6 +45,18 @@ TypeScript:
 - `trigger_attributes:` Attributes for the default trigger
 - `trigger_size:` (:sm, :md, :lg) The trigger's size
 - `trigger_variant:` (:primary, :secondary, :outline, :ghost, :glass, :inset) The trigger's lc_button variant. Without one the button trigger is secondary and the icon trigger is quiet, a ghost whose icon grows when it is hovered, focused or open; with one the icon trigger takes that variant's fill
+
+Rails:
+
+Parts:
+
+- `menu.trigger(**attributes, &block)`
+
+TypeScript:
+
+Parts:
+
+- `<LcMenu.Trigger {...attributes}>{children}</LcMenu.Trigger>`
 
 Events: `lc-menu:before-open`, `lc-menu:check`, `lc-menu:choose`, `lc-menu:close`, `lc-menu:open`
 

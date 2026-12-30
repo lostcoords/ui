@@ -63,7 +63,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     get component_path(component: :alert, format: :html)
 
     assert_select "#alert-actions code[data-host-panel=rails]", text: "alert.actions"
-    assert_select "#alert-actions code[data-host-panel=typescript]", text: "alert.actions"
+    assert_select "#alert-actions code[data-host-panel=typescript]", text: "LcAlert.Actions"
   end
 
   test "the components index lists every component alphabetically and shares navigation order" do

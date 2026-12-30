@@ -28,6 +28,7 @@ TypeScript:
   {...attributes}
 >
   {children}
+  <LcCodeBlock.Source />
 </LcCodeBlock>
 ```
 
@@ -38,6 +39,18 @@ TypeScript:
 - `language:` (only `lc_code_block`, `source`) What the code is written in, such as ruby, erb or tsx: the language tag, and the data-language the highlighter reads
 - `max_lines:` (only `lc_code_block`) The lines a long source shows before a button that shows the rest; nil shows every line
 - `title:` (only `lc_code_block`, `source`) A name for a block of one source, shown beside its language
+
+Rails:
+
+Parts:
+
+- `code.source(text, label = nil, language: nil, title: nil, value: nil, icon: nil, **attributes, &block)`: `icon:` (only `source`) An icon before its tab's label (see lc_icon); `language:` (only `lc_code_block`, `source`) What the code is written in, such as ruby, erb or tsx: the language tag, and the data-language the highlighter reads; `title:` (only `lc_code_block`, `source`) A name for a block of one source, shown beside its language; `value:` (only `source`) What the source is called in code; its label by default
+
+TypeScript:
+
+Parts:
+
+- `<LcCodeBlock.Source label language? title? value? icon? {...attributes}> {children} </LcCodeBlock.Source>`: `icon:` (only `source`) An icon before its tab's label (see lc_icon); `language:` (only `lc_code_block`, `source`) What the code is written in, such as ruby, erb or tsx: the language tag, and the data-language the highlighter reads; `title:` (only `lc_code_block`, `source`) A name for a block of one source, shown beside its language; `value:` (only `source`) What the source is called in code; its label by default
 
 ## Keyboard and ARIA
 

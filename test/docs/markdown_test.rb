@@ -17,6 +17,7 @@ class MarkdownTest < ActionDispatch::IntegrationTest
     files.each do |path, body|
       assert body.start_with?("# "), "#{path} starts with its title"
       refute_match(/\n{3,}/, body, path)
+      refute_match(/^ +```:/, body, "Option text breaks a closing code fence in #{path}")
     end
     assert_includes files.fetch("guides/forms.md"), "## Live validation"
     assert_includes files.fetch("guides/forms.md"), "```erb\n<%= lc_form_with"
