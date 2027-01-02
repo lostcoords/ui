@@ -13,9 +13,10 @@ test.describe("tab walk", () => {
 
   for (const path of COMPONENT_PAGES) {
     test(`${path}: Tab reaches every control with a visible ring`, async ({ page }) => {
-      // The button gallery has the longest walk. WebKit sends Alt+Tab for every example.
+      // WebKit sends Alt+Tab for every stop. The button and foundations galleries take hundreds of presses.
       const webkit = test.info().project.name === "webkit"
-      test.slow(webkit && path === "components/button", "Walk every button example")
+      const longGallery = path === "components/button" || path === "components/foundations"
+      test.slow(webkit && longGallery, "Walk every control in the gallery")
       await page.addInitScript(() => localStorage.setItem("lostcoords-ui:theme", "light"))
       await visit(page, path)
       await assertTabWalk(page)
