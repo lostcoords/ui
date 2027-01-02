@@ -1,88 +1,65 @@
 <% contents = lc_toc do |toc| %>
-  <%= toc.link "Find the idea", "#direction" %>
-  <%= toc.link "Show what matters", "#hierarchy" %>
-  <%= toc.link "Try the full screen", "#frame" %>
-  <%= toc.link "Build it with the kit", "#compose" %>
+  <%= toc.link "The look is yours", "#look" %>
+  <%= toc.link "Skip the stock look", "#stock" %>
+  <%= toc.link "Restyle the kit", "#restyle" %>
   <%= toc.link "Filters and choices", "#choices" %>
-  <%= toc.link "Light and dark", "#surfaces" %>
-  <%= toc.link "Review", "#verify" %>
+  <%= toc.link "Before it ships", "#verify" %>
 <% end %>
 <%= lc_docs_shell navigation: render("showcase/navigation"), contents:, menu_label: "Components", main_attributes: { class: "max-w-4xl" } do %>
 <%= lc_stack gap: :section do %>
   <%= lc_stack gap: :heading, as: :header do %>
     <%= lc_heading "Interface design", level: 1, size: :title %>
-    <%= lc_text tone: :muted do %>The app owns how it looks. The kit gives its controls dependable behaviour and stays out of the way of the design.<% end %>
+    <%= lc_text tone: :muted do %>The kit supplies controls that work. How the app looks, reads and moves is open.<% end %>
   <% end %>
 
-  <%= lc_section title: "Find the idea", id: "direction", anchor: true do %>
+  <%= lc_section title: "The look is yours", id: "look", anchor: true do %>
     <%= lc_prose do %>
-      <p>For a new screen or a redesign, write a short brief before opening the component catalogue. Who is here? What should they see first, and what do they do next? What should they remember?</p>
-      <p>Then look for one visual idea that could only belong to this product. Its subject, materials and data are the best source. A tool for keeping in touch might draw contacts on a field that runs from warm to cold. A travel log might print each visit as a stamp. The strongest ideas tell people something while they look good.</p>
-      <ul>
-        <li><strong>Use the whole palette of the web.</strong> Colour, illustration, icons, photography, type, texture, depth, gradients, blend modes, SVG filters, canvas, shaders and motion are all available. Draw what the product needs, including its own icons.</li>
-        <li><strong>Put the boldness where it counts.</strong> One idea carried through properly is stronger than an effect on every element.</li>
-        <li><strong>Keep what people already like.</strong> In a redesign, name what the current screen does better and carry it over.</li>
-        <li><strong>Skip the stock look.</strong> Category eyebrows above headings, coloured stripes down the side of cards, and beige paper with a display serif turn up in every generated page. Use one only when the product gives you a reason.</li>
-      </ul>
-      <p>Sketch in plain HTML and CSS. When the direction is open, make two or three sketches that differ in composition, and compare them with real content.</p>
+      <p>Colour, type, illustration, icons you draw, photography, texture, depth, gradients, blend modes, SVG filters, canvas, shaders and motion of any length all work alongside the kit. Product-specific pieces are your own HTML, CSS and components, and every layout helper is optional.</p>
+      <p>The best screens have something only this product could have, and it usually comes from the product’s own subject, materials or data. A tide table might let the water rise and fall down the page. A bakery’s stock list might empty its trays as the day goes on.</p>
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Show what matters", id: "hierarchy", anchor: true do %>
+  <%= lc_section title: "Skip the stock look", id: "stock", anchor: true do %>
     <%= lc_prose do %>
+      <p>These turn up in every generated page. Use one only when the product gives you a reason.</p>
       <ul>
-        <li><strong>Let form carry facts.</strong> An icon, a colour or a shape is read before a sentence is. Use them for the facts people decide on, with a word or an accessible name beside them.</li>
-        <li><strong>Group with space first.</strong> Use the smallest gap within a phrase, a larger one between facts and the largest between groups. Then use colour, shape or a surface. A divider is a last resort, for a long table where the eye slips between rows.</li>
-        <li><strong>Lead with the name.</strong> Start a row with what sets it apart, and title a sheet with its record.</li>
-        <li><strong>Line up what people compare.</strong> Align amounts, dates and states down the page.</li>
-        <li><strong>Keep actions where people left them.</strong> A filter, an error or a shorter label shouldn’t move the button someone is about to press.</li>
+        <li>Category eyebrows above headings</li>
+        <li>Purple gradients</li>
+        <li>Coloured stripes down the side of cards</li>
+        <li>Beige paper with a display serif</li>
+        <li>Lines between every row and section</li>
       </ul>
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Try the full screen", id: "frame", anchor: true do %>
+  <%= lc_section title: "Restyle the kit", id: "restyle", anchor: true do %>
     <%= lc_prose do %>
-      <p>Render the whole viewport early, with navigation and enough real records to scroll. Include the longest name, a missing image, an empty list and a failed action. Look away and back. What catches your eye, and is it the right thing?</p>
-      <p>On a phone, 16 px for primary text and at the edges, 8 to 12 px within a group and 24 to 32 px between sections are safe starting values. Aim for 44 px tap targets, and keep the main action in reach when the keyboard opens.</p>
-    <% end %>
-  <% end %>
-
-  <%= lc_section title: "Build it with the kit", id: "compose", anchor: true do %>
-    <%= lc_prose do %>
-      <p>Keep the chosen design and fit the kit to it. Product-specific pieces are your own HTML, CSS and components. Every layout helper is optional.</p>
       <ul>
-        <li>Use the kit’s controls for shared interactions. They bring accessible names, focus, selection, validation and pending states.</li>
-        <li>Restyle a control as far as you like through its options, <code>--lc-*</code> variables and classes on its documented root. Leave private parts, focus indicators and keyboard behaviour to the control.</li>
-        <li>For confirmation within the same task, keep the identifying facts visible and offer review and a Back action in the same dialog.</li>
-        <li>Name actions with plain verbs, and keep the same wording through confirmation, failure and recovery. When visible text announces loading, make the spinner decorative with <code>label: nil</code> in Rails or <code>label={null}</code> in TSX.</li>
-        <li>For a new interaction, start with native semantics and test the keyboard path, cancellation and recovery. The <%= lc_link "motion guide", motion_path %> covers movement.</li>
-        <li>When two pages share a frame, compare their header edges across the visit with <code>assert_lc_shared_layout</code> or <code>assertSharedLayout</code>.</li>
+        <li>A control’s options, <code>--lc-*</code> variables and classes on its documented root can change it as far as you like. Private parts, focus indicators and keyboard behaviour belong to the control.</li>
+        <li>A hint of the brand colour in <code>--card</code>, <code>--muted</code>, <code>--accent</code> and <code>--border</code> makes the kit’s surfaces belong to the app. The <%= lc_link "theming guide", theming_path %> lists every variable.</li>
+        <li>The <%= lc_link "motion guide", motion_path %> gives the timings the kit’s own controls use.</li>
+        <li>When visible text announces loading, <code>label: nil</code> in Rails or <code>label={null}</code> in TSX makes the spinner decorative.</li>
       </ul>
     <% end %>
   <% end %>
 
   <%= lc_section title: "Filters and choices", id: "choices", anchor: true do %>
     <%= lc_prose do %>
-      <p>Choose the interaction first. Use checkboxes for several form values, radios for one and a toggle for an independent on/off action. Use links when a filter changes the address. A toggle group with buttons or radios selects one value at a time, even when it looks like a row of pills.</p>
-      <p>The kit shows selection with a solid fill and a check. Let the control state draw the check, so the next option stays still. Try the longest translation at phone width. Let filters wrap when people need to see the whole set, and use a scrolling row for shortcuts.</p>
+      <p>Checkboxes take several form values, radios take one, and a toggle is an independent on/off action. Links suit a filter that changes the address. A toggle group with buttons or radios selects one value at a time, even when it looks like a row of pills.</p>
+      <p>The kit shows selection with a solid fill and a check. The control state draws the check, so the next option stays still.</p>
     <% end %>
   <% end %>
 
-  <%= lc_section title: "Light and dark", id: "surfaces", anchor: true do %>
+  <%= lc_section title: "Before it ships", id: "verify", anchor: true do %>
     <%= lc_prose do %>
-      <p>Test labels, icons, focus and selection on the surfaces where they appear, including photos, overlays and sticky headers. Pair colour with text, an icon or a shape for status. Theme the neutrals along with the accent: a hint of the brand colour in <code>--card</code>, <code>--muted</code>, <code>--accent</code> and <code>--border</code> makes the kit’s surfaces belong to the app.</p>
-      <p><%= lc_link "Text contrast", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" %> · <%= lc_link "Contrast for controls and meaningful graphics", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" %></p>
-    <% end %>
-  <% end %>
-
-  <%= lc_section title: "Review", id: "verify", anchor: true do %>
-    <%= lc_prose do %>
-      <ol>
-        <li><strong>Compare.</strong> Put before and after side by side with the same data, size and theme, on a desktop and on a short phone such as 320 × 568 CSS pixels. Is it better everywhere? Take back anything the old screen still does better.</li>
-        <li><strong>Judge it cold.</strong> Ask someone who hasn’t seen it what they notice first and where they would act. Ask whether it could belong to any other product.</li>
-        <li><strong>Use it.</strong> Go through the task with a pointer, a keyboard and reduced motion. Open each overlay, make an action fail and recover. Escape closes only the top layer, and focus returns to what opened it.</li>
-        <li><strong>Fix and look again.</strong> Add a browser assertion for anything that can be measured.</li>
-      </ol>
+      <p>A design can look like anything as long as everyone can use it. Look for what breaks:</p>
+      <ul>
+        <li>The longest name, a missing image, an empty list and a failed action, on a desktop and on a short phone such as 320 × 568 CSS pixels.</li>
+        <li>Text and controls that are hard to read on a photo, an overlay or the other theme, and a status told by colour alone. WCAG gives the ratios for <%= lc_link "text", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" %> and for <%= lc_link "controls and meaningful graphics", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" %>.</li>
+        <li>The keyboard path. Escape closes only the top layer, and focus returns to what opened it.</li>
+        <li>Movement that carries on with reduced motion.</li>
+        <li>A header that jumps between two pages that share a frame, which <code>assert_lc_shared_layout</code> or <code>assertSharedLayout</code> measures.</li>
+      </ul>
     <% end %>
   <% end %>
 <% end %>

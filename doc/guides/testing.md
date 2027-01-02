@@ -192,7 +192,7 @@ findings = Lostcoords::Ui::StylesheetCheck.for_app(root: Dir.pwd, allow:).findin
 abort findings.join("\n") if findings.any?
 ```
 
-`assert_lc_motion` reads the same stylesheet for motion that breaks the [Motion guide](https://ui.lostcoords.com/motion): a duration over 400 ms, a hover fill that fades in, `linear` or `ease-in` on the wrong motion, a keyframe that moves outside `no-preference`, a forced 1 ms reset and a guessed `max-height`. Each finding names its fix and its `"motion:"` allowlist key.
+`assert_lc_motion` reads the same stylesheet for motion that misfires ([Motion guide](https://ui.lostcoords.com/motion)): a keyframe that moves outside `no-preference`, a forced 1 ms reset and a guessed `max-height`. Each finding names its fix and its `"motion:"` allowlist key.
 
 The [Performance guide](https://ui.lostcoords.com/performance#check-your-app) explains each finding and its fix.
 

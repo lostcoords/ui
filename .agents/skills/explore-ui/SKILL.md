@@ -11,17 +11,18 @@ Help the user choose by letting them try the work. Keep a study separate from pr
 
 Walk the current journey and capture it. Read the code that governs actions, permissions and data, and tell real constraints from habits. Write down what the current screen does better than most, so a new direction keeps it.
 
-Name the person, their first decision and the result that matters. For [worked examples](references/examples.md), see a dispatch console, café passport and dictionary. Use the [prompt library](references/prompts.md) for reusable briefs and the [repeatable comparisons](references/regressions.md) for dense rows, confirmation, record titles and focus after sorting.
+Name the person, their first decision and the result that matters. For [worked examples](references/examples.md), see a dispatch console and a garden journal. Use the [prompt library](references/prompts.md) for reusable briefs and the [repeatable comparisons](references/regressions.md) for dense rows, confirmation, record titles and focus after sorting.
 
 ## Try different compositions
 
-- Start from the product’s subject, materials and data. Give each direction one visual idea that could only belong to this product, and carry it through with real technique: illustration, custom icons, type, texture, depth, shaders, blend modes or motion. The best ideas also tell people something.
-- Brief with a goal and the real content. A long list of things to avoid produces a flat result.
-- Two or three directions that differ in composition usually suffice. For a specific question, vary only the part under study.
-- Let colour, icons and shape carry the facts people decide on. Group with space and surfaces. Lead with names.
-- Skip the stock look: category eyebrows, coloured stripes down the side of cards, and beige paper with a display serif. Use one only when the product gives a reason.
-- Use only data the product has. Label anything invented as sample data.
-- Render the entire frame early at the primary size, with navigation and realistic volume. Use the same records in every direction. Include long names, missing images and incomplete records.
+The look is open. Illustration, custom icons, type, texture, depth, shaders, blend modes and motion are all on the table, and a direction is strongest when something in it could only belong to this product. Brief with a goal and the real content: a list of rules produces a flat result.
+
+Skip the stock look unless the product gives a reason: category eyebrows, purple gradients, coloured stripes down the side of cards, beige paper with a display serif and lines between every row.
+
+So the directions can be compared:
+
+- Two or three that differ in composition usually suffice. For a specific question, vary only the part under study.
+- Give every direction the same records, at realistic volume, with long names, missing images and incomplete records. Use only data the product has, and label anything invented as sample data.
 - Make the deciding interaction playable through its lasting result. Offer direct entry and reset, and keep comparison tools separate from product navigation.
 
 ## Review and decide

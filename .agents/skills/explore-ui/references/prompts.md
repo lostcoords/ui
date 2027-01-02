@@ -10,13 +10,9 @@ Pick the scope that fits. Bracketed phrases are places to supply project details
 
 > Use $explore-ui to help a dispatcher clear held shipments before the next collection. Start with the same 48 shipments across six routes. Try a compact ledger, a departure board and an inspection desk with a queue beside the evidence. Choose the typography, spacing and hierarchy for each independently of the kit. Use plain HTML and CSS if helpful. Show full desktop viewports with the busiest route and a missing scan. Let me find the costliest hold, inspect it and try releasing it while a scan arrives. Compare what fits and how easy it is to act on the wrong record. Recommend one direction and explain what it gives up.
 
-## Try it on Shirabe
+## Work through a large product
 
-> Use $explore-ui for a broad redesign of Shirabe. Start by mapping how a learner goes from looking up a Japanese word to remembering it. Follow a single sense through search results, the entry, saving, the collection, today’s review, revealing the answer and revisiting that word. Inspect what the app actually supports, including guest and paid access. Make a separate local study of three interactive directions. Try an annotated reading desk, a dictionary built around example sentences and a review-first workspace. Use real Japanese typography and believable study records. Preserve the answer boundary and keep scheduling simulated.
->
-> Compare the same ambiguous word and a long reading in each direction. Give me a switch that keeps my place, an empty state and a state one action before the payoff. Art-direct one original family of assets and prototype the most important motion at actual size. Explore Shirabe’s existing painted art alongside one new treatment. Let type do the work where people need to read quickly. Show the connected screens at desktop, 390 and 320, including dark appearance where supported. Recommend a direction with reasons. Wait for my choice before changing Shirabe.
-
-For a large product, agree on one representative journey first. After it works, map the remaining screens by shared task and state. Extend the selected system in batches and keep one real cross-batch journey as a regression check.
+Agree on one representative journey first. After it works, map the remaining screens by shared task and state. Extend the selected system in batches and keep one real cross-batch journey as a regression check.
 
 ## Direct an illustration study
 

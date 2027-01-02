@@ -7,7 +7,7 @@ Motion is yours to design. Use any length, curve or effect the product calls for
 - **How the kit's controls answer**: Their hover and press fills are there at 0 ms and fade out over 100 to 150 ms (`--lc-duration-hover-out`), because a result feels immediate within 100 ms ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)). A control of your own can glow, lift, tilt or bloom at its own pace.
 - **One surface per row**: Light a row made of several parts as one. Parts that fade separately show a seam half way through.
 - **Feedback within 100 ms**: A press changes something on screen within 100 ms, even when the work takes longer ([RAIL](https://web.dev/articles/rail), [INP](https://web.dev/articles/optimize-inp)); the [Fast pages guide](https://ui.lostcoords.com/fast-pages#taps) shows how. A confirmation lands with the change it names, never before it.
-- **Let people act through it**: A press, a key or a swipe works while something is still moving. Long motion suits a moment worth marking, such as an arrival, a reward or a change of place. For something done many times a day, make it short or let it be skipped ([Kowalski](https://emilkowal.ski/ui/you-dont-need-animations), [Freiberg](https://rauno.me/craft/interaction-design)).
+- **Let people act through it**: A press, a key or a swipe works while something is still moving. Long motion suits a moment worth marking, such as an arrival, a reward or a change of place.
 
 ```css
 /* The duration sits on the base state; hover and press are instant in and fade out, as the kit's rows do. */

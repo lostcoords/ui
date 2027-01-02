@@ -110,9 +110,9 @@ TypeScript:
 
 Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
-## 9. Give the screen a point of view.
+## 9. Make it your own.
 
-Start from one visual idea that belongs to this product. Let colour, icons, illustration, texture, depth and motion carry meaning. Group with space, colour and shape before reaching for dividers. Lead with names. Skip category eyebrows. Use beige, cream or display serifs only for a product reason. Try full screens early with hard data, on desktop and on phones down to 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.
+The look is open: layout, colour, type, icons, illustration, texture, depth and motion. Skip the stock look unless the product gives a reason: category eyebrows, purple gradients, coloured stripes down the side of cards, beige paper with a display serif and lines between every row. Check what breaks: long names, missing images, a phone 320 CSS px wide by 568 tall, nested Escape, focus return and recovery.
 
 Rails:
 

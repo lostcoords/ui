@@ -380,9 +380,9 @@ Each component reads a few `--lc-*` properties of its own. Set one on the compon
 | `--lc-badge-bg` | `the tone's soft fill; with the default tone, a card's tile fill or --muted` | Badge fill |
 | `--lc-badge-ink` | `the tone's text` | Badge text and icon |
 | Button |  |  |
-| `--lc-button-bg` | `the variant's fill` | Button and icon button fill |
+| `--lc-button-bg` | `the variant's fill` | Button and icon button fill, a colour or a gradient |
 | `--lc-button-ink` | `the variant's text` | Button and icon button text and icon |
-| `--lc-button-hover-bg` | `the fill mixed 6% toward the text, or 4% for secondary hover` | Fill while hovered, pressed or open |
+| `--lc-button-hover-bg` | `the fill mixed 6% toward the text, or 4% for secondary hover` | Fill while hovered, pressed or open. Without it a gradient stays as it is |
 | `--lc-button-hover-ink` | `var(--lc-button-ink)` | Text while hovered or open |
 | `--lc-button-padding` | `4 spacing steps (3 at sm, 5 at lg)` | Inline padding of a button, an icon trimming half a step on its side; a chip that holds more takes less |
 | `--lc-button-radius` | `a pill` | Corners of a button and an icon button |

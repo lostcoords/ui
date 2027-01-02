@@ -155,22 +155,33 @@
    action uses a lighter idle hover. A control with no fill to darken names its hover fill in
    --lc-button-hover-bg. One whose ink changes then
    names it in --lc-button-hover-ink and paints color: var(--_lc-press-ink, var(--lc-button-ink)),
-   so the rule never touches the text colour of a control that names no ink. */
+   so the rule never touches the text colour of a control that names no ink.
+   Either fill can be a gradient. color-mix() takes only colours, so the mix reads the two typed
+   properties below, which a gradient leaves transparent, and the gradient is painted over them. */
+@property --_lc-button-color { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --_lc-press-bg { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
 @utility lc-press-fill {
+  --_lc-button-color: var(--lc-button-bg);
+
   background: var(--lc-button-bg);
 
   &[aria-expanded="true"], &:not(:disabled, [aria-disabled="true"], :where(label:has(:disabled))):active {
     --_lc-press-ink: var(--lc-button-hover-ink);
+    --_lc-press-bg: var(--lc-button-hover-bg, color-mix(in oklab, var(--_lc-button-color) 94%, var(--lc-button-ink, currentcolor)));
 
-    background: var(--lc-button-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor)));
+    background: var(--lc-button-hover-bg, var(--lc-button-bg));
+    background-color: var(--_lc-press-bg);
     transition-duration: 0s;
   }
 
   @variant hover {
     &:not(:disabled, [aria-disabled="true"], [aria-expanded="true"], :active, :where(label:has(:disabled))) {
       --_lc-press-ink: var(--lc-button-hover-ink);
+      --_lc-press-bg: var(--lc-button-hover-bg, var(--_lc-button-idle-hover-bg, color-mix(in oklab, var(--_lc-button-color) 94%, var(--lc-button-ink, currentcolor))));
 
-      background: var(--lc-button-hover-bg, var(--_lc-button-idle-hover-bg, color-mix(in oklab, var(--lc-button-bg) 94%, var(--lc-button-ink, currentcolor))));
+      background: var(--lc-button-hover-bg, var(--lc-button-bg));
+      background-color: var(--_lc-press-bg);
       transition-duration: 0s;
     }
   }

@@ -23,7 +23,7 @@
       <%= list.item "How the kit's controls answer" do %>Their hover and press fills are there at 0 ms and fade out over 100 to 150 ms (<code>--lc-duration-hover-out</code>), because a result feels immediate within 100 ms (<%= src.(:nng_limits, "NN/g") %>). A control of your own can glow, lift, tilt or bloom at its own pace.<% end %>
       <%= list.item "One surface per row" do %>Light a row made of several parts as one. Parts that fade separately show a seam half way through.<% end %>
       <%= list.item "Feedback within 100 ms" do %>A press changes something on screen within 100 ms, even when the work takes longer (<%= src.(:rail, "RAIL") %>, <%= src.(:inp, "INP") %>); the <%= lc_link "Fast pages guide", fast_pages_path(anchor: "taps") %> shows how. A confirmation lands with the change it names, never before it.<% end %>
-      <%= list.item "Let people act through it" do %>A press, a key or a swipe works while something is still moving. Long motion suits a moment worth marking, such as an arrival, a reward or a change of place. For something done many times a day, make it short or let it be skipped (<%= src.(:emil_none, "Kowalski") %>, <%= src.(:rauno, "Freiberg") %>).<% end %>
+      <%= list.item "Let people act through it" do %>A press, a key or a swipe works while something is still moving. Long motion suits a moment worth marking, such as an arrival, a reward or a change of place.<% end %>
     <% end %>
     <%= render "showcase/source_code", source: DocsMotion::HOVER, language: :css, id: "motion-hover", label: "Instant in, fade out, in CSS" %>
     <%= render "showcase/source_code", source: DocsMotion::HOVER_TAILWIND, id: "motion-hover-tailwind", label: "Instant in, fade out, in Tailwind" %>

@@ -220,12 +220,12 @@ class BuildNpmTest < ActiveSupport::TestCase
       assert status.success?, message
       current = path.read
       assert_includes current, "@lostcoords/ui/doc/guides/interface-design.md"
-      assert_includes current, "Give the screen a point of view."
+      assert_includes current, "Make it your own."
       assert_includes current, "assertSharedLayout"
       assert_includes current, "Layout helpers are optional."
       assert_includes current, "Style the documented root"
-      assert_includes current, "on desktop and on phones down to 320 CSS px"
-      assert_includes (package / "doc/guides/interface-design.md").read, "write a short brief"
+      assert_includes current, "a phone 320 CSS px wide by 568 tall"
+      assert_includes (package / "doc/guides/interface-design.md").read, "## Skip the stock look"
 
       old = current.sub(/<!-- lostcoords-ui \S+:/, "<!-- lostcoords-ui 0.0.1:") + "\n## Deployment\n"
       path.write(old)

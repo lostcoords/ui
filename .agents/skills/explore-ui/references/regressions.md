@@ -4,7 +4,7 @@ Build each pair from the fictional records below. Simulate writes. Start both dr
 
 ## Find a service case
 
-Show cases 401–412 in order. Alternate Oak and North Quay branches. Give 407 the branch “North Quay Refrigeration and Overnight Service” and 408 a missing branch. Only 407 and 408 have errors. Compare regular and compact rows, then keep headers flush and try row content flush or inset by 6 px. Use a subtle hover and a visible keyboard focus ring.
+Show cases 401–412 in order. Alternate Oak and North Quay branches. Give 407 the branch “North Quay Refrigeration and Overnight Service” and 408 a missing branch. Only 407 and 408 have errors. Compare regular and compact rows, then keep headers flush and try row content flush or inset by 6 px. Use the same hover and a visible keyboard focus ring.
 
 Filter to errors, search for Oak, clear search and restore all cases by keyboard. Check counts (12 → 2 → 0 → 2 → 12), empty state and focus. Measure header and cell starts, control hit areas and how far the columns shift. Which spacing makes 407 easier to follow across the row?
 

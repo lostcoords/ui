@@ -5,10 +5,10 @@ Use [compare.cjs](../scripts/compare.cjs) for stable, trusted local HTML prototy
 Run from a directory whose installed dependencies include Playwright and a browser. Set SKILL to the directory containing this skill's SKILL.md. Give the helper a new output directory under an existing parent. It leaves existing directories alone.
 
 ```sh
-node "$SKILL/scripts/compare.cjs" review-passport \
-  'A · Album=draft.html#a/passport' \
-  'B · Diary=draft.html#b/passport' \
-  'C · Route=draft.html#c/passport'
+node "$SKILL/scripts/compare.cjs" review-journal \
+  'A · Herbarium=draft.html#a/journal' \
+  'B · Diary=draft.html#b/journal' \
+  'C · Plan=draft.html#c/journal'
 ```
 
 The first equals sign separates a label and a file path. Each path can be a different file. A hash can select a route, theme, fixture or state if the prototype supports it. Give each fresh load the same record and clock. The helper starts a clean browser context for each view, blocks HTTP(S) requests and requests reduced motion. Use only trusted files. It is a preview tool, not a sandbox.

@@ -32,6 +32,35 @@ test.describe("buttons", () => {
     )
   })
 
+  // color-mix() takes only colours, so a gradient mixed toward the ink would paint nothing (LCUI-241).
+  test("a gradient fill stays on hover, press and while open", async ({ page }) => {
+    await page.evaluate(() => {
+      const fill = "--lc-button-bg: linear-gradient(rgb(200, 0, 0), rgb(0, 0, 200))"
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        `<button id="gradient" class="lc-button" style="${fill}">Go</button>
+         <button id="open" class="lc-button" aria-expanded="true" style="${fill}">Open</button>
+         <button id="both" class="lc-button" style="${fill}; --lc-button-hover-bg: linear-gradient(red, blue)">Both</button>
+         <button id="solid" class="lc-button" style="${fill}; --lc-button-hover-bg: rgb(1, 2, 3)">Solid</button>`,
+      )
+    })
+    const image = (id) =>
+      page.locator(id).evaluate((element) => getComputedStyle(element).backgroundImage)
+    const rest = await image("#gradient")
+    expect(rest).toContain("linear-gradient")
+    expect(await image("#open")).toBe(rest)
+    await page.locator("#gradient").hover()
+    expect(await image("#gradient")).toBe(rest)
+    await page.mouse.down()
+    expect(await image("#gradient")).toBe(rest)
+    await page.mouse.up()
+    await page.locator("#both").hover()
+    expect(await image("#both")).toBe("linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))")
+    await page.locator("#solid").hover()
+    expect(await image("#solid")).toBe("none")
+    await expect(page.locator("#solid")).toHaveCSS("background-color", "rgb(1, 2, 3)")
+  })
+
   // The lift moves the button, so a pointer resting on its bottom edge would lift it away, end the
   // hover, drop it back, and flicker for as long as it rested there.
   test("a pointer resting on the bottom edge keeps the button hovered and steady", async ({

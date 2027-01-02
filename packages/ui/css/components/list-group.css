@@ -98,14 +98,12 @@
     }
   }
 
-  /* variant: :plain. The rows lie on the surface around the group, a hairline apart, with no panel of
-     their own: a list in a popover, a dialog or a card. A row that presses fills with rounded corners,
+  /* variant: :plain. The rows lie on the surface around the group, with no panel of their
+     own: a list in a popover, a dialog or a card. A row that presses fills with rounded corners,
      as a menu item does. */
   .lc-list-group--plain {
     gap: 0;
     border-radius: 0;
-
-    & > li + li { @apply lc-hairline-t; }
 
     & > li > .lc-list-row {
       --lc-surface: inherit;
