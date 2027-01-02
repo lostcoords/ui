@@ -1,7 +1,7 @@
-// The motion in a built stylesheet held to the Motion guide (https://ui.lostcoords.com/motion), as
+// The motion in a built stylesheet that leaves someone out or misfires (https://ui.lostcoords.com/motion), as
 // Lostcoords::Ui::MotionCheck holds an app's: the same kinds, keys and fixes (spec/view_check.yml lists them).
 //
-//   checkMotion(css, { allow: { "hover_fade_in:.panel:hover": "a link's colour, read at a glance" } })
+//   checkMotion(css, { allow: { "reduced_motion:.panel": "its script reads the setting" } })
 //
 // allow maps a finding's key ("kind:selector") to the reason it may stay; an entry no rule needs any more is a
 // finding itself (stale_allow), so an allowlist can only shrink.
@@ -14,20 +14,6 @@ import {
   splitTop,
 } from "./built.ts"
 
-export const MAX_MS = 400
-/** What the guide lets run longer than MAX_MS. */
-const LONG_TOKENS = ["--lc-duration-sheet", "--lc-duration-sheet-exit", "--lc-duration-highlight"]
-const COLOUR_PROPERTIES = [
-  "color",
-  "background",
-  "background-color",
-  "border-color",
-  "outline-color",
-  "fill",
-  "stroke",
-  "box-shadow",
-  "text-decoration-color",
-]
 const MOVING_PROPERTIES = ["translate", "scale", "rotate", "transform", "height", "max-height"]
 const TRANSITION_PROPERTIES = [
   ...MOVING_PROPERTIES,
@@ -36,33 +22,10 @@ const TRANSITION_PROPERTIES = [
   "inline-size",
   "block-size",
 ]
-const COVERED: Record<string, string[]> = {
-  background: ["background", "background-color"],
-  "background-color": ["background", "background-color"],
-  color: ["color"],
-}
 
-export type MotionKind =
-  | "long_duration"
-  | "literal_duration"
-  | "hover_fade_in"
-  | "linear"
-  | "ease_in"
-  | "reduced_motion"
-  | "forced_duration"
-  | "guessed_cap"
-  | "stale_allow"
+export type MotionKind = "reduced_motion" | "forced_duration" | "guessed_cap" | "stale_allow"
 
 const FIXES: Record<MotionKind, string> = {
-  long_duration:
-    "use a duration token at 400ms or less (--lc-duration-row, --lc-duration-hover-out), or --lc-duration-sheet for a sheet and --lc-duration-highlight for a colour wash",
-  literal_duration:
-    "write the duration token that fits (var(--lc-duration-hover-out), or duration-(--lc-duration-hover-out) in Tailwind)",
-  hover_fade_in:
-    "set transition-duration: 0s on the :hover and :active rule (hover:duration-0 in Tailwind), so the fill is instant in and fades out",
-  linear:
-    "use var(--lc-ease-standard) for a move on screen, or var(--lc-ease-decelerate) for an enter; linear is for constant motion, a loop that is infinite",
-  ease_in: "use var(--lc-ease-decelerate) for an enter; ease-in starts slow, which reads as lag",
   reduced_motion:
     "put movement under motion-safe or use motion-reduce to stop the animation or transition, keeping only colour and opacity fades",
   forced_duration:
@@ -73,11 +36,6 @@ const FIXES: Record<MotionKind, string> = {
 }
 
 const COSTS: Record<MotionKind, (detail: string) => string> = {
-  long_duration: (detail) => `runs ${detail}, over ${MAX_MS}ms, so a person waits on it`,
-  literal_duration: (detail) => `writes its duration as ${detail}, which no setting reaches`,
-  hover_fade_in: (detail) => `fades its ${detail} in on hover or press, which reads as lag`,
-  linear: (detail) => `uses linear on ${detail}, which only suits constant motion`,
-  ease_in: (detail) => `uses ease-in on an enter (${detail}), which starts slow`,
   reduced_motion: (detail) => `moves with ${detail} for a person who asked for reduced motion`,
   forced_duration: (detail) =>
     `sets ${detail} with !important, a reset that doesn't stop motion started from JavaScript`,
@@ -181,83 +139,6 @@ export function checkMotion(
       if (only === undefined || selector === only)
         found.push(make(kind, selector, detail, rule.atRules))
   }
-  const looping = (rule: BuiltRule, resolved: string) =>
-    resolved.split(/\s+/).includes("infinite") ||
-    declared(rule, "animation-iteration-count")?.[1] === "infinite"
-
-  // An animation whose keyframes change only colour: a highlight.
-  const colourOnly = (resolved: string) => {
-    const names = words(resolved).filter((word) => keyframes.has(word))
-    return (
-      names.length > 0 &&
-      names.every((name) => {
-        const properties = (keyframes.get(name) ?? []).flatMap(([, declarations]) =>
-          declarations.map(([property]) => property),
-        )
-        return (
-          properties.length > 0 &&
-          properties.every(
-            (property) => COLOUR_PROPERTIES.includes(property) || property.startsWith("--"),
-          )
-        )
-      })
-    )
-  }
-
-  const durations = (rule: BuiltRule) => {
-    const timed = ["transition", "transition-duration", "animation-duration", "animation"]
-      .flatMap((property) => items(rule, property))
-      .map(([raw, resolved]) => [raw, resolved, milliseconds(resolved)[0]] as const)
-    for (const [raw, resolved, duration] of timed) {
-      if (duration === undefined) continue
-      if (rule.declarations.some(([name, , important]) => important && name.endsWith("-duration")))
-        continue
-      const loops = looping(rule, resolved)
-      const tokened = LONG_TOKENS.some((name) => raw.includes(name))
-      if (duration > MAX_MS && !loops && !tokened && !colourOnly(resolved)) {
-        const text = raw.trim()
-        report(
-          "long_duration",
-          rule,
-          text.includes("var(") ? `${text} (${Math.round(duration)}ms)` : text,
-        )
-      }
-      if (
-        duration > 1 &&
-        !raw.includes("var(") &&
-        !loops &&
-        !rule.atRules.includes("@layer utilities")
-      )
-        report("literal_duration", rule, /(?<![\w.-])-?\d*\.?\d+m?s(?![\w-])/.exec(raw)?.[0] ?? raw)
-    }
-  }
-
-  const curves = (rule: BuiltRule) => {
-    for (const [, resolved] of items(rule, "transition", "transition-timing-function"))
-      if (words(resolved.replaceAll(",", " ")).includes("linear"))
-        report("linear", rule, "a transition")
-    for (const [raw, resolved] of items(rule, "animation", "animation-timing-function")) {
-      const tokens = words(resolved)
-      if (
-        declared(rule, "animation-timeline") ||
-        tokens.includes("infinite") ||
-        declared(rule, "animation-iteration-count")?.[1] === "infinite"
-      )
-        continue
-      if (tokens.includes("linear")) report("linear", rule, "an animation")
-      const entering = tokens.some((word) =>
-        (keyframes.get(word) ?? []).some(
-          ([selector, declarations]) =>
-            ["from", "0%"].includes(selector) &&
-            declarations.some(
-              ([name, value]) => name === "opacity" && Number.parseFloat(value) === 0,
-            ),
-        ),
-      )
-      if (entering && tokens.includes("ease-in")) report("ease_in", rule, raw.trim())
-    }
-  }
-
   const moves = (declarations: Declaration[]) =>
     declarations.some(
       ([name, value]) =>
@@ -375,86 +256,11 @@ export function checkMotion(
       report("guessed_cap", rule, "a transition")
   }
 
-  // A rule is instant when it sets a zero duration itself, or a rule of the same selector does: the minifier splits a
-  // colour with a fallback into rules of its own, and the duration stays in one.
-  const zero = (other: BuiltRule) => {
-    const duration =
-      declared(other, "transition-duration")?.[1] ?? declared(other, "transition")?.[1]
-    return duration !== undefined && milliseconds(resolve(duration))[0] === 0
-  }
-  const instant = (rule: BuiltRule) =>
-    zero(rule) ||
-    rules.some(
-      (other) =>
-        other.atRules.every((at) => rule.atRules.includes(at)) &&
-        rule.selectors.every((selector) => other.selectors.includes(selector)) &&
-        zero(other),
-    )
-  // Whether base is the selector of the element selector styles, without the :hover or :active, with the same
-  // ancestors and a subset of its classes.
-  const baseOf = (base: string, selector: string) => {
-    const split = (text: string): [string, string] => {
-      const at = Math.max(...[" ", ">", "+", "~"].map((char) => text.lastIndexOf(char)))
-      return [text.slice(0, Math.max(at, 0)), text.slice(at + 1)]
-    }
-    const [baseContext, baseSubject] = split(withoutState(base))
-    const [context, subject] = split(withoutState(selector))
-    if (!baseSubject || baseSubject.includes(":") || baseContext !== context) return false
-    const classes = (text: string) => text.match(/[.#][\w-]+/g) ?? []
-    const tag = (text: string) => /^[a-z][\w-]*/.exec(text)?.[0]
-    return (
-      classes(baseSubject).every((name) => classes(subject).includes(name)) &&
-      (tag(baseSubject) === undefined || tag(baseSubject) === tag(subject))
-    )
-  }
-  // Whether the rule's transition carries any of the properties, over a duration above 0.
-  const fades = (rule: BuiltRule, properties: string[]) => {
-    const pairs = items(rule, "transition").map(
-      ([, resolved]) => [words(resolved)[0], milliseconds(resolved)[0]] as const,
-    )
-    let list = pairs.filter(([name, ms]) => name && ms !== 0).map(([name]) => name as string)
-    const longhand = declared(rule, "transition-property")?.[1]
-    if (longhand) {
-      const duration = milliseconds(resolve(declared(rule, "transition-duration")?.[1] ?? ""))
-      if (!(duration.length > 0 && duration.every((ms) => ms === 0)))
-        list = [...list, ...splitTop(longhand, ",")]
-    }
-    return list.some(
-      (name) =>
-        ["all", "color", "colors", "background", "background-color"].includes(name) &&
-        (name === "all" ||
-          name === "colors" ||
-          properties.some((property) => COVERED[property]?.includes(name)) ||
-          (name === "background-color" && properties.includes("background"))),
-    )
-  }
-  const transitioning = rules.filter((base) =>
-    base.declarations.some(([name]) => name.startsWith("transition")),
-  )
-  // A :hover or :active rule that sets a colour, on an element a transition of that colour covers.
-  const hover = (rule: BuiltRule) => {
-    const changed = rule.declarations.map(([name]) => name).filter((name) => name in COVERED)
-    if (changed.length === 0 || instant(rule)) return
-    for (const selector of rule.selectors) {
-      const subject = selector.split(/[ >+~]/).at(-1)
-      if (!subject || !/:(?:hover|active)(?![\w-])/.test(subject)) continue
-      if (
-        transitioning.some(
-          (base) => base.selectors.some((each) => baseOf(each, selector)) && fades(base, changed),
-        )
-      )
-        report("hover_fade_in", rule, [...new Set(changed)].join(" and "), selector)
-    }
-  }
-
   for (const rule of rules) {
     if (skipKit && isKitLayer(rule.atRules)) continue
-    durations(rule)
-    curves(rule)
     reduced(rule)
     forced(rule)
     caps(rule)
-    hover(rule)
   }
   const unique = [
     ...new Map(

@@ -616,58 +616,8 @@ findings:
       rails: { bad: ".g:is(:where(.group)[aria-busy=true] *){opacity:.5}", good: ".g:is(:where(.group)[data-open] *){opacity:.5}" }
       typescript: { bad: ".g:is(:where(.group)[aria-busy=true] *){opacity:.5}", good: ".g:is(:where(.group)[data-open] *){opacity:.5}" }
 
-  - id: long_duration
-    rule: keep_motion_to_the_guide
-    check: motion
-    message: "A transition or animation over 400 ms"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { bad: ".a{transition:opacity 500ms var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-      typescript: { bad: ".a{transition:opacity 500ms var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-
-  - id: literal_duration
-    rule: keep_motion_to_the_guide
-    check: motion
-    message: "A duration written as a number, where a token goes"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { bad: ".a{transition:opacity 200ms ease}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-      typescript: { bad: ".a{transition:opacity 200ms ease}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-
-  - id: hover_fade_in
-    rule: keep_motion_to_the_guide
-    check: motion
-    message: "A hover or press fill that fades in"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { bad: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red}", good: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red;transition-duration:0s}" }
-      typescript: { bad: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red}", good: ".a{transition:color var(--lc-duration-row) ease}.a:hover{color:red;transition-duration:0s}" }
-
-  - id: linear
-    rule: keep_motion_to_the_guide
-    check: motion
-    message: "linear on a transition, or an animation that doesn't loop"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { bad: ".a{transition:opacity var(--lc-duration-row) linear}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-      typescript: { bad: ".a{transition:opacity var(--lc-duration-row) linear}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
-
-  - id: ease_in
-    rule: keep_motion_to_the_guide
-    check: motion
-    message: "ease-in on an enter"
-    hosts: [rails, typescript]
-    severity: error
-    fixtures:
-      rails: { bad: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) ease-in}", good: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) var(--lc-ease-decelerate)}" }
-      typescript: { bad: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) ease-in}", good: "@keyframes in{from{opacity:0}to{opacity:1}}.a{animation:in var(--lc-duration-row) var(--lc-ease-decelerate)}" }
-
   - id: reduced_motion
-    rule: keep_motion_to_the_guide
+    rule: respect_reduced_motion
     check: motion
     message: "A moving keyframe or transition without a reduced motion guard"
     hosts: [rails, typescript]
@@ -723,7 +673,7 @@ findings:
           .l{transition:scale var(--move)}html[data-motion="reduced"] .l{transition:none}
 
   - id: forced_duration
-    rule: keep_motion_to_the_guide
+    rule: respect_reduced_motion
     check: motion
     message: "A 1ms duration with !important"
     hosts: [rails, typescript]
@@ -733,7 +683,7 @@ findings:
       typescript: { bad: "*{animation-duration:1ms!important}", good: ".a{animation-duration:var(--lc-duration-row)}" }
 
   - id: guessed_cap
-    rule: keep_motion_to_the_guide
+    rule: respect_reduced_motion
     check: motion
     message: "max-height animated to a length"
     hosts: [rails, typescript]
@@ -743,7 +693,7 @@ findings:
       typescript: { bad: ".a{transition:max-height var(--lc-duration-row) var(--lc-ease-standard)}", good: ".a{transition:opacity var(--lc-duration-row) var(--lc-ease-standard)}" }
 
   - id: morph_without_id
-    rule: keep_motion_to_the_guide
+    rule: respect_reduced_motion
     check: views
     message: "A row that animates through a morph has an id, so the morph can tell which row was added or removed"
     hosts: [rails, typescript]

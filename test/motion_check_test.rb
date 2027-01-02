@@ -12,39 +12,11 @@ module Lostcoords::Ui
 
     def kinds(css, **) = MotionCheck.new(css, **).findings.map { [ it.kind, it.selector ] }
 
-    test "a transition or animation over 400ms is long, unless it is a sheet, a highlight or a loop" do
-      assert_equal [ [ :long_duration, ".a" ] ], kinds(".a { transition: opacity var(--lc-duration-row, 500ms) ease; transition-duration: 500ms }").uniq.first(1)
-      assert_equal [ [ :long_duration, ".a" ] ], kinds(".a { animation: pop 450ms var(--lc-ease-standard) } @keyframes pop { from { translate: 0 8px } to { translate: 0 } }").uniq - [ [ :literal_duration, ".a" ], [ :reduced_motion, ".a" ] ]
-      assert_empty kinds(":root { --lc-duration-sheet: 420ms } @media (prefers-reduced-motion: no-preference) { .a { transition: translate var(--lc-duration-sheet) var(--lc-ease-sheet) } }")
-      assert_empty kinds(".a { animation: wash 1.2s var(--lc-ease-standard) } @keyframes wash { from { background-color: gold } to { background-color: transparent } }").reject { it.first == :literal_duration }
-      assert_empty kinds(".a { animation: spin 2s ease-in-out infinite } @keyframes spin { to { rotate: 1turn } }").reject { it.first == :reduced_motion }
-      assert_empty kinds(".a { transition: color var(--lc-duration-hover-out) }")
-    end
-
-    test "a duration written as a number is a finding, a token is not, and the data-motion reset is not" do
-      assert_includes kinds(".a { transition: color 200ms }"), [ :literal_duration, ".a" ]
-      assert_empty kinds(".a { transition: color var(--lc-duration-hover-out) } .b { transition-duration: 0s }")
-      assert_empty kinds(".a { transition: color 150ms } ", skip_kit: false, allow: { "literal_duration:.a" => "a third-party widget" })
-    end
-
-    test "a hover fill that fades in is a finding; instant in is not" do
-      fade = ".row { transition: background-color var(--lc-duration-hover-out) } .row:hover { background-color: red }"
-      assert_equal [ [ :hover_fade_in, ".row:hover" ] ], kinds(fade)
-      assert_equal [ [ :hover_fade_in, ".row.is-open:active" ] ], kinds(fade.sub(".row:hover", ".row.is-open:active"))
-      assert_empty kinds(fade.sub("{ background-color: red }", "{ background-color: red; transition-duration: 0s }"))
-      assert_empty kinds(".row:hover { background-color: red }")
-      assert_empty kinds(".row { transition: opacity var(--lc-duration-hover-out) } .row:hover { background-color: red }")
-      assert_equal [ [ :hover_fade_in, ".btn:hover" ] ], kinds(".btn { transition-property: color, background-color; transition-duration: var(--lc-duration-hover-out) } .btn:hover { color: red }")
-    end
-
-    test "linear is for constant motion, and ease-in is not for an enter" do
-      assert_equal [ [ :linear, ".a" ] ], kinds(".a { transition: width var(--lc-duration-row) linear }")
-      assert_equal [ [ :linear, ".a" ] ], kinds(".a { animation: fade var(--lc-duration-row) linear } @keyframes fade { from { opacity: 0 } }")
-      assert_empty kinds(":root { --spring: linear(0, 0.6 20%, 1) } .a { transition: scale var(--lc-duration-row) var(--spring) }")
-      assert_empty kinds(".a { animation: bar 3s linear infinite } @keyframes bar { to { opacity: 1 } }")
-      assert_empty kinds(".a { animation: fade var(--lc-duration-row) linear; animation-timeline: scroll() } @keyframes fade { from { opacity: 0 } }")
-      assert_equal [ [ :ease_in, ".a" ] ], kinds(".a { animation: fade var(--lc-duration-row) ease-in } @keyframes fade { from { opacity: 0 } to { opacity: 1 } }")
-      assert_empty kinds(".a { animation: fade var(--lc-duration-row) ease-in-out } @keyframes fade { from { opacity: 0 } to { opacity: 1 } }")
+    test "length, curve, hover fades and literal durations are the app's choice" do
+      assert_empty kinds(".a { transition: opacity 900ms linear } .a:hover { opacity: 0.8 }")
+      assert_empty kinds(".row { transition: background-color 600ms ease-in } .row:hover { background-color: red }")
+      assert_empty kinds("@media (prefers-reduced-motion: no-preference) { .a { animation: drop 1.4s ease-in } } @keyframes drop { from { opacity: 0; translate: 0 -4rem } }")
+      assert_equal [ [ :reduced_motion, ".a" ] ], kinds(".a { animation: drop 1.4s ease-in } @keyframes drop { from { opacity: 0; translate: 0 -4rem } }")
     end
 
     test "a keyframe that moves runs only for people who allow motion" do
@@ -67,23 +39,23 @@ module Lostcoords::Ui
     end
 
     test "each finding names its fix and its allow key, and an allowed one needs its reason" do
-      message = MotionCheck.new(".a { transition: width var(--lc-duration-row) linear }").findings.first.to_s
-      assert_includes message, "var(--lc-ease-standard)"
-      assert_includes message, %(allow: "motion:linear:.a")
+      message = MotionCheck.new(".a { transition: max-height var(--lc-duration-row) var(--lc-ease-standard) }").findings.first.to_s
+      assert_includes message, "interpolate-size"
+      assert_includes message, %(allow: "motion:guessed_cap:.a")
 
-      assert_raises(ArgumentError) { MotionCheck.new("", allow: { "linear:.a" => "" }) }
-      assert_empty MotionCheck.new(".a { transition: width var(--lc-duration-row) linear }", allow: { "linear:.a" => "a progress bar" }).findings
-      assert_equal [ :stale_allow ], MotionCheck.new(".b { color: red }", allow: { "linear:.a" => "a progress bar" }).findings.map(&:kind)
+      assert_raises(ArgumentError) { MotionCheck.new("", allow: { "guessed_cap:.a" => "" }) }
+      assert_empty MotionCheck.new(".a { transition: max-height var(--lc-duration-row) var(--lc-ease-standard) }", allow: { "guessed_cap:.a" => "the content is always this tall" }).findings
+      assert_equal [ :stale_allow ], MotionCheck.new(".b { color: red }", allow: { "guessed_cap:.a" => "the content is always this tall" }).findings.map(&:kind)
     end
 
     test "assert_lc_motion builds the stylesheet at path: and fails with the fix" do
       Dir.mktmpdir do |dir|
-        File.write("#{dir}/app.css", ".bar { transition: width var(--lc-duration-row) linear; }")
+        File.write("#{dir}/app.css", ".bar { transition: max-height var(--lc-duration-row) var(--lc-ease-standard); }")
         failure = assert_raises(Minitest::Assertion) { assert_lc_motion(root: dir, path: "#{dir}/app.css") }
 
-        assert_includes failure.message, "`.bar` uses linear"
-        assert_includes failure.message, "var(--lc-ease-standard)"
-        with_allow("motion:linear:.bar" => "a progress bar fills at a constant rate") { assert_lc_motion(root: dir, path: "#{dir}/app.css") }
+        assert_includes failure.message, "`.bar` animates max-height"
+        assert_includes failure.message, "interpolate-size"
+        with_allow("motion:guessed_cap:.bar" => "the content is always this tall") { assert_lc_motion(root: dir, path: "#{dir}/app.css") }
       end
     end
 

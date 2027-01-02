@@ -7,7 +7,7 @@ module Lostcoords::Ui
   #     "views:app/js/share.js:rebuilt:navigator.share" => "shares a PNG", # a warning is acknowledged the same way
   #     "contract:--lc-x" => "a name of the app's own that shares the prefix",
   #     "stylesheet:::selection" => "highlights inherit only in Chromium",
-  #     "motion:linear:.toast-bar" => "a progress bar"
+  #     "motion:reduced_motion:.upload-bar" => "its width is the information"
   #   }
   #
   # A Regexp key is a views key matched against the finding's text. Each check reads its own keys, and

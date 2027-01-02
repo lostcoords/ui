@@ -1,17 +1,9 @@
 require "lostcoords/ui/stylesheet_check"
 
 module Lostcoords::Ui
-  # Reads a built stylesheet, minified or not, and finds the motion that breaks the Motion guide
-  # (https://ui.lostcoords.com/motion):
+  # Reads a built stylesheet, minified or not, and finds the motion that
+  # leaves someone out or misfires (https://ui.lostcoords.com/motion). Length, curve and effect are the app's:
   #
-  # - long_duration: a transition or animation over 400ms. A sheet (--lc-duration-sheet), a highlight
-  #   (--lc-duration-highlight or a keyframe that changes only colour) and a loop (infinite) may be longer.
-  # - literal_duration: a duration written as a number (200ms) where a duration token goes, so
-  #   one setting, and data-motion, reach it.
-  # - hover_fade_in: a :hover or :active rule changes a colour on an element whose transition covers
-  #   it, and does not set transition-duration to 0s: the fill fades in, which reads as lag.
-  # - linear: a transition, or an animation that doesn't loop, uses linear.
-  # - ease_in: an animation that starts at opacity 0 (an enter) uses ease-in.
   # - reduced_motion: a moving keyframe or a named transition with a positive duration runs outside
   #   prefers-reduced-motion: no-preference and with no rule that stops it for reduced motion.
   # - forced_duration: animation-duration or transition-duration of 1ms or less with !important, a reset
@@ -22,25 +14,15 @@ module Lostcoords::Ui
   # test checks them with their own allowances. An allowed finding that no rule needs any more is a
   # finding itself (stale_allow).
   #
-  #   MotionCheck.new(css, allow: { "hover_fade_in:.panel:hover" => "a link's colour, read at a glance" }).findings
+  #   MotionCheck.new(css, allow: { "reduced_motion:.panel" => "its script reads the setting" }).findings
   #
   # An app checks its own with assert_lc_motion (lostcoords/ui/test/motion_assertions) or
   # bin/rails lostcoords_ui:check_motion, both through MotionCheck.for_app.
   class MotionCheck
-    MAX_MS = 400
-    # What the guide lets run longer than MAX_MS.
-    LONG_TOKENS = %w[--lc-duration-sheet --lc-duration-sheet-exit --lc-duration-highlight --lc-duration-sheet --lc-duration-sheet-exit].freeze
-    COLOUR_PROPERTIES = %w[color background background-color border-color outline-color fill stroke box-shadow text-decoration-color].freeze
     MOVING_PROPERTIES = %w[translate scale rotate transform height max-height].freeze
     TRANSITION_PROPERTIES = (MOVING_PROPERTIES + %w[width max-width inline-size block-size]).freeze
-    COVERED = { "background" => %w[background background-color], "background-color" => %w[background background-color], "color" => %w[color] }.freeze
 
     FIXES = {
-      long_duration: "use a duration token at 400ms or less (--lc-duration-row, --lc-duration-hover-out), or --lc-duration-sheet for a sheet and --lc-duration-highlight for a colour wash",
-      literal_duration: "write the duration token that fits (var(--lc-duration-hover-out), or duration-(--lc-duration-hover-out) in Tailwind)",
-      hover_fade_in: "set transition-duration: 0s on the :hover and :active rule (hover:duration-0 in Tailwind), so the fill is instant in and fades out",
-      linear: "use var(--lc-ease-standard) for a move on screen, or var(--lc-ease-decelerate) for an enter; linear is for constant motion, a loop that is infinite",
-      ease_in: "use var(--lc-ease-decelerate) for an enter; ease-in starts slow, which reads as lag",
       reduced_motion: "put movement under motion-safe or use motion-reduce to stop the animation or transition, keeping only colour and opacity fades",
       forced_duration: "drop the reset; stop each moving animation under prefers-reduced-motion: reduce and keep colour and opacity fades of 100ms or less",
       guessed_cap: "animate to a measured height in a custom property, or use interpolate-size: allow-keywords behind @supports",
@@ -48,11 +30,6 @@ module Lostcoords::Ui
     }.freeze
 
     COSTS = {
-      long_duration: "runs %s, over #{MAX_MS}ms, so a person waits on it",
-      literal_duration: "writes its duration as %s, which no setting reaches",
-      hover_fade_in: "fades its %s in on hover or press, which reads as lag",
-      linear: "uses linear on %s, which only suits constant motion",
-      ease_in: "uses ease-in on an enter (%s), which starts slow",
       reduced_motion: "moves with %s for a person who asked for reduced motion",
       forced_duration: "sets %s with !important, a reset that doesn't stop motion started from JavaScript",
       guessed_cap: "animates max-height to %s, a cap that is rarely the height of the content",
@@ -122,12 +99,9 @@ module Lostcoords::Ui
       @rules.each do |rule|
         next if @skip_kit && StylesheetCheck.kit?(rule.at_rules)
 
-        durations(rule, found)
-        curves(rule, found)
         reduced(rule, found)
         forced(rule, found)
         caps(rule, found)
-        hover(rule, found)
       end
       found = found.uniq
       needed = found.map(&:key).select { |key| @allow.key?(key) }
@@ -157,49 +131,6 @@ module Lostcoords::Ui
       def milliseconds(text) = text.scan(/(?<![\w.-])(-?\d*\.?\d+)(ms|s)(?![\w-])/).map { |number, unit| number.to_f * (unit == "s" ? 1000 : 1) }
 
       def words(item) = self.class.split(item, " ")
-
-      # The durations of a shorthand's items, or of a longhand's.
-      def timings(rule)
-        transition = items(rule, "transition").map { |raw, resolved| [ raw, resolved, milliseconds(resolved).first ] }
-        longhand = items(rule, "transition-duration", "animation-duration").map { |raw, resolved| [ raw, resolved, milliseconds(resolved).first ] }
-        animation = items(rule, "animation").map { |raw, resolved| [ raw, resolved, milliseconds(resolved).first ] }
-        [ transition, animation, longhand ]
-      end
-
-      def durations(rule, found)
-        timings(rule).flatten(1).each do |raw, resolved, duration|
-          next unless duration
-          next if rule.declarations.any? { |name, _, important| important && name.end_with?("-duration") }
-
-          looping = resolved.split.include?("infinite") || rule.declared("animation-iteration-count")&.[](1) == "infinite"
-          tokened = LONG_TOKENS.any? { |name| raw.include?(name) }
-          if duration > MAX_MS && !looping && !tokened && !colour_only?(resolved)
-            found.concat finding(:long_duration, rule, raw.strip.then { |text| text.include?("var(") ? "#{text} (#{duration.round}ms)" : text })
-          end
-          found.concat finding(:literal_duration, rule, raw[/(?<![\w.-])-?\d*\.?\d+m?s(?![\w-])/]) if duration > 1 && !raw.include?("var(") && !looping && !rule.at_rules.include?("@layer utilities")
-        end
-      end
-
-      # An animation whose keyframes change only colour: a highlight.
-      def colour_only?(resolved)
-        names = words(resolved).select { |word| @keyframes.key?(word) }
-        names.any? && names.all? { |name| (properties = @keyframes[name].flat_map { |_, declarations| declarations.map(&:first) }).any? && properties.all? { |property| COLOUR_PROPERTIES.include?(property) || property.start_with?("--") } }
-      end
-
-      def curves(rule, found)
-        transitions = items(rule, "transition", "transition-timing-function")
-        transitions.each { |_, resolved| found.concat finding(:linear, rule, "a transition") if words(resolved.tr(",", " ")).include?("linear") }
-        animations = items(rule, "animation", "animation-timing-function")
-        animations.each do |raw, resolved|
-          tokens = words(resolved)
-          next if rule.declared("animation-timeline")
-          next if tokens.include?("infinite") || rule.declared("animation-iteration-count")&.[](1) == "infinite"
-
-          found.concat finding(:linear, rule, "an animation") if tokens.include?("linear")
-          entering = tokens.any? { |word| (frames = @keyframes[word]) && frames.any? { |selector, declarations| %w[from 0%].include?(selector) && declarations.any? { |name, value, _| name == "opacity" && value.to_f.zero? } } }
-          found.concat finding(:ease_in, rule, raw.strip) if entering && tokens.include?("ease-in")
-        end
-      end
 
       # Match compiled motion-reduce rules by selector. A grouped rule can protect one selector
       # and leave another running. The kit's app variant adds :where() to the original selector.
@@ -308,54 +239,7 @@ module Lostcoords::Ui
         found.concat finding(:guessed_cap, rule, "a transition") if properties.include?("max-height") && rule.declarations.none? { |name, _, _| name == "interpolate-size" }
       end
 
-      # A :hover or :active rule that sets a colour, on an element a transition of that colour covers.
-      def hover(rule, found)
-        changed = rule.declarations.map(&:first).select { |name| COVERED.key?(name) }
-        return if changed.empty? || instant?(rule)
-
-        @transitioning ||= @rules.select { |base| base.declarations.any? { |name, _, _| name.start_with?("transition") } }
-
-        rule.selectors.each do |selector|
-          subject = selector.split(/[ >+~]/).last
-          next unless subject&.match?(/:(?:hover|active)(?![\w-])/)
-
-          covered = @transitioning.any? { |base| base.selectors.any? { |s| base_of?(s, selector) } && fades?(base, changed) }
-          found.concat finding(:hover_fade_in, rule, changed.uniq.join(" and ")).select { |item| item.selector == selector } if covered
-        end
-      end
-
-      # A rule is instant when it sets a zero duration itself, or a rule of the same selector does: the
-      # minifier splits a colour with a fallback into rules of its own, and the duration stays in one.
-      def instant?(rule)
-        zero = ->(other) { (duration = other.declared("transition-duration")&.[](1) || other.declared("transition")&.[](1)) && milliseconds(resolve(duration)).first&.zero? }
-        return true if zero.(rule)
-
-        @rules.any? { |other| other.at_rules.all? { |at| rule.at_rules.include?(at) } && (rule.selectors - other.selectors).empty? && zero.(other) }
-      end
-
       def without_state(text) = text.gsub(/:(?:hover|active|focus-visible|focus|where|is|not)\((?:[^()]|\([^()]*\))*\)|:(?:hover|active|focus-visible|focus|disabled|enabled)(?![\w-])|\[[^\]]*\]/, "")
-
-      # Whether base is the selector of the element selector styles, without the :hover or :active, with the
-      # same ancestors and a subset of its classes.
-      def base_of?(base, selector)
-        base_context, _, base_subject = without_state(base).rpartition(/[ >+~]/)
-        context, _, subject = without_state(selector).rpartition(/[ >+~]/)
-        return false if base_subject.empty? || base_subject.include?(":") || base_context != context
-
-        (base_subject.scan(/[.#][\w-]+/) - subject.scan(/[.#][\w-]+/)).empty? && base_subject.scan(/\A[a-z][\w-]*/) == subject.scan(/\A[a-z][\w-]*/).first(base_subject.scan(/\A[a-z][\w-]*/).size)
-      end
-
-      # Whether the rule's transition carries any of the properties, over a duration above 0.
-      def fades?(rule, properties)
-        pairs = items(rule, "transition").map { |_, resolved| [ words(resolved).first, milliseconds(resolved).first ] }
-        list = pairs.select { |name, ms| name && !ms&.zero? }.map(&:first)
-        longhand = rule.declared("transition-property")&.[](1)
-        if longhand
-          duration = milliseconds(resolve(rule.declared("transition-duration")&.[](1).to_s))
-          list += self.class.split(longhand, ",") unless duration.any? && duration.all?(&:zero?)
-        end
-        list.any? { |name| %w[all color colors background background-color].include?(name) && (name == "all" || name == "colors" || properties.any? { |property| COVERED[property].include?(name) } || name == "background-color" && properties.include?("background")) }
-      end
 
       # The parser. Lightning CSS has flattened the nesting.
       def read(css, from, at_rules)

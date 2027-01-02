@@ -98,9 +98,9 @@ TypeScript:
 
 Held by bunx lc-check and assertPage. [Fast pages](https://ui.lostcoords.com/fast-pages)
 
-## 8. Keep motion to the guide.
+## 8. Respect reduced motion.
 
-A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.
+Motion is yours to design: any length, curve or effect. Put movement under `motion-safe`, or stop it with `motion-reduce`. Give a row that animates through a morph an `id`.
 
 Rails:
 
@@ -110,9 +110,9 @@ TypeScript:
 
 Held by bunx lc-check. [Motion](https://ui.lostcoords.com/motion)
 
-## 9. Review the whole screen.
+## 9. Give the screen a point of view.
 
-Preserve working patterns and brand. Use beige, cream or display serifs only for a product reason. Lead with names. Skip category eyebrows. Title sheets with the record. Group related facts with spacing and alignment. Add dividers where groups blur together or a row is hard to follow. Use tinted panels sparingly. Keep actions stable. Test full screens early with hard data. Compare before and after on desktop and phones, including 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.
+Start from one visual idea that belongs to this product. Let colour, icons, illustration, texture, depth and motion carry meaning. Group with space, colour and shape before reaching for dividers. Lead with names. Skip category eyebrows. Use beige, cream or display serifs only for a product reason. Try full screens early with hard data, on desktop and on phones down to 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.
 
 Rails:
 

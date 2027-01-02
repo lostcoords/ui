@@ -290,48 +290,8 @@ export const FINDINGS = [
     "severity": "error"
   },
   {
-    "id": "long_duration",
-    "rule": "keep_motion_to_the_guide",
-    "number": 8,
-    "check": "motion",
-    "message": "A transition or animation over 400 ms",
-    "severity": "error"
-  },
-  {
-    "id": "literal_duration",
-    "rule": "keep_motion_to_the_guide",
-    "number": 8,
-    "check": "motion",
-    "message": "A duration written as a number, where a token goes",
-    "severity": "error"
-  },
-  {
-    "id": "hover_fade_in",
-    "rule": "keep_motion_to_the_guide",
-    "number": 8,
-    "check": "motion",
-    "message": "A hover or press fill that fades in",
-    "severity": "error"
-  },
-  {
-    "id": "linear",
-    "rule": "keep_motion_to_the_guide",
-    "number": 8,
-    "check": "motion",
-    "message": "linear on a transition, or an animation that doesn't loop",
-    "severity": "error"
-  },
-  {
-    "id": "ease_in",
-    "rule": "keep_motion_to_the_guide",
-    "number": 8,
-    "check": "motion",
-    "message": "ease-in on an enter",
-    "severity": "error"
-  },
-  {
     "id": "reduced_motion",
-    "rule": "keep_motion_to_the_guide",
+    "rule": "respect_reduced_motion",
     "number": 8,
     "check": "motion",
     "message": "A moving keyframe or transition without a reduced motion guard",
@@ -339,7 +299,7 @@ export const FINDINGS = [
   },
   {
     "id": "forced_duration",
-    "rule": "keep_motion_to_the_guide",
+    "rule": "respect_reduced_motion",
     "number": 8,
     "check": "motion",
     "message": "A 1ms duration with !important",
@@ -347,7 +307,7 @@ export const FINDINGS = [
   },
   {
     "id": "guessed_cap",
-    "rule": "keep_motion_to_the_guide",
+    "rule": "respect_reduced_motion",
     "number": 8,
     "check": "motion",
     "message": "max-height animated to a length",
@@ -355,7 +315,7 @@ export const FINDINGS = [
   },
   {
     "id": "morph_without_id",
-    "rule": "keep_motion_to_the_guide",
+    "rule": "respect_reduced_motion",
     "number": 8,
     "check": "views",
     "message": "A row that animates through a morph has an id, so the morph can tell which row was added or removed",
@@ -416,15 +376,15 @@ export const RULE_TEXTS: readonly { id: string; text: string; checks: readonly s
     ]
   },
   {
-    "id": "keep_motion_to_the_guide",
-    "text": "A hover or press fill is instant in and fades out. Use the kit’s duration and easing tokens. Under reduced motion, settle movement immediately.",
+    "id": "respect_reduced_motion",
+    "text": "Motion is yours to design: any length, curve or effect. Put movement under `motion-safe`, or stop it with `motion-reduce`. Give a row that animates through a morph an `id`.",
     "checks": [
       "lc-check"
     ]
   },
   {
     "id": "compose_for_the_task",
-    "text": "Preserve working patterns and brand. Use beige, cream or display serifs only for a product reason. Lead with names. Skip category eyebrows. Title sheets with the record. Group related facts with spacing and alignment. Add dividers where groups blur together or a row is hard to follow. Use tinted panels sparingly. Keep actions stable. Test full screens early with hard data. Compare before and after on desktop and phones, including 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.",
+    "text": "Start from one visual idea that belongs to this product. Let colour, icons, illustration, texture, depth and motion carry meaning. Group with space, colour and shape before reaching for dividers. Lead with names. Skip category eyebrows. Use beige, cream or display serifs only for a product reason. Try full screens early with hard data, on desktop and on phones down to 320 CSS px wide by 568 tall. Check visible actions, nested Escape, focus return and recovery.",
     "checks": []
   }
 ]

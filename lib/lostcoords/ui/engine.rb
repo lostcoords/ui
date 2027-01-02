@@ -4,7 +4,7 @@ module Lostcoords::Ui
 
     # What the app's checks accept, each with the reason (Lostcoords::Ui::Allow): the check, a colon and
     # the key the check prints, read by every assert_lc_* and its rake task.
-    #   config.lostcoords_ui.allow = { "views:app/views/x.html.erb:kit_class" => "why", "motion:linear:.bar" => "a progress bar" }
+    #   config.lostcoords_ui.allow = { "views:app/views/x.html.erb:kit_class" => "why", "motion:reduced_motion:.bar" => "its width is the information" }
     config.lostcoords_ui = ActiveSupport::OrderedOptions.new
     config.lostcoords_ui.allow = {}
     # The components an app renders, by helper (%i[lc_button lc_dialog]), for a stylesheet with only

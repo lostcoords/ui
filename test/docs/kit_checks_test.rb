@@ -18,17 +18,6 @@ class KitChecksTest < ActiveSupport::TestCase
     "views:app/models/docs_events.rb:page_event" => "the Events guide names Turbo's events to say which one sends each lc:leave and lc:arrive: it documents them and listens to none",
     "views:app/views/fixtures/sheets.html.erb:hand_built_widget:popover" => "the manual popover mounts the snap sheet alone in the top layer so no second panel positions it or manages focus during keyboard tests",
     "views:app/views/showcase/_palette_split.html.erb:hand_built_widget:dialog" => "the palette split is a full-page showpiece with its own open and close, not a dialog the kit renders",
-    "motion:literal_duration:.palette-split-band[data-hovered]:not([data-fate=chosen]) .palette-split-choice:before" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration:.palette-split-choice:before" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration:.palette-split-copy" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration:.palette-split-label" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration::root::view-transition-new(root)" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration::root::view-transition-old(root)" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:literal_duration:[data-state=choosing] .palette-split-band" => "the palette split is the docs' own showpiece and runs on its own timings",
-    "motion:long_duration:.palette-split-band" => "the palette split's opening is a one-off showpiece the person starts, not feedback to a press",
-    "motion:long_duration:.palette-split-label" => "the palette split's opening is a one-off showpiece the person starts, not feedback to a press",
-    "motion:long_duration:[data-state=choosing] .palette-split-band" => "the palette split's opening is a one-off showpiece the person starts, not feedback to a press",
-    "motion:long_duration:[data-state=opening] .palette-split-band" => "the palette split's opening is a one-off showpiece the person starts, not feedback to a press",
     "motion:reduced_motion:.palette-split-page" => "the page follows the scroll the person makes; it is not time-based motion"
   }.freeze
 

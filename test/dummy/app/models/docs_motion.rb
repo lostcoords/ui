@@ -20,7 +20,7 @@ module DocsMotion
   }.freeze
 
   HOVER = <<~CSS.strip.freeze
-    /* The duration sits on the base state; hover and press are instant in and fade out. */
+    /* The duration sits on the base state; hover and press are instant in and fade out, as the kit's rows do. */
     .row {
       transition: background-color var(--lc-duration-hover-out) var(--lc-ease-standard);
     }
@@ -82,7 +82,7 @@ module DocsMotion
 
     # config/application.rb, for a finding that has a reason to stay:
     config.lostcoords_ui.allow = {
-      "motion:linear:.progress-bar" => "it fills at a constant rate"
+      "motion:reduced_motion:.progress-bar" => "its width is the information"
     }
   RUBY
 
@@ -92,7 +92,7 @@ module DocsMotion
     // lc-check.config.ts
     export default {
       stylesheet: "public/assets/app.css",
-      allow: { "motion:linear:.progress-bar": "it fills at a constant rate" },
+      allow: { "motion:reduced_motion:.progress-bar": "its width is the information" },
     }
   TS
 end

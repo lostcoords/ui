@@ -89,7 +89,7 @@
       The default palette uses dark ink on white in light mode and soft white on graphite in dark mode. The page uses <code>--background</code>, grouped content uses <code>--card</code> (from <code>--muted</code>), and floating content uses <code>--popover</code>. Secondary buttons, filled toggles and filled select triggers use <code>--accent</code> on the page and <code>--secondary</code> on grouped surfaces. Set <code>--lc-pill-bg</code> to change that tint. Outlined choices use it on hover and rest on <code>--lc-surface</code> or the page background.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
-      For a dense view, start with one page surface. Align headings and rows, group related values with spacing and use <code>--border</code> for dividers. Reserve a separate fill for a group that needs to stand apart. For a stronger field outline, set <code>--lc-field-edge: var(--input)</code> on the form.
+      For a stronger field outline, set <code>--lc-field-edge: var(--input)</code> on the form.
     <% end %>
     <%= lc_text size: :small, tone: :muted do %>
       Set <code>--primary</code> and <code>--primary-foreground</code> together on <code>:root</code> in unlayered app CSS after the kit. Check the pair in both themes. Give selected navigation its own fill with <code>--lc-nav-indicator</code> on the nav list. Keyboard focus uses the primary color by default. Set <code>--ring</code> for an independent focus color. The eleven Radix Gray steps remain available in both themes.

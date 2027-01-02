@@ -64,7 +64,7 @@ module DocsTesting
       "views:app/views/x.html.erb:kit_class" => "why it may stay",
       "views:app/javascript/share.js:rebuilt:navigator.share" => "shares a PNG it draws after the press",
       "stylesheet:::selection" => "the selection colour has to name every element",
-      "motion:linear:.progress-bar" => "it fills at a constant rate"
+      "motion:reduced_motion:.progress-bar" => "its width is the information"
     }
   RUBY
 

@@ -136,9 +136,10 @@ Keep evidence for shared defaults in `research/` (see the [choice study](researc
 tradeoff and what would change the decision. Teach the current default in the showcase and its
 source guide. Run `bin/spec` to update the copies consumed by apps and agents.
 
-- In dense examples, align headings, tools and columns across states. Keep one primary action clear.
-  Test a long record, a failure and an empty result. Before changing the palette, compare the same
-  records with fewer tinted surfaces. Check selection, hover and keyboard focus together in each theme.
+- Test an example with a long record, a failure and an empty result. Check selection, hover and
+  keyboard focus together in each theme.
+- The kit is generic. A rule or a check belongs in it when breaking it locks someone out, loses their
+  work or slows the page. Leave taste to the app.
 
 - Keep shared guides, generated instructions and examples portable. Use generic app paths and
   sample data. Put app-specific setup and conventions in the consuming app’s own instructions.

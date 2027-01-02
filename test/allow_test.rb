@@ -51,7 +51,7 @@ module Lostcoords::Ui
     test "an entry names its check, and has a reason" do
       assert_raises(ArgumentError) { Allow.validate!("app/views/a.html.erb:tabindex" => "why") }.then { assert_includes it.message, "views:" }
       assert_raises(ArgumentError) { Allow.validate!("views:app/views/a.html.erb:tabindex" => " ") }
-      assert_nothing_raised { Allow.validate!("views:a:tabindex" => "why", /re/ => "why", "motion:linear:.a" => "why") }
+      assert_nothing_raised { Allow.validate!("views:a:tabindex" => "why", /re/ => "why", "motion:reduced_motion:.a" => "why") }
     end
 
     test "assert_lc_checks runs the contract first, and the rest after it" do

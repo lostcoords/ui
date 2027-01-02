@@ -149,11 +149,11 @@ class BuildGemTest < ActiveSupport::TestCase
       guidance = File.read(File.join(directory, "AGENTS.md"))
       assert_includes guidance, "## lostcoords-ui #{Lostcoords::Ui::VERSION}"
       assert_includes guidance, "/doc/guides/interface-design.md"
-      assert_includes guidance, "Review the whole screen."
+      assert_includes guidance, "Give the screen a point of view."
       assert_includes guidance, "assert_lc_shared_layout"
       assert_includes guidance, "Layout helpers are optional."
       assert_includes guidance, "Style the documented root"
-      assert_includes guidance, "Compare before and after on desktop and phones, including 320 CSS px"
+      assert_includes guidance, "on desktop and on phones down to 320 CSS px"
       installed_guide = Dir[File.join(gems, "gems", "lostcoords-ui-*", "doc/guides/interface-design.md")].sole
       assert_includes File.read(installed_guide), "write a short brief"
     end
