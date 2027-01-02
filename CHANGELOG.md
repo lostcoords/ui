@@ -3,6 +3,20 @@
 Every release, newest first. Each opens with an Upgrade checklist of what an app has to change.
 Releases before 0.22.0 are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
 
+## 0.34.0
+
+### Upgrade
+
+- Update the gem or npm package to 0.34.0, rebuild assets and refresh the app's AGENTS.md with `bin/rails g lostcoords_ui:agents` or `bunx lc-check --agents`.
+- Remove `motion:long_duration:`, `motion:literal_duration:`, `motion:hover_fade_in:`, `motion:linear:` and `motion:ease_in:` entries from `config.lostcoords_ui.allow` or `lc-check.config.ts`. The checker reports these entries as stale.
+- Review `lc_list_group variant: :plain` and `lc_description_list` in Rails, and `LcListGroup variant="plain"` and `LcDescriptionList` in TSX. To restore row dividers, add `lc-hairline-t` to each row after the first.
+
+### Changes
+
+- The Interface design and Motion guides give apps control over visual design, animation timing and easing. The motion checker still flags missing reduced-motion handling, forced animation durations and guessed height caps.
+- Button gradients set through `--lc-button-bg` stay visible on hover, press and while the button is open (LCUI-241).
+- Plain list groups and description lists omit row dividers by default.
+
 ## 0.33.0
 
 ### Upgrade
